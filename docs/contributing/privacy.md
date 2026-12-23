@@ -1,0 +1,62 @@
+# Privacidade
+
+O repositório é público e de segurança ofensiva. O risco que mais importa aqui é um **dado pessoal** ou um **dado de
+cliente ou de teste real** chegar a ele: depois de público, não dá para desfazer. Esta página diz o que barra cada um e
+o que fazer se vazar.
+
+## Dado pessoal
+
+- **A coleta descarta antes de gravar.** `wlbr coletar` olha cada URL na memória; se ela tem CPF ou CNPJ válidos (com
+  dígito verificador), e-mail (também codificado), telefone brasileiro ou um token longo, a URL **inteira** é
+  descartada. Só nomes de caminho e de parâmetro chegam ao disco, nunca a URL e nunca um valor. Os termos do Internet
+  Archive proíbem armazenar dado pessoal: por isso o filtro vem antes da escrita, e não depois.
+- **`dados/` nunca vai para o Git.** Ele está no `.gitignore` e um hook de pre-commit recusa qualquer arquivo dentro
+  dele.
+- **`wlbr verificar` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail ou telefone.
+- O filtro é uma heurística e tem um ponto cego conhecido: o nome de uma pessoa num caminho. Veja
+  [segurança](security.md#pontos-fracos-conhecidos).
+
+## Dado de cliente e de testes reais
+
+Não existe filtro automático que reconheça o nome de um cliente. A proteção é uma regra e um hook.
+
+- **A regra:** nada que venha de um cliente ou de um teste real entra no repositório, nem anonimizado, nem como
+  exemplo, nem em issue, pull request, commit, log ou mensagem de erro. Isso inclui nome, domínio, IP, rota e termo que
+  só existe por causa de um cliente. O vocabulário vem de fonte pública ou do que se escreve aqui. **Não se abrem
+  pastas de pentest para tirar termos.**
+- **O hook** `scripts/hooks/bloquear_termos.py` recusa um commit cujo stage ou mensagem cite um nome de uma lista local.
+
+### A lista local de nomes bloqueados
+
+A lista fica em `.git/bloqueio-clientes.txt`, **dentro** do `.git`: um arquivo versionado com os nomes dos clientes
+exporia os próprios clientes. Um nome por linha, `#` para comentário; a comparação ignora caixa e acento.
+
+```bash
+printf 'nome-do-cliente\n' >> "$(git rev-parse --git-common-dir)/bloqueio-clientes.txt"
+```
+
+O hook lê o `.git` comum a todas as worktrees, então a lista vale em qualquer uma. Se o arquivo não existe, o hook
+**avisa e não bloqueia**: quem clona o repositório não tem a lista, e quem mantém sabe que está sem proteção.
+
+Mantenha também o nome do domínio, do produto e do apelido interno do cliente. O hook não adivinha variações.
+
+## Se um dado vazar
+
+**Antes do push:** não faça o commit. Se já fez e ainda não enviou, desfaça o commit local (`git reset --soft HEAD~1`),
+tire o dado, e faça de novo. Nada disso reescreve o que está no GitHub.
+
+**Depois do push:** pare e avise quem mantém. Não tente consertar sozinho:
+
+- Apagar o arquivo num commit novo **não** apaga o dado: ele continua no histórico.
+- Limpar o histórico exige desligar a proteção da `main` e um force push, e o GitHub guarda referências dos PRs
+  (`refs/pull/N/head`) e pode manter os commits visíveis por hash. Isso é decisão de quem mantém, e pode exigir um
+  pedido ao suporte do GitHub.
+- Um segredo (chave, token, senha) vazado se **troca**, mesmo depois de limpar o histórico: assuma que foi lido.
+
+## Checklist do PR
+
+- [ ] Nenhum nome, domínio, IP ou rota de um sistema real
+- [ ] Nenhum dado pessoal, nem em exemplo ou teste
+- [ ] Nenhum termo cuja única origem seja um teste real
+- [ ] Fonte nova registrada em [`fontes.md`](../fontes.md)
+- [ ] O texto do PR e dos commits também não cita cliente algum
