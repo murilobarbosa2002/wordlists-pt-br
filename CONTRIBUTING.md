@@ -57,6 +57,15 @@ Os testes nunca fazem requisição real ao Wayback Machine nem ao Common Crawl: 
 
 ## Commits e PR
 
+A `main` é protegida: não aceita push direto, nem de quem mantém o repositório. Toda mudança entra por pull request, e o merge só é liberado com o CI verde (`just check` em Linux e Windows, hooks, `gitleaks`, `cargo-deny`, `cargo-audit`, CodeQL e a validação dos commits). O único tipo de merge permitido é o merge commit, que preserva os commits e suas assinaturas.
+
+```bash
+git switch -c tipo/assunto-curto
+# ... commits ...
+git push -u origin tipo/assunto-curto
+gh pr create --fill
+```
+
 - Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(setores): adiciona termos de saude`.
 - Um assunto por PR. Descreva o que muda e por quê.
 - O PR passa quando o CI está verde: `just check` em Linux e Windows, `cargo-deny`, `cargo-audit`, hooks, `gitleaks` e CodeQL.
