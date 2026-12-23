@@ -2,8 +2,8 @@
 
 Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos, parâmetros, endpoints de API e subdomínios de sistemas brasileiros, mais rotas típicas de frameworks.
 
-> **Status: em desenvolvimento. Ainda não há listas publicadas e nenhuma release.**
-> O CLI `wlbr` já existe e é testado, mas `setores/`, `conteudo/`, `parametros/` e `frameworks/` ainda estão vazios, o benchmark não foi implementado e a coleta nunca rodou em escala. As tabelas e as metas abaixo descrevem o que a `v0.1.0` pretende entregar, não o que existe hoje.
+> **Status: em desenvolvimento, sem release.**
+> Existem listas manuais iniciais (cerca de 473 termos de 6 setores e 91 nomes de parâmetro, escritos à mão, **sem coleta**), mais as variações geradas a partir deles. `frameworks/` ainda está vazio, o benchmark não foi implementado e **não há medição** de que estas listas superem as do SecLists. A coleta nunca rodou em escala. As metas abaixo descrevem o que a `v0.1.0` pretende entregar.
 
 ## Por que existe
 
@@ -20,7 +20,7 @@ As listas mais usadas, como o SecLists, são quase todas em inglês. Um painel e
 | `subdominios/` | Subdomínios comuns (`painel`, `hml`, `homolog`...). Gerado |
 | `frameworks/` | Rotas e arquivos de Laravel, Next.js e Rails na v0.1 |
 
-Cada lista tem versões `-top1k.txt`, `-top10k.txt` e a completa, ordenadas da mais para a menos frequente.
+Cada lista é ordenada por relevância: termos escritos à mão primeiro, depois os coletados por frequência e por fim as variações. As versões `-top1k.txt` e `-top10k.txt` só são geradas quando a lista completa é maior que isso.
 
 ## Uso das listas
 
