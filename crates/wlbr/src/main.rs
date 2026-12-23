@@ -58,7 +58,7 @@ enum Comando {
         #[arg(long)]
         verificar: bool,
     },
-    /// Checagens de qualidade das listas (ordem, duplicadas, vazias, UTF-8, LF, dados pessoais).
+    /// Checagens de qualidade das listas (duplicadas, vazias, UTF-8, LF, dados pessoais).
     Verificar,
     /// Compara uma lista com o `SecLists`.
     Diff {

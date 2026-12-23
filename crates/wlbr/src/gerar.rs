@@ -15,7 +15,7 @@ pub const TOP_10K: usize = 10_000;
 pub fn plural(palavra: &str) -> Option<String> {
     const EXCECOES_AO: [&str; 6] = ["cidadao", "orgao", "irmao", "mao", "pao", "chao"];
     // Anglicismos e siglas lidas como palavra, que não seguem as regras do português.
-    const SEM_PLURAL: [&str; 8] = [
+    const SEM_PLURAL: [&str; 15] = [
         "banner",
         "newsletter",
         "enem",
@@ -24,6 +24,13 @@ pub fn plural(palavra: &str) -> Option<String> {
         "sefaz",
         "ibge",
         "esocial",
+        "nfse",
+        "nfce",
+        "educacenso",
+        "cadunico",
+        "cepim",
+        "sisu",
+        "rreo",
     ];
     if SEM_PLURAL.contains(&palavra) {
         return None;
@@ -44,7 +51,7 @@ pub fn plural(palavra: &str) -> Option<String> {
     if palavra.ends_with('m') {
         return Some(format!("{}ns", radical(1)));
     }
-    if palavra.ends_with(['r', 'z']) {
+    if palavra.ends_with("or") || palavra.ends_with('z') {
         return Some(format!("{palavra}es"));
     }
     if palavra.ends_with(['a', 'e', 'o', 'u', 'n']) {
@@ -93,7 +100,6 @@ pub fn variacoes(termo: &str, tipo: Tipo, com_plural: bool) -> Vec<String> {
                 }
                 v.push(camel);
                 v.push(sem_acento.replace('_', ""));
-                v.push(sem_acento.replace('_', "-"));
             }
         }
     }
@@ -130,7 +136,10 @@ pub fn montar(manuais: &[Manual], ranking: &[Linha], tipo: Tipo) -> Vec<String> 
         }
     };
     for m in manuais {
-        adicionar(m.termo.to_lowercase());
+        adicionar(match tipo {
+            Tipo::Caminho => m.termo.to_lowercase(),
+            Tipo::Parametro => m.termo.clone(),
+        });
     }
     for l in ranking.iter().filter(|l| l.tipo == tipo) {
         adicionar(l.termo.clone());
@@ -243,6 +252,45 @@ mod testes {
         assert!(v.contains(&"pedidoid".to_owned()));
         assert!(!variacoes("cpf", Tipo::Parametro, true).contains(&"cpfs".to_owned()));
         assert!(variacoes("produto", Tipo::Caminho, true).contains(&"produtos".to_owned()));
+    }
+
+    #[test]
+    fn handwritten_parameters_keep_their_case() {
+        let lista = montar(&manuais(&["idProduto"], true), &[], Tipo::Parametro);
+        assert_eq!(lista.first().map(String::as_str), Some("idProduto"));
+        let caminhos = montar(&manuais(&["Painel"], false), &[], Tipo::Caminho);
+        assert_eq!(caminhos, ["painel"]);
+    }
+
+    #[test]
+    fn parameters_have_no_hyphen_variant() {
+        assert!(!variacoes("pedido_id", Tipo::Parametro, true).contains(&"pedido-id".to_owned()));
+    }
+
+    #[test]
+    fn electronic_invoice_acronyms_have_no_plural() {
+        for acronym in ["nfse", "nfce"] {
+            assert_eq!(plural(acronym), None, "{acronym}");
+        }
+    }
+
+    #[test]
+    fn verbs_and_system_names_have_no_plural() {
+        for word in [
+            "pagar",
+            "receber",
+            "agendar",
+            "falabr",
+            "cadunico",
+            "cepim",
+            "educacenso",
+            "sisu",
+            "rreo",
+        ] {
+            assert_eq!(plural(word), None, "{word}");
+        }
+        assert_eq!(plural("vendedor").as_deref(), Some("vendedores"));
+        assert_eq!(plural("matriz").as_deref(), Some("matrizes"));
     }
 
     #[test]
