@@ -8,48 +8,94 @@ on:
 permissions:
   contents: read
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
+  # Mesmo comando do desenvolvimento local: `just check`.
   qualidade:
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS fora da matriz de propósito: os runners Apple Silicon ficaram até 20 min na fila
+        # sem receber runner neste repositório (medido em 2026-12-23).
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    # Sem isto, um runner que nunca é atribuído prende o job por horas.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - run: just check
+
+  cobertura:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - run: cargo llvm-cov --workspace --summary-only
+
+  dependencias:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: rustsec/audit-check@v2
         with:
-          enable-cache: true
-      - run: uv sync --locked
-      - name: Lint e formatação
-        run: |
-          uv run ruff check .
-          uv run ruff format --check .
-      - name: Testes
-        run: uv run pytest
-      - name: Hooks do pre-commit
-        run: uv run pre-commit run --all-files
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  hooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pre-commit
+      # cargo fmt e clippy já rodam no job de qualidade.
+      - run: pre-commit run --all-files
+        env:
+          SKIP: cargo-fmt,cargo-clippy
 
   commits:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync --locked
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install commitizen
       - name: Padrão commitizen
-        run: uv run cz check --rev-range "origin/${{ github.base_ref }}..HEAD"
+        run: cz check --rev-range "origin/${{ github.base_ref }}..HEAD"
       - name: Corpo, coautoria e atribuição de IA
         run: |
           for sha in $(git rev-list --no-merges "origin/${{ github.base_ref }}..HEAD"); do
-            git log -1 --format=%B "$sha" > /tmp/msg.txt
-            uv run python scripts/hooks/verificar_commit.py /tmp/msg.txt || { echo "commit $sha recusado"; exit 1; }
+            git log -1 --format=%B "$sha" > "$RUNNER_TEMP/msg.txt"
+            python scripts/hooks/verificar_commit.py "$RUNNER_TEMP/msg.txt" || { echo "commit $sha recusado"; exit 1; }
           done
 
   segredos:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
