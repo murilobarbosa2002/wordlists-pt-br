@@ -1,4 +1,4 @@
-from hooks.verificar_commit import verificar
+from verificar_commit import verificar
 
 CORPO = "Explica o que mudou e por que essa mudança foi necessária para o projeto."
 

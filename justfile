@@ -1,0 +1,38 @@
+# Mesmos comandos localmente e no CI: `just check` é o que o CI roda.
+set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
+
+default: check
+
+# Formata o código.
+fmt:
+    cargo fmt --all
+
+# Formatação e clippy, sem avisos.
+lint:
+    cargo fmt --all -- --check
+    cargo clippy --workspace --all-targets -- -D warnings
+
+# Testes unitários, de propriedades, de integração e com servidor simulado.
+testar:
+    cargo test --workspace
+
+# Checagens de dados: qualidade das listas e sincronia com o que `wlbr gerar` produz.
+listas:
+    cargo run --quiet -p wlbr -- verificar
+    cargo run --quiet -p wlbr -- gerar --verificar
+
+# Tudo o que o CI exige no código e nas listas.
+check: lint testar listas
+
+# Hooks do pre-commit em todos os arquivos (precisa do pre-commit instalado).
+hooks:
+    pre-commit run --all-files
+
+# Auditoria de dependências (precisa de cargo-deny e cargo-audit instalados).
+auditar:
+    cargo deny check
+    cargo audit
+
+# Binário otimizado em target/release/wlbr.
+construir:
+    cargo build --release -p wlbr

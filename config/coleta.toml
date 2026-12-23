@@ -1,0 +1,20 @@
+# Regras de corte e de coleta. Versionadas para a coleta ser reproduzível.
+
+[regras]
+# O termo precisa aparecer em pelo menos N domínios distintos e N vezes no total.
+min_dominios = 3
+min_ocorrencias = 5
+min_tamanho = 2
+max_tamanho = 30
+# Termos com mais dígitos que isso são descartados (IDs, datas, hashes).
+max_digitos = 2
+# Slugs com esta quantidade de palavras ou mais são descartados (títulos de notícia).
+max_palavras_slug = 4
+# Caminhos de CMS que o SecLists já cobre bem.
+ignorar = ["wp-content", "wp-includes", "wp-json"]
+
+[coleta]
+# Pausa entre requisições ao CDX. Os termos do Internet Archive proíbem interferir nos servidores.
+pausa_ms = 1000
+max_paginas = 50
+max_tentativas = 5

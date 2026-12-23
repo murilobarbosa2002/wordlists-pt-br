@@ -1,12 +1,14 @@
 # Dados brutos da coleta: nunca versionar
 dados/
 
-# Python
+# Rust
+/target/
+
+# Python (só o hook de commit)
 __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
-.ruff_cache/
 
 # Editor e sistema
 .vscode/

@@ -16,13 +16,6 @@ repos:
       - id: no-commit-to-branch
         args: [--branch, gh-pages]
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.8.6
-    hooks:
-      - id: ruff
-        args: [--fix]
-      - id: ruff-format
-
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.22.1
     hooks:
@@ -36,12 +29,34 @@ repos:
 
   - repo: local
     hooks:
+      - id: cargo-fmt
+        name: cargo fmt (formatação)
+        language: system
+        entry: cargo fmt --all -- --check
+        types: [rust]
+        pass_filenames: false
+
+      - id: cargo-clippy
+        name: cargo clippy (sem avisos)
+        language: system
+        entry: cargo clippy --workspace --all-targets -- -D warnings
+        types_or: [rust, toml]
+        pass_filenames: false
+
       - id: bloquear-dados-brutos
         name: bloquear dados brutos da coleta
         description: Arquivos em dados/ nunca entram no Git (podem conter dado pessoal).
         language: fail
         entry: "dados/ é de uso local e não pode ser commitado. Remova do stage: git restore --staged dados/"
         files: ^dados/
+
+      - id: testar-hook-de-commit
+        name: testes do hook de mensagem de commit
+        language: python
+        additional_dependencies: [pytest]
+        entry: pytest -q scripts/hooks
+        files: ^scripts/hooks/
+        pass_filenames: false
 
       - id: verificar-mensagem-de-commit
         name: verificar mensagem de commit (corpo, sem coautoria, sem atribuição de IA)

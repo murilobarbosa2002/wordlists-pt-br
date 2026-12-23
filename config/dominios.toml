@@ -1,0 +1,34 @@
+# Amostra de domínios por setor, com cota. Escolher de um ranking público (Tranco filtrado
+# por .br) e registrar aqui o critério e a data. Só domínios .br públicos e grandes.
+#
+# criterio = "TODO: ranking, filtro e data da escolha"
+
+[[setor]]
+nome = "governo"
+cota = 40
+dominios = []
+
+[[setor]]
+nome = "educacao"
+cota = 40
+dominios = []
+
+[[setor]]
+nome = "saude"
+cota = 40
+dominios = []
+
+[[setor]]
+nome = "ecommerce"
+cota = 40
+dominios = []
+
+[[setor]]
+nome = "financeiro"
+cota = 40
+dominios = []
+
+[[setor]]
+nome = "saas"
+cota = 40
+dominios = []
