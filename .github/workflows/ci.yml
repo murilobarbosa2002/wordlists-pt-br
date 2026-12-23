@@ -17,8 +17,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macos-latest passou a apontar para o macOS 26, que ficou 20 min na fila sem runner.
+        # Fixado em macos-15 (Apple Silicon); revisar quando o GitHub aposentar a imagem.
+        os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
+    # Sem isto, um runner que nunca é atribuído prende o job por horas.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
