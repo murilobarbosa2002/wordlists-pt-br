@@ -40,7 +40,7 @@ O CI falha se os arquivos gerados não estiverem em sincronia.
 Requisitos: [Rust](https://rustup.rs) (o `rust-toolchain.toml` escolhe a versão), [`just`](https://just.systems) e [`pre-commit`](https://pre-commit.com) (precisa de Python).
 
 ```bash
-pre-commit install   # instala os hooks de commit e de mensagem
+pre-commit install   # hooks de commit (fmt, clippy, testes), de mensagem e de push
 just check           # formatação, clippy, testes e checagem das listas: o mesmo que o CI roda
 just hooks           # todos os hooks do pre-commit em todos os arquivos
 just auditar         # cargo-deny e cargo-audit (opcional, se instalados)
