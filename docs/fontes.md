@@ -9,7 +9,7 @@ A coluna de data só é preenchida quando a fonte foi de fato lida. "Não consul
 | LGPD, Lei 13.709/2018 (Planalto) | Referência legal | Texto oficial | 2026-12-23 |
 | Common Crawl, Terms of Use | Termos de uso | Atualizado em 2024-03-07 | 2026-12-23 |
 | Wayback CDX Server, README | Documentação da API | Repositório `internetarchive/wayback` | 2026-12-23 |
-| Internet Archive, Terms of Use | Termos de uso | Não lido (página exige JavaScript) | Não consultado |
+| Internet Archive, Terms of Use e Privacy Policy | Termos de uso (31/12/2014) e privacidade (10/03/2001) | Termos do Internet Archive | 2026-12-23 |
 | Wayback Machine | URLs arquivadas | Termos do Internet Archive | Não consultado |
 | Common Crawl | URLs arquivadas | Termos do Common Crawl | Não consultado |
 | SecLists (commit fixado) | Referência para o diff | MIT | Não consultado |

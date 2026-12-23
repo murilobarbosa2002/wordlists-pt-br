@@ -45,9 +45,23 @@ Compatibilidade: o projeto não guarda nem publica informação pessoal, só voc
 
 ### Internet Archive (Wayback Machine)
 
-**Não verificado.** Os Termos de Uso do Internet Archive (<https://archive.org/about/terms.php>) dependem de JavaScript e não puderam ser lidos em 2026-12-23. A tentativa de ler a cópia arquivada também falhou, porque o serviço estava fora do ar. Antes da primeira coleta, ler os termos em um navegador e registrar aqui a data de atualização e as cláusulas sobre uso automatizado, uso de dados do arquivo e privacidade.
+Fonte: <https://archive.org/about/terms>, página "Terms of Use, Privacy Policy, and Copyright Policy", lida em um navegador em 2026-12-23. Os termos são datados de 31 de dezembro de 2014 e a política de privacidade, de 10 de março de 2001. Resumo, em paráfrase:
 
-O que foi lido, a documentação da API CDX (README em `internetarchive/wayback`, lido em 2026-12-23):
+- O acesso às coleções é gratuito e concedido "for scholarship and research purposes only" (para estudo e pesquisa).
+- O usuário concorda em não interferir no trabalho de outros usuários nem nos servidores ou recursos do Archive.
+- O uso do conteúdo é por conta e risco do usuário, que deve cumprir as leis aplicáveis, inclusive de propriedade intelectual.
+- O usuário concorda, entre outros pontos, em não violar a privacidade de ninguém (a) e **em não coletar nem armazenar dados pessoais sobre qualquer pessoa (d)**.
+- Autores e editores podem pedir a exclusão de seus documentos das coleções, inclusive por exclusão de robôs.
+- O Archive pode encerrar o acordo a qualquer momento e alterar os termos, e o uso continuado vale como aceitação.
+- A política de privacidade avisa que as coleções podem conter informação pessoal identificável e que avanços em mineração de dados podem facilitar a descoberta de mais.
+
+Compatibilidade e riscos:
+
+1. **Dados pessoais (cláusula d).** O `wlbr coletar` deve filtrar antes de gravar em disco, e não depois. A URL com dado pessoal é descartada em memória, e só nomes de caminho e de parâmetro chegam a `dados/`. Se o filtro rodasse depois da gravação, o projeto estaria armazenando dados pessoais, o que a cláusula proíbe.
+2. **Servidores (interferência).** Paginação, pausa entre requisições, respeito a `429` e volume modesto, como abaixo.
+3. **Finalidade ("scholarship and research").** Os termos limitam o acesso a estudo e pesquisa. O uso aqui é pesquisa de vocabulário agregado para segurança defensiva e testes autorizados, mas a frase não define "pesquisa", então fica como risco residual. Os termos não proíbem publicar o resultado agregado. Se houver dúvida real, escrever ao Archive (`info@archive.org`) descrevendo o projeto antes da coleta em escala.
+
+O que foi lido da documentação da API CDX (README em `internetarchive/wayback`, lido em 2026-12-23):
 
 - Para consultas grandes, a documentação recomenda usar a paginação (`page` ou `resumeKey`) em vez de `offset`.
 - O servidor limita o tamanho de cada resposta. A documentação não cita limite de requisições por tempo.
