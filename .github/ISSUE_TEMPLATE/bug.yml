@@ -1,0 +1,22 @@
+name: Reportar problema
+description: Erro em script, lista ou documentação
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Falha de segurança não vai aqui. Veja o SECURITY.md.
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: reproduzir
+    attributes:
+      label: Como reproduzir
+      description: Comandos e versões (Python, uv, sistema operacional).
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que era esperado
