@@ -13,6 +13,8 @@ paths:
 
 # Listas e configuração
 
+Convenções completas em `docs/contributing/lists.md` e `docs/contributing/privacy.md`.
+
 - Um termo por linha, em UTF-8 com quebra de linha LF, sem linha vazia, sem duplicada, sem espaço nas pontas e sem
   dado pessoal. `wlbr verificar` confere isso.
 - `setores/` e `sementes/` são a fonte escrita à mão. O que está em `conteudo/` e `parametros/` é **gerado** por

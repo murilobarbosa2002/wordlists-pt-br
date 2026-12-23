@@ -27,7 +27,9 @@ principal é um dado de cliente ou de um teste real chegar a ele.
   texto começa por `Closes #N`, com merge commit, feito por quem o abriu depois do CI verde. Nunca faça commit na
   `main` nem troque de branch numa pasta em que alguém trabalha. O que já foi enviado não se reescreve: nada de
   `rebase`, `commit --amend` ou `push --force` numa branch que está no GitHub; para trazer a `main`, faça o merge
-  dela na branch. Uma worktree nova não herda a lista de nomes de clientes (veja a nota operacional).
+  dela na branch.
+- **Leia a página de `docs/contributing` da área antes de mudar o código dela.** Quando uma convenção muda ou surge
+  uma armadilha que pode se repetir, atualize a página no mesmo trabalho, nunca "depois".
 - **Em trabalho dividido em etapas, faça uma por vez e pare para confirmar antes da próxima**, mesmo no modo
   automático. Uma etapa só termina depois de testada e revisada.
 - **Fluxo de toda mudança que não seja trivial: planejar, implementar, rodar `just check`, revisar o diff e a saída
@@ -60,26 +62,48 @@ principal é um dado de cliente ou de um teste real chegar a ele.
   não estava no pedido e o resultado de cada conferência. O mantenedor tem de conseguir revisar a partir do relato,
   sem refazer o caminho.
 
+## O que ler antes de começar
+
+Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a tarefa, e não depois de errar:
+
+| Você vai mexer em | Leia antes |
+| --- | --- |
+| Código Rust (`crates/wlbr`) | [arquitetura](./docs/contributing/architecture.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
+| Os scripts Python dos hooks | [estilo](./docs/contributing/code-style.md) (seção Python) e [testes](./docs/contributing/testing.md) |
+| Listas, `ranking/` ou `config/` | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/fontes.md`](./docs/fontes.md) |
+| A coleta (`wlbr coletar`) | [segurança](./docs/contributing/security.md) (seção Rede), [privacidade](./docs/contributing/privacy.md) e [`docs/legal.md`](./docs/legal.md) |
+| CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md) e [montar a máquina](./docs/contributing/setup.md) |
+| Abrir issue, branch, commit ou pull request | [`CONTRIBUTING.md`](./CONTRIBUTING.md) e as regras de comportamento acima |
+
+Antes de um trabalho que não seja trivial, olhe também o mapa em [`docs/README.md`](./docs/README.md), para saber se há
+uma página sobre o assunto.
+
 ## Como usar o que está em `.claude`
 
 - **`settings.json` recusa** `git stash`, `git gc`, `git worktree prune` (as worktrees dividem o mesmo `.git`), todo
   comando com `--no-verify` e `git push --force`; e **pede confirmação** antes de `git push`, `gh issue create`,
   `gh pr create` e `gh pr merge`. As regras olham o texto do comando: `git -C pasta push` escapa. Elas pegam um
   engano, não são barreira de segurança, e as regras de comportamento acima continuam valendo.
-- **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md` e `workflows.md`.
+- **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md` e `workflows.md`. Cada
+  uma aponta para a página de `docs/contributing` que a detalha.
 - **Skills do projeto**, no momento de cada uma: `pr-self-review` antes de dizer que terminou, `record-change` (a
   entrada do `CHANGELOG.md`), `create-adr` e `review-lists` (todo PR que mexe em listas).
 - **O agente `privacy-reviewer`** faz uma segunda leitura, sem editar, procurando dado de cliente, dado pessoal e
   segredo, quando a mudança toca listas, fixtures, testes, documentação ou configuração.
-- **Um subagente não conhece estas instruções nem a conversa.** No pedido, mande-o ler este arquivo antes de agir.
+- **Um subagente não conhece estas instruções nem a conversa.** No pedido, mande-o ler este arquivo e a página da
+  área em `docs/contributing` antes de agir.
 
 ## Onde encontrar o quê
 
+- **O mapa de toda a documentação: [`docs/README.md`](./docs/README.md).** Um arquivo novo, movido ou apagado em `docs`
+  muda o mapa no mesmo commit.
+- Como o código e as listas são escritos, por área: [`docs/contributing/`](./docs/contributing/README.md), com o índice
+  no `README.md` da pasta. Página nova entra no índice no mesmo commit.
 - O que é o projeto, como usar as listas e o CLI, e o aviso legal: `README.md`. Como contribuir: `CONTRIBUTING.md`.
   Como reportar falha, inclusive dado pessoal achado numa lista: `SECURITY.md`.
 - O que mudou: `CHANGELOG.md`, no formato Keep a Changelog, com as entradas novas em "Não lançado".
-- A base legal da coleta (LGPD, Common Crawl, Internet Archive) e as fontes consultadas: `docs/legal.md` e
-  `docs/fontes.md`.
+- A base legal da coleta (LGPD, Common Crawl, Internet Archive) e as fontes consultadas: [`docs/legal.md`](./docs/legal.md)
+  e [`docs/fontes.md`](./docs/fontes.md).
 - Regras de corte e de coleta, amostra de domínios e stoplist: `config/`.
 - O CLI: `crates/wlbr`. Os mesmos comandos do CI rodam local com o `justfile`: `just check`.
 - Os hooks de commit e de mensagem: `.pre-commit-config.yaml` e `scripts/hooks/`.
@@ -93,8 +117,8 @@ principal é um dado de cliente ou de um teste real chegar a ele.
 - **O repositório usa o formato de objetos SHA-256** (hashes de 64 caracteres). O `actions/checkout` precisa estar na
   v7 ou mais nova.
 - **Os nomes de clientes bloqueados ficam em `.git/bloqueio-clientes.txt`,** fora do versionamento. O hook
-  `bloquear_termos.py` lê o `git-dir` da pasta atual, e numa worktree esse é outro caminho: **copie o arquivo para
-  `.git/worktrees/<nome-da-worktree>/` ao criar uma worktree**, senão o hook passa sem checar nada. Nunca escreva esses
-  nomes em um arquivo do repositório, numa issue ou numa mensagem de commit.
+  `bloquear_termos.py` lê o `.git` comum a todas as worktrees, então a lista vale em qualquer uma. Sem o arquivo, ele
+  avisa e não bloqueia. Nunca escreva esses nomes em um arquivo do repositório, numa issue ou numa mensagem de commit
+  ([privacidade](./docs/contributing/privacy.md)).
 - A `main` é protegida no GitHub: exige pull request e os checks verdes, inclusive do dono, e só aceita merge commit.
 - Um terminal de uma sessão anterior pode ter `GIT_*` ou `GH_TOKEN` no ambiente. Confira antes de rodar `gh`.
