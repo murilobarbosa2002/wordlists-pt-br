@@ -1,4 +1,4 @@
-default_install_hook_types: [pre-commit, commit-msg]
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -41,6 +41,21 @@ repos:
         language: system
         entry: cargo clippy --workspace --all-targets -- -D warnings
         types_or: [rust, toml]
+        pass_filenames: false
+
+      - id: cargo-test
+        name: cargo test (nenhum commit com teste quebrado)
+        language: system
+        entry: cargo test --workspace
+        types_or: [rust, toml]
+        pass_filenames: false
+
+      - id: listas-em-sincronia
+        name: listas verificadas e em sincronia com wlbr gerar
+        language: system
+        entry: bash -c 'cargo run --quiet -p wlbr -- verificar && cargo run --quiet -p wlbr -- gerar --verificar'
+        stages: [pre-push]
+        always_run: true
         pass_filenames: false
 
       - id: bloquear-dados-brutos

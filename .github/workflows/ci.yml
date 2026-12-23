@@ -65,10 +65,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pre-commit
-      # cargo fmt e clippy já rodam no job de qualidade.
+      # cargo fmt, clippy e test já rodam no job de qualidade (just check).
       - run: pre-commit run --all-files
         env:
-          SKIP: cargo-fmt,cargo-clippy
+          SKIP: cargo-fmt,cargo-clippy,cargo-test
 
   commits:
     if: github.event_name == 'pull_request'
