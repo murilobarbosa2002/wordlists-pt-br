@@ -8,6 +8,12 @@ Obrigado por querer ajudar. Este guia explica o que aceitamos e como enviar.
 - Para mudança grande (nova lista, nova stack, mudança de regra de coleta), abra uma issue antes do PR.
 - Não envie dados pessoais, dados vazados, URLs completas de sistemas reais, nomes de clientes ou credenciais. PR com isso é fechado e o conteúdo é removido.
 
+## Dados de clientes e de testes reais
+
+Este projeto é público. Termos, rotas, domínios, IPs e qualquer detalhe que venha de um teste de invasão, de um cliente ou de um sistema real **não entram**, nem anonimizados. Só entra vocabulário genérico que tenha fonte pública (documentação de framework, código aberto com licença, ou conhecimento geral de domínio).
+
+Quem mantém o repositório usa um hook local (`scripts/hooks/bloquear_termos.py`) que lê uma lista de nomes bloqueados em `.git/bloqueio-clientes.txt`, fora do versionamento, e recusa commits que os citem. Se você contribui em um projeto com clientes, crie esse arquivo com os nomes que não podem aparecer.
+
 ## O que aceitamos
 
 - Termos novos para `setores/`, em português do Brasil.
