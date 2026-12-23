@@ -1,0 +1,23 @@
+---
+paths:
+  - ".github/**"
+  - "justfile"
+  - ".pre-commit-config.yaml"
+  - "deny.toml"
+  - "rust-toolchain.toml"
+---
+
+# Workflows, hooks e CI
+
+- O CI roda os mesmos comandos do desenvolvimento local: `just check`. Mude o `justfile` e o CI junto.
+- O repositório usa o formato de objetos SHA-256: `actions/checkout` na v7 ou mais nova. Confira a versão de uma
+  action antes de escrever: o Dependabot mostra as atuais.
+- O macOS não está na matriz: os runners Apple Silicon ficam na fila sem receber runner neste repositório.
+- O gitleaks roda no job `segredos` e em todo commit local, mas não no job `hooks`, onde travou com `panic` do
+  runtime WASM.
+- Título, corpo e nome de branch de um PR são entrada não confiável: passam por variável de ambiente, nunca
+  interpolados direto no script.
+- Um check obrigatório novo exige atualizar a proteção da `main` no GitHub, e um check renomeado a deixa esperando um
+  que nunca roda. Diga isso no PR.
+- Nenhum workflow escreve na `main`: tudo entra por pull request.
+- O que não foi testado num push real não está confirmado. Diga "não testei" em vez de "deve funcionar".

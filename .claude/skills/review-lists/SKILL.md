@@ -1,0 +1,30 @@
+---
+name: review-lists
+description: Revisar uma mudança em listas de palavras (setores, sementes, conteudo, parametros, frameworks) e na configuração da coleta antes do pull request. Use sempre que o diff toca esses arquivos.
+---
+
+# Revisar listas
+
+Uma lista é conteúdo público e é o que as pessoas vão usar em testes. A revisão tem três partes: o formato, a origem e
+a utilidade.
+
+1. **Formato.** Rode `cargo run --quiet -p wlbr -- verificar` e `cargo run --quiet -p wlbr -- gerar --verificar`. Os
+   dois precisam terminar limpos: UTF-8, LF, sem linha vazia, sem duplicada, sem dado pessoal, e os arquivos gerados em
+   sincronia com as fontes manuais.
+2. **Arquivo gerado editado à mão?** `conteudo/` e `parametros/` só mudam por `wlbr gerar`. Se o diff mostra uma edição
+   manual neles, desfaça e regere.
+3. **Origem.** Para cada termo novo, a pergunta é: é vocabulário genérico, com fonte pública? Procure o que só existe
+   por causa de um cliente ou de um teste real: nome de empresa, de sistema interno, de pessoa, de produto específico
+   de uma instalação, um identificador, uma rota com cara de legado de uma organização. Na dúvida, o termo sai. Chame o
+   agente `privacy-reviewer` com o diff.
+4. **Fonte registrada.** Uma fonte nova, e a data da consulta, vai em `docs/fontes.md`. Em `frameworks/`, o termo só
+   entra se o SecLists ainda não o tem: rode `wlbr diff` e cite o resultado.
+5. **Utilidade.** O termo faz sentido num sistema brasileiro? Está em português, sem acento nem maiúscula (as variações
+   são geradas)? Marcas e produtos ficam em arquivo com `#! sem-plural`. Plural, hífen e sublinhado são gerados: não
+   os escreva.
+6. **Ruído.** Algo que inflaria a lista sem achar nada (variações quase iguais, palavras de uma letra, termos de
+   conteúdo como nomes de cidade)? A lista é ordenada por relevância, então entrada fraca tem custo.
+7. **Revisão do mantenedor.** Um PR de listas não é mergeado sem o ok dele. Diga no texto do PR o que foi acrescentado,
+   de onde veio e o que ainda não foi medido.
+
+Relate o que rodou, o resultado e o que ficou em dúvida, sem repetir dado sensível.
