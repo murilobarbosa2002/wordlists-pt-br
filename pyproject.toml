@@ -1,0 +1,37 @@
+[project]
+name = "wordlists-pt-br"
+version = "0.0.0"
+description = "Wordlists em português do Brasil para fuzzing de aplicações web"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "commitizen>=4.0",
+  "pre-commit>=4.0",
+  "pytest>=8.0",
+  "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+tag_format = "v$version"
+version_scheme = "semver"
+version_provider = "pep621"
+changelog_file = "CHANGELOG.md"
