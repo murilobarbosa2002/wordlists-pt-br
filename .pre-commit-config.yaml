@@ -1,0 +1,50 @@
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=2048]
+      - id: no-commit-to-branch
+        args: [--branch, gh-pages]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.22.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.1.0
+    hooks:
+      - id: commitizen
+        stages: [commit-msg]
+
+  - repo: local
+    hooks:
+      - id: bloquear-dados-brutos
+        name: bloquear dados brutos da coleta
+        description: Arquivos em dados/ nunca entram no Git (podem conter dado pessoal).
+        language: fail
+        entry: "dados/ é de uso local e não pode ser commitado. Remova do stage: git restore --staged dados/"
+        files: ^dados/
+
+      - id: verificar-mensagem-de-commit
+        name: verificar mensagem de commit (corpo, sem coautoria, sem atribuição de IA)
+        language: python
+        entry: python scripts/hooks/verificar_commit.py
+        stages: [commit-msg]
