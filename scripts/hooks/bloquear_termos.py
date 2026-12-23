@@ -1,6 +1,6 @@
 """Impede que nomes de clientes entrem no repositório público.
 
-A lista de termos bloqueados fica em `.git/bloqueio-clientes.txt`: dentro de `.git`, portanto
+A lista de termos bloqueados fica em `.git/bloqueio-clientes.txt` (o `.git` comum, também nas worktrees): portanto
 nunca é versionada nem publicada (listar clientes num arquivo versionado já os exporia).
 Um termo por linha; `#` inicia comentário. A comparação ignora caixa e acentos.
 
@@ -8,7 +8,7 @@ Modos:
   bloquear_termos.py --staged             verifica nomes de arquivo e linhas adicionadas no stage
   bloquear_termos.py --mensagem <arquivo> verifica a mensagem de commit
 
-Se o arquivo de termos não existir (outras pessoas que clonem o repositório), o hook não faz nada.
+Se o arquivo de termos não existir (outras pessoas que clonem o repositório), o hook avisa e não bloqueia.
 """
 
 from __future__ import annotations
@@ -55,8 +55,16 @@ def texto_do_stage() -> str:
 
 
 def main(argv: list[str]) -> int:
-    arquivo_termos = Path(git("rev-parse", "--git-dir").strip()) / "bloqueio-clientes.txt"
+    arquivo_termos = (
+        Path(git("rev-parse", "--path-format=absolute", "--git-common-dir").strip())
+        / "bloqueio-clientes.txt"
+    )
     if not arquivo_termos.exists():
+        print(
+            "aviso: .git/bloqueio-clientes.txt não existe; nomes de clientes não estão sendo "
+            "checados (veja o CLAUDE.md)",
+            file=sys.stderr,
+        )
         return 0
     termos = ler_termos(arquivo_termos.read_text(encoding="utf-8"))
     if not termos:
