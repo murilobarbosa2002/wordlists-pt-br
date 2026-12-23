@@ -13,7 +13,7 @@ use wlbr::coletar::{self, CDX_PADRAO, Opcoes, Resumo};
 use wlbr::config::{ler_coleta, ler_dominios, ler_stoplist};
 use wlbr::dados::Registro;
 use wlbr::diff::{comparar, termos_do_diretorio};
-use wlbr::gerar::{TOP_1K, TOP_10K, como_arquivo, ler_termos, montar};
+use wlbr::gerar::{Manual, TOP_1K, TOP_10K, como_arquivo, ler_manuais, ler_termos, montar};
 use wlbr::normalizar::normalizar_termo;
 use wlbr::pii::contem_dado_pessoal;
 use wlbr::ranquear::{Linha, ranquear};
@@ -251,10 +251,10 @@ fn ler_ranking(raiz: &Path) -> Result<Vec<Linha>> {
     Ok(linhas)
 }
 
-fn ler_manuais(arquivos: &[PathBuf]) -> Result<Vec<String>> {
+fn ler_arquivos_manuais(arquivos: &[PathBuf]) -> Result<Vec<Manual>> {
     let mut termos = Vec::new();
     for a in arquivos {
-        termos.extend(ler_termos(
+        termos.extend(ler_manuais(
             &fs::read_to_string(a).with_context(|| format!("lendo {}", a.display()))?,
         ));
     }
@@ -300,20 +300,19 @@ fn calcular_saidas(raiz: &Path) -> Result<Vec<(PathBuf, String)>> {
         } else {
             fontes
         };
-        let lista = montar(&ler_manuais(&fontes)?, &ranking, tipo);
+        let lista = montar(&ler_arquivos_manuais(&fontes)?, &ranking, tipo);
         if lista.is_empty() {
             continue;
         }
         let rel = |sufixo: &str| PathBuf::from(pasta).join(format!("{nome}{sufixo}.txt"));
         saidas.push((rel(""), como_arquivo(&lista)));
-        saidas.push((
-            rel("-top10k"),
-            como_arquivo(&lista[..lista.len().min(TOP_10K)]),
-        ));
-        saidas.push((
-            rel("-top1k"),
-            como_arquivo(&lista[..lista.len().min(TOP_1K)]),
-        ));
+        // Só vale ter uma versão menor quando ela de fato é menor que a lista completa.
+        if lista.len() > TOP_10K {
+            saidas.push((rel("-top10k"), como_arquivo(&lista[..TOP_10K])));
+        }
+        if lista.len() > TOP_1K {
+            saidas.push((rel("-top1k"), como_arquivo(&lista[..TOP_1K])));
+        }
     }
     Ok(saidas)
 }
