@@ -1,0 +1,20 @@
+# Temporário: descobre quais rótulos de macOS recebem runner neste repositório. Remover depois.
+name: Diagnóstico macOS
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  rotulo:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, macos-15-intel, macos-26-intel, macos-14]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - run: |
+          uname -m
+          sw_vers
