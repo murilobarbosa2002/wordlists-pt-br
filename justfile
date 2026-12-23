@@ -21,8 +21,20 @@ listas:
     cargo run --quiet -p wlbr -- verificar
     cargo run --quiet -p wlbr -- gerar --verificar
 
-# Tudo o que o CI exige no código e nas listas.
-check: lint testar listas
+# Formato das páginas de docs/releases e índice do CHANGELOG.md em dia.
+changelog-check:
+    python scripts/changelog/changelog.py check
+
+# Refaz o CHANGELOG.md a partir das páginas de docs/releases.
+changelog-index:
+    python scripts/changelog/changelog.py index
+
+# Fecha a versão: cria a página, zera o unreleased.md, muda a versão do workspace e refaz o índice.
+release version:
+    python scripts/changelog/changelog.py release {{version}}
+
+# Tudo o que o CI exige no código, nas listas e no changelog.
+check: lint testar listas changelog-check
 
 # Hooks do pre-commit em todos os arquivos (precisa do pre-commit instalado).
 hooks:
