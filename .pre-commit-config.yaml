@@ -50,6 +50,19 @@ repos:
         entry: "dados/ é de uso local e não pode ser commitado. Remova do stage: git restore --staged dados/"
         files: ^dados/
 
+      - id: bloquear-termos-de-clientes
+        name: bloquear nomes de clientes (lista local em .git/bloqueio-clientes.txt)
+        language: python
+        entry: python scripts/hooks/bloquear_termos.py --staged
+        always_run: true
+        pass_filenames: false
+
+      - id: bloquear-termos-de-clientes-na-mensagem
+        name: bloquear nomes de clientes na mensagem de commit
+        language: python
+        entry: python scripts/hooks/bloquear_termos.py --mensagem
+        stages: [commit-msg]
+
       - id: testar-hook-de-commit
         name: testes do hook de mensagem de commit
         language: python

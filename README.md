@@ -2,7 +2,8 @@
 
 Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos, parâmetros, endpoints de API e subdomínios de sistemas brasileiros, mais rotas típicas de frameworks.
 
-> **Status:** em desenvolvimento, ainda sem release. Os números e as tabelas abaixo serão preenchidos na `v0.1.0`.
+> **Status: em desenvolvimento. Ainda não há listas publicadas e nenhuma release.**
+> O CLI `wlbr` já existe e é testado, mas `setores/`, `conteudo/`, `parametros/` e `frameworks/` ainda estão vazios, o benchmark não foi implementado e a coleta nunca rodou em escala. As tabelas e as metas abaixo descrevem o que a `v0.1.0` pretende entregar, não o que existe hoje.
 
 ## Por que existe
 
