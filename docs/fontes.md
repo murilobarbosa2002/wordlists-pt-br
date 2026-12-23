@@ -1,0 +1,15 @@
+# Fontes
+
+Registro de todas as fontes usadas ou consultadas. Repositório sem licença não entra.
+
+A coluna de data só é preenchida quando a fonte foi de fato lida. "Não consultado" significa que ainda não houve leitura, e a data entra no dia em que isso acontecer.
+
+| Fonte | Tipo | Licença ou termos | Data da consulta |
+| --- | --- | --- | --- |
+| LGPD, Lei 13.709/2018 (Planalto) | Referência legal | Texto oficial | 2026-12-23 |
+| Common Crawl, Terms of Use | Termos de uso | Atualizado em 2024-03-07 | 2026-12-23 |
+| Wayback CDX Server, README | Documentação da API | Repositório `internetarchive/wayback` | 2026-12-23 |
+| Internet Archive, Terms of Use | Termos de uso | Não lido (página exige JavaScript) | Não consultado |
+| Wayback Machine | URLs arquivadas | Termos do Internet Archive | Não consultado |
+| Common Crawl | URLs arquivadas | Termos do Common Crawl | Não consultado |
+| SecLists (commit fixado) | Referência para o diff | MIT | Não consultado |

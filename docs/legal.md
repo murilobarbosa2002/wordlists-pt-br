@@ -1,0 +1,64 @@
+# Aspectos legais e éticos
+
+Este documento descreve como as listas são construídas e o que o projeto não faz. Não é aconselhamento jurídico.
+
+Última revisão das fontes: 2026-12-23.
+
+## Coleta passiva
+
+- As URLs vêm de arquivos públicos (Wayback Machine e Common Crawl) e de repositórios de código aberto. Nenhuma requisição é feita a sistemas de terceiros.
+- Só segmentos de caminho e nomes de parâmetro são mantidos, e só em forma agregada, contados por frequência. Nenhuma URL completa e nenhum valor de parâmetro é publicado.
+
+## Dados pessoais
+
+- O filtro roda no `normalizar.py`, antes de qualquer contagem. A URL inteira é descartada se o caminho ou a query tiver CPF (com dígito verificador válido), CNPJ, e-mail, telefone ou token longo.
+- Os dados brutos ficam em `dados/`, que está no `.gitignore` e é barrado por hook de pre-commit. Nunca entram no histórico do Git.
+- Dados vazados (senhas, e-mails, listas de usuários) nunca são usados.
+
+## LGPD (Lei 13.709/2018)
+
+Fonte: texto da lei no site do Planalto, lido em 2026-12-23. Conclusões abaixo são do projeto, não de um parecer jurídico.
+
+- **Dado pessoal** é a informação relacionada a pessoa natural identificada ou identificável (art. 5º, I). **Dado anonimizado** é o relativo a titular que não pode ser identificado com meios técnicos razoáveis disponíveis no momento do tratamento (art. 5º, III e XI).
+- O art. 12 diz que dado anonimizado não é considerado dado pessoal para os fins da lei, salvo se a anonimização for revertida com meios próprios ou com esforços razoáveis. O §1º manda avaliar a razoabilidade por fatores objetivos, como custo e tempo.
+- O art. 7º lista as hipóteses em que o tratamento é permitido. Duas importam aqui: o §3º exige considerar a finalidade, a boa-fé e o interesse público que justificaram a disponibilização de dados de acesso público, e o §4º dispensa o consentimento para dados manifestamente tornados públicos pelo titular, resguardados os direitos e os princípios da lei.
+
+Consequências para o projeto:
+
+1. Dados pessoais que apareçam por acaso em URLs são descartados na origem, não anonimizados depois. Assim a publicação não depende de a anonimização resistir ao art. 12, §1º.
+2. O que se publica é vocabulário agregado (segmentos de caminho e nomes de parâmetro) e não permite identificar uma pessoa. Um segmento só entra se aparecer em pelo menos 3 domínios distintos, o que também afasta termos ligados a uma pessoa ou a um site específico.
+3. Termos que sejam nome de pessoa são barrados pela stoplist.
+
+Pendência: o texto da lei tem versões empilhadas em alguns artigos (por exemplo o art. 4º, que não é usado aqui). Antes da `v0.1.0`, conferir a redação vigente na versão compilada (`L13709compilado.htm`) e, se houver dúvida real sobre as listas agregadas, consultar um advogado.
+
+## Termos de uso das fontes
+
+### Common Crawl
+
+Fonte: <https://commoncrawl.org/terms-of-use>, última atualização indicada na página: 7 de março de 2024. Lida em 2026-12-23.
+
+- O uso do conteúdo rastreado deve cumprir as leis aplicáveis, e o conteúdo pode estar sujeito aos termos dos donos dos sites de origem (seção 2).
+- São proibidos, entre outros, invadir a privacidade de outras pessoas (2, b) e coletar informação pessoal identificável para uso separado do conteúdo rastreado (2, l).
+- O Common Crawl recomenda consultar um advogado antes de usar o conteúdo, inclusive para fins comerciais (seção 3), e exige respeitar os direitos autorais de terceiros.
+
+Compatibilidade: o projeto não guarda nem publica informação pessoal, só vocabulário agregado de caminhos e parâmetros. Isso está alinhado com 2 (b) e (l). Nomes de caminho e de parâmetro não são obras protegidas por direito autoral na forma publicada aqui, mas o risco residual é registrado neste documento.
+
+### Internet Archive (Wayback Machine)
+
+**Não verificado.** Os Termos de Uso do Internet Archive (<https://archive.org/about/terms.php>) dependem de JavaScript e não puderam ser lidos em 2026-12-23. A tentativa de ler a cópia arquivada também falhou, porque o serviço estava fora do ar. Antes da primeira coleta, ler os termos em um navegador e registrar aqui a data de atualização e as cláusulas sobre uso automatizado, uso de dados do arquivo e privacidade.
+
+O que foi lido, a documentação da API CDX (README em `internetarchive/wayback`, lido em 2026-12-23):
+
+- Para consultas grandes, a documentação recomenda usar a paginação (`page` ou `resumeKey`) em vez de `offset`.
+- O servidor limita o tamanho de cada resposta. A documentação não cita limite de requisições por tempo.
+- O README se descreve como beta e tem histórico de 2013, então pode estar desatualizado.
+
+Por isso `coletar.py` deve usar paginação, esperar entre requisições e respeitar qualquer limite que apareça em resposta (como erro 429), mesmo sem limite documentado.
+
+## Licenças das fontes
+
+Cada repositório de código aberto consultado e sua licença ficam em [`fontes.md`](fontes.md). Só nomes de rota são extraídos, nunca trechos de código. Repositório sem licença não é usado.
+
+## Uso permitido
+
+Testes de segurança em sistemas próprios ou com autorização por escrito. Veja o aviso no [README](../README.md).
