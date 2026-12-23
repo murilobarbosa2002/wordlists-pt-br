@@ -36,7 +36,7 @@ No Burp Intruder, carregue o arquivo como lista de payloads simples.
 
 ## O CLI `wlbr`
 
-As listas são geradas pelo `wlbr`, escrito em Rust. Ele roda em Linux, Windows e macOS.
+As listas são geradas pelo `wlbr`, escrito em Rust. O CI testa em Linux e Windows. O macOS não é testado no CI, embora o código seja Rust puro e deva compilar lá.
 
 ```bash
 cargo build --release -p wlbr      # binário em target/release/wlbr

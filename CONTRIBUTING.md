@@ -59,7 +59,7 @@ Os testes nunca fazem requisição real ao Wayback Machine nem ao Common Crawl: 
 
 - Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(setores): adiciona termos de saude`.
 - Um assunto por PR. Descreva o que muda e por quê.
-- O PR passa quando o CI está verde: `just check` em Linux, Windows e macOS, `cargo-deny`, `cargo-audit`, hooks, `gitleaks` e CodeQL.
+- O PR passa quando o CI está verde: `just check` em Linux e Windows, `cargo-deny`, `cargo-audit`, hooks, `gitleaks` e CodeQL.
 - Mensagem de commit: Conventional Commits, com corpo explicativo, sem `Co-Authored-By` e sem atribuição a ferramentas de IA. Os hooks e o CI recusam o que fugir disso.
 
 ## Reportar problemas
