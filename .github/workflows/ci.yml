@@ -17,9 +17,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-latest passou a apontar para o macOS 26, que ficou 20 min na fila sem runner.
-        # Fixado em macos-15 (Apple Silicon); revisar quando o GitHub aposentar a imagem.
-        os: [ubuntu-latest, windows-latest, macos-15]
+        # Os runners de macOS Apple Silicon (macos-latest, macos-15, macos-26) ficaram até 20 min
+        # na fila sem receber runner neste repositório; os Intel recebem. Medido em 2026-12-23.
+        # O macOS Intel será aposentado pelo GitHub: revisar o rótulo periodicamente.
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
     # Sem isto, um runner que nunca é atribuído prende o job por horas.
     timeout-minutes: 30
