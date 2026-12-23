@@ -17,40 +17,44 @@ Obrigado por querer ajudar. Este guia explica o que aceitamos e como enviar.
 
 ## Critério de entrada
 
-Um termo de `frameworks/` só entra se não estiver em nenhuma lista de `Discovery/Web-Content/` do SecLists. Rode `uv run scripts/diff_seclists.py` e anexe o resultado ao PR. Nas listas em português, a sobreposição é só uma métrica: termos em inglês que o SecLists já tem ficam de fora.
+Um termo de `frameworks/` só entra se não estiver em nenhuma lista de `Discovery/Web-Content/` do SecLists. Rode `wlbr diff --seclists <pasta-do-seclists> --lista frameworks/<arquivo>.txt` e anexe o resultado ao PR. Nas listas em português, a sobreposição é só uma métrica: termos em inglês que o SecLists já tem ficam de fora.
 
 ## Arquivos gerados
 
-`conteudo/`, `parametros/`, `api/` e `subdominios/` são gerados. Não edite à mão. Edite `setores/` e rode:
+`conteudo/` e `parametros/` (e, nas próximas versões, `api/` e `subdominios/`) são gerados. Não edite à mão. Edite `setores/` (ou `sementes/parametros.txt`) e rode:
 
 ```bash
-uv run scripts/gerar.py
+cargo run -p wlbr -- gerar
 ```
 
 O CI falha se os arquivos gerados não estiverem em sincronia.
 
 ## Preparar o ambiente
 
+Requisitos: [Rust](https://rustup.rs) (o `rust-toolchain.toml` escolhe a versão), [`just`](https://just.systems) e [`pre-commit`](https://pre-commit.com) (precisa de Python).
+
 ```bash
-uv sync
-uv run pre-commit install
-uv run pytest
-uv run ruff check .
+pre-commit install   # instala os hooks de commit e de mensagem
+just check           # formatação, clippy, testes e checagem das listas: o mesmo que o CI roda
+just hooks           # todos os hooks do pre-commit em todos os arquivos
+just auditar         # cargo-deny e cargo-audit (opcional, se instalados)
 ```
 
-Requer Python 3.12 ou mais novo.
+Os testes nunca fazem requisição real ao Wayback Machine nem ao Common Crawl: o `coletar` é testado contra um servidor simulado.
 
 ## Formato das listas
 
 - UTF-8, quebra de linha LF, um termo por linha.
-- Minúsculas, sem linhas vazias, sem duplicadas, ordenado.
+- Minúsculas, sem linhas vazias, sem duplicadas.
+- As listas geradas ficam ordenadas por relevância (manuais, depois por frequência), não em ordem alfabética.
 - Sem espaços nas pontas. Sem barra inicial, salvo nas listas de endpoints.
 
 ## Commits e PR
 
 - Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(setores): adiciona termos de saude`.
 - Um assunto por PR. Descreva o que muda e por quê.
-- O PR passa quando o CI está verde: formato, sincronia dos gerados, checagem de dados pessoais, `gitleaks` e CodeQL.
+- O PR passa quando o CI está verde: `just check` em Linux e Windows, `cargo-deny`, `cargo-audit`, hooks, `gitleaks` e CodeQL.
+- Mensagem de commit: Conventional Commits, com corpo explicativo, sem `Co-Authored-By` e sem atribuição a ferramentas de IA. Os hooks e o CI recusam o que fugir disso.
 
 ## Reportar problemas
 

@@ -21,7 +21,7 @@ As listas mais usadas, como o SecLists, são quase todas em inglês. Um painel e
 
 Cada lista tem versões `-top1k.txt`, `-top10k.txt` e a completa, ordenadas da mais para a menos frequente.
 
-## Uso
+## Uso das listas
 
 ```bash
 # FFUF
@@ -32,6 +32,23 @@ feroxbuster -u https://alvo.exemplo -w conteudo/diretorios-top1k.txt
 ```
 
 No Burp Intruder, carregue o arquivo como lista de payloads simples.
+
+## O CLI `wlbr`
+
+As listas são geradas pelo `wlbr`, escrito em Rust. O CI testa em Linux e Windows. O macOS não é testado no CI, embora o código seja Rust puro e deva compilar lá.
+
+```bash
+cargo build --release -p wlbr      # binário em target/release/wlbr
+
+wlbr coletar      # URLs arquivadas -> só nomes de caminho e de parâmetro (dados/brutos/)
+wlbr normalizar   # regras de corte e stoplist
+wlbr ranquear     # frequência por domínio e ocorrência -> ranking/ranking.tsv
+wlbr gerar        # setores/ + ranking -> conteudo/ e parametros/ (top1k, top10k, completa)
+wlbr verificar    # ordem, duplicadas, linhas vazias, UTF-8, LF e dados pessoais
+wlbr diff --seclists <pasta> --lista <arquivo>   # sobreposição com o SecLists
+```
+
+O `coletar` descarta, em memória, qualquer URL com cara de dado pessoal (CPF e CNPJ válidos, e-mail, telefone, token longo) antes de gravar, e nunca guarda URL completa nem valor de parâmetro. Veja [`docs/legal.md`](docs/legal.md). O subcomando `benchmark` ainda não está implementado.
 
 ## Resultados
 
