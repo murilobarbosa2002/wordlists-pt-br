@@ -1,22 +1,26 @@
 ---
 name: record-change
-description: Registrar uma mudança no CHANGELOG.md. Use ao terminar uma mudança que aparece para quem usa as listas ou o CLI wlbr, e antes de abrir o pull request.
+description: Registrar uma mudança no changelog técnico, em docs/releases/unreleased.md. Use antes de terminar qualquer mudança de comportamento, build, segurança, testes ou documentação, e antes de abrir o pull request.
 ---
 
-# Registrar a mudança
+# Registrar uma mudança
 
-O `CHANGELOG.md` segue o Keep a Changelog. Quem o lê usa as listas ou o CLI: escreva para essa pessoa, não para quem
-fez a mudança.
+As regras estão em `docs/releases/README.md`. Leia-o: o formato é verificado por `just changelog-check`.
 
-1. Decida se a mudança aparece para quem usa. Documentação interna, CI e refatoração sem efeito visível **não** entram;
-   diga isso no pull request em vez de acrescentar uma linha vazia.
-2. Abra `CHANGELOG.md` e acrescente a linha em `## [Não lançado]`, no grupo certo: **Adicionado**, **Alterado**,
-   **Corrigido**, **Removido** ou **Segurança**. Crie o grupo se ele ainda não existir ali.
-3. Uma linha por mudança, em português, no presente, dizendo o que mudou para quem usa: o subcomando, a lista, o
-   comportamento. Cite o nome do comando ou do arquivo entre crases. Sem número de issue, sem o nome de quem pediu, sem
-   "conforme conversado".
-4. Uma mudança que quebra algo que funcionava (formato de arquivo, nome de subcomando, opção) vai em **Alterado** ou
-   **Removido**, com o que a pessoa precisa fazer.
-5. Não mexa nas seções de versões já lançadas.
+O `CHANGELOG.md` da raiz é só a tabela de índice, **gerada**: nunca o edite à mão. O histórico vive em `docs/releases/`.
 
-Termine dizendo em que grupo a linha entrou, ou por que nenhuma entrou.
+1. Abra `docs/releases/unreleased.md`. Se o trabalho continua uma entrada que já está lá, atualize essa entrada em vez
+   de criar outra.
+2. Escreva a entrada, em português, na seção dela, **na ordem das seções**: Adicionado, Alterado, Corrigido, Removido,
+   Segurança, Build e publicação, Testes, Documentação. Diga o que muda, por quê, como funciona, onde está, os limites e
+   os testes. O que não foi verificado vai em **Limites**: diga que não foi, em vez de omitir.
+3. Nas cinco primeiras seções, a entrada termina com `**Para quem usa:**`, o que a pessoa que usa as listas ou o CLI
+   percebe, em palavras simples, ou o motivo de não aparecer. Essa linha vira o texto da GitHub Release: sem caminhos,
+   nomes de código, commits, endereços nem detalhes de segurança que não sejam públicos.
+4. Atualize o `Resumo` do `unreleased.md` se a mudança altera o que a versão traz.
+5. Rode `just changelog-index` e depois `just changelog-check`.
+
+Nunca edite a página de uma versão já fechada, nem mude a versão do workspace à mão: `just release X.Y.Z` faz isso.
+
+Documentação interna, CI e refatoração sem efeito visível também entram (seções Build e publicação, Testes e
+Documentação), porque este é o histórico técnico. Termine dizendo em que seção a entrada foi e se o resumo mudou.

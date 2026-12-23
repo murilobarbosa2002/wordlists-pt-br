@@ -8,4 +8,4 @@
 - [ ] `just check` passa
 - [ ] Para `frameworks/`: anexei o resultado do `wlbr diff`
 - [ ] Nenhum dado pessoal, dado vazado, URL completa de sistema real, nome de cliente ou credencial
-- [ ] Atualizei o `CHANGELOG.md`, se a mudança aparece para quem usa as listas
+- [ ] Registrei a mudança em `docs/releases/unreleased.md` e rodei `just changelog-index` (o `CHANGELOG.md` é gerado: não o edite à mão)
