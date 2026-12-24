@@ -16,10 +16,10 @@ lint:
 testar:
     cargo test --workspace
 
-# Checagens de dados: qualidade das listas e sincronia com o que `wlbr gerar` produz.
+# Checagens de dados: qualidade das listas e sincronia com o que `wlbr generate` produz.
 listas:
-    cargo run --quiet -p wlbr -- verificar
-    cargo run --quiet -p wlbr -- gerar --verificar
+    cargo run --quiet -p wlbr -- verify
+    cargo run --quiet -p wlbr -- generate --check
     cargo run --quiet -p wlbr -- combine --check
 
 # Formato das páginas de docs/releases e índice do CHANGELOG.md em dia.

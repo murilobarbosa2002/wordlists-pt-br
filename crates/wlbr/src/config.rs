@@ -1,102 +1,99 @@
-//! Leitura de `config/coleta.toml`, `config/dominios.toml` e `config/stoplist.txt`.
-
 use std::path::Path;
 
 use anyhow::{Context, Result};
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
-pub struct Regras {
-    pub min_dominios: usize,
-    pub min_ocorrencias: usize,
-    pub min_tamanho: usize,
-    pub max_tamanho: usize,
-    pub max_digitos: usize,
-    pub max_palavras_slug: usize,
+pub struct Rules {
+    pub min_domains: usize,
+    pub min_occurrences: usize,
+    pub min_length: usize,
+    pub max_length: usize,
+    pub max_digits: usize,
+    pub max_slug_words: usize,
     #[serde(default)]
-    pub ignorar: Vec<String>,
+    pub ignored: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-pub struct ParamsColeta {
-    pub pausa_ms: u64,
-    pub max_paginas: u32,
-    pub max_tentativas: u32,
+pub struct RequestLimits {
+    pub pause_ms: u64,
+    pub max_pages: u32,
+    pub max_attempts: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-pub struct Coleta {
-    pub regras: Regras,
-    pub coleta: ParamsColeta,
+pub struct CollectionConfig {
+    pub rules: Rules,
+    pub requests: RequestLimits,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-pub struct Setor {
-    pub nome: String,
-    pub cota: usize,
+pub struct Sector {
+    pub name: String,
+    pub quota: usize,
     #[serde(default)]
-    pub dominios: Vec<String>,
+    pub domains: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
-pub struct Dominios {
-    #[serde(rename = "setor", default)]
-    pub setores: Vec<Setor>,
+pub struct DomainSample {
+    #[serde(rename = "sector", default)]
+    pub sectors: Vec<Sector>,
 }
 
-/// Lista de termos descartados e de sufixos (extensões) descartados.
 #[derive(Debug, Clone, Default)]
 pub struct Stoplist {
-    pub termos: Vec<String>,
-    pub sufixos: Vec<String>,
+    pub terms: Vec<String>,
+    pub suffixes: Vec<String>,
 }
 
 impl Stoplist {
     #[must_use]
-    pub fn de_texto(texto: &str) -> Self {
-        let mut s = Stoplist::default();
-        for linha in texto
+    pub fn from_text(text: &str) -> Self {
+        let mut stoplist = Stoplist::default();
+        for line in text
             .lines()
             .map(str::trim)
-            .filter(|l| !l.is_empty() && !l.starts_with('#'))
+            .filter(|line| !line.is_empty() && !line.starts_with('#'))
         {
-            if linha.starts_with('.') {
-                s.sufixos.push(linha.to_owned());
+            if line.starts_with('.') {
+                stoplist.suffixes.push(line.to_owned());
             } else {
-                s.termos.push(linha.to_owned());
+                stoplist.terms.push(line.to_owned());
             }
         }
-        s
+        stoplist
     }
 }
 
-pub fn ler_coleta(caminho: &Path) -> Result<Coleta> {
-    let texto =
-        std::fs::read_to_string(caminho).with_context(|| format!("lendo {}", caminho.display()))?;
-    toml::from_str(&texto).with_context(|| format!("interpretando {}", caminho.display()))
+pub fn read_collection_config(path: &Path) -> Result<CollectionConfig> {
+    let text =
+        std::fs::read_to_string(path).with_context(|| format!("lendo {}", path.display()))?;
+    toml::from_str(&text).with_context(|| format!("interpretando {}", path.display()))
 }
 
-pub fn ler_dominios(caminho: &Path) -> Result<Dominios> {
-    let texto =
-        std::fs::read_to_string(caminho).with_context(|| format!("lendo {}", caminho.display()))?;
-    toml::from_str(&texto).with_context(|| format!("interpretando {}", caminho.display()))
+pub fn read_domain_sample(path: &Path) -> Result<DomainSample> {
+    let text =
+        std::fs::read_to_string(path).with_context(|| format!("lendo {}", path.display()))?;
+    toml::from_str(&text).with_context(|| format!("interpretando {}", path.display()))
 }
 
-pub fn ler_stoplist(caminho: &Path) -> Result<Stoplist> {
-    let texto =
-        std::fs::read_to_string(caminho).with_context(|| format!("lendo {}", caminho.display()))?;
-    Ok(Stoplist::de_texto(&texto))
+pub fn read_stoplist(path: &Path) -> Result<Stoplist> {
+    let text =
+        std::fs::read_to_string(path).with_context(|| format!("lendo {}", path.display()))?;
+    Ok(Stoplist::from_text(&text))
 }
 
 #[cfg(test)]
-pub(crate) fn regras_de_teste() -> Regras {
-    Regras {
-        min_dominios: 3,
-        min_ocorrencias: 5,
-        min_tamanho: 2,
-        max_tamanho: 30,
-        max_digitos: 2,
-        max_palavras_slug: 4,
-        ignorar: vec!["wp-content".into()],
+pub(crate) fn rules_for_tests() -> Rules {
+    Rules {
+        min_domains: 3,
+        min_occurrences: 5,
+        min_length: 2,
+        max_length: 30,
+        max_digits: 2,
+        max_slug_words: 4,
+        ignored: vec!["wp-content".into()],
     }
 }

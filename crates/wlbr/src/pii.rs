@@ -1,8 +1,3 @@
-//! Detecção de dados pessoais em URLs e termos.
-//!
-//! O filtro é deliberadamente conservador: na dúvida, descarta. Descartar um termo útil custa pouco;
-//! deixar passar um dado pessoal viola os termos do Internet Archive e a LGPD.
-
 use std::sync::LazyLock;
 
 use percent_encoding::percent_decode_str;
@@ -11,78 +6,78 @@ use regex::{Captures, Regex};
 static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}").unwrap()
 });
-static NUMERO: LazyLock<Regex> =
+static NUMBER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[0-9][0-9.\-/() ]*[0-9]|[0-9]").unwrap());
-static TOKEN_LONGO: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[A-Za-z0-9_\-]{32,}").unwrap());
+static LONG_TOKEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[A-Za-z0-9_\-]{32,}").unwrap());
 
-#[allow(clippy::cast_possible_truncation)] // n é no máximo 10
-/// Valida um CPF (11 dígitos, dígitos verificadores corretos, não repetido).
+#[allow(clippy::cast_possible_truncation, reason = "n é no máximo 10")]
 #[must_use]
-pub fn cpf_valido(digitos: &str) -> bool {
-    let d: Vec<u32> = digitos.chars().filter_map(|c| c.to_digit(10)).collect();
-    if d.len() != 11 || d.iter().all(|&x| x == d[0]) {
+pub fn is_valid_cpf(text: &str) -> bool {
+    let digits: Vec<u32> = text.chars().filter_map(|c| c.to_digit(10)).collect();
+    if digits.len() != 11 || digits.iter().all(|&digit| digit == digits[0]) {
         return false;
     }
-    let dv = |n: usize| {
-        let soma: u32 = d[..n]
+    let check_digit = |n: usize| {
+        let sum: u32 = digits[..n]
             .iter()
             .zip((2..=n as u32 + 1).rev())
-            .map(|(a, p)| a * p)
+            .map(|(digit, weight)| digit * weight)
             .sum();
-        let resto = (soma * 10) % 11;
-        if resto == 10 { 0 } else { resto }
+        let remainder = (sum * 10) % 11;
+        if remainder == 10 { 0 } else { remainder }
     };
-    dv(9) == d[9] && dv(10) == d[10]
+    check_digit(9) == digits[9] && check_digit(10) == digits[10]
 }
 
-/// Valida um CNPJ numérico (14 dígitos, dígitos verificadores corretos, não repetido).
 #[must_use]
-pub fn cnpj_valido(digitos: &str) -> bool {
-    let d: Vec<u32> = digitos.chars().filter_map(|c| c.to_digit(10)).collect();
-    if d.len() != 14 || d.iter().all(|&x| x == d[0]) {
+pub fn is_valid_cnpj(text: &str) -> bool {
+    let digits: Vec<u32> = text.chars().filter_map(|c| c.to_digit(10)).collect();
+    if digits.len() != 14 || digits.iter().all(|&digit| digit == digits[0]) {
         return false;
     }
-    let dv = |n: usize| {
-        const PESOS: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-        let soma: u32 = d[..n]
+    let check_digit = |n: usize| {
+        const WEIGHTS: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+        let sum: u32 = digits[..n]
             .iter()
-            .zip(&PESOS[13 - n..])
-            .map(|(a, p)| a * p)
+            .zip(&WEIGHTS[13 - n..])
+            .map(|(digit, weight)| digit * weight)
             .sum();
-        let resto = soma % 11;
-        if resto < 2 { 0 } else { 11 - resto }
+        let remainder = sum % 11;
+        if remainder < 2 { 0 } else { 11 - remainder }
     };
-    dv(12) == d[12] && dv(13) == d[13]
+    check_digit(12) == digits[12] && check_digit(13) == digits[13]
 }
 
-/// Telefone brasileiro: 10 ou 11 dígitos com DDD válido (e 9 após o DDD nos de 11),
-/// com ou sem o prefixo 55.
-fn telefone_provavel(digitos: &str) -> bool {
-    let sem_pais = match digitos.len() {
-        12 | 13 if digitos.starts_with("55") => &digitos[2..],
-        10 | 11 => digitos,
+fn looks_like_brazilian_phone(digits: &str) -> bool {
+    let without_country_code = match digits.len() {
+        12 | 13 if digits.starts_with("55") => &digits[2..],
+        10 | 11 => digits,
         _ => return false,
     };
-    let ddd_ok = sem_pais[..2]
+    let has_valid_area_code = without_country_code[..2]
         .parse::<u8>()
-        .is_ok_and(|n| (11..=99).contains(&n) && n % 10 != 0);
-    ddd_ok && (sem_pais.len() == 10 || sem_pais.as_bytes()[2] == b'9')
+        .is_ok_and(|area_code| (11..=99).contains(&area_code) && area_code % 10 != 0);
+    let is_landline = without_country_code.len() == 10;
+    has_valid_area_code && (is_landline || without_country_code.as_bytes()[2] == b'9')
 }
 
-/// Devolve `true` se o texto (URL, caminho, query ou termo) contém algo que parece dado pessoal:
-/// e-mail, CPF ou CNPJ válidos, telefone brasileiro ou token longo (hash, chave, sessão).
-///
-/// O texto é decodificado de percent-encoding antes da checagem, para pegar `%40` no lugar de `@`.
 #[must_use]
-pub fn contem_dado_pessoal(texto: &str) -> bool {
-    let decodificado = percent_decode_str(texto).decode_utf8_lossy();
-    for t in [texto, decodificado.as_ref()] {
-        if EMAIL.is_match(t) || TOKEN_LONGO.is_match(t) {
+pub fn contains_personal_data(text: &str) -> bool {
+    let decoded = percent_decode_str(text).decode_utf8_lossy();
+    for candidate in [text, decoded.as_ref()] {
+        if EMAIL.is_match(candidate) || LONG_TOKEN.is_match(candidate) {
             return true;
         }
-        for m in NUMERO.find_iter(t) {
-            let digitos: String = m.as_str().chars().filter(char::is_ascii_digit).collect();
-            if cpf_valido(&digitos) || cnpj_valido(&digitos) || telefone_provavel(&digitos) {
+        for number in NUMBER.find_iter(candidate) {
+            let digits: String = number
+                .as_str()
+                .chars()
+                .filter(char::is_ascii_digit)
+                .collect();
+            if is_valid_cpf(&digits)
+                || is_valid_cnpj(&digits)
+                || looks_like_brazilian_phone(&digits)
+            {
                 return true;
             }
         }
@@ -92,27 +87,37 @@ pub fn contem_dado_pessoal(texto: &str) -> bool {
 
 #[must_use]
 pub fn is_personal_data_in_curated_list(term: &str) -> bool {
-    let without_long_names = TOKEN_LONGO.replace_all(term, |found: &Captures| {
+    let without_long_names = LONG_TOKEN.replace_all(term, |found: &Captures| {
         if is_made_of_words(&found[0]) {
             String::new()
         } else {
             found[0].to_owned()
         }
     });
-    contem_dado_pessoal(&without_long_names)
+    contains_personal_data(&without_long_names)
 }
 
 fn is_made_of_words(name: &str) -> bool {
     const FEWEST_WORDS: usize = 4;
     const LONGEST_CODE: usize = 6;
-    let parts: Vec<&str> = name.split(['-', '_']).filter(|p| !p.is_empty()).collect();
+    let parts: Vec<&str> = name
+        .split(['-', '_'])
+        .filter(|part| !part.is_empty())
+        .collect();
     let codes: Vec<&&str> = parts
         .iter()
-        .filter(|p| !p.chars().all(|c| c.is_ascii_alphabetic()))
+        .filter(|part| {
+            !part
+                .chars()
+                .all(|character| character.is_ascii_alphabetic())
+        })
         .collect();
     let has_at_most_one_short_code = match codes.as_slice() {
         [] => true,
-        [code] => code.len() <= LONGEST_CODE && code.starts_with(|c: char| c.is_ascii_alphabetic()),
+        [code] => {
+            code.len() <= LONGEST_CODE
+                && code.starts_with(|character: char| character.is_ascii_alphabetic())
+        }
         _ => false,
     };
     let is_split_in_equal_groups = parts.windows(2).all(|pair| pair[0].len() == pair[1].len());
@@ -120,74 +125,78 @@ fn is_made_of_words(name: &str) -> bool {
 }
 
 #[cfg(test)]
-pub(crate) mod testes {
+mod tests {
     use super::*;
 
-    /// Gera um CPF válido a partir de 9 dígitos-base (para testes).
-    #[allow(clippy::cast_possible_truncation)] // n é no máximo 10
-    pub fn gerar_cpf(base: [u32; 9]) -> String {
-        let mut d = base.to_vec();
+    #[allow(clippy::cast_possible_truncation, reason = "n é no máximo 10")]
+    fn make_cpf(base: [u32; 9]) -> String {
+        let mut digits = base.to_vec();
         for n in [9usize, 10] {
-            let soma: u32 = d
+            let sum: u32 = digits
                 .iter()
                 .zip((2..=n as u32 + 1).rev())
-                .map(|(a, p)| a * p)
+                .map(|(digit, weight)| digit * weight)
                 .sum();
-            let r = (soma * 10) % 11;
-            d.push(if r == 10 { 0 } else { r });
+            let remainder = (sum * 10) % 11;
+            digits.push(if remainder == 10 { 0 } else { remainder });
         }
-        d.iter().map(ToString::to_string).collect()
+        digits.iter().map(ToString::to_string).collect()
     }
 
-    /// Gera um CNPJ válido a partir de 12 dígitos-base (para testes).
-    pub fn gerar_cnpj(base: [u32; 12]) -> String {
-        const PESOS: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-        let mut d = base.to_vec();
+    fn make_cnpj(base: [u32; 12]) -> String {
+        const WEIGHTS: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+        let mut digits = base.to_vec();
         for n in [12usize, 13] {
-            let soma: u32 = d.iter().zip(&PESOS[13 - n..]).map(|(a, p)| a * p).sum();
-            let r = soma % 11;
-            d.push(if r < 2 { 0 } else { 11 - r });
+            let sum: u32 = digits
+                .iter()
+                .zip(&WEIGHTS[13 - n..])
+                .map(|(digit, weight)| digit * weight)
+                .sum();
+            let remainder = sum % 11;
+            digits.push(if remainder < 2 { 0 } else { 11 - remainder });
         }
-        d.iter().map(ToString::to_string).collect()
+        digits.iter().map(ToString::to_string).collect()
     }
 
     #[test]
-    fn cpf_conhecido_e_validado() {
-        assert!(cpf_valido("52998224725"));
-        assert!(cpf_valido("529.982.247-25"));
-        assert!(!cpf_valido("52998224724"));
-        assert!(!cpf_valido("11111111111"));
+    fn validates_a_known_cpf() {
+        assert!(is_valid_cpf("52998224725"));
+        assert!(is_valid_cpf("529.982.247-25"));
+        assert!(!is_valid_cpf("52998224724"));
+        assert!(!is_valid_cpf("11111111111"));
     }
 
     #[test]
-    fn cnpj_conhecido_e_validado() {
-        assert!(cnpj_valido("11222333000181"));
-        assert!(!cnpj_valido("11222333000182"));
-        assert!(!cnpj_valido("00000000000000"));
+    fn validates_a_known_cnpj() {
+        assert!(is_valid_cnpj("11222333000181"));
+        assert!(!is_valid_cnpj("11222333000182"));
+        assert!(!is_valid_cnpj("00000000000000"));
     }
 
     #[test]
-    fn detecta_email_inclusive_codificado() {
-        assert!(contem_dado_pessoal("/contato?email=joao@exemplo.com.br"));
-        assert!(contem_dado_pessoal("/contato?email=joao%40exemplo.com.br"));
+    fn detects_email_even_when_encoded() {
+        assert!(contains_personal_data("/contato?email=joao@exemplo.com.br"));
+        assert!(contains_personal_data(
+            "/contato?email=joao%40exemplo.com.br"
+        ));
     }
 
     #[test]
-    fn detecta_cpf_e_cnpj_formatados_ou_nao() {
-        assert!(contem_dado_pessoal("/cliente/529.982.247-25/boleto"));
-        assert!(contem_dado_pessoal("/cliente/52998224725"));
-        assert!(contem_dado_pessoal("/empresa/11.222.333/0001-81"));
+    fn detects_cpf_and_cnpj_with_or_without_punctuation() {
+        assert!(contains_personal_data("/cliente/529.982.247-25/boleto"));
+        assert!(contains_personal_data("/cliente/52998224725"));
+        assert!(contains_personal_data("/empresa/11.222.333/0001-81"));
     }
 
     #[test]
-    fn detecta_telefone() {
-        assert!(contem_dado_pessoal("/fale?tel=(11) 91234-5678"));
-        assert!(contem_dado_pessoal("/fale?tel=5511912345678"));
+    fn detects_phone_numbers() {
+        assert!(contains_personal_data("/fale?tel=(11) 91234-5678"));
+        assert!(contains_personal_data("/fale?tel=5511912345678"));
     }
 
     #[test]
-    fn detecta_token_longo() {
-        assert!(contem_dado_pessoal(
+    fn detects_long_tokens() {
+        assert!(contains_personal_data(
             "/sessao/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
         ));
     }
@@ -201,7 +210,7 @@ pub(crate) mod testes {
             "znuny/get-oauth2-token-by-authorization-code.pl",
         ] {
             assert!(!is_personal_data_in_curated_list(term), "{term}");
-            assert!(contem_dado_pessoal(term), "{term}");
+            assert!(contains_personal_data(term), "{term}");
         }
     }
 
@@ -225,30 +234,30 @@ pub(crate) mod testes {
     }
 
     #[test]
-    fn nao_marca_urls_comuns() {
-        assert!(!contem_dado_pessoal(
+    fn leaves_common_urls_alone() {
+        assert!(!contains_personal_data(
             "/painel-administrativo/relatorios?pagina=2&ordem=nome"
         ));
-        assert!(!contem_dado_pessoal("/produtos/12345"));
-        assert!(!contem_dado_pessoal("/api/v1/usuarios"));
+        assert!(!contains_personal_data("/produtos/12345"));
+        assert!(!contains_personal_data("/api/v1/usuarios"));
     }
 
     proptest::proptest! {
         #[test]
-        fn cpf_valido_sempre_detectado(base in proptest::array::uniform9(0u32..10)) {
-            let cpf = gerar_cpf(base);
-            if cpf_valido(&cpf) {
+        fn every_valid_cpf_is_detected(base in proptest::array::uniform9(0u32..10)) {
+            let cpf = make_cpf(base);
+            if is_valid_cpf(&cpf) {
                 let url = format!("/cliente/{cpf}");
-                proptest::prop_assert!(contem_dado_pessoal(&url));
+                proptest::prop_assert!(contains_personal_data(&url));
             }
         }
 
         #[test]
-        fn cnpj_valido_sempre_detectado(base in proptest::array::uniform12(0u32..10)) {
-            let cnpj = gerar_cnpj(base);
-            if cnpj_valido(&cnpj) {
+        fn every_valid_cnpj_is_detected(base in proptest::array::uniform12(0u32..10)) {
+            let cnpj = make_cnpj(base);
+            if is_valid_cnpj(&cnpj) {
                 let url = format!("/empresa/{cnpj}");
-                proptest::prop_assert!(contem_dado_pessoal(&url));
+                proptest::prop_assert!(contains_personal_data(&url));
             }
         }
     }
