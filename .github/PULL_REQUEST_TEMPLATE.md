@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] Editei `setores/`, `sementes/` ou o código, e rodei `wlbr gerar` e depois `wlbr combine` (nada de arquivo gerado editado à mão)
+- [ ] Editei `sectors/`, `seeds/` ou o código, e rodei `wlbr generate` e depois `wlbr combine` (nada de arquivo gerado editado à mão)
 - [ ] `just check` passa
 - [ ] Para `frameworks/`: cada termo tem fonte pública, o índice e `docs/framework-sources.md` estão em dia, e citei o resultado do `wlbr diff`
 - [ ] Nenhum dado pessoal, dado vazado, URL completa de sistema real, nome de cliente ou credencial

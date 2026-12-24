@@ -1,31 +1,31 @@
 name: Sugerir termos
 description: Sugerir termos novos para uma lista
-labels: [lista]
+labels: [listas]
 body:
   - type: markdown
     attributes:
       value: Não inclua dados pessoais, dados vazados, URLs completas de sistemas reais nem nomes de clientes.
   - type: dropdown
-    id: lista
+    id: list
     attributes:
       label: Lista
-      options: [setores, parametros, api, subdominios, frameworks]
+      options: [sectors, parameters, api, subdomains, frameworks]
     validations:
       required: true
   - type: textarea
-    id: termos
+    id: terms
     attributes:
       label: Termos
       description: Um por linha.
     validations:
       required: true
   - type: textarea
-    id: origem
+    id: origin
     attributes:
       label: De onde vêm
       description: Documentação, código aberto ou experiência própria. Não cite sistemas de terceiros.
   - type: checkboxes
-    id: checagem
+    id: checklist
     attributes:
       label: Checagem
       options:

@@ -13,11 +13,11 @@ lint:
     cargo clippy --workspace --all-targets -- -D warnings
 
 # Testes unitários, de propriedades, de integração e com servidor simulado.
-testar:
+test:
     cargo test --workspace
 
 # Checagens de dados: qualidade das listas e sincronia com o que `wlbr generate` produz.
-listas:
+lists:
     cargo run --quiet -p wlbr -- verify
     cargo run --quiet -p wlbr -- generate --check
     cargo run --quiet -p wlbr -- combine --check
@@ -35,17 +35,17 @@ release version:
     python scripts/changelog/changelog.py release {{version}}
 
 # Tudo o que o CI exige no código, nas listas e no changelog.
-check: lint testar listas changelog-check
+check: lint test lists changelog-check
 
 # Hooks do pre-commit em todos os arquivos (precisa do pre-commit instalado).
 hooks:
     pre-commit run --all-files
 
 # Auditoria de dependências (precisa de cargo-deny e cargo-audit instalados).
-auditar:
+audit:
     cargo deny check
     cargo audit
 
 # Binário otimizado em target/release/wlbr.
-construir:
+build:
     cargo build --release -p wlbr

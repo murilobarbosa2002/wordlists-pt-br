@@ -53,7 +53,7 @@ repos:
         types_or: [rust, toml]
         pass_filenames: false
 
-      - id: listas-em-sincronia
+      - id: lists-in-sync
         name: listas verificadas e em sincronia com wlbr generate
         language: system
         entry: bash -c 'cargo run --quiet -p wlbr -- verify && cargo run --quiet -p wlbr -- generate --check && cargo run --quiet -p wlbr -- combine --check'
@@ -61,27 +61,27 @@ repos:
         always_run: true
         pass_filenames: false
 
-      - id: bloquear-dados-brutos
+      - id: block-raw-data
         name: bloquear dados brutos da coleta
         description: Arquivos em data/ nunca entram no Git (podem conter dado pessoal).
         language: fail
         entry: "data/ é de uso local e não pode ser commitada. Remova do stage: git restore --staged <arquivo>"
         files: ^(data|dados)/
 
-      - id: bloquear-termos-de-clientes
+      - id: block-client-terms
         name: bloquear nomes de clientes (lista local em .git/blocked-clients.txt)
         language: python
         entry: python scripts/hooks/block_client_terms.py --staged
         always_run: true
         pass_filenames: false
 
-      - id: bloquear-termos-de-clientes-na-mensagem
+      - id: block-client-terms-in-message
         name: bloquear nomes de clientes na mensagem de commit
         language: python
         entry: python scripts/hooks/block_client_terms.py --message
         stages: [commit-msg]
 
-      - id: testar-hook-de-commit
+      - id: test-python-scripts
         name: testes dos scripts Python (hooks e changelog)
         language: python
         additional_dependencies: [pytest]
@@ -89,7 +89,7 @@ repos:
         files: ^scripts/
         pass_filenames: false
 
-      - id: verificar-mensagem-de-commit
+      - id: check-commit-message
         name: verificar mensagem de commit (corpo, sem coautoria, sem atribuição de IA)
         language: python
         entry: python scripts/hooks/check_commit.py
