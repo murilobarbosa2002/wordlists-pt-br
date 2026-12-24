@@ -1,7 +1,7 @@
 # Convenções de código
 
 Leia a página da área que você vai mudar, antes de mudá-la. O processo (issue, branch, pull request) está no
-[`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+[`CONTRIBUTING.md`](../../CONTRIBUTING.md), e o registro de cada mudança, em [`docs/releases`](../releases/README.md).
 
 | Página | O que ela define |
 | --- | --- |

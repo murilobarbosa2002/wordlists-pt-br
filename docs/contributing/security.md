@@ -22,14 +22,16 @@ uma falha, o [`SECURITY.md`](../../SECURITY.md).
 
 ## Caminhos
 
-- Todo caminho que o CLI lê ou escreve parte da raiz do repositório (`--raiz`). Um dado de fora nunca compõe um
-  caminho.
+- O CLI só escreve abaixo da raiz do repositório (`--raiz`), em pastas fixas, e só lê fora dela o que quem o roda
+  escolhe: `--seclists` e `--lista`, do `diff`.
+- Um dado de fora não compõe um caminho. Se um nome lido de um arquivo precisar virar nome de arquivo, valide antes:
+  letras, números e hífen, sem ponto nem barra.
 - `dados/` é a única pasta de trabalho que pode conter algo sensível, e o Git a ignora.
 
 ## Rede
 
-- A coleta só fala com o CDX do Wayback Machine, e só aceita domínios `.br` com letras, números, ponto e hífen. O nome
-  do domínio vai como parâmetro de consulta, nunca concatenado numa URL.
+- A coleta só fala com o CDX do Wayback Machine (`--base-url` existe para os testes), e só aceita domínios `.br` com
+  letras, números, ponto e hífen. O nome do domínio vai como parâmetro de consulta, nunca concatenado numa URL.
 - O ritmo é parte da segurança dos outros: pausa entre requisições, espera crescente em `429` e `503`, e desistência
   depois de `max_tentativas`. Os termos do Internet Archive proíbem interferir nos servidores deles.
 - O `User-Agent` identifica o projeto e não carrega dado pessoal de ninguém.
@@ -39,8 +41,8 @@ uma falha, o [`SECURITY.md`](../../SECURITY.md).
 
 - Nenhum segredo no código, em arquivo de configuração versionado, em log, em mensagem de erro ou em argumento de
   comando.
-- O `gitleaks` roda em todo commit local e no job `segredos` do CI. Um achado é tratado como segredo exposto, não como
-  falso positivo, até se provar o contrário.
+- O `gitleaks` roda em todo commit local e, no CI, nos commits de cada PR. Nada varre o histórico inteiro ([CI](ci.md)).
+  Um achado é tratado como segredo exposto, não como falso positivo, até se provar o contrário.
 
 ## Dependências
 
@@ -52,11 +54,12 @@ Antes de adicionar uma, veja se o projeto já resolve o problema, quem a mantém
 
 Não os amplie, e diga no PR se uma mudança toca algum deles.
 
-- **O filtro de dados pessoais é heurístico.** Ele pega CPF e CNPJ válidos, e-mail, telefone e token longo, mas não
-  reconhece o nome de uma pessoa num caminho como `/maria-silva`. O que reduz o risco: um termo só entra se aparecer em
-  pelo menos 3 domínios, e a stoplist.
-- **O cliente HTTP usa a política padrão de redirecionamento do `reqwest`.** O código não confere se o destino de um
-  redirecionamento continua sendo `.br`.
+- **O filtro de dados pessoais é heurístico.** Ele pega CPF e CNPJ numérico válidos, e-mail, telefone e token longo, mas
+  não reconhece o nome de uma pessoa num caminho como `/maria-silva`. O que reduz o risco: um termo coletado só entra se
+  aparecer em pelo menos 3 domínios, e a stoplist, que **ainda não tem nomes próprios**
+  ([aspectos legais](../legal.md)). Num termo escrito à mão, quem barra é a revisão.
+- **O cliente HTTP usa a política padrão de redirecionamento do `reqwest`.** Se o CDX responder com um redirecionamento,
+  o código o segue sem conferir o destino.
 - **Os hooks são locais** e dá para contorná-los. A garantia no servidor é a proteção da `main` e o CI.
 
 ## Quando algo falha

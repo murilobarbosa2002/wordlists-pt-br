@@ -208,6 +208,23 @@ consultada com a data, e `docs/framework-sources.md`, as fontes das listas por t
 **Limites.** A redação vigente da LGPD ainda precisa ser conferida na versão compilada, e a consulta a um advogado
 sobre as listas agregadas não foi feita.
 
+### Convenções de código por área e o mapa da documentação
+
+`docs/contributing/` tem uma página por área: montar a máquina, arquitetura, estilo de código, design patterns, testes,
+segurança, listas, privacidade e CI. `docs/README.md` é o mapa de toda a documentação.
+
+**Por quê.** As convenções não estavam escritas em lugar nenhum, e as regras das listas estavam espalhadas em mais de um
+arquivo, com risco de um contradizer o outro.
+
+**Como funciona.** Cada regra mora num lugar só. As das listas ficam em `docs/contributing/lists.md`, e o
+`CONTRIBUTING.md` traz um resumo e o link. O `CLAUDE.md` diz qual página ler antes de cada tarefa, e as regras em
+`.claude/rules/` apontam para a página da área.
+
+**Onde está.** `docs/README.md` e `docs/contributing/`.
+
+**Limites.** As convenções valem para código novo: o que já existe ainda tem nomes em português e comentários. Nada
+confere sozinho se uma página ficou desatualizada, só a revisão.
+
 ### O `CLAUDE.md` e a configuração do Claude Code
 
 Instruções para o Claude Code (regras de comportamento, o que ler, onde está cada coisa), regras por área, quatro skills

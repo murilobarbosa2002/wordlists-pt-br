@@ -7,9 +7,12 @@ O `rustfmt` e o `clippy` (nível `pedantic`, sem avisos) cuidam da forma. Esta p
 
 - **Nomes de arquivo, pasta, módulo, função, tipo e variável em inglês.** O que o usuário lê (mensagens do CLI,
   documentação, commits, issues, pull requests) é em português.
-- **O código não tem comentários.** Nem `//`, nem `///`, nem `//!`, nem `#` no Python. O nome e o teste explicam. Se
-  um trecho precisa de um comentário para ser entendido, mude o nome ou separe a função. O motivo de um `#[allow]`
-  vai no próprio atributo: `#[allow(clippy::cast_precision_loss, reason = "contagens pequenas cabem em f64")]`.
+- **O código não tem comentários.** Nem `//`, nem `///`, nem `//!`, nem `#` ou docstring no Python. O nome e o teste
+  explicam. Se um trecho precisa de um comentário para ser entendido, mude o nome ou separe a função. O motivo de um
+  `#[allow]` vai no próprio atributo:
+  `#[allow(clippy::cast_precision_loss, reason = "contagens pequenas cabem em f64")]`.
+- **A ajuda do CLI vai no atributo do `clap`,** e não em `///`: `#[command(about = "...")]` e `#[arg(help = "...")]`,
+  como no comando `combine`.
 - Arquivos de configuração (workflows, TOML, `justfile`) podem ter uma linha explicando um porquê que não é óbvio, como
   a escolha de um runner do CI.
 
@@ -36,7 +39,8 @@ renomeia de passagem.
 ## Tipos
 
 - Nada de `unsafe`: o lint do workspace o proíbe.
-- Nada de `unwrap` nem `expect` fora dos testes. Um erro sobe com `?` e `anyhow::Context`.
+- Nada de `unwrap` nem `expect` fora dos testes. Um erro sobe com `?` e `anyhow::Context`. A única exceção é compilar
+  uma regex fixa dentro de um `LazyLock`: ela só falha se o código estiver errado, e qualquer teste mostra.
 - Não use `as` para calar o compilador. Uma conversão que pode perder valor usa `try_from`; quando não há como
   evitar, o `#[allow]` carrega o `reason`.
 - Uma forma tem uma declaração. Importe-a; não a escreva de novo.
@@ -57,7 +61,8 @@ renomeia de passagem.
 
 ## Erros
 
-- Trate um erro onde algo pode ser feito a respeito. Senão, deixe-o subir com contexto: `.with_context(|| format!("lendo {}", path.display()))`.
+- Trate um erro onde algo pode ser feito a respeito. Senão, deixe-o subir com contexto:
+  `.with_context(|| format!("lendo {}", path.display()))`.
 - Nunca ignore um `Result` em silêncio: nem `let _ =`, nem `.ok()` para esconder uma falha. Se ignorar é certo, o
   nome da função ou do teste diz por quê.
 - "Não consegui descobrir" não é "não existe": uma leitura que falhou não vira uma lista vazia.
@@ -67,7 +72,9 @@ renomeia de passagem.
   existem: `0` sucesso, `1` falha ou checagem reprovada, e `2` argumentos inválidos (o `clap` usa esse código) ou
   comando ainda não implementado.
 
-## Python (scripts de hooks)
+## Python (`scripts/`)
+
+O Python fica só nos scripts de apoio: os hooks e o changelog. Tudo o que mexe com listas é do `wlbr`.
 
 Valem as mesmas regras de idioma, de comentários e de erros. Use anotações de tipo, `pathlib` em vez de concatenar
 caminhos, e passe argumentos de processo como lista (`subprocess.run([...])`), nunca como uma string para o shell.

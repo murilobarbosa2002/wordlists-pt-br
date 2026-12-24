@@ -15,8 +15,8 @@ Convenções completas em `docs/contributing/ci.md` e `docs/contributing/setup.m
 - O repositório usa o formato de objetos SHA-256: `actions/checkout` na v7 ou mais nova. Confira a versão de uma
   action antes de escrever: o Dependabot mostra as atuais.
 - O macOS não está na matriz: os runners Apple Silicon ficam na fila sem receber runner neste repositório.
-- O gitleaks roda no job `segredos` e em todo commit local, mas não no job `hooks`, onde travou com `panic` do
-  runtime WASM.
+- O gitleaks roda no job `segredos` (só nos commits do PR) e em todo commit local, mas não no job `hooks`, onde travou
+  com `panic` do runtime WASM.
 - Título, corpo e nome de branch de um PR são entrada não confiável: passam por variável de ambiente, nunca
   interpolados direto no script.
 - Um check obrigatório novo exige atualizar a proteção da `main` no GitHub, e um check renomeado a deixa esperando um

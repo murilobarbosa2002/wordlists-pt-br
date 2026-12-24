@@ -6,13 +6,18 @@ o que fazer se vazar.
 
 ## Dado pessoal
 
-- **A coleta descarta antes de gravar.** `wlbr coletar` olha cada URL na memória; se ela tem CPF ou CNPJ válidos (com
-  dígito verificador), e-mail (também codificado), telefone brasileiro ou um token longo, a URL **inteira** é
-  descartada. Só nomes de caminho e de parâmetro chegam ao disco, nunca a URL e nunca um valor. Os termos do Internet
+- **A coleta descarta antes de gravar.** `wlbr coletar` olha cada URL na memória; se ela tem CPF ou CNPJ numérico
+  válidos (com dígito verificador), e-mail (também codificado), telefone brasileiro ou um token longo, a URL **inteira**
+  é descartada. Só nomes de caminho e de parâmetro chegam ao disco, nunca a URL e nunca um valor. Os termos do Internet
   Archive proíbem armazenar dado pessoal: por isso o filtro vem antes da escrita, e não depois.
 - **`dados/` nunca vai para o Git.** Ele está no `.gitignore` e um hook de pre-commit recusa qualquer arquivo dentro
   dele.
-- **`wlbr verificar` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail ou telefone.
+- **`wlbr verificar` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail, telefone ou token longo. A regra do token
+  tem uma folga que a coleta não tem: numa lista escrita à mão, um nome comprido passa se for feito de quatro ou mais
+  palavras (com no máximo um código curto, como `g5`), porque plugins e integrações têm nomes assim. Uma chave separada
+  em grupos do mesmo tamanho continua recusada.
+- **As listas de terceiros** não passam pelo `verificar`, porque ficam sem alteração. O `wlbr combine` tira delas o que
+  tem cara de dado pessoal antes de escrever a combinada.
 - O filtro é uma heurística e tem um ponto cego conhecido: o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).
 
@@ -29,14 +34,18 @@ Não existe filtro automático que reconheça o nome de um cliente. A proteção
 ### A lista local de nomes bloqueados
 
 A lista fica em `.git/bloqueio-clientes.txt`, **dentro** do `.git`: um arquivo versionado com os nomes dos clientes
-exporia os próprios clientes. Um nome por linha, `#` para comentário; a comparação ignora caixa e acento.
+exporia os próprios clientes. Um nome por linha, `#` para comentário. A comparação ignora caixa e acento e acha o nome
+também no meio de outra palavra: um nome curto demais recusa commits sem motivo.
 
 ```bash
 printf 'nome-do-cliente\n' >> "$(git rev-parse --git-common-dir)/bloqueio-clientes.txt"
 ```
 
 O hook lê o `.git` comum a todas as worktrees, então a lista vale em qualquer uma. Se o arquivo não existe, o hook
-**avisa e não bloqueia**: quem clona o repositório não tem a lista, e quem mantém sabe que está sem proteção.
+**avisa e não bloqueia**: quem clona o repositório não tem a lista, e quem mantém sabe que está sem proteção. Não copie
+o arquivo para a pasta da worktree: ali ele não serve para nada e pode acabar num commit.
+
+Quando recusa, o hook mostra no terminal o nome encontrado. Não cole essa saída numa issue nem num PR.
 
 Mantenha também o nome do domínio, do produto e do apelido interno do cliente. O hook não adivinha variações.
 
@@ -58,5 +67,6 @@ tire o dado, e faça de novo. Nada disso reescreve o que está no GitHub.
 - [ ] Nenhum nome, domínio, IP ou rota de um sistema real
 - [ ] Nenhum dado pessoal, nem em exemplo ou teste
 - [ ] Nenhum termo cuja única origem seja um teste real
-- [ ] Fonte nova registrada em [`fontes.md`](../fontes.md)
+- [ ] Fonte nova registrada em [`fontes.md`](../fontes.md) ou, para `frameworks/`, em
+  [`framework-sources.md`](../framework-sources.md)
 - [ ] O texto do PR e dos commits também não cita cliente algum

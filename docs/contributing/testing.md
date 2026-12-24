@@ -17,9 +17,10 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | --- | --- |
 | Uma regra | Uma função pura, num `#[cfg(test)] mod` no mesmo arquivo. O padrão |
 | Uma propriedade que vale para toda entrada | `proptest`: normalização idempotente, todo CPF e CNPJ válido é detectado |
-| O CLI inteiro | `assert_cmd` em `crates/wlbr/tests/`, contra uma pasta temporária (`tempfile`) com os arquivos de `config/` copiados |
+| O CLI inteiro | `assert_cmd` em `crates/wlbr/tests/cli.rs`, contra uma pasta temporária (`tempfile`) com os arquivos de `config/` copiados |
 | A coleta | `wiremock`: paginação, pausa, 429, desistência. **Nunca** o Wayback de verdade |
-| Os scripts dos hooks | `pytest`, em `scripts/hooks/` |
+| Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice, fontes e forma dos caminhos) e `tests/third_party.rs` (hash e licença) |
+| Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/` e `scripts/changelog/` |
 
 Faça mock só do que é lento, pago ou aleatório. O servidor simulado do `wiremock` é o único mock de rede; um mock de
 um módulo nosso testa o que imaginamos que ele faz.
@@ -52,8 +53,11 @@ principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um
 ```bash
 just testar                         # cargo test --workspace
 cargo test -p wlbr nome_do_teste    # um teste só
-python -m pytest scripts            # os scripts dos hooks
+python -m pytest scripts            # os scripts dos hooks e do changelog
 just check                          # tudo, como o CI
 ```
+
+O `just check` **não** roda os testes dos scripts: quem mexe em `scripts/` roda o `pytest` à mão. O hook de commit e o
+job `hooks` do CI também os rodam.
 
 Rode o que a mudança toca e depois `just check` até o fim. Diga o que você rodou, em que sistema, e o que não rodou.

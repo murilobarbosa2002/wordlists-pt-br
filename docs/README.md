@@ -11,6 +11,7 @@ pasta são em inglês; o texto da documentação é em português.**
 - Antes de mudar código: a página da área em [convenções](contributing/README.md).
 - Antes de mexer em listas ou na coleta: [listas](contributing/lists.md) e [privacidade](contributing/privacy.md).
 - Para entender o CI e o que bloqueia um PR: [CI](contributing/ci.md).
+- Para registrar uma mudança ou saber o que mudou: [versões](releases/README.md).
 - Para saber em que base legal a coleta se apoia: [aspectos legais](legal.md) e [fontes](fontes.md).
 
 ## Convenções de código: `contributing/`
@@ -31,9 +32,32 @@ Em português. Quem muda uma convenção atualiza a página no mesmo trabalho, e
 | [`contributing/privacy.md`](contributing/privacy.md) | **Privacidade.** Dado pessoal e de cliente, o que barra cada um e o que fazer se vazar |
 | [`contributing/ci.md`](contributing/ci.md) | **CI.** O que cada job roda, o equivalente local e as armadilhas conhecidas |
 
-## Base legal: arquivos soltos
+## O que mudou: `releases/`
+
+O histórico técnico do projeto. O [`CHANGELOG.md`](../CHANGELOG.md) da raiz é só o índice desta pasta, gerado.
+
+| Arquivo | O que é |
+| --- | --- |
+| [`releases/README.md`](releases/README.md) | Como registrar uma mudança e como fechar uma versão |
+| [`releases/unreleased.md`](releases/unreleased.md) | O que mudou e ainda não saiu numa versão |
+
+Cada versão fechada ganha uma página `X.Y.Z.md`. Ainda não há nenhuma.
+
+## Base legal e fontes: arquivos soltos
 
 | Arquivo | O que é |
 | --- | --- |
 | [`legal.md`](legal.md) | Aspectos legais e éticos da coleta: LGPD, Common Crawl, Internet Archive, dados pessoais |
-| [`fontes.md`](fontes.md) | Registro de toda fonte usada ou consultada, com a licença e a data da consulta |
+| [`fontes.md`](fontes.md) | Registro das fontes das listas gerais e da base legal, com a data da consulta |
+| [`framework-sources.md`](framework-sources.md) | De onde veio cada arquivo de `frameworks/` |
+
+## Documentação fora de `docs`
+
+| Arquivo | O que é |
+| --- | --- |
+| [`README.md`](../README.md) | O que é o projeto, como usar as listas e o CLI, a medição e as licenças |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Como contribuir, do ambiente ao pull request |
+| [`SECURITY.md`](../SECURITY.md) | Como reportar uma falha ou um dado pessoal achado numa lista |
+| [`frameworks/README.md`](../frameworks/README.md) | Índice das listas por tecnologia, como usar e os cuidados em produção |
+| [`third-party/README.md`](../third-party/README.md) | As listas de terceiros e a licença de cada uma |
+| [`combined/README.md`](../combined/README.md) | A lista combinada: como é feita e o que a GPL pede a quem a redistribui |

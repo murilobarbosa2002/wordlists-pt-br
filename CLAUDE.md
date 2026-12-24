@@ -69,8 +69,8 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | Você vai mexer em | Leia antes |
 | --- | --- |
 | Código Rust (`crates/wlbr`) | [arquitetura](./docs/contributing/architecture.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
-| Os scripts Python dos hooks | [estilo](./docs/contributing/code-style.md) (seção Python) e [testes](./docs/contributing/testing.md) |
-| Listas, `ranking/` ou `config/` | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/fontes.md`](./docs/fontes.md) |
+| Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md) e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
+| Listas, `ranking/` ou `config/` | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/fontes.md`](./docs/fontes.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `frameworks/`) |
 | A coleta (`wlbr coletar`) | [segurança](./docs/contributing/security.md) (seção Rede), [privacidade](./docs/contributing/privacy.md) e [`docs/legal.md`](./docs/legal.md) |
 | CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md) e [montar a máquina](./docs/contributing/setup.md) |
 | Abrir issue, branch, commit ou pull request | [`CONTRIBUTING.md`](./CONTRIBUTING.md) e as regras de comportamento acima |
