@@ -2,7 +2,8 @@
 
 `directories.txt` junta três listas de caminhos num arquivo só, sem repetições, nesta ordem:
 
-1. a lista deste projeto, [`conteudo/diretorios.txt`](../conteudo/diretorios.txt) (MIT, Copyright (c) 2026 Murilo Barbosa);
+1. a lista deste projeto, [`content/directories.txt`](../content/directories.txt) (MIT, Copyright (c) 2026 Murilo
+   Barbosa);
 2. [`raft-medium-directories.txt`](../third-party/raft/README.md) (GPL-3.0 ou posterior, Copyright (c) 2011-2013 RAFT Team);
 3. [`common_pt-br.txt`](../third-party/seclists/README.md) (MIT, Copyright (c) 2018 Daniel Miessler, enviada ao SecLists por
    SQU4NCH).
@@ -24,7 +25,7 @@ textos, as listas de origem e o programa que as junta estão em <https://github.
 No `REUSE.toml` a licença aparece como `GPL-3.0-or-later AND MIT`: o conjunto é GPL e os avisos MIT das partes continuam
 valendo. Não é uma escolha entre as duas.
 
-Quem precisa de uma lista sob MIT usa `conteudo/diretorios.txt`, que não contém nenhuma das outras.
+Quem precisa de uma lista sob MIT usa `content/directories.txt`, que não contém nenhuma das outras.
 
 ## O que foi modificado
 

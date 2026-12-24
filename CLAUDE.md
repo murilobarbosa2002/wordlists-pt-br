@@ -43,17 +43,16 @@ principal é um dado de cliente ou de um teste real chegar a ele.
   issue, pull request, commit ou mensagem de erro. Isso inclui nomes, domínios, IPs, rotas e termos que só existem
   por causa de um cliente. Não abra pastas de pentest ou de clientes para tirar termos: o vocabulário vem de fonte
   pública ou do que o mantenedor escrever aqui. Se um dado desses aparecer, pare, não faça commit e avise.
-- **Nenhuma coleta real sem pedido expresso.** `wlbr coletar` fala com o Wayback Machine e os termos do Internet
+- **Nenhuma coleta real sem pedido expresso.** `wlbr collect` fala com o Wayback Machine e os termos do Internet
   Archive valem: pausa entre requisições, nenhum dado pessoal gravado, só domínios `.br`. Os testes nunca fazem
   requisição real.
-- **As listas do repositório passam pela revisão do mantenedor antes do merge.** Termo novo em `setores/` ou
-  `sementes/` é conteúdo público: um PR de listas não é mergeado sem o ok dele.
+- **As listas do repositório passam pela revisão do mantenedor antes do merge.** Termo novo em `sectors/` ou `seeds/` é
+  conteúdo público: um PR de listas não é mergeado sem o ok dele.
 - **Nada que fica no repositório narra a conversa:** nem commit, nem pull request, nem ADR, nem documentação. Escreva o
   problema e a decisão nos termos do projeto, para quem nunca viu a conversa, e não quem pediu o quê.
 - **Idiomas:** nomes de arquivo, pasta, função e variável são em inglês, e o código **não tem comentários**. São em
   português os commits, as issues, os pull requests, a documentação, o que está em `.claude` e as mensagens que o CLI
-  mostra. O código que já existe ainda não segue essa regra de nomes e comentários: ele muda numa issue própria, não de
-  passagem.
+  mostra.
 - **Na dúvida sobre uma biblioteca, framework, API ou ferramenta,** consulte a documentação atual (Context7, se
   estiver disponível, ou a documentação oficial) antes de implementar, em vez de confiar na memória.
 - **Nenhuma assinatura de IA** (`Co-Authored-By: Claude`, "Generated with Claude Code" ou parecida), nem quando uma
@@ -71,7 +70,7 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | Código Rust (`crates/wlbr`) | [arquitetura](./docs/contributing/architecture.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
 | Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md) e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
 | Listas, `ranking/` ou `config/` | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `frameworks/`) |
-| A coleta (`wlbr coletar`) | [segurança](./docs/contributing/security.md) (seção Rede), [privacidade](./docs/contributing/privacy.md) e [`docs/legal.md`](./docs/legal.md) |
+| A coleta (`wlbr collect`) | [segurança](./docs/contributing/security.md) (seção Rede), [privacidade](./docs/contributing/privacy.md) e [`docs/legal.md`](./docs/legal.md) |
 | CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md) e [montar a máquina](./docs/contributing/setup.md) |
 | Uma regra, o fluxo, uma licença ou uma escolha que parece estranha | O [índice das decisões](./docs/adr/README.md) e o ADR do assunto |
 | Abrir issue, branch, commit ou pull request | [`CONTRIBUTING.md`](./CONTRIBUTING.md) e as regras de comportamento acima |
@@ -120,9 +119,10 @@ uma página sobre o assunto.
   `python -m pre_commit`.
 - **O repositório usa o formato de objetos SHA-256** (hashes de 64 caracteres). O `actions/checkout` precisa estar na
   v7 ou mais nova.
-- **Os nomes de clientes bloqueados ficam em `.git/bloqueio-clientes.txt`,** fora do versionamento. O hook
-  `bloquear_termos.py` lê o `.git` comum a todas as worktrees, então uma worktree nova já está coberta: **não copie o
-  arquivo**. Num clone novo ele não existe, e o hook só avisa e deixa passar. Nunca escreva esses nomes em um arquivo do
-  repositório, numa issue ou numa mensagem de commit ([privacidade](./docs/contributing/privacy.md)).
+- **Os nomes de clientes bloqueados ficam em `.git/blocked-clients.txt`** (ou no nome antigo,
+  `.git/bloqueio-clientes.txt`, que ainda vale), fora do versionamento. O hook `block_client_terms.py` lê o `.git` comum
+  a todas as worktrees, então uma worktree nova já está coberta: **não copie o arquivo**. Num clone novo ele não existe,
+  e o hook só avisa e deixa passar. Nunca escreva esses nomes em um arquivo do repositório, numa issue ou numa mensagem
+  de commit ([privacidade](./docs/contributing/privacy.md)).
 - A `main` é protegida no GitHub: exige pull request e os checks verdes, inclusive do dono, e só aceita merge commit.
 - Um terminal de uma sessão anterior pode ter `GIT_*` ou `GH_TOKEN` no ambiente. Confira antes de rodar `gh`.

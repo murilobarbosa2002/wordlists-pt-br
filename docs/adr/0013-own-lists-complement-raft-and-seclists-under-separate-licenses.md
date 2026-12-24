@@ -26,7 +26,7 @@ achado uma autorização para isso. Quem junta as três cria uma obra que segue 
 
 ## Consequências
 
-- Quem quer cobertura máxima usa um arquivo só. Quem não pode redistribuir GPL usa `conteudo/`.
+- Quem quer cobertura máxima usa um arquivo só. Quem não pode redistribuir GPL usa `content/`.
 - O `raft` é seguido pela licença de origem, a mais restrita, e não pela que o SecLists declara.
 - A `combined/directories.txt` tem cerca de 16 vezes mais linhas que a lista própria e herda o que há nas outras duas,
   como nomes próprios.

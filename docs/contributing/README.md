@@ -19,6 +19,3 @@ O porquê das escolhas maiores está nos [ADRs](../adr/README.md).
 
 Estas páginas são para código novo e para o código que uma mudança toca. Não são motivo para reescrever o que ninguém
 pediu para mudar. Quando uma delas deixar de bater com o projeto, corrija-a no mesmo trabalho que mostrou isso.
-
-O código que já existe ainda usa nomes em português e tem comentários: a migração para o que estas páginas definem é
-uma issue própria, e não se faz de passagem.

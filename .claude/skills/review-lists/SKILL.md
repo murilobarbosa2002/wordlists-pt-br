@@ -1,6 +1,6 @@
 ---
 name: review-lists
-description: Revisar uma mudança em listas de palavras (setores, sementes, conteudo, parametros, frameworks) e na configuração da coleta antes do pull request. Use sempre que o diff toca esses arquivos.
+description: Revisar uma mudança em listas de palavras (sectors, seeds, content, parameters, frameworks) e na configuração da coleta antes do pull request. Use sempre que o diff toca esses arquivos.
 ---
 
 # Revisar listas
@@ -10,10 +10,10 @@ a utilidade.
 
 As regras estão em `docs/contributing/lists.md`. Leia-as antes.
 
-1. **Formato.** Rode `just listas` (`verificar`, `gerar --verificar` e `combine --check`). Os três precisam terminar
+1. **Formato.** Rode `just lists` (`verify`, `generate --check` e `combine --check`). Os três precisam terminar
    limpos: UTF-8, LF, sem linha vazia, sem duplicada, sem dado pessoal, e os arquivos gerados em sincronia com as fontes
    manuais.
-2. **Arquivo gerado editado à mão?** `conteudo/` e `parametros/` só mudam por `wlbr gerar`, e
+2. **Arquivo gerado editado à mão?** `content/` e `parameters/` só mudam por `wlbr generate`, e
    `combined/directories.txt`, por `wlbr combine`. Se o diff mostra uma edição manual neles, desfaça e regere.
 3. **Origem.** Para cada termo novo, a pergunta é: é vocabulário genérico, com fonte pública? Procure o que só existe
    por causa de um cliente ou de um teste real: nome de empresa, de sistema interno, de pessoa, de produto específico
@@ -23,7 +23,7 @@ As regras estão em `docs/contributing/lists.md`. Leia-as antes.
    `docs/framework-sources.md` se for de `frameworks/`. Ali o termo é o caminho exato do produto, com fonte pública, e
    entra mesmo que o SecLists já o tenha: rode `wlbr diff` e cite a sobreposição como métrica.
 5. **Utilidade.** O termo faz sentido num sistema brasileiro? Está em português, sem acento nem maiúscula (as variações
-   são geradas)? Marcas e produtos ficam em arquivo com `#! sem-plural`. Plural, hífen e sublinhado são gerados e vão
+   são geradas)? Marcas e produtos ficam em arquivo com `#! no-plural`. Plural, hífen e sublinhado são gerados e vão
    para o fim da lista: um escrito à mão só se justifica se for tão usado quanto o termo. `frameworks/` e os arquivos
    com `#! literal` não ganham variação.
 6. **Ruído.** Algo que inflaria a lista sem achar nada (variações quase iguais, palavras de uma letra, termos de

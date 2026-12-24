@@ -22,18 +22,18 @@ uma falha, o [`SECURITY.md`](../../SECURITY.md).
 
 ## Caminhos
 
-- O CLI só escreve abaixo da raiz do repositório (`--raiz`), em pastas fixas, e só lê fora dela o que quem o roda
-  escolhe: `--seclists` e `--lista`, do `diff`.
+- O CLI só escreve abaixo da raiz do repositório (`--root`), em pastas fixas, e só lê fora dela o que quem o roda
+  escolhe: `--seclists` e `--list`, do `diff`.
 - Um dado de fora não compõe um caminho. Se um nome lido de um arquivo precisar virar nome de arquivo, valide antes:
   letras, números e hífen, sem ponto nem barra.
-- `dados/` é a única pasta de trabalho que pode conter algo sensível, e o Git a ignora.
+- `data/` é a única pasta de trabalho que pode conter algo sensível, e o Git a ignora.
 
 ## Rede
 
 - A coleta só fala com o CDX do Wayback Machine (`--base-url` existe para os testes), e só aceita domínios `.br` com
   letras, números, ponto e hífen. O nome do domínio vai como parâmetro de consulta, nunca concatenado numa URL.
 - O ritmo é parte da segurança dos outros: pausa entre requisições, espera crescente em `429` e `503`, e desistência
-  depois de `max_tentativas`. Os termos do Internet Archive proíbem interferir nos servidores deles.
+  depois de `max_attempts`. Os termos do Internet Archive proíbem interferir nos servidores deles.
 - O `User-Agent` identifica o projeto e não carrega dado pessoal de ninguém.
 - Os testes nunca usam rede real.
 

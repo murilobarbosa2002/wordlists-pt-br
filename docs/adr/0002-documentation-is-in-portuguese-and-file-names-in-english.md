@@ -22,9 +22,8 @@ conviveriam com nomes que as ferramentas exigem em inglês, como `README.md` e `
 ## Consequências
 
 - Quem não lê português não consegue contribuir com facilidade.
-- Os nomes anteriores a esta decisão ainda estão em português: as pastas `setores/`, `sementes/`, `conteudo/` e
-  `parametros/`, e arquivos do `wlbr`, de `config/`, dos hooks e dos modelos de issue. A issue #14 os renomeia, e isso
-  muda o caminho que as pessoas usam nos comandos.
+- Os nomes anteriores a esta decisão, como `setores/` e `conteudo/`, foram trocados de uma vez, antes da primeira
+  versão, e deixaram de funcionar.
 - Nenhuma ferramenta confere o idioma de uma página ou de um nome. Quem revisa confere.
 
 ## Rever quando

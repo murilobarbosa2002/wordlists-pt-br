@@ -16,9 +16,6 @@ O `rustfmt` e o `clippy` (nível `pedantic`, sem avisos) cuidam da forma. Esta p
 - Arquivos de configuração (workflows, TOML, `justfile`) podem ter uma linha explicando um porquê que não é óbvio, como
   a escolha de um runner do CI.
 
-O código que já existe usa português e tem comentários. Ele muda numa issue própria, e quem toca num trecho dele não o
-renomeia de passagem.
-
 ## Nomes
 
 - Palavras inteiras: `workspace`, não `ws`; `error`, não `e`. Aceitos: siglas do domínio (`pii`, `cpf`, `cnpj`, `tsv`),

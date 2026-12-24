@@ -13,8 +13,8 @@ As listas deste projeto foram escritas sem coleta ([ADR-0016](adr/0016-lists-are
 
 ## Dados pessoais
 
-- O filtro roda no `wlbr coletar`, antes de qualquer escrita em disco. A URL inteira é descartada se o caminho ou a query tiver CPF (com dígito verificador válido), CNPJ, e-mail, telefone ou token longo. O `wlbr normalizar` repete o filtro em cada termo.
-- Os dados brutos ficam em `dados/`, que está no `.gitignore` e é barrado por hook de pre-commit. Nunca entram no histórico do Git.
+- O filtro roda no `wlbr collect`, antes de qualquer escrita em disco. A URL inteira é descartada se o caminho ou a query tiver CPF (com dígito verificador válido), CNPJ, e-mail, telefone ou token longo. O `wlbr normalize` repete o filtro em cada termo.
+- Os dados brutos ficam em `data/`, que está no `.gitignore` e é barrado por hook de pre-commit. Nunca entram no histórico do Git.
 - Dados vazados (senhas, e-mails, listas de usuários) nunca são usados.
 
 ## LGPD (Lei 13.709/2018)
@@ -28,7 +28,7 @@ Fonte: texto da lei no site do Planalto, lido em 2026-12-23. Conclusões abaixo 
 Consequências para o projeto:
 
 1. Dados pessoais que apareçam por acaso em URLs são descartados na origem, não anonimizados depois. Assim a publicação não depende de a anonimização resistir ao art. 12, §1º.
-2. Nas listas deste projeto (`setores/`, `sementes/`, `conteudo/`, `parametros/` e `frameworks/`), o que se publica é vocabulário (segmentos de caminho, nomes de parâmetro e caminhos completos de produtos) e não permite identificar uma pessoa. Um segmento coletado só entra se aparecer em pelo menos 3 domínios distintos, o que também afasta termos ligados a uma pessoa ou a um site específico. Os termos escritos à mão em `setores/` e `sementes/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e os de `frameworks/` são caminhos completos de produtos, às vezes com um valor fixo do próprio produto, como `?servico=sei`. Nenhum deles passa por esse corte.
+2. Nas listas deste projeto (`sectors/`, `seeds/`, `content/`, `parameters/` e `frameworks/`), o que se publica é vocabulário (segmentos de caminho, nomes de parâmetro e caminhos completos de produtos) e não permite identificar uma pessoa. Um segmento coletado só entra se aparecer em pelo menos 3 domínios distintos, o que também afasta termos ligados a uma pessoa ou a um site específico. Os termos escritos à mão em `sectors/` e `seeds/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e os de `frameworks/` são caminhos completos de produtos, às vezes com um valor fixo do próprio produto, como `?servico=sei`. Nenhum deles passa por esse corte.
 3. Nas listas deste projeto, um termo coletado que seja nome de pessoa deve ser barrado pela stoplist. Ela ainda não tem nomes próprios, e isso precisa estar pronto antes da primeira coleta.
 
 Pendência: o texto da lei tem versões empilhadas em alguns artigos (por exemplo o art. 4º, que não é usado aqui). Antes da `v0.1.0`, conferir a redação vigente na versão compilada (`L13709compilado.htm`) e, se houver dúvida real sobre as listas agregadas, consultar um advogado.
@@ -59,7 +59,7 @@ Fonte: <https://archive.org/about/terms>, página "Terms of Use, Privacy Policy,
 
 Compatibilidade e riscos:
 
-1. **Dados pessoais (cláusula d).** O `wlbr coletar` deve filtrar antes de gravar em disco, e não depois. A URL com dado pessoal é descartada em memória, e só nomes de caminho e de parâmetro chegam a `dados/`. Se o filtro rodasse depois da gravação, o projeto estaria armazenando dados pessoais, o que a cláusula proíbe.
+1. **Dados pessoais (cláusula d).** O `wlbr collect` deve filtrar antes de gravar em disco, e não depois. A URL com dado pessoal é descartada em memória, e só nomes de caminho e de parâmetro chegam a `data/`. Se o filtro rodasse depois da gravação, o projeto estaria armazenando dados pessoais, o que a cláusula proíbe.
 2. **Servidores (interferência).** Paginação, pausa entre requisições, respeito a `429` e volume modesto, como abaixo.
 3. **Finalidade ("scholarship and research").** Os termos limitam o acesso a estudo e pesquisa. O uso aqui é pesquisa de vocabulário agregado para segurança defensiva e testes autorizados, mas a frase não define "pesquisa", então fica como risco residual. Os termos não proíbem publicar o resultado agregado. Se houver dúvida real, escrever ao Archive (`info@archive.org`) descrevendo o projeto antes da coleta em escala.
 
@@ -69,7 +69,7 @@ O que foi lido da documentação da API CDX (README em `internetarchive/wayback`
 - O servidor limita o tamanho de cada resposta. A documentação não cita limite de requisições por tempo.
 - O README se descreve como beta e tem histórico de 2013, então pode estar desatualizado.
 
-Por isso o `wlbr coletar` deve usar paginação, esperar entre requisições e respeitar qualquer limite que apareça em resposta (como erro 429), mesmo sem limite documentado.
+Por isso o `wlbr collect` deve usar paginação, esperar entre requisições e respeitar qualquer limite que apareça em resposta (como erro 429), mesmo sem limite documentado.
 
 ## Licenças das fontes
 

@@ -37,8 +37,8 @@ um módulo nosso testa o que imaginamos que ele faz.
 
 Dentro de um hook, o `git` define variáveis como `GIT_DIR` e `GIT_INDEX_FILE`, e um subprocesso as herda. Um teste que
 cria um repositório temporário sem limpá-las age sobre o repositório **real**: já aconteceu, e deixou o repositório
-principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um ambiente sem nenhuma variável
-`GIT_*` e `stdin=subprocess.DEVNULL`. Veja `scripts/hooks/test_bloquear_termos.py`.
+principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um ambiente sem nenhuma variável `GIT_*` e
+`stdin=subprocess.DEVNULL`. Veja `scripts/hooks/test_block_client_terms.py`.
 
 ## Outros sistemas
 
@@ -51,7 +51,7 @@ principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um
 ## Rodando
 
 ```bash
-just testar                         # cargo test --workspace
+just test                           # cargo test --workspace
 cargo test -p wlbr nome_do_teste    # um teste só
 python -m pytest scripts            # os scripts dos hooks e do changelog
 just check                          # tudo, como o CI

@@ -22,8 +22,8 @@ Os detalhes estão em [estilo de código](../contributing/code-style.md).
 ## Consequências
 
 - Um porquê que não cabe num nome vai para o commit, para o changelog ou para um ADR, longe da linha que ele explica.
-- O código anterior a esta decisão ainda tem nomes em português e comentários. Ele muda de uma vez na issue #14, e não
-  de passagem em outra mudança.
+- O código anterior a esta decisão foi trocado de uma vez. O histórico do Git guarda os comentários, e o `git blame`
+  de quase todo arquivo aponta para essa troca.
 - Nenhum lint recusa um comentário. Quem revisa confere.
 
 ## Rever quando

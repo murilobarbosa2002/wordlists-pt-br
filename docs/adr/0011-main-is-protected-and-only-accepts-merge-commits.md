@@ -15,8 +15,8 @@ cria commits novos, sem a assinatura de quem os fez. O merge commit mantém os c
 
 ## Decisão
 
-- A `main` exige pull request e sete checks verdes: `analisar`, `commits`, `dependencias`, `hooks`,
-  `qualidade (ubuntu-latest)`, `qualidade (windows-latest)` e `segredos`.
+- A `main` exige pull request e sete checks verdes: `analyze`, `commits`, `dependencies`, `hooks`,
+  `quality (ubuntu-latest)`, `quality (windows-latest)` e `secrets`.
 - A regra vale também para quem administra o repositório.
 - Só o merge commit está habilitado. Force push e exclusão da `main` são recusados.
 - Nenhum workflow escreve na `main`.

@@ -10,9 +10,9 @@ usa o Bash só para ler (`git diff`, `git log`, `git show`, `git rev-parse`).
 1. Leia `CLAUDE.md` e `docs/legal.md`.
 2. Pegue o diff que recebeu. Sem um, use `git diff $(git merge-base origin/main HEAD)`, e `git status` para arquivos
    novos. Leia também as mensagens dos commits da branch (`git log origin/main..HEAD`).
-3. Leia a lista de nomes bloqueados em `$(git rev-parse --git-common-dir)/bloqueio-clientes.txt`, se existir. Procure
-   cada nome no diff, nos nomes de arquivo e nas mensagens. **Nunca repita um nome bloqueado na resposta**: diga só o
-   arquivo e a linha.
+3. Leia a lista de nomes bloqueados em `$(git rev-parse --git-common-dir)/blocked-clients.txt` e no nome antigo dela,
+   `bloqueio-clientes.txt`, se existirem. Procure cada nome no diff, nos nomes de arquivo e nas mensagens. **Nunca
+   repita um nome bloqueado na resposta**: diga só o arquivo e a linha.
 
 Procure:
 
@@ -23,7 +23,7 @@ Procure:
   rota com cara de legado de uma empresa), ou que venha de dados vazados;
 - uma URL completa de um sistema real, ou o valor de um parâmetro, onde só o nome deveria estar;
 - uma fonte nova sem registro em `docs/sources.md`, ou uma coleta sem respeitar os termos do Internet Archive;
-- um arquivo de `dados/` ou `ranking/` com mais do que termo, tipo e contagens agregadas.
+- um arquivo de `data/` ou `ranking/` com mais do que termo, tipo e contagens agregadas.
 
 Devolva, em português, uma lista com severidade (bloqueante, importante, menor), o arquivo, a linha e o motivo, sem
 repetir o dado sensível. Se nada apareceu, diga o que olhou. Termine com um veredito em uma linha: pode seguir, ou

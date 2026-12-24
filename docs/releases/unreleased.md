@@ -11,44 +11,44 @@
 ### O CLI `wlbr` coleta, filtra, ranqueia e gera as listas
 
 Um binário em Rust com sete subcomandos que formam uma linha de montagem, cada etapa lendo e escrevendo arquivos:
-`coletar` guarda os termos das URLs arquivadas em `dados/brutos/`, `normalizar` aplica as regras de corte e a stoplist,
-`ranquear` conta frequência e escreve `ranking/ranking.tsv`, `gerar` monta as listas finais, `combine` junta a lista do
-projeto com as de terceiros, `verificar` confere o formato das listas e `diff` compara uma lista com o SecLists.
+`collect` guarda os termos das URLs arquivadas em `data/raw/`, `normalize` aplica as regras de corte e a stoplist,
+`rank` conta frequência e escreve `ranking/ranking.tsv`, `generate` monta as listas finais, `combine` junta a lista do
+projeto com as de terceiros, `verify` confere o formato das listas e `diff` compara uma lista com o SecLists.
 
 **Por quê.** As listas existentes têm quase só termos em inglês. Gerá-las por um comando torna a coleta reproduzível e
 deixa o resultado conferível no CI, em vez de uma pilha de arquivos escritos à mão.
 
-**Como funciona.** As regras de cada etapa vêm de `config/coleta.toml`, `config/dominios.toml` e `config/stoplist.txt`.
-O ranking só mantém um termo que apareça em pelo menos 3 domínios e 5 vezes. `gerar --verificar` e `combine --check`
-falham se as listas no Git diferem do que seriam geradas.
+**Como funciona.** As regras de cada etapa vêm de `config/collection.toml`, `config/domains.toml` e
+`config/stoplist.txt`. O ranking só mantém um termo que apareça em pelo menos 3 domínios e 5 vezes. `generate --check` e
+`combine --check` falham se as listas no Git diferem do que seriam geradas.
 
 **Onde está.** `crates/wlbr` (`src/main.rs` e um módulo por etapa).
 
 **Limites.** O subcomando `benchmark` existe, mas responde que não está implementado e sai com código 2. A coleta só
 fala com o Wayback Machine (o Common Crawl não está implementado) e nunca rodou contra o serviço real: só contra um
-servidor simulado. `config/dominios.toml` não tem nenhum domínio, e o `coletar` recusa rodar assim.
+servidor simulado. `config/domains.toml` não tem nenhum domínio, e o `collect` recusa rodar assim.
 
 **Testes.** Unitários, de propriedades e do CLI inteiro (veja a entrada de testes).
 
-**Para quem usa:** o `wlbr` ainda não foi lançado. Quando for, traz `coletar`, `normalizar`, `ranquear`, `gerar`,
-`combine`, `verificar` e `diff`.
+**Para quem usa:** o `wlbr` ainda não foi lançado. Quando for, traz `collect`, `normalize`, `rank`, `generate`,
+`combine`, `verify` e `diff`.
 
 ### Listas de caminhos e de parâmetros, ordenadas por uso
 
-`conteudo/diretorios.txt` tem 2.043 caminhos e `parametros/parametros.txt`, 1.272 nomes de parâmetro, cada um com uma
-versão `-top1k.txt`. Saem de arquivos escritos à mão: `setores/` (um núcleo comum a todo sistema, ações, caminhos que
-revelam a tecnologia do alvo, oito setores e as marcas de integração do Brasil) e `sementes/` (parâmetros comuns e de
+`content/directories.txt` tem 2.043 caminhos e `parameters/parameters.txt`, 1.272 nomes de parâmetro, cada um com uma
+versão `-top1k.txt`. Saem de arquivos escritos à mão: `sectors/` (um núcleo comum a todo sistema, ações, caminhos que
+revelam a tecnologia do alvo, oito setores e as marcas de integração do Brasil) e `seeds/` (parâmetros comuns e de
 produtos).
 
 **Por quê.** A lista em português do SecLists é traduzida do inglês e não traz o vocabulário de negócio brasileiro. A
 ordem importa tanto quanto o tamanho: quem tem poucas requisições só usa o começo da lista.
 
-**Como funciona.** `setores/00-core.txt` começa pelos termos mais usados em projetos brasileiros públicos. `gerar` põe
-os termos escritos à mão primeiro e as variações depois (sem acento, hífen, sublinhado, `camelCase` e plural em
-português). A linha `#! sem-plural` desliga o plural de um arquivo, e `#! literal` desliga todas as variações e mantém
-as maiúsculas, para caminhos exatos como `_next/static`.
+**Como funciona.** `sectors/00-core.txt` começa pelos termos mais usados em projetos brasileiros públicos. `generate`
+põe os termos escritos à mão primeiro e as variações depois (sem acento, hífen, sublinhado, `camelCase` e plural em
+português). A linha `#! no-plural` desliga o plural de um arquivo, e `#! literal` desliga todas as variações e mantém as
+maiúsculas, para caminhos exatos como `_next/static`.
 
-**Onde está.** `setores/`, `sementes/`, `crates/wlbr/src/gerar.rs` e `docs/sources.md`.
+**Onde está.** `sectors/`, `seeds/`, `crates/wlbr/src/generate.rs` e `docs/sources.md`.
 
 **Limites.** Nenhum termo vem de coleta de sites. A medição compara listas com as rotas de projetos públicos (as
 primeiras 500 linhas contêm 55,7% das rotas de cada projeto, em média, contra 24,9% do `raft`) e não prevê acerto num
@@ -67,9 +67,9 @@ do Brasil, em `frameworks/br/`.
 **Por quê.** A lista geral traz só um ou dois caminhos de cada stack, o que é pouco quando a tecnologia do alvo já é
 conhecida.
 
-**Como funciona.** Cada arquivo serve sozinho e é usado como está: o `gerar` não o lê. Por isso um caminho entra mesmo
-que o SecLists já o tenha. Ficam de fora caminhos de uma instalação só, rotas que entregam dados pessoais sem login e
-rotas que desligam algo de terceiros com uma simples visita.
+**Como funciona.** Cada arquivo serve sozinho e é usado como está: o `generate` não o lê. Por isso um caminho entra
+mesmo que o SecLists já o tenha. Ficam de fora caminhos de uma instalação só, rotas que entregam dados pessoais sem
+login e rotas que desligam algo de terceiros com uma simples visita.
 
 **Onde está.** `frameworks/README.md` (índice, uso e cuidados em produção) e `docs/framework-sources.md` (de onde veio
 cada arquivo).
@@ -106,26 +106,56 @@ o código e as listas do projeto continuam MIT. O `REUSE.toml` declara a licenç
 **Para quem usa:** uma lista única para cobertura máxima, com licença GPL-3.0 ou posterior. As outras listas do projeto
 são MIT.
 
+## Alterado
+
+### Pastas, listas, comandos e código passam a ter nomes em inglês
+
+As pastas de listas, os arquivos gerados, os subcomandos e as opções do `wlbr`, a configuração, as receitas do
+`justfile` e os jobs do CI deixam de ter nome em português, e o código fica sem comentários.
+
+**Por quê.** Um nome de arquivo aparece em comandos, links e scripts, e metade deles já era em inglês. Antes da primeira
+versão, a troca não quebra quem segue uma versão.
+
+**Como funciona.** `setores/` virou `sectors/`; `sementes/`, `seeds/`; `conteudo/diretorios.txt`,
+`content/directories.txt`; `parametros/parametros.txt`, `parameters/parameters.txt`. No CLI, `coletar`, `normalizar`,
+`ranquear`, `gerar` e `verificar` viraram `collect`, `normalize`, `rank`, `generate` e `verify`, e `gerar --verificar`,
+`generate --check`. As opções `--raiz`, `--setor`, `--pausa-ms` e `--lista` viraram `--root`, `--sector`, `--pause-ms` e
+`--list`; `config/coleta.toml` e `config/dominios.toml`, `config/collection.toml` e `config/domains.toml`, com chaves em
+inglês; e `just testar`, `listas`, `auditar` e `construir`, `just test`, `lists`, `audit` e `build`. A diretiva
+`#! sem-plural` virou `#! no-plural`. Nos arquivos intermediários da coleta, o tipo do termo passa de `caminho` e
+`parametro` para `path` e `parameter`: um arquivo gravado com os nomes antigos dá erro, e não é lido pela metade. Não há
+apelidos para os nomes antigos. Duas proteções aceitam os dois: o hook lê a lista de nomes de clientes pelo nome novo e
+pelo antigo, e tanto `data/` quanto `dados/` ficam fora do Git.
+
+**Limites.** As listas têm exatamente as mesmas linhas. Só os termos de saúde mudam de posição, depois da linha 1.000,
+porque os setores entram em ordem alfabética.
+
+**Testes.** Os mesmos de antes, com os nomes novos, e mais quatro para o hook: ele lê os dois nomes da lista, junta as
+duas quando existem, confere a mensagem de commit e recusa um argumento que não conhece.
+
+**Para quem usa:** os caminhos das listas e os comandos mudaram. Quem baixou o projeto antes precisa trocar os nomes nos
+seus scripts, e as listas trazem os mesmos termos.
+
 ## Segurança
 
 ### Dado pessoal e dado de cliente não chegam ao disco nem ao Git
 
 A coleta descarta, na memória, a URL inteira que tenha CPF ou CNPJ válidos, e-mail (também codificado), telefone
 brasileiro ou token longo, e só grava nomes de caminho e de parâmetro, nunca a URL nem um valor. Um hook de commit
-recusa qualquer arquivo em `dados/`, e outro recusa um commit cujo stage ou mensagem cite um nome de uma lista local de
+recusa qualquer arquivo em `data/`, e outro recusa um commit cujo stage ou mensagem cite um nome de uma lista local de
 clientes.
 
 **Por quê.** Os termos do Internet Archive proíbem armazenar dado pessoal, e o repositório é público: um dado que
 chegue a ele não se desfaz. Por isso o filtro vem antes da escrita, e não depois.
 
-**Como funciona.** `contem_dado_pessoal` valida o dígito verificador de CPF e CNPJ. A lista de nomes de clientes fica em
-`.git/bloqueio-clientes.txt`, fora do versionamento, e o hook a lê do `.git` comum a todas as worktrees: antes, numa
+**Como funciona.** `contains_personal_data` valida o dígito verificador de CPF e CNPJ. A lista de nomes de clientes fica
+em `.git/blocked-clients.txt`, fora do versionamento, e o hook a lê do `.git` comum a todas as worktrees: antes, numa
 worktree, ele procurava no lugar errado e passava sem checar nada. Sem a lista, ele avisa e não bloqueia.
 
-**Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/coletar.rs` e `scripts/hooks/bloquear_termos.py`.
+**Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/collect.rs` e `scripts/hooks/block_client_terms.py`.
 
 **Limites.** O filtro é uma heurística e não reconhece o nome de uma pessoa num caminho. Nas listas escritas à mão, o
-`verificar` aceita um nome comprido feito de quatro ou mais palavras, que o filtro da coleta trataria como token. Os
+`verify` aceita um nome comprido feito de quatro ou mais palavras, que o filtro da coleta trataria como token. Os
 hooks são locais e dá para contorná-los. A lista de clientes só existe na máquina de quem a criou.
 
 **Testes.** Propriedades (todo CPF e CNPJ válido é detectado) e testes dos hooks que montam repositórios temporários,
@@ -141,7 +171,7 @@ letras, números, ponto e hífen, e identifica o projeto no `User-Agent` sem dad
 
 **Por quê.** Os termos do Internet Archive proíbem interferir nos servidores deles.
 
-**Onde está.** `crates/wlbr/src/coletar.rs` e `config/coleta.toml` (`pausa_ms`, `max_paginas`, `max_tentativas`).
+**Onde está.** `crates/wlbr/src/collect.rs` e `config/collection.toml` (`pause_ms`, `max_pages`, `max_attempts`).
 
 **Limites.** O cliente HTTP usa a política padrão de redirecionamento do `reqwest`, e o código não confere se o destino
 continua em `.br`. A documentação da API CDX é de 2013 e não cita limite de requisições.
@@ -239,8 +269,7 @@ arquivo, com risco de um contradizer o outro.
 
 **Onde está.** `docs/README.md` e `docs/contributing/`.
 
-**Limites.** As convenções valem para código novo: o que já existe ainda tem nomes em português e comentários. Nada
-confere sozinho se uma página ficou desatualizada, só a revisão.
+**Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão.
 
 ### O `CLAUDE.md` e a configuração do Claude Code
 

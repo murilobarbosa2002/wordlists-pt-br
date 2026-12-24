@@ -12,7 +12,7 @@ aposentados pelo GitHub.
 
 ## Decisão
 
-- A matriz do job `qualidade` tem só `ubuntu-latest` e `windows-latest`.
+- A matriz do job `quality` tem só `ubuntu-latest` e `windows-latest`.
 - A documentação diz que o macOS não é testado, em vez de prometer que funciona.
 
 ## Consequências
