@@ -27,7 +27,7 @@ principal é um dado de cliente ou de um teste real chegar a ele.
   texto começa por `Closes #N`, com merge commit, feito por quem o abriu depois do CI verde. Nunca faça commit na
   `main` nem troque de branch numa pasta em que alguém trabalha. O que já foi enviado não se reescreve: nada de
   `rebase`, `commit --amend` ou `push --force` numa branch que está no GitHub; para trazer a `main`, faça o merge
-  dela na branch. Uma worktree nova não herda a lista de nomes de clientes (veja a nota operacional).
+  dela na branch.
 - **Em trabalho dividido em etapas, faça uma por vez e pare para confirmar antes da próxima**, mesmo no modo
   automático. Uma etapa só termina depois de testada e revisada.
 - **Fluxo de toda mudança que não seja trivial: planejar, implementar, rodar `just check`, revisar o diff e a saída
@@ -94,8 +94,8 @@ principal é um dado de cliente ou de um teste real chegar a ele.
 - **O repositório usa o formato de objetos SHA-256** (hashes de 64 caracteres). O `actions/checkout` precisa estar na
   v7 ou mais nova.
 - **Os nomes de clientes bloqueados ficam em `.git/bloqueio-clientes.txt`,** fora do versionamento. O hook
-  `bloquear_termos.py` lê o `git-dir` da pasta atual, e numa worktree esse é outro caminho: **copie o arquivo para
-  `.git/worktrees/<nome-da-worktree>/` ao criar uma worktree**, senão o hook passa sem checar nada. Nunca escreva esses
-  nomes em um arquivo do repositório, numa issue ou numa mensagem de commit.
+  `bloquear_termos.py` lê o `.git` comum a todas as worktrees, então uma worktree nova já está coberta: **não copie o
+  arquivo**. Num clone novo ele não existe, e o hook só avisa e deixa passar. Nunca escreva esses nomes em um arquivo do
+  repositório, numa issue ou numa mensagem de commit.
 - A `main` é protegida no GitHub: exige pull request e os checks verdes, inclusive do dono, e só aceita merge commit.
 - Um terminal de uma sessão anterior pode ter `GIT_*` ou `GH_TOKEN` no ambiente. Confira antes de rodar `gh`.
