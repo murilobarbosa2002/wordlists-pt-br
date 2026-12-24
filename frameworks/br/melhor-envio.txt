@@ -1,0 +1,10 @@
+wp-content/plugins/melhor-envio-cotacao
+wp-json
+wp-json/wp-melhor-integrador/v1
+wp-json/wp-melhor-integrador/v1/settings
+wp-json/wp-melhor-integrador/v1/secret
+wp-json/wp-melhor-integrador/v1/quotation-token
+webhooks/melhor-envio
+melhorenvio/debug/quote
+melhor-envio/oauth/callback
+webhook-me

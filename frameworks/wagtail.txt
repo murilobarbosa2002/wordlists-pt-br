@@ -1,0 +1,15 @@
+django-admin
+admin
+admin/login
+admin/pages
+api/v2/pages
+api/v2/images
+api/v2/documents
+cms
+admin/password_reset
+admin/reports
+_util/login
+admin/workflows
+admin/collections
+admin/account
+admin/reports/site-history

@@ -1,0 +1,8 @@
+admin
+admin/login
+admin/logout
+admin/dashboard
+admin/admin_users
+admin/password/new
+admin/comments
+admin/admin_users.csv

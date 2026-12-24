@@ -1,0 +1,10 @@
+api/overview
+api/users
+api/definitions
+api/queues
+api/whoami
+api/exchanges
+api/connections
+api/vhosts
+api/nodes
+api/health/checks/alarms

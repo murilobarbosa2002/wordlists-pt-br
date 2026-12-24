@@ -10,6 +10,7 @@ use std::time::Duration;
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 use wlbr::coletar::{self, CDX_PADRAO, Opcoes, Resumo};
+use wlbr::combine::{COMBINED_LIST, is_in_sync, write_combined};
 use wlbr::config::{ler_coleta, ler_dominios, ler_stoplist};
 use wlbr::dados::Registro;
 use wlbr::diff::{comparar, termos_do_diretorio};
@@ -58,8 +59,18 @@ enum Comando {
         #[arg(long)]
         verificar: bool,
     },
-    /// Checagens de qualidade das listas (ordem, duplicadas, vazias, UTF-8, LF, dados pessoais).
+    /// Checagens de qualidade das listas (duplicadas, vazias, UTF-8, LF, dados pessoais).
     Verificar,
+    #[command(
+        about = "Junta a lista própria, o raft e o SecLists em combined/directories.txt (GPL-3.0 ou posterior)"
+    )]
+    Combine {
+        #[arg(
+            long,
+            help = "Não escreve: falha se o arquivo commitado diferir do que seria gerado"
+        )]
+        check: bool,
+    },
     /// Compara uma lista com o `SecLists`.
     Diff {
         /// Diretório local do `SecLists` (commit fixado).
@@ -97,6 +108,7 @@ async fn executar(cli: Cli) -> Result<ExitCode> {
         Comando::Ranquear => cmd_ranquear(&raiz)?,
         Comando::Gerar { verificar } => return cmd_gerar(&raiz, verificar),
         Comando::Verificar => return cmd_verificar(&raiz),
+        Comando::Combine { check } => return run_combine(&raiz, check),
         Comando::Diff { seclists, lista } => cmd_diff(&seclists, &lista)?,
         Comando::Benchmark => {
             eprintln!(
@@ -292,14 +304,6 @@ fn calcular_saidas(raiz: &Path) -> Result<Vec<(PathBuf, String)>> {
     ];
     let mut saidas = Vec::new();
     for (tipo, fontes, pasta, nome) in por_tipo {
-        let fontes: Vec<_> = if tipo == Tipo::Parametro {
-            fontes
-                .into_iter()
-                .filter(|p| p.file_name().is_some_and(|n| n == "parametros.txt"))
-                .collect()
-        } else {
-            fontes
-        };
         let lista = montar(&ler_arquivos_manuais(&fontes)?, &ranking, tipo);
         if lista.is_empty() {
             continue;
@@ -351,6 +355,20 @@ fn cmd_gerar(raiz: &Path, verificar: bool) -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
+fn run_combine(root: &Path, check: bool) -> Result<ExitCode> {
+    if !check {
+        let (_, lines) = write_combined(root)?;
+        eprintln!("escrito {COMBINED_LIST} ({lines} linhas)");
+        return Ok(ExitCode::SUCCESS);
+    }
+    if is_in_sync(root)? {
+        eprintln!("lista combinada em sincronia");
+        return Ok(ExitCode::SUCCESS);
+    }
+    eprintln!("fora de sincronia (rode `wlbr combine`): {COMBINED_LIST}");
+    Ok(ExitCode::from(1))
+}
+
 fn cmd_verificar(raiz: &Path) -> Result<ExitCode> {
     let pastas = [
         "setores",
@@ -360,6 +378,7 @@ fn cmd_verificar(raiz: &Path) -> Result<ExitCode> {
         "api",
         "subdominios",
         "frameworks",
+        "combined",
     ];
     let caminhos: Vec<PathBuf> = pastas.iter().map(|p| raiz.join(p)).collect();
     let refs: Vec<&Path> = caminhos.iter().map(PathBuf::as_path).collect();

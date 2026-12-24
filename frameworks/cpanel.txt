@@ -1,0 +1,12 @@
+cpanel
+webmail
+whm
+cgi-sys
+cgi-sys/defaultwebpage.cgi
+json-api
+json-api/listaccts
+json-api/version
+cgi-sys/suspendedpage.cgi
+awstats
+awstats/awstats.pl
+execute

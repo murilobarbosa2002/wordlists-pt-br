@@ -1,0 +1,10 @@
+common
+common/index.jsf
+management/domain
+openapi
+health
+metrics
+monitoring/domain
+__asadmin
+openapi-ui
+common/applications/applications.jsf

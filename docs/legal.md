@@ -26,8 +26,8 @@ Fonte: texto da lei no site do Planalto, lido em 2026-12-23. Conclusões abaixo 
 Consequências para o projeto:
 
 1. Dados pessoais que apareçam por acaso em URLs são descartados na origem, não anonimizados depois. Assim a publicação não depende de a anonimização resistir ao art. 12, §1º.
-2. O que se publica é vocabulário agregado (segmentos de caminho e nomes de parâmetro) e não permite identificar uma pessoa. Um segmento só entra se aparecer em pelo menos 3 domínios distintos, o que também afasta termos ligados a uma pessoa ou a um site específico.
-3. Termos que sejam nome de pessoa são barrados pela stoplist.
+2. Nas listas deste projeto (`setores/`, `sementes/`, `conteudo/`, `parametros/` e `frameworks/`), o que se publica é vocabulário (segmentos de caminho, nomes de parâmetro e caminhos completos de produtos) e não permite identificar uma pessoa. Um segmento coletado só entra se aparecer em pelo menos 3 domínios distintos, o que também afasta termos ligados a uma pessoa ou a um site específico. Os termos escritos à mão em `setores/` e `sementes/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e os de `frameworks/` são caminhos completos de produtos, às vezes com um valor fixo do próprio produto, como `?servico=sei`. Nenhum deles passa por esse corte.
+3. Nas listas deste projeto, um termo coletado que seja nome de pessoa deve ser barrado pela stoplist. Ela ainda não tem nomes próprios, e isso precisa estar pronto antes da primeira coleta.
 
 Pendência: o texto da lei tem versões empilhadas em alguns artigos (por exemplo o art. 4º, que não é usado aqui). Antes da `v0.1.0`, conferir a redação vigente na versão compilada (`L13709compilado.htm`) e, se houver dúvida real sobre as listas agregadas, consultar um advogado.
 
@@ -71,7 +71,19 @@ Por isso `coletar.py` deve usar paginação, esperar entre requisições e respe
 
 ## Licenças das fontes
 
-Cada repositório de código aberto consultado e sua licença ficam em [`fontes.md`](fontes.md). Só nomes de rota são extraídos, nunca trechos de código. Repositório sem licença não é usado.
+Cada repositório de código aberto usado como referência e sua licença ficam em [`fontes.md`](fontes.md). Só nomes são extraídos, nunca trechos de código. Projetos públicos usados em conjunto para medir, ordenar e apontar palavras genéricas e nomes públicos de caminho e de parâmetro são descritos em conjunto, sem verificação de licença um a um. As fontes de `frameworks/` ficam em [`framework-sources.md`](framework-sources.md), também sem essa verificação.
+
+## Listas de terceiros
+
+O repositório distribui duas listas que não são dele, em `third-party/`, e uma lista combinada, em `combined/`.
+
+- **`raft-medium-directories.txt`** vem do projeto RAFT, que declara a GPL-3.0 ou posterior. O SecLists a redistribui como MIT, mas não foi encontrada uma autorização dos autores para isso, então o projeto segue a licença de origem.
+- **`common_pt-br.txt`** vem do SecLists, sob MIT. A `common.txt` que ela traduz é muito parecida com a do DIRB, que o Debian declara como GPL-2.0 ou posterior. Por isso a origem exata fica em aberto, e a lista só é usada separada ou dentro da combinada, que é GPL-3.0 ou posterior.
+- **A lista combinada** é uma obra derivada do `raft` e sai inteira sob a GPL-3.0 ou posterior. Material sob MIT pode entrar nela; o contrário não vale, e por isso nenhuma linha dela volta para as listas MIT.
+- Guardar uma lista GPL-3.0 ao lado de arquivos MIT não muda a licença deles (GPL-3.0, seção 5, sobre obras agregadas). O programa lê as listas como arquivos externos e nunca as embute no binário.
+- As listas de terceiros não passaram pela coleta, pelo corte de 3 domínios nem pela stoplist deste projeto, e podem conter nomes próprios que já estavam na publicação original. A combinada herda esses nomes: dela só saem os termos com cara de CPF, CNPJ, e-mail, telefone ou token longo.
+
+Continuam em aberto: se uma lista de nomes de diretório tem proteção de direito autoral, e a origem exata da `common_pt-br.txt`. Esta é uma leitura das licenças, não um parecer jurídico.
 
 ## Uso permitido
 

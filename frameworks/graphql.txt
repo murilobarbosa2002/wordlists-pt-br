@@ -1,0 +1,11 @@
+graphql
+graphiql
+playground
+api/graphql
+v1/graphql
+altair
+voyager
+query
+graphql/stream
+ruru-static
+graphql/health

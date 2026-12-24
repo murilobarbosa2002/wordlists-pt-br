@@ -1,0 +1,12 @@
+jasperserver
+jasperserver-pro
+jasperserver/rest_v2/serverInfo
+jasperserver/rest_v2/resources
+jasperserver/rest_v2/reports
+jasperserver/login.html
+jasperserver/rest_v2/users
+jasperserver/rest_v2/jobs
+jasperserver/rest_v2/export
+jasperserver/rest_v2/roles
+jasperserver/rest_v2/import
+jasperserver/rest_v2/organizations

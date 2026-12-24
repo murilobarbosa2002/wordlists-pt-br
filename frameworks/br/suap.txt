@@ -1,0 +1,5 @@
+api/docs
+accounts
+accounts/login
+api/v2/edu/alunos
+accounts/logout

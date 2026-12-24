@@ -1,0 +1,6 @@
+TnWebDMDadosGerais/PegarVersaoQuestor
+TnWebDMRelatorio/Executar
+TnWebDMProcesso/ProcessoExecutar
+TnWebDMDadosObjetos/Pegar
+TnWebDMConsulta/Pegar
+TnWebDMMenus/Pegar

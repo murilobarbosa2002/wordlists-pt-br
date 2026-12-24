@@ -1,0 +1,12 @@
+api/system/info
+api/system/status
+api/server/version
+api/components/search_projects
+api/settings/values
+api/users/search
+api/sources/raw
+sessions/new
+api/authentication/validate
+api/webservices/list
+api/system/health
+api/user_tokens/search

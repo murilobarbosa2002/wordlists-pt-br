@@ -1,0 +1,5 @@
+admin/queues.jsp
+api/jolokia
+api/message
+fileserver
+console/jolokia

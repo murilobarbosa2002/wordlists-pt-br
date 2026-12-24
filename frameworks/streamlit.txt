@@ -1,0 +1,10 @@
+_stcore
+_stcore/health
+_stcore/host-config
+_stcore/stream
+_stcore/metrics
+oauth2callback
+_stcore/script-health-check
+_stcore/upload_file
+app/static
+.streamlit/secrets.toml

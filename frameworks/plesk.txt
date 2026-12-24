@@ -1,0 +1,10 @@
+plesk-stat
+plesk-stat/webstat
+login_up.php
+api/v2/server
+api/v2/domains
+api/v2/openapi.yml
+plesk-site-preview
+enterprise/control/agent.php
+api/v2/auth/keys
+plesk-stat/webstat-ssl

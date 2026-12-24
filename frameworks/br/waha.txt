@@ -1,0 +1,16 @@
+api/sessions
+api/server/version
+api/server/status
+api/server/environment
+api/version
+api/keys
+api/apps
+api/contacts
+ping
+health
+api/server/debug/cpu
+api/server/debug/heapsnapshot
+api/files
+api/proxy/info
+mcp
+webhooks/chatwoot

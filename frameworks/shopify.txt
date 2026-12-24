@@ -1,0 +1,15 @@
+cart.js
+cart
+cart/add.js
+cart/update.js
+webhooks
+webhooks/customers/redact
+webhooks/shop/redact
+cart/change.js
+cart/clear.js
+cart/shipping_rates.json
+admin
+admin/oauth/authorize
+admin/oauth/access_token
+shop/redact
+llms.txt

@@ -1,0 +1,11 @@
+owa
+ecp
+EWS/Exchange.asmx
+Autodiscover/Autodiscover.xml
+Microsoft-Server-ActiveSync
+owa/auth/logon.aspx
+mapi
+OAB
+PowerShell
+owa/healthcheck.htm
+Rpc

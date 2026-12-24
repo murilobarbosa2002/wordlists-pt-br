@@ -15,7 +15,7 @@ pub const TOP_10K: usize = 10_000;
 pub fn plural(palavra: &str) -> Option<String> {
     const EXCECOES_AO: [&str; 6] = ["cidadao", "orgao", "irmao", "mao", "pao", "chao"];
     // Anglicismos e siglas lidas como palavra, que não seguem as regras do português.
-    const SEM_PLURAL: [&str; 8] = [
+    const SEM_PLURAL: [&str; 15] = [
         "banner",
         "newsletter",
         "enem",
@@ -24,6 +24,13 @@ pub fn plural(palavra: &str) -> Option<String> {
         "sefaz",
         "ibge",
         "esocial",
+        "nfse",
+        "nfce",
+        "educacenso",
+        "cadunico",
+        "cepim",
+        "sisu",
+        "rreo",
     ];
     if SEM_PLURAL.contains(&palavra) {
         return None;
@@ -44,7 +51,7 @@ pub fn plural(palavra: &str) -> Option<String> {
     if palavra.ends_with('m') {
         return Some(format!("{}ns", radical(1)));
     }
-    if palavra.ends_with(['r', 'z']) {
+    if palavra.ends_with("or") || palavra.ends_with('z') {
         return Some(format!("{palavra}es"));
     }
     if palavra.ends_with(['a', 'e', 'o', 'u', 'n']) {
@@ -93,27 +100,35 @@ pub fn variacoes(termo: &str, tipo: Tipo, com_plural: bool) -> Vec<String> {
                 }
                 v.push(camel);
                 v.push(sem_acento.replace('_', ""));
-                v.push(sem_acento.replace('_', "-"));
             }
         }
     }
     v
 }
 
-/// Termo escrito à mão e se ele aceita variação de plural (nomes de marcas e produtos não aceitam).
+/// Termo escrito à mão e as variações que ele aceita: nomes de marcas e produtos não têm plural, e um
+/// termo literal (caminho exato de um produto) mantém a grafia e não ganha nenhuma variação.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manual {
     pub termo: String,
     pub com_plural: bool,
+    pub literal: bool,
 }
 
-/// Lê um arquivo manual. A linha `#! sem-plural` desliga o plural para todo o arquivo.
+/// Lê um arquivo manual. A linha `#! sem-plural` desliga o plural para todo o arquivo, e a linha
+/// `#! literal` desliga todas as variações e mantém as maiúsculas.
 #[must_use]
 pub fn ler_manuais(texto: &str) -> Vec<Manual> {
-    let com_plural = !texto.lines().any(|l| l.trim() == "#! sem-plural");
+    let has_directive = |name: &str| texto.lines().any(|l| l.trim() == name);
+    let com_plural = !has_directive("#! sem-plural");
+    let literal = has_directive("#! literal");
     ler_termos(texto)
         .into_iter()
-        .map(|termo| Manual { termo, com_plural })
+        .map(|termo| Manual {
+            termo,
+            com_plural,
+            literal,
+        })
         .collect()
 }
 
@@ -130,12 +145,15 @@ pub fn montar(manuais: &[Manual], ranking: &[Linha], tipo: Tipo) -> Vec<String> 
         }
     };
     for m in manuais {
-        adicionar(m.termo.to_lowercase());
+        adicionar(match tipo {
+            Tipo::Caminho if !m.literal => m.termo.to_lowercase(),
+            Tipo::Caminho | Tipo::Parametro => m.termo.clone(),
+        });
     }
     for l in ranking.iter().filter(|l| l.tipo == tipo) {
         adicionar(l.termo.clone());
     }
-    for m in manuais {
+    for m in manuais.iter().filter(|m| !m.literal) {
         for v in variacoes(&m.termo, tipo, m.com_plural) {
             adicionar(v);
         }
@@ -175,6 +193,7 @@ mod testes {
             .map(|t| Manual {
                 termo: (*t).to_owned(),
                 com_plural,
+                literal: false,
             })
             .collect()
     }
@@ -243,6 +262,63 @@ mod testes {
         assert!(v.contains(&"pedidoid".to_owned()));
         assert!(!variacoes("cpf", Tipo::Parametro, true).contains(&"cpfs".to_owned()));
         assert!(variacoes("produto", Tipo::Caminho, true).contains(&"produtos".to_owned()));
+    }
+
+    #[test]
+    fn handwritten_parameters_keep_their_case() {
+        let lista = montar(&manuais(&["idProduto"], true), &[], Tipo::Parametro);
+        assert_eq!(lista.first().map(String::as_str), Some("idProduto"));
+        let caminhos = montar(&manuais(&["Painel"], false), &[], Tipo::Caminho);
+        assert_eq!(caminhos, ["painel"]);
+    }
+
+    #[test]
+    fn parameters_have_no_hyphen_variant() {
+        assert!(!variacoes("pedido_id", Tipo::Parametro, true).contains(&"pedido-id".to_owned()));
+    }
+
+    #[test]
+    fn electronic_invoice_acronyms_have_no_plural() {
+        for acronym in ["nfse", "nfce"] {
+            assert_eq!(plural(acronym), None, "{acronym}");
+        }
+    }
+
+    #[test]
+    fn verbs_and_system_names_have_no_plural() {
+        for word in [
+            "pagar",
+            "receber",
+            "agendar",
+            "falabr",
+            "cadunico",
+            "cepim",
+            "educacenso",
+            "sisu",
+            "rreo",
+        ] {
+            assert_eq!(plural(word), None, "{word}");
+        }
+        assert_eq!(plural("vendedor").as_deref(), Some("vendedores"));
+        assert_eq!(plural("matriz").as_deref(), Some("matrizes"));
+    }
+
+    #[test]
+    fn literal_files_keep_case_and_get_no_variations() {
+        let source = ler_manuais("#! literal\n_next/static\nswagger/v1/Swagger.json\nwp-admin\n");
+        let list = montar(&source, &[], Tipo::Caminho);
+        assert_eq!(
+            list,
+            ["_next/static", "swagger/v1/Swagger.json", "wp-admin"]
+        );
+    }
+
+    #[test]
+    fn term_repeated_outside_a_literal_file_still_gets_variations() {
+        let mut source = ler_manuais("#! literal\nminha-conta\n");
+        source.extend(ler_manuais("minha-conta\n"));
+        let list = montar(&source, &[], Tipo::Caminho);
+        assert_eq!(list, ["minha-conta", "minha_conta", "minhaconta"]);
     }
 
     #[test]

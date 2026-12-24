@@ -1,0 +1,14 @@
+otrs
+otrs/index.pl
+otrs/customer.pl
+otrs/nph-genericinterface.pl
+otrs/public.pl
+otrs/installer.pl
+znuny
+znuny/index.pl
+otrs-web
+znuny-web
+znuny/nph-genericinterface.pl
+znuny/customer.pl
+znuny/installer.pl
+znuny/get-oauth2-token-by-authorization-code.pl

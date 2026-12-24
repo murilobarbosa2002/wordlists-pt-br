@@ -1,0 +1,7 @@
+@@portalmodelo-json
+@@transparency-json
+@@portalmodelo-settings
+@@sapl-sync-settings
+@@download-csv
+@@download-json
+@@download-xls

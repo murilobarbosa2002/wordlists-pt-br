@@ -1,0 +1,8 @@
+documentation
+documentation/json
+documentation/yaml
+documentation/static/index.html
+docs
+docs/json
+documentation/openapi.yaml
+docs/yaml

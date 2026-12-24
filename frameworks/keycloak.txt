@@ -1,0 +1,16 @@
+admin
+auth
+realms
+realms/master
+auth/realms/master
+realms/master/.well-known/openid-configuration
+realms/master/protocol/openid-connect/auth
+realms/master/protocol/openid-connect/token
+realms/master/account
+admin/realms
+admin/master/console
+auth/admin/master/console
+health/ready
+realms/master/clients-registrations
+realms/master/protocol/openid-connect/certs
+realms/master/protocol/openid-connect/userinfo

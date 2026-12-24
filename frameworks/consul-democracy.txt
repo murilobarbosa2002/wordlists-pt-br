@@ -1,0 +1,6 @@
+management/document_verifications/new
+management
+admin
+admin/administrators
+ckeditor
+admin/tenants

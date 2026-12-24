@@ -1,0 +1,8 @@
+api/method/login
+api/method/frappe.auth.get_logged_user
+api/resource
+app
+desk
+api/resource/User
+api/method/ping
+private/files

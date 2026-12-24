@@ -1,0 +1,14 @@
+manager
+instance
+instance/fetchInstances
+instance/create
+verify-creds
+webhook
+webhook/meta
+metrics
+webhook/evolution
+license
+license/status
+license/register
+license/activate
+store

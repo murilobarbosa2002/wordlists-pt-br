@@ -1,0 +1,9 @@
+api/show-all-sessions
+healthz
+api-docs
+unhealthy
+metrics
+status-session
+qrcode-session
+api/backup-sessions
+generate-token

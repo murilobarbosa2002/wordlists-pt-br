@@ -1,0 +1,12 @@
+pentaho
+pentaho/api/repo/files/tree
+pentaho/Login
+pentaho/Home
+pentaho/api/repo/files/backup
+pentaho/Xmla
+pentaho/kettle/status
+pentaho/api/userroledao/users
+pentaho/api/repo/files/children
+pentaho/j_spring_security_check
+pentaho/api/system/executableTypes
+pentaho/api/plugin-manager/ids

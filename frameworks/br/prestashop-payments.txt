@@ -1,0 +1,5 @@
+module
+module/mercadopago/notification
+module/mercadopago/preference
+module/boletopaghiper/ipn
+module/boletopaghiper/boleto

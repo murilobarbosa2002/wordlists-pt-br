@@ -5,9 +5,12 @@ repos:
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
+        exclude: &verbatim ^(third-party/.*\.txt|third-party/.*/(COPYING|LICENSE)|LICENSES/)
       - id: end-of-file-fixer
+        exclude: *verbatim
       - id: mixed-line-ending
         args: [--fix=lf]
+        exclude: *verbatim
       - id: check-yaml
       - id: check-toml
       - id: check-merge-conflict
@@ -53,7 +56,7 @@ repos:
       - id: listas-em-sincronia
         name: listas verificadas e em sincronia com wlbr gerar
         language: system
-        entry: bash -c 'cargo run --quiet -p wlbr -- verificar && cargo run --quiet -p wlbr -- gerar --verificar'
+        entry: bash -c 'cargo run --quiet -p wlbr -- verificar && cargo run --quiet -p wlbr -- gerar --verificar && cargo run --quiet -p wlbr -- combine --check'
         stages: [pre-push]
         always_run: true
         pass_filenames: false
@@ -79,11 +82,11 @@ repos:
         stages: [commit-msg]
 
       - id: testar-hook-de-commit
-        name: testes do hook de mensagem de commit
+        name: testes dos scripts Python (hooks e changelog)
         language: python
         additional_dependencies: [pytest]
-        entry: pytest -q scripts/hooks
-        files: ^scripts/hooks/
+        entry: pytest -q scripts
+        files: ^scripts/
         pass_filenames: false
 
       - id: verificar-mensagem-de-commit

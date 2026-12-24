@@ -1,0 +1,16 @@
+ords
+ords/apex_admin
+apex
+apex/apex_admin
+ords/apex
+ords/f
+apex/f
+ords/r
+ords/sql-developer
+pls
+pls/apex/apex_admin
+ords/admin/_sdw
+pls/apex/f
+ords/_/db-api/stable/metadata-catalog/openapi.json
+ords/_/db-api/stable
+ords/_/db-api/stable/environment/databases

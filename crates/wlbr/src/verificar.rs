@@ -5,7 +5,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 
-use crate::pii::contem_dado_pessoal;
+use crate::pii::is_personal_data_in_curated_list;
 
 /// Verifica o conteúdo de um arquivo de lista e devolve os problemas encontrados.
 #[must_use]
@@ -33,7 +33,7 @@ pub fn verificar_conteudo(bytes: &[u8]) -> Vec<String> {
         if !vistos.insert(linha) {
             problemas.push(format!("linha {n}: duplicada"));
         }
-        if contem_dado_pessoal(linha) {
+        if is_personal_data_in_curated_list(linha) {
             problemas.push(format!("linha {n}: parece conter dado pessoal"));
         }
     }

@@ -87,7 +87,7 @@ uma página sobre o assunto.
 - **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md` e `workflows.md`. Cada
   uma aponta para a página de `docs/contributing` que a detalha.
 - **Skills do projeto**, no momento de cada uma: `pr-self-review` antes de dizer que terminou, `record-change` (a
-  entrada do `CHANGELOG.md`), `create-adr` e `review-lists` (todo PR que mexe em listas).
+  entrada em `docs/releases/unreleased.md`), `create-adr` e `review-lists` (todo PR que mexe em listas).
 - **O agente `privacy-reviewer`** faz uma segunda leitura, sem editar, procurando dado de cliente, dado pessoal e
   segredo, quando a mudança toca listas, fixtures, testes, documentação ou configuração.
 - **Um subagente não conhece estas instruções nem a conversa.** No pedido, mande-o ler este arquivo e a página da
@@ -101,9 +101,11 @@ uma página sobre o assunto.
   no `README.md` da pasta. Página nova entra no índice no mesmo commit.
 - O que é o projeto, como usar as listas e o CLI, e o aviso legal: `README.md`. Como contribuir: `CONTRIBUTING.md`.
   Como reportar falha, inclusive dado pessoal achado numa lista: `SECURITY.md`.
-- O que mudou: `CHANGELOG.md`, no formato Keep a Changelog, com as entradas novas em "Não lançado".
-- A base legal da coleta (LGPD, Common Crawl, Internet Archive) e as fontes consultadas: [`docs/legal.md`](./docs/legal.md)
-  e [`docs/fontes.md`](./docs/fontes.md).
+- O que mudou: [`docs/releases/`](./docs/releases/README.md), com `unreleased.md` e uma página por versão.
+  `CHANGELOG.md` é só a tabela de índice, gerada por `just changelog-index`: nunca o edite à mão.
+- A base legal da coleta (LGPD, Common Crawl, Internet Archive) e as fontes consultadas:
+  [`docs/legal.md`](./docs/legal.md), [`docs/fontes.md`](./docs/fontes.md) e, para `frameworks/`,
+  [`docs/framework-sources.md`](./docs/framework-sources.md).
 - Regras de corte e de coleta, amostra de domínios e stoplist: `config/`.
 - O CLI: `crates/wlbr`. Os mesmos comandos do CI rodam local com o `justfile`: `just check`.
 - Os hooks de commit e de mensagem: `.pre-commit-config.yaml` e `scripts/hooks/`.
@@ -117,8 +119,8 @@ uma página sobre o assunto.
 - **O repositório usa o formato de objetos SHA-256** (hashes de 64 caracteres). O `actions/checkout` precisa estar na
   v7 ou mais nova.
 - **Os nomes de clientes bloqueados ficam em `.git/bloqueio-clientes.txt`,** fora do versionamento. O hook
-  `bloquear_termos.py` lê o `.git` comum a todas as worktrees, então a lista vale em qualquer uma. Sem o arquivo, ele
-  avisa e não bloqueia. Nunca escreva esses nomes em um arquivo do repositório, numa issue ou numa mensagem de commit
-  ([privacidade](./docs/contributing/privacy.md)).
+  `bloquear_termos.py` lê o `.git` comum a todas as worktrees, então uma worktree nova já está coberta: **não copie o
+  arquivo**. Num clone novo ele não existe, e o hook só avisa e deixa passar. Nunca escreva esses nomes em um arquivo do
+  repositório, numa issue ou numa mensagem de commit ([privacidade](./docs/contributing/privacy.md)).
 - A `main` é protegida no GitHub: exige pull request e os checks verdes, inclusive do dono, e só aceita merge commit.
 - Um terminal de uma sessão anterior pode ter `GIT_*` ou `GH_TOKEN` no ambiente. Confira antes de rodar `gh`.

@@ -1,0 +1,16 @@
+user
+user/login
+user/sign_up
+explore
+explore/repos
+explore/users
+api/swagger
+swagger.v1.json
+explore/organizations
+-/admin
+login/oauth/authorize
+api/healthz
+api/v1/repos/search
+api/v1/version
+user/forgot_password
+api/v1/settings/api

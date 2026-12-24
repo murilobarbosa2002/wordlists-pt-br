@@ -1,0 +1,13 @@
+api/status
+api/saved_objects/_find
+app
+app/home
+app/discover
+app/dashboards
+app/dev_tools
+_plugin/kibana
+_dashboards
+api/console/proxy
+app/management
+app/kibana
+internal/security/login

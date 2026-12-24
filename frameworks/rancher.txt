@@ -1,0 +1,8 @@
+rancherversion
+v3
+v3-public
+v3-public/localProviders/local
+dashboard/auth/login
+k8s/clusters/local
+v3/import
+v1-saml

@@ -1,0 +1,16 @@
+Telerik.Web.UI.WebResource.axd
+Telerik.Web.UI.DialogHandler.aspx
+DXR.axd
+Telerik.Web.UI.DialogHandler.axd
+DX.ashx
+_fr
+crystalreportviewers13
+aspnet_client
+aspnet_client/system_web
+aspnet_client/system_web/4_0_30319/crystalreportviewers13
+Telerik.Web.UI.SpellCheckHandler.axd
+api/reports/version
+api/reports/formats
+DXXRDV.axd
+DXXRD.axd
+DXQB.axd
