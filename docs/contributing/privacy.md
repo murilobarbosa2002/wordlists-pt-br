@@ -67,6 +67,6 @@ tire o dado, e faça de novo. Nada disso reescreve o que está no GitHub.
 - [ ] Nenhum nome, domínio, IP ou rota de um sistema real
 - [ ] Nenhum dado pessoal, nem em exemplo ou teste
 - [ ] Nenhum termo cuja única origem seja um teste real
-- [ ] Fonte nova registrada em [`fontes.md`](../fontes.md) ou, para `frameworks/`, em
+- [ ] Fonte nova registrada em [`sources.md`](../sources.md) ou, para `frameworks/`, em
   [`framework-sources.md`](../framework-sources.md)
 - [ ] O texto do PR e dos commits também não cita cliente algum

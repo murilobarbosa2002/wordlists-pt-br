@@ -27,12 +27,14 @@ esperando um que nunca roda. Diga isso no PR.
 ## Armadilhas conhecidas
 
 - **O repositório usa o formato de objetos SHA-256** (hashes de 64 caracteres). O `actions/checkout` precisa estar na
-  v7 ou mais nova; a v4 não encontra o commit e todos os jobs falham no checkout.
+  v7 ou mais nova; a v4 não encontra o commit e todos os jobs falham no checkout
+  ([ADR-0009](../adr/0009-the-repository-uses-sha-256-objects.md)).
 - **Não há macOS na matriz.** Os runners Apple Silicon ficaram até 20 minutos na fila sem receber runner neste
   repositório, e o macOS Intel será aposentado pelo GitHub. O código é Rust puro e deve compilar lá, mas isso não é
-  verificado.
+  verificado ([ADR-0010](../adr/0010-macos-stays-out-of-ci.md)).
 - **O gitleaks não roda no job `hooks`:** o hook dele terminou com `panic` do runtime WASM antes de ler qualquer
-  arquivo. O job `segredos` e o hook local cobrem.
+  arquivo. O job `segredos` e o hook local cobrem
+  ([ADR-0015](../adr/0015-gitleaks-stays-out-of-the-hooks-job.md)).
 - **O job `segredos` só protege no PR.** No push do merge para a `main` ele roda, mas não lê commit algum, porque pula
   merges. Nenhuma checagem automática varre o histórico inteiro.
 - **O job `commits` só roda em PR,** então uma mensagem fora do padrão só é pega lá se o hook local foi contornado.

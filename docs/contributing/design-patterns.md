@@ -28,4 +28,4 @@ Parta do problema. Se nenhuma destas linhas descreve o seu, escreva a função s
 - **Uma opção de linha de comando para cada detalhe:** o que muda a coleta vai para `config/`, versionado, para a
   coleta ser reproduzível.
 
-Um padrão novo no projeto, ou um segundo para um problema desta tabela, precisa de um ADR.
+Um padrão novo no projeto, ou um segundo para um problema desta tabela, precisa de um [ADR](../adr/README.md).

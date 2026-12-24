@@ -27,7 +27,7 @@ Convenções completas em `docs/contributing/lists.md` e `docs/contributing/priv
 - Um termo só entra se for vocabulário genérico, de fonte pública ou de conhecimento geral. **Nada vem de cliente ou de
   teste real**, nem anonimizado: use a skill `review-lists` e o agente `privacy-reviewer` antes de qualquer PR de
   listas.
-- Cada fonte nova, e a data da consulta, vai em `docs/fontes.md`, ou em `docs/framework-sources.md` se for de
+- Cada fonte nova, e a data da consulta, vai em `docs/sources.md`, ou em `docs/framework-sources.md` se for de
   `frameworks/`. Um arquivo de `frameworks/` tem de servir sozinho: a sobreposição com o SecLists (`wlbr diff`) é só uma
   métrica, que vai no PR. Ele é usado como está, sem gerador, e um arquivo novo entra também em `frameworks/README.md`.
 - Em `frameworks/`, nada que só exista numa instalação, que entregue dado pessoal sem login ou que desligue algo com uma
