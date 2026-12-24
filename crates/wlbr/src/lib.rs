@@ -1,6 +1,7 @@
 //! Biblioteca do `wlbr`: coleta, filtro, ranking e geração de wordlists em pt-BR.
 
 pub mod coletar;
+pub mod combine;
 pub mod config;
 pub mod dados;
 pub mod diff;
