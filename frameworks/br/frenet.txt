@@ -1,0 +1,5 @@
+wp-content/plugins/woo-shipping-gateway
+wp-json
+wp-json/frenet/v1
+wp-json/frenet/v1/deposit
+frenet/product/quote

@@ -1,0 +1,14 @@
+server-status
+server-info
+balancer-manager
+nginx_status
+stats
+phpinfo.php
+info.php
+stub_status
+fpm-status
+cgi-bin
+cgi-bin/printenv
+cgi-bin/test-cgi
+ldap-status
+basic_status

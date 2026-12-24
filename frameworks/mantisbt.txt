@@ -1,0 +1,15 @@
+login_page.php
+signup_page.php
+admin
+admin/install.php
+api/rest/index.php
+api/soap/mantisconnect.php
+config
+config/config_inc.php
+mantisbt
+lost_pwd_page.php
+view_all_bug_page.php
+admin/check/index.php
+api/rest/mantisbt_openapi.yaml
+config/config_inc.php.sample
+manage_overview_page.php

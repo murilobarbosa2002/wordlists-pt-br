@@ -1,0 +1,15 @@
+q
+q/dev-ui
+q/health
+q/health/live
+q/health/ready
+q/metrics
+q/openapi
+q/swagger-ui
+q/graphql-ui
+q/dev
+q/health/started
+q/health-ui
+q/info
+graphql/schema.graphql
+q/arc/beans

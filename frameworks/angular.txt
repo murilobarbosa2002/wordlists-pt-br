@@ -1,0 +1,17 @@
+ngsw.json
+ngsw-worker.js
+ngsw/state
+3rdpartylicenses.txt
+safety-worker.js
+prerendered-routes.json
+stats.json
+main.js.map
+assets
+assets/i18n/pt-BR.json
+assets/i18n/pt.json
+ngsw-config.json
+browser-stats.json
+server-stats.json
+angular.json
+src/environments/environment.ts
+styles.css.map

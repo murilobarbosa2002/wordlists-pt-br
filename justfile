@@ -20,6 +20,7 @@ testar:
 listas:
     cargo run --quiet -p wlbr -- verificar
     cargo run --quiet -p wlbr -- gerar --verificar
+    cargo run --quiet -p wlbr -- combine --check
 
 # Formato das páginas de docs/releases e índice do CHANGELOG.md em dia.
 changelog-check:

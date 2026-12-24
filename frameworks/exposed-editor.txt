@@ -1,0 +1,11 @@
+.vscode
+.vscode/sftp.json
+sftp-config.json
+.idea
+.idea/workspace.xml
+.idea/dataSources.xml
+.vscode/settings.json
+.index.php.swp
+WinSCP.ini
+sitemanager.xml
+.vscode/launch.json

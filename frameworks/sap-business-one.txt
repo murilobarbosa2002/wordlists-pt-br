@@ -1,0 +1,7 @@
+b1s
+b1s/v1/Login
+b1s/v2/Login
+b1s/v1/$metadata
+b1s/v1/$batch
+b1s/v1/BusinessPartners
+b1s/v2/$metadata

@@ -6,7 +6,7 @@
 use std::sync::LazyLock;
 
 use percent_encoding::percent_decode_str;
-use regex::Regex;
+use regex::{Captures, Regex};
 
 static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}").unwrap()
@@ -90,6 +90,35 @@ pub fn contem_dado_pessoal(texto: &str) -> bool {
     false
 }
 
+#[must_use]
+pub fn is_personal_data_in_curated_list(term: &str) -> bool {
+    let without_long_names = TOKEN_LONGO.replace_all(term, |found: &Captures| {
+        if is_made_of_words(&found[0]) {
+            String::new()
+        } else {
+            found[0].to_owned()
+        }
+    });
+    contem_dado_pessoal(&without_long_names)
+}
+
+fn is_made_of_words(name: &str) -> bool {
+    const FEWEST_WORDS: usize = 4;
+    const LONGEST_CODE: usize = 6;
+    let parts: Vec<&str> = name.split(['-', '_']).filter(|p| !p.is_empty()).collect();
+    let codes: Vec<&&str> = parts
+        .iter()
+        .filter(|p| !p.chars().all(|c| c.is_ascii_alphabetic()))
+        .collect();
+    let has_at_most_one_short_code = match codes.as_slice() {
+        [] => true,
+        [code] => code.len() <= LONGEST_CODE && code.starts_with(|c: char| c.is_ascii_alphabetic()),
+        _ => false,
+    };
+    let is_split_in_equal_groups = parts.windows(2).all(|pair| pair[0].len() == pair[1].len());
+    parts.len() >= FEWEST_WORDS && has_at_most_one_short_code && !is_split_in_equal_groups
+}
+
 #[cfg(test)]
 pub(crate) mod testes {
     use super::*;
@@ -161,6 +190,38 @@ pub(crate) mod testes {
         assert!(contem_dado_pessoal(
             "/sessao/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
         ));
+    }
+
+    #[test]
+    fn curated_list_accepts_long_names_made_of_words() {
+        for term in [
+            "wc-api/WC_WooMercadoPago_Integration_Webhook",
+            "wp-content/plugins/pagarme-payments-for-woocommerce/readme.txt",
+            "g5-senior-services/rubi_Synccom_senior_g5_rh_fp_colaboradoresAdmitidos",
+            "znuny/get-oauth2-token-by-authorization-code.pl",
+        ] {
+            assert!(!is_personal_data_in_curated_list(term), "{term}");
+            assert!(contem_dado_pessoal(term), "{term}");
+        }
+    }
+
+    #[test]
+    fn curated_list_still_rejects_tokens_and_identifiers() {
+        for term in [
+            "sessao/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "download/3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+            "convite/kQzRtBvNmLpXsWjHgFdYcUeAoIqTzKxP",
+            "reset/a81bc81bdead_4e5dabff90865_1b2f3e9c0d7a",
+            "ativar/A1B2C-3D4E5-F6G7H-8J9K0-L1M2N-P3Q4R",
+            "ativar/QWERT-YUIOP-ASDFG-HJKLZ-XCVBN-MQWER",
+            "pedido/104729-130363-155921-181081-206369",
+            "lote/ab12-cd-ef34-gh-ij56-kl-mn78-op-qr90",
+            "cliente/52998224725",
+            "contato/joao@exemplo.com.br",
+            "wc-api/WC_WooMercadoPago_Integration_Webhook/52998224725",
+        ] {
+            assert!(is_personal_data_in_curated_list(term), "{term}");
+        }
     }
 
     #[test]

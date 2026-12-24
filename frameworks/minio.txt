@@ -1,0 +1,9 @@
+minio
+minio/health/live
+minio/v2/metrics/cluster
+minio/bootstrap/v1/verify
+minio/health/cluster
+minio/prometheus/metrics
+minio/admin/v3/info
+minio/login
+minio/v2/metrics/node

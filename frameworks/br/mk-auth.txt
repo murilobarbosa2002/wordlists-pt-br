@@ -1,0 +1,7 @@
+api/cliente/show
+boleto/boleto.hhvm
+api/titulo/listar
+api/titulo
+admin/login.hhvm
+central
+api/cliente/desbloqueio

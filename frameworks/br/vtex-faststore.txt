@@ -1,0 +1,16 @@
+api/graphql
+api/preview
+pvt
+pvt/account
+pvt/account/orders
+pvt/account/profile
+api/health/live
+api/health/ready
+api/fs/logout
+pvt/account/cards
+pvt/account/user-details
+pvt/account/security
+password-protection
+api/fs/switch-contract
+api/fs/password-protection/unlock
+pvt/account/quotes

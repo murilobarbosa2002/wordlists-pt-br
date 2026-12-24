@@ -1,0 +1,15 @@
+rubiweb
+sapiensweb
+gestaoponto-frontend
+gestaoponto-frontend/login
+rubiweb/conector.exe
+rondaweb
+rondaweb/conector.exe
+g5-senior-services
+g5-senior-services/api/v1
+g5-senior-services/api/v1/jsonfacadeadapter
+gestaoponto
+g5-senior-services/sapiens_Synccom_senior_g5_co_utils?wsdl
+g5-senior-services/rubi_Synccom_senior_g5_rh_fp_colaboradoresAdmitidos
+g5-senior-services/sapiens_Synccom_senior_g5_co_mcm_cre_titulos
+SeniorDeployTool

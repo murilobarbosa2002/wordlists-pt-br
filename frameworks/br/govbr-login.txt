@@ -1,0 +1,7 @@
+auth
+auth/govbr/callback
+auth/govbr
+plugins
+plugins/govbrsso/front/callback.php
+plugins/govbrsso/front/redirect.php
+plugins/govbrsso/front/simulator.php

@@ -1,0 +1,12 @@
+api/v1/applications
+api/v1/clusters
+api/v1/repositories
+api/v1/settings
+api/version
+api/webhook
+swagger-ui
+api/v1/projects
+api/v1/session
+api/dex/callback
+auth/callback
+api/v1/session/userinfo

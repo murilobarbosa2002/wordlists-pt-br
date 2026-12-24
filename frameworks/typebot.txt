@@ -1,0 +1,8 @@
+api/v1/typebots
+api/v1/workspaces
+api/v1/users/me
+api/v1/whatsapp/preview/webhook
+api/auth/providers
+api/v1/users/me/api-tokens
+api/v1/folders
+api/v1/custom-domains

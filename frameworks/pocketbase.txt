@@ -1,0 +1,15 @@
+_
+api/health
+api/collections
+api/collections/users/records
+api/collections/users/auth-with-password
+api/collections/_superusers/auth-with-password
+api/collections/users/auth-methods
+api/settings
+api/logs
+api/backups
+api/realtime
+api/collections/_superusers/records
+api/oauth2-redirect
+api/batch
+api/crons

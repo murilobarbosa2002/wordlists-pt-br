@@ -1,0 +1,15 @@
+admin
+admin/users
+session
+session/status
+session/qr
+session/connect
+health
+api/spec.yml
+session/history
+chat/history
+user/contacts
+group/list
+admin/proxy-pool
+session/s3/config
+session/hmac/config

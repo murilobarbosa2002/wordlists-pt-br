@@ -1,0 +1,15 @@
+webservice
+webservice/v1
+webservice/v1/cliente
+webservice/v1/fn_areceber
+webservice/v1/cliente_contrato
+webservice/v1/radusuarios
+webservice/v1/get_boleto
+central_assinante_web
+central_assinante_web/login
+webservice/v1/get_pix
+webservice/v1/desbloqueio_confianca
+webservice/v1/su_oss_chamado
+webservice/v1/cliente_arquivo
+webservice/v1/vd_contratos
+webservice/v1/usuarios

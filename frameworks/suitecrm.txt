@@ -1,0 +1,13 @@
+service
+service/v4_1/rest.php
+sugar_version.json
+Api
+Api/access_token
+suitecrm.log
+service/v4_1/soap.php
+service/v4/rest.php
+soap.php
+Api/V8/meta/modules
+ical_server.php
+vcal_server.php
+Api/V8/module/Contacts

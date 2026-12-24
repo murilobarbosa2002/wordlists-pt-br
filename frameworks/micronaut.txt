@@ -1,0 +1,17 @@
+env
+health
+info
+metrics
+routes
+swagger-ui
+swagger
+beans
+loggers
+refresh
+threaddump
+health/liveness
+health/readiness
+redoc
+caches
+stop
+rapidoc

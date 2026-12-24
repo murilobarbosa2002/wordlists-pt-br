@@ -1,0 +1,14 @@
+ibm
+ibm/console
+ibm/console/logon.jsp
+snoop
+wps
+wps/portal
+wps/myportal
+adminCenter
+openapi
+openapi/ui
+ibm/api/explorer
+hitcount
+wps/config
+ibm/api/docs

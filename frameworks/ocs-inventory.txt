@@ -1,0 +1,10 @@
+ocsinventory
+ocsreports
+ocsreports/index.php
+ocsreports/install.php
+ocsapi
+ocsreports/dbconfig.inc.php
+ocsreports/ajax.php
+ocsapi/v1/computers
+ocsapi/v1/computers/listID
+ocsinterface

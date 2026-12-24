@@ -1,0 +1,7 @@
+wp-content
+wp-content/rdstation_logs
+wp-content/plugins/integracao-rd-station
+auth/callback
+webhooks/rdstation
+wp-content/rdstation_logs_fallback
+rd-station/oauth/callback

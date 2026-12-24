@@ -1,0 +1,15 @@
+cgi-bin
+cgi-bin/snapshot.cgi
+cgi-bin/magicBox.cgi
+cgi-bin/configManager.cgi
+RPC2_Login
+ISAPI
+ISAPI/System/deviceInfo
+doc/page/login.asp
+onvif/device_service
+RPC2
+ISAPI/Streaming/channels
+ISAPI/Security/users
+cgi-bin/eventManager.cgi
+ISAPI/Event/notification/alertStream
+ISAPI/ContentMgmt/InputProxy/channels

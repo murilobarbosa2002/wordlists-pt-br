@@ -1,0 +1,17 @@
+dump.sql
+backup.sql
+backup.tar.gz
+public_html.zip
+backup.zip
+database.sql
+db.sql
+index.php.bak
+banco.sql
+bd.sql
+bkp.sql
+www.zip
+site.zip
+dados.fdb
+backup.sql.gz
+bancodedados.sql
+banco.fdb

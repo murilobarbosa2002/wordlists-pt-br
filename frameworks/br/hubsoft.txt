@@ -1,0 +1,10 @@
+api/v1/integracao/cliente
+api/v1/integracao/cliente/financeiro
+oauth/token
+api/v1/integracao/cliente/todos
+api/v1/integracao/atendimento
+api/v1/integracao/ordem_servico/todos
+api/v1/integracao/financeiro/fatura
+api/v1/integracao/prospecto
+api/v1/integracao/rede/cpe/todos
+api/v1/integracao/configuracao/alerta

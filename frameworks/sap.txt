@@ -1,0 +1,15 @@
+sap
+sap/bc/gui/sap/its/webgui
+sap/public/ping
+sap/bc/ui2/flp
+sap/bc/ui5_ui5/ui2/ushell/shells/abap/FioriLaunchpad.html
+sap/opu/odata
+sap/bc/webdynpro
+sap/bc/icf/info
+sap/bc/bsp
+sap/bc/nwbc
+sap/bc/ui5_ui5
+sap/public/bc/ui5_ui5
+sap/bc/lrep
+sap/bc/ui2/app_index
+sap/public/bc/webdynpro

@@ -1,0 +1,10 @@
+v1/health
+v1/health/version
+v1/account
+v1/databases
+v1/account/sessions/email
+v1/users
+v1/storage
+v1/functions
+v1/realtime
+v1/teams

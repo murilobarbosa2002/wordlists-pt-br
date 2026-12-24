@@ -1,0 +1,12 @@
+modules
+modules/gateways/callback/efi/pix.php
+modules/gateways/callback/efi/billet.php
+modules/gateways/callback/openpix.php
+modules/addons/NFEioServiceInvoices/callback.php
+modules/gateways/paghiper.php
+modules/gateways/callback/efi/card.php
+modules/gateways/callback/efi/openFinance.php
+modules/gateways/callback/efi.php
+modules/gateways/callback/iugu.php
+modules/gateways/paghiper_pix.php
+modules/gateways/paghiper/assets/php/barcode.php

@@ -1,26 +1,26 @@
 # Não lançado
 
 - **Situação:** Em desenvolvimento
-- **Resumo:** O projeto ganha o CLI `wlbr`, que coleta, filtra, ranqueia e gera as listas de palavras, com o filtro de
-  dados pessoais antes de qualquer escrita em disco. O CI roda em Linux e Windows, a `main` só recebe pull requests e o
-  repositório ganha a configuração do Claude Code. Ainda não há versão lançada: o benchmark não está implementado e a
-  coleta nunca rodou contra o Wayback Machine de verdade.
+- **Resumo:** O projeto ganha as primeiras listas em português do Brasil (caminhos e parâmetros ordenados por uso, uma
+  lista por tecnologia e uma combinada com o `raft` e o SecLists) e o CLI `wlbr`, que coleta, filtra, ranqueia e gera as
+  listas, com o filtro de dados pessoais antes de qualquer escrita em disco. Ainda não há versão lançada: o benchmark
+  não está implementado e a coleta nunca rodou contra o Wayback Machine de verdade.
 
 ## Adicionado
 
 ### O CLI `wlbr` coleta, filtra, ranqueia e gera as listas
 
-Um binário em Rust com seis subcomandos que formam uma linha de montagem, cada etapa lendo e escrevendo arquivos:
+Um binário em Rust com sete subcomandos que formam uma linha de montagem, cada etapa lendo e escrevendo arquivos:
 `coletar` guarda os termos das URLs arquivadas em `dados/brutos/`, `normalizar` aplica as regras de corte e a stoplist,
-`ranquear` conta frequência e escreve `ranking/ranking.tsv`, `gerar` monta as listas finais, `verificar` confere o
-formato das listas e `diff` compara uma lista com o SecLists.
+`ranquear` conta frequência e escreve `ranking/ranking.tsv`, `gerar` monta as listas finais, `combine` junta a lista do
+projeto com as de terceiros, `verificar` confere o formato das listas e `diff` compara uma lista com o SecLists.
 
 **Por quê.** As listas existentes têm quase só termos em inglês. Gerá-las por um comando torna a coleta reproduzível e
 deixa o resultado conferível no CI, em vez de uma pilha de arquivos escritos à mão.
 
 **Como funciona.** As regras de cada etapa vêm de `config/coleta.toml`, `config/dominios.toml` e `config/stoplist.txt`.
-O ranking só mantém um termo que apareça em pelo menos 3 domínios e 5 vezes. `gerar --verificar` falha se as listas no
-Git diferem do que seriam geradas.
+O ranking só mantém um termo que apareça em pelo menos 3 domínios e 5 vezes. `gerar --verificar` e `combine --check`
+falham se as listas no Git diferem do que seriam geradas.
 
 **Onde está.** `crates/wlbr` (`src/main.rs` e um módulo por etapa).
 
@@ -31,7 +31,78 @@ servidor simulado. `config/dominios.toml` não tem nenhum domínio, e o `coletar
 **Testes.** Unitários, de propriedades e do CLI inteiro (veja a entrada de testes).
 
 **Para quem usa:** o `wlbr` ainda não foi lançado. Quando for, traz `coletar`, `normalizar`, `ranquear`, `gerar`,
-`verificar` e `diff`.
+`combine`, `verificar` e `diff`.
+
+### Listas de caminhos e de parâmetros, ordenadas por uso
+
+`conteudo/diretorios.txt` tem 2.043 caminhos e `parametros/parametros.txt`, 1.272 nomes de parâmetro, cada um com uma
+versão `-top1k.txt`. Saem de arquivos escritos à mão: `setores/` (um núcleo comum a todo sistema, ações, caminhos que
+revelam a tecnologia do alvo, oito setores e as marcas de integração do Brasil) e `sementes/` (parâmetros comuns e de
+produtos).
+
+**Por quê.** A lista em português do SecLists é traduzida do inglês e não traz o vocabulário de negócio brasileiro. A
+ordem importa tanto quanto o tamanho: quem tem poucas requisições só usa o começo da lista.
+
+**Como funciona.** `setores/00-core.txt` começa pelos termos mais usados em projetos brasileiros públicos. `gerar` põe
+os termos escritos à mão primeiro e as variações depois (sem acento, hífen, sublinhado, `camelCase` e plural em
+português). A linha `#! sem-plural` desliga o plural de um arquivo, e `#! literal` desliga todas as variações e mantém
+as maiúsculas, para caminhos exatos como `_next/static`.
+
+**Onde está.** `setores/`, `sementes/`, `crates/wlbr/src/gerar.rs` e `docs/fontes.md`.
+
+**Limites.** Nenhum termo vem de coleta de sites. A medição compara listas com as rotas de projetos públicos (as
+primeiras 500 linhas contêm 55,7% das rotas de cada projeto, em média, contra 24,9% do `raft`) e não prevê acerto num
+sistema em produção. Nenhum teste contra um alvo foi feito.
+
+**Testes.** Unitários da ordem, das variações e das diretivas, e a conferência de sincronia no `just check`.
+
+**Para quem usa:** listas em português do Brasil, com os nomes mais prováveis no começo e uma versão curta de 1.000
+linhas para quando cada requisição conta.
+
+### Uma lista por tecnologia
+
+`frameworks/` tem 263 arquivos com os caminhos de frameworks, produtos e plataformas, 79 deles de sistemas e integrações
+do Brasil, em `frameworks/br/`.
+
+**Por quê.** A lista geral traz só um ou dois caminhos de cada stack, o que é pouco quando a tecnologia do alvo já é
+conhecida.
+
+**Como funciona.** Cada arquivo serve sozinho e é usado como está: o `gerar` não o lê. Por isso um caminho entra mesmo
+que o SecLists já o tenha. Ficam de fora caminhos de uma instalação só, rotas que entregam dados pessoais sem login e
+rotas que desligam algo de terceiros com uma simples visita.
+
+**Onde está.** `frameworks/README.md` (índice, uso e cuidados em produção) e `docs/framework-sources.md` (de onde veio
+cada arquivo).
+
+**Limites.** Os caminhos vêm da documentação e do código dos produtos e nunca foram testados num sistema real, e a
+versão instalada pode ser outra. A licença de cada fonte não foi verificada uma a uma, e 41 caminhos não têm fonte
+pública.
+
+**Testes.** `crates/wlbr/tests/frameworks.rs` confere que o índice e as fontes citam todos os arquivos e que todo
+caminho pode ser juntado a uma URL.
+
+**Para quem usa:** quando a tecnologia do alvo é conhecida, há uma lista só dela, inclusive para sistemas brasileiros
+como TOTVS, SEI, PJe, NFS-e, Pix e VTEX. Leia os cuidados antes de usar em produção.
+
+### Lista combinada com o `raft` e o SecLists
+
+`combined/directories.txt` junta a lista do projeto, a `raft-medium-directories` e a `common_pt-br` do SecLists, nessa
+ordem e sem repetições: 32.931 linhas.
+
+**Por quê.** As três se completam, e usar uma lista só evita repetir requisições.
+
+**Como funciona.** `wlbr combine` lê as três e descarta repetidas e o que parecer dado pessoal. As de terceiros ficam em
+`third-party/` sem alteração, cada uma com a sua licença. Como o `raft` é GPL, a lista combinada é GPL-3.0 ou posterior;
+o código e as listas do projeto continuam MIT. O `REUSE.toml` declara a licença de cada arquivo.
+
+**Onde está.** `crates/wlbr/src/combine.rs`, `third-party/README.md`, `combined/README.md` e `REUSE.toml`.
+
+**Limites.** Ela tem cerca de 16 vezes mais linhas que a lista do projeto e não inclui os arquivos de `frameworks/`.
+
+**Testes.** `crates/wlbr/tests/third_party.rs` confere as listas de terceiros, e o `just check`, a sincronia da combinada.
+
+**Para quem usa:** uma lista única para cobertura máxima, com licença GPL-3.0 ou posterior. As outras listas do projeto
+são MIT.
 
 ## Segurança
 
@@ -51,8 +122,9 @@ worktree, ele procurava no lugar errado e passava sem checar nada. Sem a lista, 
 
 **Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/coletar.rs` e `scripts/hooks/bloquear_termos.py`.
 
-**Limites.** O filtro é uma heurística e não reconhece o nome de uma pessoa num caminho. Os hooks são locais e dá para
-contorná-los. A lista de clientes só existe na máquina de quem a criou.
+**Limites.** O filtro é uma heurística e não reconhece o nome de uma pessoa num caminho. Nas listas escritas à mão, o
+`verificar` aceita um nome comprido feito de quatro ou mais palavras, que o filtro da coleta trataria como token. Os
+hooks são locais e dá para contorná-los. A lista de clientes só existe na máquina de quem a criou.
 
 **Testes.** Propriedades (todo CPF e CNPJ válido é detectado) e testes dos hooks que montam repositórios temporários,
 inclusive com uma worktree.
@@ -90,7 +162,9 @@ objetos SHA-256, e o `actions/checkout` precisa estar na v7.
 ### Auditoria de dependências e análise de código
 
 `cargo-deny` (licenças, fontes e avisos de segurança) e `cargo-audit` rodam no CI, o CodeQL analisa o Rust, o gitleaks
-varre o histórico, e o Dependabot abre PRs semanais para o Cargo e para as actions.
+procura segredos nos commits de cada pull request, e o Dependabot abre PRs semanais para o Cargo e para as actions.
+
+**Limites.** Nenhuma checagem automática varre o histórico inteiro do repositório atrás de segredos.
 
 **Onde está.** `deny.toml`, `.github/workflows/` e `.github/dependabot.yml`.
 
@@ -117,7 +191,7 @@ O `pre-commit` roda formatação, `clippy`, testes, `gitleaks` e os hooks do pro
 
 Funções puras testadas ao lado do código, propriedades com `proptest` (normalização idempotente, todo CPF e CNPJ válido
 detectado), o CLI inteiro com `assert_cmd` contra uma pasta temporária, e a coleta contra um servidor simulado
-(`wiremock`: paginação, pausa, `429` e desistência). Os scripts dos hooks têm testes em `pytest`.
+(`wiremock`: paginação, pausa, `429` e desistência). Os scripts dos hooks e do changelog têm testes em `pytest`.
 
 **Limites.** Nenhum teste fala com o Wayback Machine, então o comportamento real do serviço não está coberto.
 
@@ -126,8 +200,8 @@ detectado), o CLI inteiro com `assert_cmd` contra uma pasta temporária, e a col
 ### README, base legal e documentos de comunidade
 
 `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, modelos de issue e de pull request e `CODEOWNERS`.
-`docs/legal.md` registra a base legal da coleta (LGPD, Common Crawl, Internet Archive) e `docs/fontes.md`, cada fonte
-consultada com a data.
+`docs/legal.md` registra a base legal da coleta (LGPD, Common Crawl, Internet Archive), `docs/fontes.md`, cada fonte
+consultada com a data, e `docs/framework-sources.md`, as fontes das listas por tecnologia.
 
 **Limites.** A redação vigente da LGPD ainda precisa ser conferida na versão compilada, e a consulta a um advogado
 sobre as listas agregadas não foi feita.

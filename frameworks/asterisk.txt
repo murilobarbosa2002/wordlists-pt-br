@@ -1,0 +1,13 @@
+httpstatus
+rawman
+mxml
+ari
+static/config/index.html
+arawman
+amanager
+amxml
+asterisk
+asterisk/httpstatus
+asterisk/rawman
+asterisk/manager
+phoneprov

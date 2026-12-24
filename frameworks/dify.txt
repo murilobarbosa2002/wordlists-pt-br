@@ -1,0 +1,11 @@
+console
+console/api/system-features
+console/api/setup
+console/api/login
+console/api/reset-password
+v1/chat-messages
+v1/completion-messages
+v1/workflows/run
+install
+console/api
+triggers

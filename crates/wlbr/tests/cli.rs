@@ -39,7 +39,10 @@ fn gerar_cria_listas_e_verifica_sincronia() {
     let lista = fs::read_to_string(d.path().join("conteudo/diretorios.txt")).unwrap();
     assert!(lista.starts_with("boleto\nnota-fiscal\npix"));
     assert!(lista.contains("nota_fiscal"));
-    assert!(d.path().join("conteudo/diretorios-top1k.txt").exists());
+    assert!(
+        !d.path().join("conteudo/diretorios-top1k.txt").exists(),
+        "lista pequena não precisa de top1k"
+    );
 
     cargo_bin_cmd!("wlbr")
         .arg("--raiz")
@@ -128,4 +131,58 @@ fn benchmark_avisa_que_nao_esta_implementado() {
         .assert()
         .code(2)
         .stderr(predicate::str::contains("não implementado"));
+}
+
+fn root_with_three_lists() -> TempDir {
+    let root = tempfile::tempdir().unwrap();
+    for (path, content) in [
+        ("conteudo/diretorios.txt", "login\npainel\n"),
+        (
+            "third-party/raft/raft-medium-directories.txt",
+            "images\nlogin\nAdmin\n",
+        ),
+        ("third-party/seclists/common_pt-br.txt", "painel\nportal\n"),
+    ] {
+        let file = root.path().join(path);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, content).unwrap();
+    }
+    root
+}
+
+#[test]
+fn combine_writes_the_three_lists_in_order_and_checks_sync() {
+    let root = root_with_three_lists();
+    let run = |arguments: &[&str]| {
+        cargo_bin_cmd!("wlbr")
+            .arg("--raiz")
+            .arg(root.path())
+            .args(arguments)
+            .assert()
+    };
+    run(&["combine", "--check"]).failure();
+    run(&["combine"]).success();
+    let combined = root.path().join("combined/directories.txt");
+    assert_eq!(
+        fs::read_to_string(&combined).unwrap(),
+        "login\npainel\nimages\nAdmin\nportal\n"
+    );
+    run(&["combine", "--check"]).success();
+    fs::write(&combined, "login\n").unwrap();
+    run(&["combine", "--check"])
+        .code(1)
+        .stderr(predicate::str::contains("fora de sincronia"));
+}
+
+#[test]
+fn combine_names_the_missing_list() {
+    let root = root_with_three_lists();
+    fs::remove_file(root.path().join("third-party/seclists/common_pt-br.txt")).unwrap();
+    cargo_bin_cmd!("wlbr")
+        .arg("--raiz")
+        .arg(root.path())
+        .arg("combine")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("common_pt-br.txt"));
 }

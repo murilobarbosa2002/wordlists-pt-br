@@ -1,0 +1,7 @@
+admin
+admin/login
+admin/logout
+admin/api/dashboard
+admin/frontend/assets/app.bundle.js
+admin/refresh-token
+admin/frontend/assets/components.bundle.js

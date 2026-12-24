@@ -1,0 +1,16 @@
+ckan-admin
+user
+user/login
+user/register
+dataset
+organization
+api/3/action/package_list
+api/3/action/package_search
+api/3/action/user_list
+api/3/action/status_show
+user/reset
+api/3/action/organization_list
+api/3/action/datastore_search
+ckan-admin/config
+feeds/dataset.atom
+api/3/action/datastore_search_sql

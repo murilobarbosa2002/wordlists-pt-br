@@ -1,0 +1,17 @@
+api/v2/storefront/products
+api/v2/storefront/cart
+api/v2/storefront/account
+api/v2/platform/orders
+api/v2/platform/users
+spree_oauth/token
+api/v2/storefront/checkout
+api/v2/storefront/order_status
+api/v2/storefront/taxons
+api/v2/platform/products
+api/v3/store/products
+api/v3/store/openapi.yaml
+api/checkouts
+api/orders/mine
+api/config
+api/v2/platform/webhooks/subscribers
+api/v3/admin/auth/setup
