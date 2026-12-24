@@ -68,7 +68,7 @@ principal é um dado de cliente ou de um teste real chegar a ele.
   engano, não são barreira de segurança, e as regras de comportamento acima continuam valendo.
 - **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md` e `workflows.md`.
 - **Skills do projeto**, no momento de cada uma: `pr-self-review` antes de dizer que terminou, `record-change` (a
-  entrada do `CHANGELOG.md`), `create-adr` e `review-lists` (todo PR que mexe em listas).
+  entrada em `docs/releases/unreleased.md`), `create-adr` e `review-lists` (todo PR que mexe em listas).
 - **O agente `privacy-reviewer`** faz uma segunda leitura, sem editar, procurando dado de cliente, dado pessoal e
   segredo, quando a mudança toca listas, fixtures, testes, documentação ou configuração.
 - **Um subagente não conhece estas instruções nem a conversa.** No pedido, mande-o ler este arquivo antes de agir.
@@ -77,7 +77,8 @@ principal é um dado de cliente ou de um teste real chegar a ele.
 
 - O que é o projeto, como usar as listas e o CLI, e o aviso legal: `README.md`. Como contribuir: `CONTRIBUTING.md`.
   Como reportar falha, inclusive dado pessoal achado numa lista: `SECURITY.md`.
-- O que mudou: `CHANGELOG.md`, no formato Keep a Changelog, com as entradas novas em "Não lançado".
+- O que mudou: `docs/releases/`, com `unreleased.md` e uma página por versão (guia em `docs/releases/README.md`).
+  `CHANGELOG.md` é só a tabela de índice, gerada por `just changelog-index`: nunca o edite à mão.
 - A base legal da coleta (LGPD, Common Crawl, Internet Archive) e as fontes consultadas: `docs/legal.md` e
   `docs/fontes.md`.
 - Regras de corte e de coleta, amostra de domínios e stoplist: `config/`.

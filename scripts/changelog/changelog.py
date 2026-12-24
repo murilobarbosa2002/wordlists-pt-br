@@ -1,0 +1,342 @@
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass, field
+from datetime import date as Date
+from pathlib import Path
+
+SECTIONS = (
+    "Adicionado",
+    "Alterado",
+    "Corrigido",
+    "Removido",
+    "Segurança",
+    "Build e publicação",
+    "Testes",
+    "Documentação",
+)
+USER_SECTIONS = SECTIONS[:5]
+STATUS_DEVELOPMENT = "Em desenvolvimento"
+STATUS_RELEASED = "Lançada"
+STATUS_PRERELEASE = "Pré-lançamento"
+UNRELEASED_TITLE = "Não lançado"
+NO_CHANGES_SUMMARY = "Nenhuma mudança ainda."
+
+VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z][0-9A-Za-z.]*))?$")
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+FIELD_LINE = re.compile(r"^- \*\*([^:*]+):\*\* ?(.*)$")
+USER_LINE = re.compile(r"^\*\*Para quem usa:\*\* ?(\S.*)$", re.MULTILINE)
+
+RELEASES_DIR = Path("docs") / "releases"
+UNRELEASED_FILE = "unreleased.md"
+INDEX_FILE = Path("CHANGELOG.md")
+
+INDEX_HEADER = """# Changelog
+
+Histórico técnico do `wlbr`, para quem desenvolve e mantém o projeto. Cada versão tem a própria página em
+[`docs/releases`](docs/releases), e esta tabela é só o índice.
+
+| Versão | Data | Situação | Resumo | Mudanças |
+| --- | --- | --- | --- | --- |
+"""
+INDEX_FOOTER = """
+Este arquivo é gerado por `just changelog-index`; não o edite à mão. Como registrar uma mudança e fechar uma versão
+está no [guia das páginas](docs/releases/README.md). O texto para quem usa o projeto está na linha `Para quem usa` de
+cada entrada e na GitHub Release.
+"""
+UNRELEASED_TEMPLATE = f"""# {UNRELEASED_TITLE}
+
+- **Situação:** {STATUS_DEVELOPMENT}
+- **Resumo:** {NO_CHANGES_SUMMARY}
+"""
+
+
+@dataclass
+class Entry:
+    title: str
+    body: str
+
+
+@dataclass
+class Page:
+    title: str = ""
+    fields: dict[str, str] = field(default_factory=dict)
+    sections: list[tuple[str, list[Entry]]] = field(default_factory=list)
+    stray: list[str] = field(default_factory=list)
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def write(path: Path, text: str) -> None:
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def parse(text: str) -> Page:
+    page = Page()
+    current_field: str | None = None
+    current_section: list[Entry] | None = None
+    current_lines: list[str] | None = None
+    current_title = ""
+
+    def close_entry() -> None:
+        nonlocal current_lines
+        if current_lines is not None and current_section is not None:
+            current_section.append(Entry(current_title, "\n".join(current_lines).strip("\n")))
+        current_lines = None
+
+    for line in text.split("\n"):
+        if line.startswith("# ") and not page.title and current_section is None:
+            page.title = line[2:].strip()
+            continue
+        if line.startswith("## "):
+            close_entry()
+            current_field = None
+            current_section = []
+            page.sections.append((line[3:].strip(), current_section))
+            continue
+        if line.startswith("### "):
+            close_entry()
+            current_title = line[4:].strip()
+            current_lines = []
+            if current_section is None:
+                page.stray.append(line)
+            continue
+        if current_lines is not None:
+            current_lines.append(line)
+            continue
+        if current_section is not None:
+            if line.strip():
+                page.stray.append(line)
+            continue
+        match = FIELD_LINE.match(line)
+        if match:
+            current_field = match.group(1).strip()
+            page.fields[current_field] = match.group(2).strip()
+        elif line.startswith("  ") and current_field is not None and line.strip():
+            page.fields[current_field] += " " + line.strip()
+    close_entry()
+    return page
+
+
+def version_key(version: str) -> tuple:
+    match = VERSION.match(version)
+    major, minor, patch, pre = match.groups()
+    return (int(major), int(minor), int(patch), 1 if pre is None else 0, pre or "")
+
+
+def check_page(page: Page, label: str, expected_title: str, unreleased: bool) -> list[str]:
+    errors: list[str] = []
+
+    def fail(message: str) -> None:
+        errors.append(f"{label}: {message}")
+
+    if page.title != expected_title:
+        fail(f"o título deveria ser '# {expected_title}', mas é '# {page.title}'")
+    if not page.fields.get("Resumo", "").strip():
+        fail("falta o campo 'Resumo'")
+    if unreleased:
+        if page.fields.get("Situação") != STATUS_DEVELOPMENT:
+            fail(f"a situação deveria ser '{STATUS_DEVELOPMENT}'")
+    else:
+        if not ISO_DATE.match(page.fields.get("Data", "")):
+            fail("o campo 'Data' precisa estar no formato AAAA-MM-DD")
+        else:
+            try:
+                Date.fromisoformat(page.fields["Data"])
+            except ValueError:
+                fail("o campo 'Data' não é uma data válida")
+        expected_status = STATUS_PRERELEASE if "-" in expected_title else STATUS_RELEASED
+        if page.fields.get("Situação") != expected_status:
+            fail(f"a situação deveria ser '{expected_status}'")
+        if not page.fields.get("Base", "").strip():
+            fail("falta o campo 'Base'")
+    for line in page.stray:
+        fail(f"texto fora de uma entrada ('###'): {line.strip()[:60]}")
+
+    last_index = -1
+    seen: set[str] = set()
+    for name, entries in page.sections:
+        if name not in SECTIONS:
+            fail(f"seção desconhecida '{name}' (use: {', '.join(SECTIONS)})")
+            continue
+        if name in seen:
+            fail(f"seção '{name}' repetida")
+        seen.add(name)
+        index = SECTIONS.index(name)
+        if index < last_index:
+            fail(f"seção '{name}' fora da ordem ({', '.join(SECTIONS)})")
+        last_index = max(last_index, index)
+        if not entries:
+            fail(f"a seção '{name}' está vazia")
+        for entry in entries:
+            if not entry.title:
+                fail(f"entrada sem título em '{name}'")
+            if not entry.body.strip():
+                fail(f"a entrada '{entry.title}' está sem texto")
+            if name in USER_SECTIONS and not USER_LINE.search(entry.body):
+                fail(f"a entrada '{entry.title}' ({name}) precisa da linha '**Para quem usa:**'")
+    return errors
+
+
+def version_pages(root: Path) -> list[Path]:
+    folder = root / RELEASES_DIR
+    return sorted(
+        (p for p in folder.glob("*.md") if p.name not in ("README.md", UNRELEASED_FILE)),
+        key=lambda p: p.name,
+    )
+
+
+def sorted_versions(root: Path) -> list[str]:
+    names = [p.stem for p in version_pages(root) if VERSION.match(p.stem)]
+    return sorted(names, key=version_key, reverse=True)
+
+
+def counts_cell(page: Page) -> str:
+    counts = [f"{name}: {len(entries)}" for name, entries in page.sections if entries and name in SECTIONS]
+    ordered = sorted(counts, key=lambda c: SECTIONS.index(c.split(":")[0]))
+    return "<br>".join(ordered) if ordered else "—"
+
+
+def table_cell(text: str) -> str:
+    return " ".join(text.split()).replace("|", "\\|")
+
+
+def build_index(root: Path) -> str:
+    rows: list[str] = []
+    unreleased = parse(read(root / RELEASES_DIR / UNRELEASED_FILE))
+    rows.append(
+        f"| [{UNRELEASED_TITLE}](docs/releases/{UNRELEASED_FILE}) | — | {STATUS_DEVELOPMENT} | "
+        f"{table_cell(unreleased.fields.get('Resumo', ''))} | {counts_cell(unreleased)} |"
+    )
+    for version in sorted_versions(root):
+        page = parse(read(root / RELEASES_DIR / f"{version}.md"))
+        iso = page.fields.get("Data", "")
+        shown = f"{iso[8:10]}/{iso[5:7]}/{iso[0:4]}" if ISO_DATE.match(iso) else iso
+        rows.append(
+            f"| [{version}](docs/releases/{version}.md) | {shown} | {page.fields.get('Situação', '')} | "
+            f"{table_cell(page.fields.get('Resumo', ''))} | {counts_cell(page)} |"
+        )
+    return INDEX_HEADER + "\n".join(rows) + "\n" + INDEX_FOOTER
+
+
+def check(root: Path) -> list[str]:
+    errors: list[str] = []
+    unreleased_path = root / RELEASES_DIR / UNRELEASED_FILE
+    if not unreleased_path.exists():
+        return [f"{RELEASES_DIR / UNRELEASED_FILE}: o arquivo não existe"]
+    errors += check_page(
+        parse(read(unreleased_path)), f"{RELEASES_DIR}/{UNRELEASED_FILE}", UNRELEASED_TITLE, True
+    )
+    for path in version_pages(root):
+        label = f"{RELEASES_DIR}/{path.name}"
+        if not VERSION.match(path.stem):
+            errors.append(f"{label}: o nome não é uma versão (X.Y.Z ou X.Y.Z-sufixo)")
+            continue
+        errors += check_page(parse(read(path)), label, path.stem, False)
+    index_path = root / INDEX_FILE
+    if not errors:
+        if not index_path.exists() or read(index_path) != build_index(root):
+            errors.append(f"{INDEX_FILE}: fora de sincronia com as páginas; rode `just changelog-index`")
+    return errors
+
+
+def write_index(root: Path) -> None:
+    write(root / INDEX_FILE, build_index(root))
+
+
+def rewrite_version_text(text: str, pattern: str, version: str) -> str | None:
+    new_text, count = re.subn(pattern, rf"\g<1>{version}\g<3>", text, count=1)
+    return new_text if count else None
+
+
+def release(root: Path, version: str, release_date: str) -> list[str]:
+    if not VERSION.match(version):
+        return [f"'{version}' não é uma versão válida (X.Y.Z ou X.Y.Z-sufixo)"]
+    if not ISO_DATE.match(release_date):
+        return [f"'{release_date}' não é uma data AAAA-MM-DD"]
+    problems = check(root)
+    if problems:
+        return ["a conferência reprovou; corrija antes de fechar a versão:", *problems]
+    existing = sorted_versions(root)
+    if version in existing:
+        return [f"a versão {version} já existe em docs/releases"]
+    if existing and version_key(version) <= version_key(existing[0]):
+        return [f"a versão {version} não é maior que a última ({existing[0]})"]
+
+    unreleased = parse(read(root / RELEASES_DIR / UNRELEASED_FILE))
+    if not any(entries for _, entries in unreleased.sections):
+        return ["não há mudanças em docs/releases/unreleased.md para fechar"]
+    if unreleased.fields.get("Resumo", "") == NO_CHANGES_SUMMARY:
+        return ["escreva o 'Resumo' do unreleased.md antes de fechar a versão"]
+
+    cargo_toml = root / "Cargo.toml"
+    cargo_lock = root / "Cargo.lock"
+    new_toml = rewrite_version_text(
+        read(cargo_toml), r'(\[workspace\.package\][^\[]*?\nversion = ")([^"]+)(")', version
+    )
+    new_lock = rewrite_version_text(read(cargo_lock), r'(name = "wlbr"\nversion = ")([^"]+)(")', version)
+    if new_toml is None or new_lock is None:
+        return ["não encontrei a versão do workspace em Cargo.toml ou do wlbr em Cargo.lock"]
+
+    status = STATUS_PRERELEASE if "-" in version else STATUS_RELEASED
+    base = f"[{existing[0]}]({existing[0]}.md)" if existing else "primeira versão do projeto"
+    blocks = []
+    for name in SECTIONS:
+        for section_name, entries in unreleased.sections:
+            if section_name == name and entries:
+                parts = [f"## {name}"]
+                for entry in entries:
+                    parts.append(f"### {entry.title}\n\n{entry.body}")
+                blocks.append("\n\n".join(parts))
+    page = (
+        f"# {version}\n\n- **Data:** {release_date}\n- **Situação:** {status}\n"
+        f"- **Resumo:** {unreleased.fields['Resumo']}\n- **Base:** {base}\n\n" + "\n\n".join(blocks) + "\n"
+    )
+
+    write(root / RELEASES_DIR / f"{version}.md", page)
+    write(root / RELEASES_DIR / UNRELEASED_FILE, UNRELEASED_TEMPLATE)
+    write(cargo_toml, new_toml)
+    write(cargo_lock, new_lock)
+    write_index(root)
+    return check(root)
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="changelog")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("index")
+    sub.add_parser("check")
+    release_parser = sub.add_parser("release")
+    release_parser.add_argument("version")
+    release_parser.add_argument("--date", default=Date.today().isoformat())
+    args = parser.parse_args(argv[1:])
+
+    if args.command == "index":
+        write_index(args.root)
+        print("CHANGELOG.md atualizado")
+        return 0
+    if args.command == "check":
+        errors = check(args.root)
+        if errors:
+            print("Changelog recusado (veja docs/releases/README.md):", file=sys.stderr)
+            for error in errors:
+                print(f"  - {error}", file=sys.stderr)
+            return 1
+        print("changelog ok")
+        return 0
+    errors = release(args.root, args.version, args.date)
+    if errors:
+        for error in errors:
+            print(error, file=sys.stderr)
+        return 1
+    print(f"versão {args.version} fechada: página criada, unreleased.md zerado e índice refeito")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

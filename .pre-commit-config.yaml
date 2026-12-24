@@ -82,11 +82,11 @@ repos:
         stages: [commit-msg]
 
       - id: testar-hook-de-commit
-        name: testes do hook de mensagem de commit
+        name: testes dos scripts Python (hooks e changelog)
         language: python
         additional_dependencies: [pytest]
-        entry: pytest -q scripts/hooks
-        files: ^scripts/hooks/
+        entry: pytest -q scripts
+        files: ^scripts/
         pass_filenames: false
 
       - id: verificar-mensagem-de-commit
