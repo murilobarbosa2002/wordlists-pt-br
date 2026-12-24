@@ -1,0 +1,8 @@
+api2
+api2/json/access/ticket
+ui
+guacamole
+api2/json/nodes
+pve-docs/api-viewer/index.html
+sdk/vimServiceVersions.xml
+guacamole/api/tokens

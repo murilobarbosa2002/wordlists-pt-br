@@ -1,0 +1,6 @@
+TasyAppServer
+TasyAppServer/resources/service/Report/getReportsData
+TasyAppServer/resources/service/Report/generateReports
+TasyAppServer/resources/service/DataSourceProvider/getDataSource
+TasyAppServer/resources/service/WebNativeDataSource/performAction
+TasyAppServer/resources/files/pdf

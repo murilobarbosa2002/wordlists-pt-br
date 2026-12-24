@@ -1,0 +1,9 @@
+matomo.php
+piwik.php
+matomo.js
+config
+config/config.ini.php
+matomo
+piwik.js
+config/global.ini.php
+piwik

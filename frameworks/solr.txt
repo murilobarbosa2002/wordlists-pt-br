@@ -1,0 +1,6 @@
+solr
+solr/admin/cores
+solr/admin/info/system
+solr/admin/collections
+solr/admin/info/properties
+solr/admin/metrics

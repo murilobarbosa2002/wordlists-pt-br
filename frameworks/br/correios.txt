@@ -1,0 +1,17 @@
+wp-content
+wp-content/plugins/woocommerce-correios
+wp-content/plugins/infixs-correios-automatico
+wp-json
+wp-json/infixs-correios-automatico/v1
+wp-json/infixs-correios-automatico/v1/settings/auth
+wp-json/infixs-correios-automatico/v1/trackings
+wp-json/infixs-correios-automatico/v1/preposts
+wp-json/infixs-correios-automatico/v1/labels
+wp-json/infixs-correios-automatico/v1/orders
+wp-json/infixs-correios-automatico/v1/prepaid/callback
+wp-content/plugins/virtuaria-correios
+wp-json/infixs-correios-automatico/v1/settings/sender
+rest
+rest/V1/sigep-web-services
+rest/V1/sigepweb/plp
+rest/V1/estimarFrete

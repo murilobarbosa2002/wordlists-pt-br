@@ -26,7 +26,7 @@ Fonte: texto da lei no site do Planalto, lido em 2026-12-23. Conclusões abaixo 
 Consequências para o projeto:
 
 1. Dados pessoais que apareçam por acaso em URLs são descartados na origem, não anonimizados depois. Assim a publicação não depende de a anonimização resistir ao art. 12, §1º.
-2. Nas listas deste projeto (`setores/`, `sementes/`, `conteudo/` e `parametros/`), o que se publica é vocabulário agregado (segmentos de caminho e nomes de parâmetro) e não permite identificar uma pessoa. Um segmento coletado só entra se aparecer em pelo menos 3 domínios distintos, o que também afasta termos ligados a uma pessoa ou a um site específico. Os termos escritos à mão em `setores/` e `sementes/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e não passam por esse corte.
+2. Nas listas deste projeto (`setores/`, `sementes/`, `conteudo/`, `parametros/` e `frameworks/`), o que se publica é vocabulário (segmentos de caminho, nomes de parâmetro e caminhos completos de produtos) e não permite identificar uma pessoa. Um segmento coletado só entra se aparecer em pelo menos 3 domínios distintos, o que também afasta termos ligados a uma pessoa ou a um site específico. Os termos escritos à mão em `setores/` e `sementes/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e os de `frameworks/` são caminhos completos de produtos, às vezes com um valor fixo do próprio produto, como `?servico=sei`. Nenhum deles passa por esse corte.
 3. Nas listas deste projeto, um termo coletado que seja nome de pessoa deve ser barrado pela stoplist. Ela ainda não tem nomes próprios, e isso precisa estar pronto antes da primeira coleta.
 
 Pendência: o texto da lei tem versões empilhadas em alguns artigos (por exemplo o art. 4º, que não é usado aqui). Antes da `v0.1.0`, conferir a redação vigente na versão compilada (`L13709compilado.htm`) e, se houver dúvida real sobre as listas agregadas, consultar um advogado.
@@ -71,7 +71,7 @@ Por isso `coletar.py` deve usar paginação, esperar entre requisições e respe
 
 ## Licenças das fontes
 
-Cada repositório de código aberto usado como referência e sua licença ficam em [`fontes.md`](fontes.md). Só nomes são extraídos, nunca trechos de código. Projetos públicos usados em conjunto para medir, ordenar e apontar palavras genéricas e nomes públicos de caminho e de parâmetro são descritos em conjunto, sem verificação de licença um a um.
+Cada repositório de código aberto usado como referência e sua licença ficam em [`fontes.md`](fontes.md). Só nomes são extraídos, nunca trechos de código. Projetos públicos usados em conjunto para medir, ordenar e apontar palavras genéricas e nomes públicos de caminho e de parâmetro são descritos em conjunto, sem verificação de licença um a um. As fontes de `frameworks/` ficam em [`framework-sources.md`](framework-sources.md), também sem essa verificação.
 
 ## Listas de terceiros
 

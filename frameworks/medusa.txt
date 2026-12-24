@@ -1,0 +1,13 @@
+store
+store/products
+store/carts
+store/customers/me
+store/regions
+admin
+admin/users/me
+auth
+auth/user/emailpass
+auth/customer/emailpass
+hooks/payment
+admin/api-keys
+auth/customer/emailpass/register

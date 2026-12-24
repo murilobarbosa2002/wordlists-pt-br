@@ -1,0 +1,5 @@
+v2/_catalog
+v2
+containers/json
+images/json
+info

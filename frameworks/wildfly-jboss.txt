@@ -1,0 +1,13 @@
+console
+management
+jmx-console
+jmx-console/HtmlAdaptor
+web-console
+invoker
+invoker/JMXInvokerServlet
+health
+metrics
+hawtio
+admin-console
+invoker/EJBInvokerServlet
+invoker/readonly/JMXInvokerServlet

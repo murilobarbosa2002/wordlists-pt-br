@@ -17,13 +17,23 @@ Quem mantém o repositório usa um hook local (`scripts/hooks/bloquear_termos.py
 ## O que aceitamos
 
 - Termos novos para `setores/`, em português do Brasil.
-- Rotas e arquivos de frameworks para `frameworks/`.
+- Caminhos e arquivos de frameworks, produtos e plataformas para `frameworks/` (os do Brasil em `frameworks/br/`).
 - Correções nos scripts, nos testes e na documentação.
 - Novos alvos de teste em `tests/alvos/`.
 
 ## Critério de entrada
 
-Um termo de `frameworks/` só entra se não estiver em nenhuma lista de `Discovery/Web-Content/` do SecLists. Rode `wlbr diff --seclists <pasta-do-seclists> --lista frameworks/<arquivo>.txt` e anexe o resultado ao PR. Nas listas em português, a sobreposição é só uma métrica: termos em inglês que o SecLists já tem ficam de fora, exceto os que são padrão em sistemas brasileiros. Os gerais (`login`, `admin`, `dashboard`) ficam em `setores/00-core.txt`, os de um setor (`checkout`, `cashback`) no arquivo do setor, os nomes de parâmetro (`token`, `redirect`) em `sementes/parametros.txt` e os de um produto (`preference_id`, `wc-api`) em `sementes/product-params.txt`.
+**Em `frameworks/`**, entra o caminho que a instalação padrão do produto responde ou que é comum em quem o usa, com uma fonte pública: a documentação oficial ou código aberto. Cada arquivo precisa servir sozinho, então o caminho entra mesmo que o SecLists já o tenha. A sobreposição é só uma métrica: rode `wlbr diff --seclists <pasta-do-seclists> --lista frameworks/<arquivo>.txt` e cite o resultado no PR. Um arquivo novo também entra no índice (`frameworks/README.md`) e em `docs/framework-sources.md`, e um teste confere os dois.
+
+Ficam de fora de `frameworks/`:
+
+- caminhos que só existem numa instalação, ou que não têm prova de uso em mais de uma;
+- rotas que só existem no servidor do fornecedor;
+- rotas que entregam dados pessoais sem login ou que desligam algo de terceiros com uma simples visita.
+
+Na página de fontes, cite quem faz o produto, e não quem o usa.
+
+**Nas listas gerais**, um termo em inglês entra quando é padrão em sistemas brasileiros. Os gerais (`login`, `admin`, `dashboard`) ficam em `setores/00-core.txt`, os de um setor (`checkout`, `cashback`) no arquivo do setor, os nomes de parâmetro (`token`, `redirect`) em `sementes/parametros.txt` e os de um produto (`preference_id`, `wc-api`) em `sementes/product-params.txt`.
 
 ## Arquivos gerados
 
@@ -51,13 +61,14 @@ Os testes nunca fazem requisição real ao Wayback Machine nem ao Common Crawl: 
 
 ## Licenças
 
-O que você envia para `setores/`, `sementes/`, código e documentação entra sob a [MIT](LICENSE). Não copie para essas pastas nenhuma linha de `third-party/` ou de `combined/`, nem de outra lista que não seja sua. Um termo comum, como `login`, pode existir nas duas: o que não pode é usar essas listas como fonte para tirar termos. Os arquivos de `third-party/` não são editados: uma versão nova entra inteira, com a origem, a licença e o hash atualizados. A única exceção é retirar um dado pessoal, como descrito no [SECURITY.md](SECURITY.md).
+O que você envia para `setores/`, `sementes/`, `frameworks/`, código e documentação entra sob a [MIT](LICENSE). Não copie para essas pastas nenhuma linha de `third-party/` ou de `combined/`, nem de outra lista que não seja sua. Um termo comum, como `login`, pode existir nas duas: o que não pode é usar essas listas como fonte para tirar termos. Os arquivos de `third-party/` não são editados: uma versão nova entra inteira, com a origem, a licença e o hash atualizados. A única exceção é retirar um dado pessoal, como descrito no [SECURITY.md](SECURITY.md).
 
 ## Formato das listas
 
 - UTF-8, quebra de linha LF, um termo por linha.
 - Minúsculas, salvo nomes de parâmetro em `camelCase` e caminhos exatos de um produto, sem linhas vazias, sem duplicadas.
 - Os arquivos de `setores/` entram em ordem alfabética: `00-core.txt` primeiro, depois `01-actions.txt`, `02-stack-markers.txt` e os setores. A linha `#! sem-plural` desliga o plural do arquivo inteiro, mas um termo repetido em outro arquivo sem ela ainda ganha plural. A linha `#! literal` desliga todas as variações e mantém as maiúsculas, para caminhos exatos como `_next/static`.
+- Os arquivos de `frameworks/` são usados como estão: o `wlbr gerar` não os lê, e eles não têm comentários nem diretivas.
 - O `00-core.txt` começa pelos termos mais usados em projetos brasileiros públicos, do mais comum para o menos. Um termo novo entra na altura que combina com o uso dele.
 - As listas geradas ficam ordenadas por relevância (manuais, depois por frequência), não em ordem alfabética.
 - Sem espaços nas pontas. Sem barra inicial, salvo nas listas de endpoints.

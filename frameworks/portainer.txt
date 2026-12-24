@@ -1,0 +1,8 @@
+api/status
+api/users/admin/check
+api/users/admin/init
+api/auth
+api/endpoints
+api/system/status
+api/settings/public
+api/system/info

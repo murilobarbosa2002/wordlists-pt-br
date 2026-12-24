@@ -1,0 +1,6 @@
+learn
+learn/api/public/v1/oauth2/token
+learn/api/public/v1/system/version
+learn/api/public/v1/oauth2/authorizationcode
+learn/api/public/v1/users
+learn/api/public/v1/courses

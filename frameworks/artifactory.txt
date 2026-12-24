@@ -1,0 +1,13 @@
+artifactory
+artifactory/api/system/ping
+artifactory/api/repositories
+artifactory/api/system/version
+artifactory/api/search/aql
+artifactory/webapp
+ui/login
+artifactory/api/system/configuration
+artifactory/api/security/users
+artifactory/libs-release-local
+access
+access/api/v1/tokens
+access/api/v1/system/ping

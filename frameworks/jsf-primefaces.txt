@@ -1,0 +1,13 @@
+javax.faces.resource
+jakarta.faces.resource
+WEB-INF/faces-config.xml
+login.xhtml
+login.jsf
+index.xhtml
+index.jsf
+faces
+login.faces
+debug.seam
+seam/resource
+login.seam
+a4j

@@ -1,0 +1,11 @@
+api/v2.0/systeminfo
+api/v2.0/projects
+harbor/projects
+api/v2.0/health
+api/v2.0/users
+api/v2.0/repositories
+service/token
+devcenter-api-2.0
+api/v2.0/users/search
+api/v2.0/configurations
+c/login

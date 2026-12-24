@@ -1,0 +1,4 @@
+winthor
+winthor/autenticacao/v1/login
+winthor/autenticacao/v1/logout
+api/wholesale/v1/customer

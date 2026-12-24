@@ -1,0 +1,11 @@
+nagios
+nagios/cgi-bin/status.cgi
+nagiosxi
+centreon
+nagios/cgi-bin/tac.cgi
+nagios/cgi-bin/config.cgi
+nagios/cgi-bin/cmd.cgi
+nagios/cgi-bin/extinfo.cgi
+nagios/cgi-bin/showlog.cgi
+nagios/cgi-bin/statusjson.cgi
+nagios/jsonquery.html

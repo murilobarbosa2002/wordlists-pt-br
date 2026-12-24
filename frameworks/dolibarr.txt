@@ -1,0 +1,15 @@
+api/index.php/explorer
+conf
+conf/conf.php
+install/check.php
+user/passwordforgotten.php
+document.php
+viewimage.php
+public
+public/ticket/create_ticket.php
+public/payment/newpayment.php
+conf/conf.php.example
+admin/system/phpinfo.php
+api/index.php/login
+conf/conf.php.old
+webservices/server_invoice.php

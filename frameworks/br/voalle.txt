@@ -1,0 +1,6 @@
+external
+external/integrations/thirdparty/people
+external/integrations/thirdparty/getclient
+external/billing/contracts/create
+external/crm/leads/create
+connect/token

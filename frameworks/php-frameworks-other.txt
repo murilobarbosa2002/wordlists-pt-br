@@ -1,0 +1,13 @@
+logs/app.log
+config
+config/autoload/local.php
+app/settings.php
+config/application.config.php
+config/autoload/global.php
+api-tools
+api-tools/ui
+api-tools/documentation
+webtools.php
+application/configs/application.ini
+config/autoload/development.local.php
+api-tools/api/module

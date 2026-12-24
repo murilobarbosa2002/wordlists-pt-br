@@ -1,0 +1,17 @@
+swagger
+docs
+health
+__transmit
+__transmit/events
+adonis-ws
+google
+google/redirect
+google/callback
+__transmit/subscribe
+__transmit/unsubscribe
+github
+github/redirect
+github/callback
+adonisrc.ts
+start/routes.ts
+.adonisrc.json

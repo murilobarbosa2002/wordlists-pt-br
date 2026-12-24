@@ -1,0 +1,4 @@
+api/versao
+api/autenticacao
+api/usuario
+sophia_web

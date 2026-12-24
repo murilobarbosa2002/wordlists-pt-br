@@ -1,0 +1,13 @@
+manifest
+payments
+authorization
+authorization/token
+authorization/redirect
+authorization/credentials
+transactions
+giftcards
+giftcards/_search
+pvt
+pvt/orderForms/simulation
+pvt/orders
+pre-analysis

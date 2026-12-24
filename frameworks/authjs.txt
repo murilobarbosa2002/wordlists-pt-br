@@ -1,0 +1,10 @@
+api/auth/providers
+api/auth/session
+api/auth/csrf
+api/auth/signin
+api/auth/signout
+api/auth/callback/credentials
+api/auth/callback/google
+api/auth/error
+api/auth/verify-request
+api/auth/callback/github

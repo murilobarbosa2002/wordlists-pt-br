@@ -1,0 +1,4 @@
+pergamum
+pergamum/biblioteca/index.php
+pergamumweb
+pergamumweb/vinculos

@@ -897,6 +897,7 @@ paginacao.itensPorPagina
 pixCopiaECola
 redirect_status
 setup_intent
+wc_yapay_intermediador_notification
 token_transaction
 act
 app_code
@@ -987,6 +988,7 @@ devolucaoPresente
 loteCobVId
 txIdPresente
 solicitacaoPagador
+wc_yapay_intermediador_redirect_auth
 codigoAcesso
 forceNewCart
 RnbBehavior

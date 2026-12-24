@@ -1,0 +1,12 @@
+remote
+remote/login
+remote/logincheck
+remote/fgt_lang
+remote/fortisslvpn
+remote/index
+remote/saml/start
+logincheck
+api/v2/monitor/system/status
+remote/fortisslvpn_xml
+remote/logout
+remote/hostcheck_validate

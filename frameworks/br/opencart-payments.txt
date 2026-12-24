@@ -1,0 +1,10 @@
+index.php?route=extension/efi/payment/efi_pix_webhook
+index.php?route=extension/efi/payment/efi_charge_notification
+index.php?route=payment/pagseguro_notification
+index.php?route=extension/woovi/payment/woovi_webhooks
+index.php?route=extension/payment/paghiperpix/ipn
+index.php?route=extension/efi/payment/efi_open_finance_webhook
+index.php?route=payment/pagseguro_redirect
+index.php?route=payment/iugu_bankslip/callback
+index.php?route=extension/efi/payment/efi_open_finance_redirect
+index.php?route=extension/payment/vindi/send
