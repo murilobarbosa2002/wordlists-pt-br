@@ -1,5 +1,3 @@
-//! Testes de integração: o CLI inteiro contra uma raiz temporária.
-
 use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
@@ -8,72 +6,72 @@ use assert_cmd::cargo_bin_cmd;
 use predicates::prelude::*;
 use tempfile::TempDir;
 
-fn raiz_com_config() -> TempDir {
-    let d = tempfile::tempdir().unwrap();
-    let config = d.path().join("config");
+fn root_with_config() -> TempDir {
+    let root = tempfile::tempdir().unwrap();
+    let config = root.path().join("config");
     fs::create_dir_all(&config).unwrap();
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config");
-    for f in ["coleta.toml", "dominios.toml", "stoplist.txt"] {
-        fs::copy(repo.join(f), config.join(f)).unwrap();
+    let repository_config = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config");
+    for file in ["collection.toml", "domains.toml", "stoplist.txt"] {
+        fs::copy(repository_config.join(file), config.join(file)).unwrap();
     }
-    d
+    root
 }
 
 #[test]
-fn gerar_cria_listas_e_verifica_sincronia() {
-    let d = raiz_com_config();
-    fs::create_dir_all(d.path().join("setores")).unwrap();
+fn generate_writes_the_lists_and_checks_sync() {
+    let root = root_with_config();
+    fs::create_dir_all(root.path().join("sectors")).unwrap();
     fs::write(
-        d.path().join("setores/financeiro.txt"),
+        root.path().join("sectors/finance.txt"),
         "# termos\nboleto\nnota-fiscal\npix\n",
     )
     .unwrap();
 
     cargo_bin_cmd!("wlbr")
-        .args(["--raiz"])
-        .arg(d.path())
-        .arg("gerar")
+        .args(["--root"])
+        .arg(root.path())
+        .arg("generate")
         .assert()
         .success();
 
-    let lista = fs::read_to_string(d.path().join("conteudo/diretorios.txt")).unwrap();
-    assert!(lista.starts_with("boleto\nnota-fiscal\npix"));
-    assert!(lista.contains("nota_fiscal"));
+    let list = fs::read_to_string(root.path().join("content/directories.txt")).unwrap();
+    assert!(list.starts_with("boleto\nnota-fiscal\npix"));
+    assert!(list.contains("nota_fiscal"));
     assert!(
-        !d.path().join("conteudo/diretorios-top1k.txt").exists(),
+        !root.path().join("content/directories-top1k.txt").exists(),
         "lista pequena não precisa de top1k"
     );
 
     cargo_bin_cmd!("wlbr")
-        .arg("--raiz")
-        .arg(d.path())
-        .args(["gerar", "--verificar"])
+        .arg("--root")
+        .arg(root.path())
+        .args(["generate", "--check"])
         .assert()
         .success();
 
-    fs::write(d.path().join("conteudo/diretorios.txt"), "editado-a-mao").unwrap();
+    fs::write(root.path().join("content/directories.txt"), "editado-a-mao").unwrap();
     cargo_bin_cmd!("wlbr")
-        .arg("--raiz")
-        .arg(d.path())
-        .args(["gerar", "--verificar"])
+        .arg("--root")
+        .arg(root.path())
+        .args(["generate", "--check"])
         .assert()
         .failure()
         .stderr(predicate::str::contains("fora de sincronia"));
 }
 
 #[test]
-fn verificar_acusa_duplicada_e_dado_pessoal() {
-    let d = raiz_com_config();
-    fs::create_dir_all(d.path().join("setores")).unwrap();
+fn verify_reports_duplicates_and_personal_data() {
+    let root = root_with_config();
+    fs::create_dir_all(root.path().join("sectors")).unwrap();
     fs::write(
-        d.path().join("setores/saude.txt"),
+        root.path().join("sectors/health.txt"),
         "paciente\npaciente\n529.982.247-25\n",
     )
     .unwrap();
     cargo_bin_cmd!("wlbr")
-        .arg("--raiz")
-        .arg(d.path())
-        .arg("verificar")
+        .arg("--root")
+        .arg(root.path())
+        .arg("verify")
         .assert()
         .failure()
         .stderr(
@@ -82,50 +80,50 @@ fn verificar_acusa_duplicada_e_dado_pessoal() {
 }
 
 #[test]
-fn coletar_recusa_sem_dominios_configurados() {
-    let d = raiz_com_config();
+fn collect_refuses_an_empty_domain_sample() {
+    let root = root_with_config();
     cargo_bin_cmd!("wlbr")
-        .arg("--raiz")
-        .arg(d.path())
-        .arg("coletar")
+        .arg("--root")
+        .arg(root.path())
+        .arg("collect")
         .assert()
         .failure()
         .stderr(predicate::str::contains("nenhum domínio configurado"));
 }
 
 #[test]
-fn pipeline_normaliza_ranqueia_e_gera() {
-    let d = raiz_com_config();
-    let brutos = d.path().join("dados/brutos");
-    fs::create_dir_all(&brutos).unwrap();
+fn pipeline_normalizes_ranks_and_generates() {
+    let root = root_with_config();
+    let raw = root.path().join("data/raw");
+    fs::create_dir_all(&raw).unwrap();
     let mut tsv = String::new();
-    for dominio in ["a.gov.br", "b.gov.br", "c.gov.br"] {
+    for domain in ["a.gov.br", "b.gov.br", "c.gov.br"] {
         for _ in 0..2 {
-            writeln!(tsv, "{dominio}\tcaminho\tPainel-Administrativo").unwrap();
-            writeln!(tsv, "{dominio}\tparametro\tpedido_id").unwrap();
-            writeln!(tsv, "{dominio}\tcaminho\t2024-03-12").unwrap();
+            writeln!(tsv, "{domain}\tpath\tPainel-Administrativo").unwrap();
+            writeln!(tsv, "{domain}\tparameter\tpedido_id").unwrap();
+            writeln!(tsv, "{domain}\tpath\t2024-03-12").unwrap();
         }
     }
-    fs::write(brutos.join("governo.tsv"), tsv).unwrap();
+    fs::write(raw.join("government.tsv"), tsv).unwrap();
 
-    for comando in ["normalizar", "ranquear", "gerar"] {
+    for command in ["normalize", "rank", "generate"] {
         cargo_bin_cmd!("wlbr")
-            .arg("--raiz")
-            .arg(d.path())
-            .arg(comando)
+            .arg("--root")
+            .arg(root.path())
+            .arg(command)
             .assert()
             .success();
     }
-    let ranking = fs::read_to_string(d.path().join("ranking/ranking.tsv")).unwrap();
-    assert!(ranking.contains("caminho\tpainel-administrativo\t6\t3"));
+    let ranking = fs::read_to_string(root.path().join("ranking/ranking.tsv")).unwrap();
+    assert!(ranking.contains("path\tpainel-administrativo\t6\t3"));
     assert!(!ranking.contains("2024"));
-    let lista = fs::read_to_string(d.path().join("conteudo/diretorios.txt")).unwrap();
-    assert!(lista.starts_with("painel-administrativo"));
-    assert!(!lista.contains("2024"));
+    let list = fs::read_to_string(root.path().join("content/directories.txt")).unwrap();
+    assert!(list.starts_with("painel-administrativo"));
+    assert!(!list.contains("2024"));
 }
 
 #[test]
-fn benchmark_avisa_que_nao_esta_implementado() {
+fn benchmark_says_it_is_not_implemented() {
     cargo_bin_cmd!("wlbr")
         .arg("benchmark")
         .assert()
@@ -136,7 +134,7 @@ fn benchmark_avisa_que_nao_esta_implementado() {
 fn root_with_three_lists() -> TempDir {
     let root = tempfile::tempdir().unwrap();
     for (path, content) in [
-        ("conteudo/diretorios.txt", "login\npainel\n"),
+        ("content/directories.txt", "login\npainel\n"),
         (
             "third-party/raft/raft-medium-directories.txt",
             "images\nlogin\nAdmin\n",
@@ -155,7 +153,7 @@ fn combine_writes_the_three_lists_in_order_and_checks_sync() {
     let root = root_with_three_lists();
     let run = |arguments: &[&str]| {
         cargo_bin_cmd!("wlbr")
-            .arg("--raiz")
+            .arg("--root")
             .arg(root.path())
             .args(arguments)
             .assert()
@@ -179,7 +177,7 @@ fn combine_names_the_missing_list() {
     let root = root_with_three_lists();
     fs::remove_file(root.path().join("third-party/seclists/common_pt-br.txt")).unwrap();
     cargo_bin_cmd!("wlbr")
-        .arg("--raiz")
+        .arg("--root")
         .arg(root.path())
         .arg("combine")
         .assert()

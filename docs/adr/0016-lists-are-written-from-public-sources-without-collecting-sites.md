@@ -30,7 +30,7 @@ quais palavras são comuns e em que ordem, sem tocar em nenhum site.
 - Nenhuma lista própria contém termos colhidos de sites, e a publicação não depende do filtro de dados pessoais.
 - A ordem reflete o que os projetos públicos usam, e não o que está no ar. Muitos deles são pequenos, e sistemas
   fechados de bancos e do governo quase não aparecem.
-- Parte do `wlbr` (`coletar`, `normalizar` e `ranquear`) existe, tem testes e ainda não produziu nada.
+- Parte do `wlbr` (`collect`, `normalize` e `rank`) existe, tem testes e ainda não produziu nada.
 
 ## Rever quando
 

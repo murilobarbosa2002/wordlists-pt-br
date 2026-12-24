@@ -6,17 +6,18 @@ o que fazer se vazar.
 
 ## Dado pessoal
 
-- **A coleta descarta antes de gravar.** `wlbr coletar` olha cada URL na memória; se ela tem CPF ou CNPJ numérico
+- **A coleta descarta antes de gravar.** `wlbr collect` olha cada URL na memória; se ela tem CPF ou CNPJ numérico
   válidos (com dígito verificador), e-mail (também codificado), telefone brasileiro ou um token longo, a URL **inteira**
-  é descartada. Só nomes de caminho e de parâmetro chegam ao disco, nunca a URL e nunca um valor. Os termos do Internet
-  Archive proíbem armazenar dado pessoal: por isso o filtro vem antes da escrita, e não depois.
-- **`dados/` nunca vai para o Git.** Ele está no `.gitignore` e um hook de pre-commit recusa qualquer arquivo dentro
+  é descartada. Na dúvida, ela sai: perder um termo útil custa pouco. Só nomes de caminho e de parâmetro chegam ao
+  disco, nunca a URL e nunca um valor. Os termos do Internet Archive proíbem armazenar dado pessoal: por isso o filtro
+  vem antes da escrita, e não depois.
+- **`data/` nunca vai para o Git.** Ele está no `.gitignore` e um hook de pre-commit recusa qualquer arquivo dentro
   dele.
-- **`wlbr verificar` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail, telefone ou token longo. A regra do token
+- **`wlbr verify` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail, telefone ou token longo. A regra do token
   tem uma folga que a coleta não tem: numa lista escrita à mão, um nome comprido passa se for feito de quatro ou mais
   palavras (com no máximo um código curto, como `g5`), porque plugins e integrações têm nomes assim. Uma chave separada
   em grupos do mesmo tamanho continua recusada.
-- **As listas de terceiros** não passam pelo `verificar`, porque ficam sem alteração. O `wlbr combine` tira delas o que
+- **As listas de terceiros** não passam pelo `verify`, porque ficam sem alteração. O `wlbr combine` tira delas o que
   tem cara de dado pessoal antes de escrever a combinada.
 - O filtro é uma heurística e tem um ponto cego conhecido: o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).
@@ -29,21 +30,25 @@ Não existe filtro automático que reconheça o nome de um cliente. A proteção
   exemplo, nem em issue, pull request, commit, log ou mensagem de erro. Isso inclui nome, domínio, IP, rota e termo que
   só existe por causa de um cliente. O vocabulário vem de fonte pública ou do que se escreve aqui. **Não se abrem
   pastas de pentest para tirar termos.**
-- **O hook** `scripts/hooks/bloquear_termos.py` recusa um commit cujo stage ou mensagem cite um nome de uma lista local.
+- **O hook** `scripts/hooks/block_client_terms.py` recusa um commit cujo stage ou mensagem cite um nome de uma lista
+  local.
 
 ### A lista local de nomes bloqueados
 
-A lista fica em `.git/bloqueio-clientes.txt`, **dentro** do `.git`: um arquivo versionado com os nomes dos clientes
+A lista fica em `.git/blocked-clients.txt`, **dentro** do `.git`: um arquivo versionado com os nomes dos clientes
 exporia os próprios clientes. Um nome por linha, `#` para comentário. A comparação ignora caixa e acento e acha o nome
 também no meio de outra palavra: um nome curto demais recusa commits sem motivo.
 
 ```bash
-printf 'nome-do-cliente\n' >> "$(git rev-parse --git-common-dir)/bloqueio-clientes.txt"
+printf 'nome-do-cliente\n' >> "$(git rev-parse --git-common-dir)/blocked-clients.txt"
 ```
 
 O hook lê o `.git` comum a todas as worktrees, então a lista vale em qualquer uma. Se o arquivo não existe, o hook
 **avisa e não bloqueia**: quem clona o repositório não tem a lista, e quem mantém sabe que está sem proteção. Não copie
 o arquivo para a pasta da worktree: ali ele não serve para nada e pode acabar num commit.
+
+O nome antigo do arquivo, `.git/bloqueio-clientes.txt`, continua valendo: o hook lê os dois, para uma lista antiga não
+deixar de proteger em silêncio.
 
 Quando recusa, o hook mostra no terminal o nome encontrado. Não cole essa saída numa issue nem num PR.
 

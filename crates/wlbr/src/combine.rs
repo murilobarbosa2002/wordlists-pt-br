@@ -4,12 +4,12 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 
-use crate::gerar::como_arquivo;
-use crate::pii::contem_dado_pessoal;
+use crate::generate::to_file_content;
+use crate::pii::contains_personal_data;
 
 pub const COMBINED_LIST: &str = "combined/directories.txt";
 pub const SOURCES_IN_ORDER: [&str; 3] = [
-    "conteudo/diretorios.txt",
+    "content/directories.txt",
     "third-party/raft/raft-medium-directories.txt",
     "third-party/seclists/common_pt-br.txt",
 ];
@@ -22,7 +22,7 @@ pub fn combine(sources: &[String]) -> Vec<String> {
         .flat_map(|source| source.lines())
         .map(|line| line.trim().trim_matches('/'))
         .filter(|term| !term.is_empty() && !term.contains(is_blank_or_invisible))
-        .filter(|term| !contem_dado_pessoal(term))
+        .filter(|term| !contains_personal_data(term))
         .filter(|term| seen.insert((*term).to_owned()))
         .map(str::to_owned)
         .collect()
@@ -42,7 +42,7 @@ fn render(root: &Path) -> Result<String> {
             fs::read_to_string(&path).with_context(|| format!("lendo {}", path.display()))
         })
         .collect::<Result<Vec<_>>>()?;
-    Ok(como_arquivo(&combine(&sources)))
+    Ok(to_file_content(&combine(&sources)))
 }
 
 pub fn write_combined(root: &Path) -> Result<(PathBuf, usize)> {

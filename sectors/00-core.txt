@@ -1,4 +1,4 @@
-#! sem-plural
+#! no-plural
 login
 api
 logout

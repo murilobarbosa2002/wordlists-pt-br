@@ -21,7 +21,7 @@ O primeiro critério deixava de fora todo caminho que o SecLists já tivesse. Co
   preferência quem faz o produto, e nunca o nome de quem o usa.
 - Ficam de fora caminhos de uma instalação só, rotas que entregam dados pessoais sem login e rotas que desligam algo de
   terceiros com uma simples visita.
-- Os arquivos são usados como estão. O `wlbr gerar` não os lê.
+- Os arquivos são usados como estão. O `wlbr generate` não os lê.
 
 ## Consequências
 

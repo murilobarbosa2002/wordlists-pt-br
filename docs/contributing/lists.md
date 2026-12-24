@@ -9,50 +9,51 @@ para cá.
 
 | Caminho | Quem escreve | O que é |
 | --- | --- | --- |
-| `setores/*.txt` | Uma pessoa | **Fonte da verdade** dos caminhos: o núcleo, as ações, os caminhos que revelam a tecnologia e os setores |
-| `sementes/*.txt` | Uma pessoa | **Fonte da verdade** dos parâmetros: os comuns (`parametros.txt`) e os de produtos (`product-params.txt`) |
+| `sectors/*.txt` | Uma pessoa | **Fonte da verdade** dos caminhos: o núcleo, as ações, os caminhos que revelam a tecnologia e os setores |
+| `seeds/*.txt` | Uma pessoa | **Fonte da verdade** dos parâmetros: os comuns (`common-params.txt`) e os de produtos (`product-params.txt`) |
 | `frameworks/**/*.txt` | Uma pessoa | Os caminhos de um framework, produto ou plataforma, um arquivo para cada. Os do Brasil ficam em `br/` |
-| `ranking/ranking.tsv` | `wlbr ranquear` | Contagem agregada vinda da coleta. Ainda não existe: a coleta nunca rodou |
-| `conteudo/diretorios.txt` | `wlbr gerar` | Caminhos: termos manuais primeiro, depois os coletados por frequência, depois as variações |
-| `parametros/parametros.txt` | `wlbr gerar` | Parâmetros, na mesma ordem |
+| `ranking/ranking.tsv` | `wlbr rank` | Contagem agregada vinda da coleta. Ainda não existe: a coleta nunca rodou |
+| `content/directories.txt` | `wlbr generate` | Caminhos: termos manuais primeiro, depois os coletados por frequência, depois as variações |
+| `parameters/parameters.txt` | `wlbr generate` | Parâmetros, na mesma ordem |
 | `third-party/**/*.txt` | Outros projetos | O `raft` e a lista em português do SecLists, sem alteração, cada uma com a sua licença |
-| `combined/directories.txt` | `wlbr combine` | `conteudo/diretorios.txt`, o `raft` e a do SecLists, nessa ordem e sem repetições |
+| `combined/directories.txt` | `wlbr combine` | `content/directories.txt`, o `raft` e a do SecLists, nessa ordem e sem repetições |
 
 **Nunca edite um arquivo gerado à mão.** Edite a fonte e rode os dois comandos nesta ordem, porque a combinada começa
-por `conteudo/diretorios.txt`:
+por `content/directories.txt`:
 
 ```bash
-cargo run -p wlbr -- gerar
+cargo run -p wlbr -- generate
 cargo run -p wlbr -- combine
 ```
 
-O CI roda `wlbr gerar --verificar` e `wlbr combine --check`, e falha se o que está no Git difere do que seria gerado. O
-`gerar` também escreve uma versão `-top1k` quando a lista passa de 1.000 linhas, e uma `-top10k` quando passa de 10.000
-(nenhuma passa hoje).
+O CI roda `wlbr generate --check` e `wlbr combine --check`, e falha se o que está no Git difere do que seria gerado. O
+`generate` também escreve uma versão `-top1k` quando a lista passa de 1.000 linhas, e uma `-top10k` quando passa de
+10.000 (nenhuma passa hoje).
 
 ## Formato
 
 Vale para todas as listas escritas à mão:
 
 - Um termo por linha, em UTF-8, com quebra de linha LF e uma quebra no final do arquivo.
-- Sem linha vazia, sem duplicada, sem espaço nas pontas e sem dado pessoal. `wlbr verificar` confere isso em todas as
+- Sem linha vazia, sem duplicada, sem espaço nas pontas e sem dado pessoal. `wlbr verify` confere isso em todas as
   pastas de listas, menos em `third-party/`.
 - Sem barra no início, salvo nas listas de endpoints de API, quando existirem.
 - A ordem importa: a lista é lida de cima para baixo, e o que está no topo é o que acha mais coisa nas primeiras
   requisições. Nenhuma lista fica em ordem alfabética.
 
-### Em `setores/` e `sementes/`
+### Em `sectors/` e `seeds/`
 
 - Em minúsculas e sem acento, salvo nomes de parâmetro em `camelCase` e caminhos exatos de um produto.
-- **As variações são geradas.** Uma pessoa escreve `nota-fiscal`, e o `gerar` acrescenta `nota_fiscal`, `notafiscal` e o
-  plural das palavras simples. Num parâmetro, `id_cliente` ganha `idCliente` e `idcliente`, sem plural. Elas vão para o
-  fim da lista: escreva uma à mão só quando ela é tão usada quanto o termo e precisa ficar no começo, como `usuario` e
-  `usuarios`.
+- **As variações são geradas.** Uma pessoa escreve `nota-fiscal`, e o `generate` acrescenta `nota_fiscal`, `notafiscal`
+  e o plural das palavras simples. Num parâmetro, `id_cliente` ganha `idCliente` e `idcliente`, sem plural. Elas vão
+  para o fim da lista: escreva uma à mão só quando ela é tão usada quanto o termo e precisa ficar no começo, como
+  `usuario` e `usuarios`. Verbos ficam sem plural pela terminação, e anglicismos e siglas lidas como palavra, como
+  `banner` e `sefaz`, por uma lista em `generate.rs`.
 - Linhas que começam por `#` são comentários e não viram termo. Duas delas são diretivas e valem para o arquivo inteiro:
 
 | Diretiva | O que faz | Quem usa |
 | --- | --- | --- |
-| `#! sem-plural` | Desliga só o plural: nomes de marcas, ou arquivos em que o plural útil já foi escrito à mão | `infra-br.txt`, `00-core.txt`, `01-actions.txt`, `erp.txt` e `hr.txt` |
+| `#! no-plural` | Desliga só o plural: nomes de marcas, ou arquivos em que o plural útil já foi escrito à mão | `infra-br.txt`, `00-core.txt`, `01-actions.txt`, `erp.txt` e `hr.txt` |
 | `#! literal` | Desliga todas as variações e mantém as maiúsculas, para caminhos e parâmetros exatos | `02-stack-markers.txt`, `product-params.txt` |
 
 - Um termo repetido em dois arquivos segue o menos restrito: se um deles não tem a diretiva, as variações aparecem.
@@ -63,7 +64,7 @@ Vale para todas as listas escritas à mão:
 
 ### Em `frameworks/`
 
-- Os arquivos são usados como estão: o `gerar` não os lê, e eles não têm comentários nem diretivas.
+- Os arquivos são usados como estão: o `generate` não os lê, e eles não têm comentários nem diretivas.
 - O termo é o caminho exato do produto, com as maiúsculas e os sinais dele, sem barra nas pontas, sem espaço e sem
   endereço. Um teste confere as barras, os espaços e o endereço.
 - Os mais prováveis vêm primeiro.
@@ -88,11 +89,11 @@ Um termo em inglês entra quando é padrão em sistemas brasileiros. O lugar del
 
 | O termo | Vai em |
 | --- | --- |
-| Geral: `login`, `admin`, `dashboard` | `setores/00-core.txt` |
+| Geral: `login`, `admin`, `dashboard` | `sectors/00-core.txt` |
 | De um setor: `checkout`, `cashback` | O arquivo do setor |
-| Um caminho que revela a tecnologia: `_next/static` | `setores/02-stack-markers.txt`, poucos por stack |
-| Um nome comum de parâmetro: `token`, `redirect` | `sementes/parametros.txt` |
-| O parâmetro de um produto: `preference_id`, `wc-api` | `sementes/product-params.txt` |
+| Um caminho que revela a tecnologia: `_next/static` | `sectors/02-stack-markers.txt`, poucos por stack |
+| Um nome comum de parâmetro: `token`, `redirect` | `seeds/common-params.txt` |
+| O parâmetro de um produto: `preference_id`, `wc-api` | `seeds/product-params.txt` |
 
 ### Em `frameworks/`
 
@@ -101,7 +102,7 @@ documentação oficial ou código aberto. Cada arquivo precisa servir sozinho, e
 já o tenha**. A sobreposição é só uma métrica: rode o comando abaixo e cite o resultado no PR.
 
 ```bash
-wlbr diff --seclists <pasta-do-seclists> --lista frameworks/<arquivo>.txt
+wlbr diff --seclists <pasta-do-seclists> --list frameworks/<arquivo>.txt
 ```
 
 Ficam de fora:
@@ -127,8 +128,8 @@ nomes públicos, e a linha da fonte diz isso. A coleta de URLs arquivadas segue 
 
 ## Licenças
 
-`setores/`, `sementes/`, `frameworks/`, `conteudo/` e `parametros/` são MIT. O `raft` é GPL-3.0 ou posterior, e por isso
-a combinada também é. O `REUSE.toml` declara a licença de cada arquivo. O motivo está no
+`sectors/`, `seeds/`, `frameworks/`, `content/` e `parameters/` são MIT. O `raft` é GPL-3.0 ou posterior, e por isso a
+combinada também é. O `REUSE.toml` declara a licença de cada arquivo. O motivo está no
 [ADR-0013](../adr/0013-own-lists-complement-raft-and-seclists-under-separate-licenses.md).
 
 - **Nenhuma linha é copiada para as listas MIT** a partir de `third-party/`, de `combined/` ou de outra lista pronta. Um
@@ -139,9 +140,10 @@ a combinada também é. O `REUSE.toml` declara a licença de cada arquivo. O mot
 
 ## Regras de corte da coleta
 
-`config/coleta.toml` decide o que a coleta deixa passar: o termo precisa aparecer em um mínimo de domínios e de vezes,
-ter tamanho razoável, pouco número e nenhum padrão de ID, data, hash ou título de notícia, e não estar na stoplist.
-Mudar uma regra muda o que a coleta produz: descreva o efeito no PR.
+`config/collection.toml` decide o que a coleta deixa passar: o termo precisa aparecer em um mínimo de domínios e de
+vezes, ter tamanho razoável, pouco número e nenhum padrão de ID, data, hash ou título de notícia, e não estar na
+stoplist. O ranking ordena por número de domínios, depois por ocorrências e, no empate, em ordem alfabética, para a
+saída ser sempre a mesma. Mudar uma regra muda o que a coleta produz: descreva o efeito no PR.
 
 ## Medição
 

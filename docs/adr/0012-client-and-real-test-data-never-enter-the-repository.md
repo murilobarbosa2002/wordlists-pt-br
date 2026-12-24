@@ -17,8 +17,8 @@ fica no histórico, nas referências dos pull requests e nas cópias.
   **nem anonimizado**. Isso inclui nome, domínio, IP, rota e termo.
 - Pastas de trabalho de clientes não são abertas para tirar vocabulário. Os termos vêm de fonte pública ou de
   conhecimento geral ([ADR-0016](0016-lists-are-written-from-public-sources-without-collecting-sites.md)).
-- O hook `scripts/hooks/bloquear_termos.py` recusa um commit que cite um nome da lista local
-  `.git/bloqueio-clientes.txt`, que nunca é versionada.
+- O hook `scripts/hooks/block_client_terms.py` recusa um commit que cite um nome da lista local
+  `.git/blocked-clients.txt`, que nunca é versionada.
 - Se um dado desses aparecer, o trabalho para e quem mantém o repositório é avisado.
 
 O que fazer em cada caso está em [privacidade](../contributing/privacy.md).
@@ -26,6 +26,7 @@ O que fazer em cada caso está em [privacidade](../contributing/privacy.md).
 ## Consequências
 
 - As listas podem ficar sem termos úteis que só aparecem em sistemas fechados. Na dúvida, o termo sai.
+- O hook lê também o nome antigo da lista, `.git/bloqueio-clientes.txt`, para ela não deixar de valer em silêncio.
 - O hook só conhece os nomes que alguém escreveu na lista, e ela só existe na máquina de quem a criou. O resto depende
   de revisão.
 

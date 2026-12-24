@@ -1,5 +1,3 @@
-//! CLI `wlbr`.
-
 use std::fmt::Write as _;
 use std::fs;
 use std::io::{BufWriter, Write};
@@ -9,17 +7,19 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
-use wlbr::coletar::{self, CDX_PADRAO, Opcoes, Resumo};
+use wlbr::collect::{self, DEFAULT_CDX_URL, Options, Summary};
 use wlbr::combine::{COMBINED_LIST, is_in_sync, write_combined};
-use wlbr::config::{ler_coleta, ler_dominios, ler_stoplist};
-use wlbr::dados::Registro;
-use wlbr::diff::{comparar, termos_do_diretorio};
-use wlbr::gerar::{Manual, TOP_1K, TOP_10K, como_arquivo, ler_manuais, ler_termos, montar};
-use wlbr::normalizar::normalizar_termo;
-use wlbr::pii::contem_dado_pessoal;
-use wlbr::ranquear::{Linha, ranquear};
-use wlbr::url_termos::Tipo;
-use wlbr::verificar::verificar_diretorios;
+use wlbr::config::{read_collection_config, read_domain_sample, read_stoplist};
+use wlbr::diff::{compare, read_terms_in_folder};
+use wlbr::generate::{
+    HandwrittenTerm, TOP_1K, TOP_10K, build_list, parse_handwritten, parse_terms, to_file_content,
+};
+use wlbr::normalize::normalize_term;
+use wlbr::pii::contains_personal_data;
+use wlbr::rank::{RankedTerm, rank_terms};
+use wlbr::record::Record;
+use wlbr::url_terms::TermKind;
+use wlbr::verify::find_problems_in_folders;
 
 #[derive(Parser)]
 #[command(
@@ -28,39 +28,53 @@ use wlbr::verificar::verificar_diretorios;
     about = "Wordlists em pt-BR: coleta, filtro, ranking e geração"
 )]
 struct Cli {
-    /// Raiz do repositório das listas.
-    #[arg(long, global = true, default_value = ".")]
-    raiz: PathBuf,
+    #[arg(
+        long,
+        global = true,
+        default_value = ".",
+        help = "Raiz do repositório das listas"
+    )]
+    root: PathBuf,
     #[command(subcommand)]
-    comando: Comando,
+    command: Command,
 }
 
 #[derive(Subcommand)]
-enum Comando {
-    /// Coleta URLs arquivadas no Wayback Machine e grava só os termos (nunca URLs completas).
-    Coletar {
-        /// Coleta só este setor.
-        #[arg(long)]
-        setor: Option<String>,
-        /// Endereço do CDX (útil para testes).
-        #[arg(long, default_value = CDX_PADRAO)]
+enum Command {
+    #[command(
+        about = "Coleta URLs arquivadas no Wayback Machine e grava só os termos (nunca URLs completas)"
+    )]
+    Collect {
+        #[arg(long, help = "Coleta só este setor")]
+        sector: Option<String>,
+        #[arg(
+            long,
+            default_value = DEFAULT_CDX_URL,
+            help = "Endereço do CDX (útil para testes)"
+        )]
         base_url: String,
-        /// Pausa entre requisições, em ms (padrão: `config/coleta.toml`).
-        #[arg(long)]
-        pausa_ms: Option<u64>,
+        #[arg(
+            long,
+            help = "Pausa entre requisições, em ms (padrão: `config/collection.toml`)"
+        )]
+        pause_ms: Option<u64>,
     },
-    /// Normaliza os termos coletados e aplica as regras de corte e a stoplist.
-    Normalizar,
-    /// Conta a frequência dos termos e escreve `ranking/ranking.tsv`.
-    Ranquear,
-    /// Gera as listas finais a partir de `setores/` e do ranking.
-    Gerar {
-        /// Não escreve: falha se os arquivos commitados diferirem do que seria gerado.
-        #[arg(long)]
-        verificar: bool,
+    #[command(about = "Normaliza os termos coletados e aplica as regras de corte e a stoplist")]
+    Normalize,
+    #[command(about = "Conta a frequência dos termos e escreve `ranking/ranking.tsv`")]
+    Rank,
+    #[command(about = "Gera as listas finais a partir de `sectors/`, `seeds/` e do ranking")]
+    Generate {
+        #[arg(
+            long,
+            help = "Não escreve: falha se os arquivos commitados diferirem do que seria gerado"
+        )]
+        check: bool,
     },
-    /// Checagens de qualidade das listas (duplicadas, vazias, UTF-8, LF, dados pessoais).
-    Verificar,
+    #[command(
+        about = "Checagens de qualidade das listas (duplicadas, vazias, UTF-8, LF, dados pessoais)"
+    )]
+    Verify,
     #[command(
         about = "Junta a lista própria, o raft e o SecLists em combined/directories.txt (GPL-3.0 ou posterior)"
     )]
@@ -71,48 +85,46 @@ enum Comando {
         )]
         check: bool,
     },
-    /// Compara uma lista com o `SecLists`.
+    #[command(about = "Compara uma lista com o SecLists")]
     Diff {
-        /// Diretório local do `SecLists` (commit fixado).
-        #[arg(long)]
+        #[arg(long, help = "Pasta local do SecLists (commit fixado)")]
         seclists: PathBuf,
-        /// Arquivo de lista a comparar.
-        #[arg(long)]
-        lista: PathBuf,
+        #[arg(long, help = "Arquivo de lista a comparar")]
+        list: PathBuf,
     },
-    /// Roda o ffuf contra os alvos de teste. Ainda não implementado.
+    #[command(about = "Roda o ffuf contra os alvos de teste. Ainda não implementado")]
     Benchmark,
 }
 
 #[tokio::main]
 async fn main() -> ExitCode {
     let cli = Cli::parse();
-    match executar(cli).await {
-        Ok(codigo) => codigo,
-        Err(e) => {
-            eprintln!("erro: {e:#}");
+    match run(cli).await {
+        Ok(code) => code,
+        Err(error) => {
+            eprintln!("erro: {error:#}");
             ExitCode::from(1)
         }
     }
 }
 
-async fn executar(cli: Cli) -> Result<ExitCode> {
-    let raiz = cli.raiz;
-    match cli.comando {
-        Comando::Coletar {
-            setor,
+async fn run(cli: Cli) -> Result<ExitCode> {
+    let root = cli.root;
+    match cli.command {
+        Command::Collect {
+            sector,
             base_url,
-            pausa_ms,
-        } => cmd_coletar(&raiz, setor.as_deref(), base_url, pausa_ms).await?,
-        Comando::Normalizar => cmd_normalizar(&raiz)?,
-        Comando::Ranquear => cmd_ranquear(&raiz)?,
-        Comando::Gerar { verificar } => return cmd_gerar(&raiz, verificar),
-        Comando::Verificar => return cmd_verificar(&raiz),
-        Comando::Combine { check } => return run_combine(&raiz, check),
-        Comando::Diff { seclists, lista } => cmd_diff(&seclists, &lista)?,
-        Comando::Benchmark => {
+            pause_ms,
+        } => run_collect(&root, sector.as_deref(), base_url, pause_ms).await?,
+        Command::Normalize => run_normalize(&root)?,
+        Command::Rank => run_rank(&root)?,
+        Command::Generate { check } => return run_generate(&root, check),
+        Command::Verify => return run_verify(&root),
+        Command::Combine { check } => return run_combine(&root, check),
+        Command::Diff { seclists, list } => run_diff(&seclists, &list)?,
+        Command::Benchmark => {
             eprintln!(
-                "benchmark ainda não implementado: planejado para rodar o ffuf contra tests/alvos/ (ver roadmap 01)"
+                "benchmark ainda não implementado: planejado para rodar o ffuf contra tests/targets/"
             );
             return Ok(ExitCode::from(2));
         }
@@ -120,237 +132,240 @@ async fn executar(cli: Cli) -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-async fn cmd_coletar(
-    raiz: &Path,
-    setor: Option<&str>,
+async fn run_collect(
+    root: &Path,
+    sector: Option<&str>,
     base_url: String,
-    pausa_ms: Option<u64>,
+    pause_ms: Option<u64>,
 ) -> Result<()> {
-    let cfg = ler_coleta(&raiz.join("config/coleta.toml"))?;
-    let dominios = ler_dominios(&raiz.join("config/dominios.toml"))?;
-    let op = Opcoes {
+    let config = read_collection_config(&root.join("config/collection.toml"))?;
+    let sample = read_domain_sample(&root.join("config/domains.toml"))?;
+    let options = Options {
         base_url,
-        pausa: Duration::from_millis(pausa_ms.unwrap_or(cfg.coleta.pausa_ms)),
-        max_paginas: cfg.coleta.max_paginas,
-        max_tentativas: cfg.coleta.max_tentativas,
+        pause: Duration::from_millis(pause_ms.unwrap_or(config.requests.pause_ms)),
+        max_pages: config.requests.max_pages,
+        max_attempts: config.requests.max_attempts,
     };
-    let selecionados: Vec<_> = dominios
-        .setores
+    let selected: Vec<_> = sample
+        .sectors
         .iter()
-        .filter(|s| setor.is_none_or(|n| n == s.nome))
+        .filter(|candidate| sector.is_none_or(|name| name == candidate.name))
         .collect();
-    if selecionados.iter().all(|s| s.dominios.is_empty()) {
+    if selected.iter().all(|sector| sector.domains.is_empty()) {
         bail!(
-            "nenhum domínio configurado em config/dominios.toml; escolha a amostra antes de coletar"
+            "nenhum domínio configurado em config/domains.toml; escolha a amostra antes de coletar"
         );
     }
-    let saida_dir = raiz.join("dados/brutos");
-    fs::create_dir_all(&saida_dir)?;
-    let cliente = coletar::criar_cliente()?;
-    let mut total = Resumo::default();
-    for s in selecionados {
-        if s.dominios.len() > s.cota {
+    let output_folder = root.join("data/raw");
+    fs::create_dir_all(&output_folder)?;
+    let client = collect::create_client()?;
+    let mut total = Summary::default();
+    for sector in selected {
+        if sector.domains.len() > sector.quota {
             bail!(
                 "setor {} tem {} domínios, acima da cota de {}",
-                s.nome,
-                s.dominios.len(),
-                s.cota
+                sector.name,
+                sector.domains.len(),
+                sector.quota
             );
         }
-        let mut arquivo =
-            BufWriter::new(fs::File::create(saida_dir.join(format!("{}.tsv", s.nome)))?);
-        for d in &s.dominios {
-            eprintln!("coletando {d} ({})", s.nome);
-            let r = coletar::coletar_dominio(&cliente, &op, d, &mut arquivo).await?;
-            total.somar(r);
+        let mut file = BufWriter::new(fs::File::create(
+            output_folder.join(format!("{}.tsv", sector.name)),
+        )?);
+        for domain in &sector.domains {
+            eprintln!("coletando {domain} ({})", sector.name);
+            let summary = collect::collect_domain(&client, &options, domain, &mut file).await?;
+            total.add(summary);
         }
-        arquivo.flush()?;
+        file.flush()?;
     }
     eprintln!(
         "coleta concluída: {} URLs vistas, {} descartadas por dado pessoal, {} termos gravados",
-        total.urls, total.descartadas_dado_pessoal, total.termos
+        total.urls, total.dropped_for_personal_data, total.terms
     );
     Ok(())
 }
 
-fn ler_registros(dir: &Path) -> Result<Vec<Registro>> {
-    let mut arquivos: Vec<_> = fs::read_dir(dir)
-        .with_context(|| format!("lendo {} (rode `wlbr coletar` antes)", dir.display()))?
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|e| e == "tsv"))
+fn read_records(folder: &Path) -> Result<Vec<Record>> {
+    let mut files: Vec<_> = fs::read_dir(folder)
+        .with_context(|| format!("lendo {} (rode `wlbr collect` antes)", folder.display()))?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.extension().is_some_and(|extension| extension == "tsv"))
         .collect();
-    arquivos.sort();
-    let mut registros = Vec::new();
-    for a in arquivos {
-        for (i, linha) in fs::read_to_string(&a)?.lines().enumerate() {
-            registros.push(
-                Registro::de_linha(linha).with_context(|| format!("{}:{}", a.display(), i + 1))?,
+    files.sort();
+    let mut records = Vec::new();
+    for file in files {
+        for (index, line) in fs::read_to_string(&file)?.lines().enumerate() {
+            records.push(
+                Record::from_line(line)
+                    .with_context(|| format!("{}:{}", file.display(), index + 1))?,
             );
         }
     }
-    Ok(registros)
+    Ok(records)
 }
 
-fn cmd_normalizar(raiz: &Path) -> Result<()> {
-    let cfg = ler_coleta(&raiz.join("config/coleta.toml"))?;
-    let stop = ler_stoplist(&raiz.join("config/stoplist.txt"))?;
-    let registros = ler_registros(&raiz.join("dados/brutos"))?;
-    let total = registros.len();
-    let mut saida = String::new();
-    let mut mantidos = 0usize;
-    for r in registros {
-        if contem_dado_pessoal(&r.termo) {
+fn run_normalize(root: &Path) -> Result<()> {
+    let config = read_collection_config(&root.join("config/collection.toml"))?;
+    let stoplist = read_stoplist(&root.join("config/stoplist.txt"))?;
+    let records = read_records(&root.join("data/raw"))?;
+    let total = records.len();
+    let mut output = String::new();
+    let mut kept = 0usize;
+    for record in records {
+        if contains_personal_data(&record.term) {
             continue;
         }
-        if let Some(termo) = normalizar_termo(&r.termo, &cfg.regras, &stop) {
-            saida.push_str(&Registro { termo, ..r }.para_linha());
-            saida.push('\n');
-            mantidos += 1;
+        if let Some(term) = normalize_term(&record.term, &config.rules, &stoplist) {
+            output.push_str(&Record { term, ..record }.to_line());
+            output.push('\n');
+            kept += 1;
         }
     }
-    fs::create_dir_all(raiz.join("dados"))?;
-    fs::write(raiz.join("dados/normalizados.tsv"), saida)?;
-    eprintln!("normalização: {mantidos} de {total} registros mantidos");
+    fs::create_dir_all(root.join("data"))?;
+    fs::write(root.join("data/normalized.tsv"), output)?;
+    eprintln!("normalização: {kept} de {total} registros mantidos");
     Ok(())
 }
 
-fn cmd_ranquear(raiz: &Path) -> Result<()> {
-    let cfg = ler_coleta(&raiz.join("config/coleta.toml"))?;
-    let texto = fs::read_to_string(raiz.join("dados/normalizados.tsv"))
-        .context("lendo dados/normalizados.tsv (rode `wlbr normalizar` antes)")?;
-    let registros = texto
+fn run_rank(root: &Path) -> Result<()> {
+    let config = read_collection_config(&root.join("config/collection.toml"))?;
+    let text = fs::read_to_string(root.join("data/normalized.tsv"))
+        .context("lendo data/normalized.tsv (rode `wlbr normalize` antes)")?;
+    let records = text
         .lines()
-        .map(Registro::de_linha)
+        .map(Record::from_line)
         .collect::<Result<Vec<_>>>()?;
-    let linhas = ranquear(&registros, &cfg.regras);
-    let mut saida = String::new();
-    for l in &linhas {
+    let ranking = rank_terms(&records, &config.rules);
+    let mut output = String::new();
+    for ranked in &ranking {
         writeln!(
-            saida,
+            output,
             "{}\t{}\t{}\t{}",
-            l.tipo.como_str(),
-            l.termo,
-            l.ocorrencias,
-            l.dominios
+            ranked.kind.name(),
+            ranked.term,
+            ranked.occurrences,
+            ranked.domains
         )?;
     }
-    fs::create_dir_all(raiz.join("ranking"))?;
-    fs::write(raiz.join("ranking/ranking.tsv"), saida)?;
-    eprintln!("ranking: {} termos acima dos cortes", linhas.len());
+    fs::create_dir_all(root.join("ranking"))?;
+    fs::write(root.join("ranking/ranking.tsv"), output)?;
+    eprintln!("ranking: {} termos acima dos cortes", ranking.len());
     Ok(())
 }
 
-fn ler_ranking(raiz: &Path) -> Result<Vec<Linha>> {
-    let caminho = raiz.join("ranking/ranking.tsv");
-    if !caminho.exists() {
+fn read_ranking(root: &Path) -> Result<Vec<RankedTerm>> {
+    let path = root.join("ranking/ranking.tsv");
+    if !path.exists() {
         return Ok(Vec::new());
     }
-    let mut linhas = Vec::new();
-    for (i, l) in fs::read_to_string(&caminho)?.lines().enumerate() {
-        let p: Vec<_> = l.split('\t').collect();
-        let [tipo, termo, oc, dom] = p[..] else {
-            bail!("{}:{}: formato inválido", caminho.display(), i + 1)
+    let mut ranking = Vec::new();
+    for (index, line) in fs::read_to_string(&path)?.lines().enumerate() {
+        let columns: Vec<_> = line.split('\t').collect();
+        let [kind, term, occurrences, domains] = columns[..] else {
+            bail!("{}:{}: formato inválido", path.display(), index + 1)
         };
-        let tipo = Tipo::de_str(tipo)
-            .with_context(|| format!("{}:{}: tipo inválido", caminho.display(), i + 1))?;
-        linhas.push(Linha {
-            tipo,
-            termo: termo.to_owned(),
-            ocorrencias: oc.parse()?,
-            dominios: dom.parse()?,
+        let kind = TermKind::from_name(kind)
+            .with_context(|| format!("{}:{}: tipo inválido", path.display(), index + 1))?;
+        ranking.push(RankedTerm {
+            kind,
+            term: term.to_owned(),
+            occurrences: occurrences.parse()?,
+            domains: domains.parse()?,
         });
     }
-    Ok(linhas)
+    Ok(ranking)
 }
 
-fn ler_arquivos_manuais(arquivos: &[PathBuf]) -> Result<Vec<Manual>> {
-    let mut termos = Vec::new();
-    for a in arquivos {
-        termos.extend(ler_manuais(
-            &fs::read_to_string(a).with_context(|| format!("lendo {}", a.display()))?,
+fn read_handwritten_files(files: &[PathBuf]) -> Result<Vec<HandwrittenTerm>> {
+    let mut terms = Vec::new();
+    for file in files {
+        terms.extend(parse_handwritten(
+            &fs::read_to_string(file).with_context(|| format!("lendo {}", file.display()))?,
         ));
     }
-    Ok(termos)
+    Ok(terms)
 }
 
-fn arquivos_txt(dir: &Path) -> Result<Vec<PathBuf>> {
-    if !dir.exists() {
+fn text_files_in(folder: &Path) -> Result<Vec<PathBuf>> {
+    if !folder.exists() {
         return Ok(Vec::new());
     }
-    let mut v: Vec<_> = fs::read_dir(dir)?
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|e| e == "txt"))
+    let mut files: Vec<_> = fs::read_dir(folder)?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.extension().is_some_and(|extension| extension == "txt"))
         .collect();
-    v.sort();
-    Ok(v)
+    files.sort();
+    Ok(files)
 }
 
-/// Lista de `(caminho relativo, conteúdo)` que o `gerar` produz.
-fn calcular_saidas(raiz: &Path) -> Result<Vec<(PathBuf, String)>> {
-    let ranking = ler_ranking(raiz)?;
-    let por_tipo = [
+fn build_generated_files(root: &Path) -> Result<Vec<(PathBuf, String)>> {
+    let ranking = read_ranking(root)?;
+    let list_sources = [
         (
-            Tipo::Caminho,
-            arquivos_txt(&raiz.join("setores"))?,
-            "conteudo",
-            "diretorios",
+            TermKind::Path,
+            text_files_in(&root.join("sectors"))?,
+            "content",
+            "directories",
         ),
         (
-            Tipo::Parametro,
-            arquivos_txt(&raiz.join("sementes"))?,
-            "parametros",
-            "parametros",
+            TermKind::Parameter,
+            text_files_in(&root.join("seeds"))?,
+            "parameters",
+            "parameters",
         ),
     ];
-    let mut saidas = Vec::new();
-    for (tipo, fontes, pasta, nome) in por_tipo {
-        let lista = montar(&ler_arquivos_manuais(&fontes)?, &ranking, tipo);
-        if lista.is_empty() {
+    let mut generated = Vec::new();
+    for (kind, sources, folder, name) in list_sources {
+        let list = build_list(&read_handwritten_files(&sources)?, &ranking, kind);
+        if list.is_empty() {
             continue;
         }
-        let rel = |sufixo: &str| PathBuf::from(pasta).join(format!("{nome}{sufixo}.txt"));
-        saidas.push((rel(""), como_arquivo(&lista)));
-        // Só vale ter uma versão menor quando ela de fato é menor que a lista completa.
-        if lista.len() > TOP_10K {
-            saidas.push((rel("-top10k"), como_arquivo(&lista[..TOP_10K])));
+        let path_with = |suffix: &str| PathBuf::from(folder).join(format!("{name}{suffix}.txt"));
+        generated.push((path_with(""), to_file_content(&list)));
+        if list.len() > TOP_10K {
+            generated.push((path_with("-top10k"), to_file_content(&list[..TOP_10K])));
         }
-        if lista.len() > TOP_1K {
-            saidas.push((rel("-top1k"), como_arquivo(&lista[..TOP_1K])));
+        if list.len() > TOP_1K {
+            generated.push((path_with("-top1k"), to_file_content(&list[..TOP_1K])));
         }
     }
-    Ok(saidas)
+    Ok(generated)
 }
 
-fn cmd_gerar(raiz: &Path, verificar: bool) -> Result<ExitCode> {
-    let saidas = calcular_saidas(raiz)?;
-    if verificar {
-        let mut fora = Vec::new();
-        for (rel, conteudo) in &saidas {
-            if fs::read_to_string(raiz.join(rel)).ok().as_deref() != Some(conteudo.as_str()) {
-                fora.push(rel.display().to_string());
+fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
+    let generated = build_generated_files(root)?;
+    if check {
+        let mut outdated = Vec::new();
+        for (path, content) in &generated {
+            if fs::read_to_string(root.join(path)).ok().as_deref() != Some(content.as_str()) {
+                outdated.push(path.display().to_string());
             }
         }
-        if fora.is_empty() {
+        if outdated.is_empty() {
             eprintln!("listas geradas em sincronia");
             return Ok(ExitCode::SUCCESS);
         }
-        eprintln!("fora de sincronia (rode `wlbr gerar`): {}", fora.join(", "));
+        eprintln!(
+            "fora de sincronia (rode `wlbr generate`): {}",
+            outdated.join(", ")
+        );
         return Ok(ExitCode::from(1));
     }
-    for (rel, conteudo) in &saidas {
-        let destino = raiz.join(rel);
-        if let Some(pai) = destino.parent() {
-            fs::create_dir_all(pai)?;
+    for (path, content) in &generated {
+        let target = root.join(path);
+        if let Some(parent) = target.parent() {
+            fs::create_dir_all(parent)?;
         }
-        fs::write(&destino, conteudo)?;
+        fs::write(&target, content)?;
         eprintln!(
             "escrito {} ({} linhas)",
-            rel.display(),
-            conteudo.lines().count()
+            path.display(),
+            content.lines().count()
         );
     }
-    if saidas.is_empty() {
-        eprintln!("nada a gerar: setores/ e ranking/ não têm termos");
+    if generated.is_empty() {
+        eprintln!("nada a gerar: sectors/, seeds/ e ranking/ não têm termos");
     }
     Ok(ExitCode::SUCCESS)
 }
@@ -369,46 +384,46 @@ fn run_combine(root: &Path, check: bool) -> Result<ExitCode> {
     Ok(ExitCode::from(1))
 }
 
-fn cmd_verificar(raiz: &Path) -> Result<ExitCode> {
-    let pastas = [
-        "setores",
-        "sementes",
-        "conteudo",
-        "parametros",
+fn run_verify(root: &Path) -> Result<ExitCode> {
+    let folders = [
+        "sectors",
+        "seeds",
+        "content",
+        "parameters",
         "api",
-        "subdominios",
+        "subdomains",
         "frameworks",
         "combined",
-    ];
-    let caminhos: Vec<PathBuf> = pastas.iter().map(|p| raiz.join(p)).collect();
-    let refs: Vec<&Path> = caminhos.iter().map(PathBuf::as_path).collect();
-    let problemas = verificar_diretorios(&refs)?;
-    if problemas.is_empty() {
+    ]
+    .map(|folder| root.join(folder));
+    let paths: Vec<&Path> = folders.iter().map(PathBuf::as_path).collect();
+    let problems = find_problems_in_folders(&paths)?;
+    if problems.is_empty() {
         eprintln!("listas ok");
         return Ok(ExitCode::SUCCESS);
     }
-    for (arquivo, problema) in &problemas {
-        eprintln!("{arquivo}: {problema}");
+    for (file, problem) in &problems {
+        eprintln!("{file}: {problem}");
     }
-    eprintln!("{} problema(s) encontrado(s)", problemas.len());
+    eprintln!("{} problema(s) encontrado(s)", problems.len());
     Ok(ExitCode::from(1))
 }
 
-fn cmd_diff(seclists: &Path, lista: &Path) -> Result<()> {
-    let sec = termos_do_diretorio(seclists)?;
-    let termos = ler_termos(
-        &fs::read_to_string(lista).with_context(|| format!("lendo {}", lista.display()))?,
+fn run_diff(seclists: &Path, list: &Path) -> Result<()> {
+    let seclists_terms = read_terms_in_folder(seclists)?;
+    let terms = parse_terms(
+        &fs::read_to_string(list).with_context(|| format!("lendo {}", list.display()))?,
     );
-    let c = comparar(&termos, &sec);
+    let comparison = compare(&terms, &seclists_terms);
     println!("| Lista | Termos | Já no `SecLists` | Novos | Sobreposição |");
     println!("| --- | --- | --- | --- | --- |");
     println!(
         "| `{}` | {} | {} | {} | {:.1}% |",
-        lista.display(),
-        c.total,
-        c.ja_cobertos,
-        c.novos.len(),
-        c.sobreposicao()
+        list.display(),
+        comparison.total,
+        comparison.already_covered,
+        comparison.new_terms.len(),
+        comparison.overlap_percentage()
     );
     Ok(())
 }

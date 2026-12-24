@@ -1,97 +1,103 @@
-//! Comparação das listas com o `SecLists`.
-
 use std::collections::HashSet;
 use std::path::Path;
 
 use anyhow::{Context, Result};
 
-/// Lê todos os `.txt` abaixo de `raiz` e junta os termos, em minúsculas, num conjunto.
-pub fn termos_do_diretorio(raiz: &Path) -> Result<HashSet<String>> {
-    let mut termos = HashSet::new();
-    let mut pilha = vec![raiz.to_path_buf()];
-    while let Some(dir) = pilha.pop() {
-        for entrada in
-            std::fs::read_dir(&dir).with_context(|| format!("lendo {}", dir.display()))?
+pub fn read_terms_in_folder(root: &Path) -> Result<HashSet<String>> {
+    let mut terms = HashSet::new();
+    let mut pending = vec![root.to_path_buf()];
+    while let Some(folder) = pending.pop() {
+        for entry in
+            std::fs::read_dir(&folder).with_context(|| format!("lendo {}", folder.display()))?
         {
-            let caminho = entrada?.path();
-            if caminho.is_dir() {
-                pilha.push(caminho);
-            } else if caminho.extension().is_some_and(|e| e == "txt") {
-                let bytes = std::fs::read(&caminho)?;
-                for l in String::from_utf8_lossy(&bytes).lines() {
-                    let t = l.trim().trim_start_matches('/').to_lowercase();
-                    if !t.is_empty() && !t.starts_with('#') {
-                        termos.insert(t);
+            let path = entry?.path();
+            if path.is_dir() {
+                pending.push(path);
+            } else if path.extension().is_some_and(|extension| extension == "txt") {
+                let bytes = std::fs::read(&path)?;
+                for line in String::from_utf8_lossy(&bytes).lines() {
+                    let term = line.trim().trim_start_matches('/').to_lowercase();
+                    if !term.is_empty() && !term.starts_with('#') {
+                        terms.insert(term);
                     }
                 }
             }
         }
     }
-    Ok(termos)
+    Ok(terms)
 }
 
 #[derive(Debug, PartialEq, Eq)]
-pub struct Comparacao {
+pub struct Comparison {
     pub total: usize,
-    pub ja_cobertos: usize,
-    pub novos: Vec<String>,
+    pub already_covered: usize,
+    pub new_terms: Vec<String>,
 }
 
-impl Comparacao {
-    /// Porcentagem de termos que o `SecLists` já tem.
+impl Comparison {
     #[must_use]
-    #[allow(clippy::cast_precision_loss)] // contagens de listas cabem com folga em f64
-    pub fn sobreposicao(&self) -> f64 {
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "contagens de listas cabem com folga em f64"
+    )]
+    pub fn overlap_percentage(&self) -> f64 {
         if self.total == 0 {
             0.0
         } else {
-            self.ja_cobertos as f64 * 100.0 / self.total as f64
+            self.already_covered as f64 * 100.0 / self.total as f64
         }
     }
 }
 
 #[must_use]
-#[allow(clippy::implicit_hasher)] // API interna: o conjunto sempre usa o hasher padrão
-pub fn comparar(lista: &[String], seclists: &HashSet<String>) -> Comparacao {
-    let mut novos = Vec::new();
-    let mut ja = 0;
-    for t in lista {
-        if seclists.contains(&t.trim_start_matches('/').to_lowercase()) {
-            ja += 1;
+#[allow(
+    clippy::implicit_hasher,
+    reason = "API interna: o conjunto sempre usa o hasher padrão"
+)]
+pub fn compare(list: &[String], seclists: &HashSet<String>) -> Comparison {
+    let mut new_terms = Vec::new();
+    let mut already_covered = 0;
+    for term in list {
+        if seclists.contains(&term.trim_start_matches('/').to_lowercase()) {
+            already_covered += 1;
         } else {
-            novos.push(t.clone());
+            new_terms.push(term.clone());
         }
     }
-    Comparacao {
-        total: lista.len(),
-        ja_cobertos: ja,
-        novos,
+    Comparison {
+        total: list.len(),
+        already_covered,
+        new_terms,
     }
 }
 
 #[cfg(test)]
-mod testes {
+mod tests {
     use super::*;
 
     #[test]
-    fn calcula_sobreposicao_e_novos() {
-        let sec: HashSet<String> = ["admin", "login"].iter().map(|s| (*s).to_owned()).collect();
-        let c = comparar(
+    fn counts_overlap_and_lists_new_terms() {
+        let seclists: HashSet<String> = ["admin", "login"]
+            .iter()
+            .map(|term| (*term).to_owned())
+            .collect();
+        let comparison = compare(
             &[
                 "admin".into(),
                 "painel".into(),
                 "/Login".into(),
                 "boleto".into(),
             ],
-            &sec,
+            &seclists,
         );
-        assert_eq!(c.ja_cobertos, 2);
-        assert_eq!(c.novos, ["painel", "boleto"]);
-        assert!((c.sobreposicao() - 50.0).abs() < f64::EPSILON);
+        assert_eq!(comparison.already_covered, 2);
+        assert_eq!(comparison.new_terms, ["painel", "boleto"]);
+        assert!((comparison.overlap_percentage() - 50.0).abs() < f64::EPSILON);
     }
 
     #[test]
-    fn lista_vazia_nao_divide_por_zero() {
-        assert!(comparar(&[], &HashSet::new()).sobreposicao().abs() < f64::EPSILON);
+    fn an_empty_list_does_not_divide_by_zero() {
+        let comparison = compare(&[], &HashSet::new());
+        assert!(comparison.overlap_percentage().abs() < f64::EPSILON);
     }
 }

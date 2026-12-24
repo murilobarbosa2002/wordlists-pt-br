@@ -6,17 +6,17 @@ body:
     attributes:
       value: Falha de segurança não vai aqui. Veja o SECURITY.md.
   - type: textarea
-    id: descricao
+    id: description
     attributes:
       label: O que aconteceu
     validations:
       required: true
   - type: textarea
-    id: reproduzir
+    id: reproduction
     attributes:
       label: Como reproduzir
       description: Comandos e versões (Python, uv, sistema operacional).
   - type: textarea
-    id: esperado
+    id: expected
     attributes:
       label: O que era esperado

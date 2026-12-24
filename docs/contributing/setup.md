@@ -28,22 +28,22 @@ just check           # formatação, clippy, testes, listas e changelog
 Se o `pre-commit` não estiver no `PATH`, o que é comum no Windows com `--user`, rode `python -m pre_commit install`. O
 mesmo vale para `just hooks`: o equivalente é `python -m pre_commit run --all-files`.
 
-`just check` é o que o CI roda. Se ele passa na sua máquina, o job de qualidade passa no CI.
+`just check` é o que o CI roda. Se ele passa na sua máquina, o job `quality` passa no CI.
 
 ## Os comandos do dia a dia
 
 | Comando | O que faz |
 | --- | --- |
-| `just check` | `lint`, `testar`, `listas` e `changelog-check` de uma vez |
+| `just check` | `lint`, `test`, `lists` e `changelog-check` de uma vez |
 | `just fmt` | Formata o código |
 | `just lint` | Confere a formatação e roda o `clippy` sem avisos |
-| `just testar` | `cargo test --workspace` |
-| `just listas` | `wlbr verificar`, `wlbr gerar --verificar` e `wlbr combine --check` |
+| `just test` | `cargo test --workspace` |
+| `just lists` | `wlbr verify`, `wlbr generate --check` e `wlbr combine --check` |
 | `just changelog-index` | Refaz o `CHANGELOG.md` a partir de `docs/releases` |
 | `just changelog-check` | Confere o formato das páginas de `docs/releases` e se o índice está em dia |
 | `just hooks` | Todos os hooks do pre-commit em todos os arquivos |
-| `just auditar` | `cargo deny check` e `cargo audit` |
-| `just construir` | O binário otimizado em `target/release/wlbr` |
+| `just audit` | `cargo deny check` e `cargo audit` |
+| `just build` | O binário otimizado em `target/release/wlbr` |
 | `just release X.Y.Z` | Fecha uma versão. Só quem mantém: leia [`docs/releases/README.md`](../releases/README.md) antes |
 | `python -m pytest scripts` | Os testes dos scripts Python (hooks e changelog) |
 
@@ -66,7 +66,7 @@ Os hooks do `pre-commit` valem em toda worktree, e a lista local de nomes de cli
 
 ## O que não rodar
 
-- **`wlbr coletar` contra o Wayback Machine** sem um pedido expresso: ele fala com um serviço de terceiros e os
+- **`wlbr collect` contra o Wayback Machine** sem um pedido expresso: ele fala com um serviço de terceiros e os
   [termos do Internet Archive](../legal.md) valem. Os testes usam um servidor simulado e nunca fazem requisição real.
-- **`git add -f` em algo de `dados/`:** essa pasta pode conter dado pessoal e o Git a ignora de propósito.
+- **`git add -f` em algo de `data/`:** essa pasta pode conter dado pessoal e o Git a ignora de propósito.
 - **`--no-verify`:** os hooks existem para barrar o que o CI barraria depois.

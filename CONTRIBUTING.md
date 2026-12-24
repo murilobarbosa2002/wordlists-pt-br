@@ -12,23 +12,23 @@ Obrigado por querer ajudar. Este guia explica o que aceitamos e como enviar.
 
 Este projeto é público. Termos, rotas, domínios, IPs e qualquer detalhe que venha de um teste de invasão, de um cliente ou de um sistema real **não entram**, nem anonimizados. Só entra vocabulário genérico que tenha fonte pública (documentação de framework, código aberto com licença, ou conhecimento geral de domínio).
 
-Quem mantém o repositório usa um hook local (`scripts/hooks/bloquear_termos.py`) que lê uma lista de nomes bloqueados em `.git/bloqueio-clientes.txt`, fora do versionamento, e recusa commits que os citem. Se você contribui em um projeto com clientes, crie esse arquivo com os nomes que não podem aparecer: veja [privacidade](docs/contributing/privacy.md).
+Quem mantém o repositório usa um hook local (`scripts/hooks/block_client_terms.py`) que lê uma lista de nomes bloqueados em `.git/blocked-clients.txt`, fora do versionamento, e recusa commits que os citem. Se você contribui em um projeto com clientes, crie esse arquivo com os nomes que não podem aparecer: veja [privacidade](docs/contributing/privacy.md).
 
 ## O que aceitamos
 
-- Termos novos para `setores/`, em português do Brasil.
+- Termos novos para `sectors/`, em português do Brasil.
 - Caminhos e arquivos de frameworks, produtos e plataformas para `frameworks/` (os do Brasil em `frameworks/br/`).
 - Correções nos scripts, nos testes e na documentação.
-- Novos alvos de teste em `tests/alvos/`.
+- Novos alvos de teste em `tests/targets/`.
 
 ## Regras das listas
 
 As regras completas (onde cada termo entra, formato, diretivas, fontes e licenças) estão em [docs/contributing/lists.md](docs/contributing/lists.md). Leia essa página antes de mexer numa lista. O essencial:
 
-- **Edite só o que é escrito à mão:** `setores/`, `sementes/` e `frameworks/`. O que está em `conteudo/`, `parametros/` e `combined/directories.txt` é gerado. Depois de mudar `setores/` ou `sementes/`, rode `cargo run -p wlbr -- gerar` e em seguida `cargo run -p wlbr -- combine`. O CI falha se os arquivos gerados não estiverem em sincronia.
+- **Edite só o que é escrito à mão:** `sectors/`, `seeds/` e `frameworks/`. O que está em `content/`, `parameters/` e `combined/directories.txt` é gerado. Depois de mudar `sectors/` ou `seeds/`, rode `cargo run -p wlbr -- generate` e em seguida `cargo run -p wlbr -- combine`. O CI falha se os arquivos gerados não estiverem em sincronia.
 - **Todo termo é genérico,** de fonte pública ou de conhecimento geral. Não copie nada de outra lista pronta, nem das que estão em `third-party/` e `combined/`.
 - **Em `frameworks/`** entra o caminho exato do produto, com fonte pública, mesmo que o SecLists já o tenha. Um arquivo novo entra também em `frameworks/README.md` e em `docs/framework-sources.md`.
-- **Formato:** UTF-8, quebra de linha LF, um termo por linha, sem linha vazia nem duplicada. `cargo run -p wlbr -- verificar` confere.
+- **Formato:** UTF-8, quebra de linha LF, um termo por linha, sem linha vazia nem duplicada. `cargo run -p wlbr -- verify` confere.
 
 ## Preparar o ambiente
 
@@ -38,14 +38,14 @@ Requisitos: [Rust](https://rustup.rs) (o `rust-toolchain.toml` escolhe a versão
 pre-commit install   # hooks de commit (fmt, clippy, testes), de mensagem e de push
 just check           # formatação, clippy, testes, listas e changelog: o mesmo que o CI roda
 just hooks           # todos os hooks do pre-commit em todos os arquivos
-just auditar         # cargo-deny e cargo-audit (opcional, se instalados)
+just audit           # cargo-deny e cargo-audit (opcional, se instalados)
 ```
 
-Os testes nunca fazem requisição real ao Wayback Machine nem ao Common Crawl: o `coletar` é testado contra um servidor simulado.
+Os testes nunca fazem requisição real ao Wayback Machine nem ao Common Crawl: o `collect` é testado contra um servidor simulado.
 
 ## Licença do que você envia
 
-O que você envia (código, documentação, `setores/`, `sementes/` e `frameworks/`) entra sob a [MIT](LICENSE). Os arquivos de `third-party/` não são editados. As regras para listas de terceiros estão em [docs/contributing/lists.md](docs/contributing/lists.md#licenças).
+O que você envia (código, documentação, `sectors/`, `seeds/` e `frameworks/`) entra sob a [MIT](LICENSE). Os arquivos de `third-party/` não são editados. As regras para listas de terceiros estão em [docs/contributing/lists.md](docs/contributing/lists.md#licenças).
 
 ## Commits e PR
 
@@ -58,7 +58,7 @@ git push -u origin tipo/N-descricao
 gh pr create                          # o texto começa por "Closes #N"
 ```
 
-- Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(setores): adiciona termos de saude`.
+- Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(listas): adiciona termos de saude`.
 - Uma issue e um assunto por PR. O texto começa por `Closes #N` e diz o que muda e por quê.
 - O porquê das regras do projeto está nos [ADRs](docs/adr/README.md).
 - O PR passa quando o CI está verde: `just check` em Linux e Windows, `cargo-deny`, `cargo-audit`, hooks, `gitleaks` e CodeQL.
