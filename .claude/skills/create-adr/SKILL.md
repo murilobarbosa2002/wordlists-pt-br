@@ -8,8 +8,8 @@ description: Escrever, emendar ou substituir um Architecture Decision Record em 
 Um ADR registra uma decisão que **foi tomada** pelo mantenedor. Se ela ainda está em aberto, mostre as opções e
 pergunte primeiro. Nunca invente uma decisão para registrá-la.
 
-1. Leia `docs/adr/README.md` e, por inteiro, todo ADR sobre o assunto. Se a pasta ainda não existir, pare e avise: ela
-   é criada pela issue dos ADRs. Se um ADR já decide isso, siga-o, emende-o ou substitua-o abertamente.
+1. Leia `docs/adr/README.md` e, por inteiro, todo ADR sobre o assunto. Se um ADR já decide isso, siga-o, emende-o
+   ou substitua-o abertamente.
 2. Pegue o próximo número livre, contando todas as branches e worktrees: `git fetch`, e depois
    `git log --all --format= --name-only -- docs/adr | sort -u`. Outra branch pode ter pegado um número que a `main` não
    mostra. Um número nunca é reusado.
@@ -33,10 +33,14 @@ pergunte primeiro. Nunca invente uma decisão para registrá-la.
    ## Consequências
 
    O que fica mais fácil, o que fica mais difícil e o que a decisão não resolve.
+
+   ## Rever quando
+
+   O fato que faria a decisão deixar de valer a pena.
    ```
 
-4. Acrescente a linha ao índice em `docs/adr/README.md`, no mesmo commit. Um ADR que emenda ou substitui outro muda
-   o status do antigo e aponta para o novo.
+4. Acrescente a linha ao índice em `docs/adr/README.md`, no mesmo commit. Um ADR que substitui outro muda o
+   status do antigo para `Substituído pelo ADR-NNNN`, e um ajuste que mantém a decisão, para `Emendado (AAAA-MM-DD)`.
 5. Uma decisão nova que contraria uma convenção em `docs/contributing/` atualiza a página no mesmo trabalho.
 6. Escreva o contexto nos termos do projeto, para quem nunca viu a conversa. Nada de "o mantenedor pediu".
 

@@ -1,0 +1,32 @@
+# ADR-0008: O CLI é em Rust, e as ferramentas do repositório, em Python
+
+## Status
+
+Aceito (2026-12-23)
+
+## Contexto
+
+O plano inicial era montar as listas com scripts em Python. Quando o CLI passou a ser parte do produto, a distribuição
+pesou: um programa em Python exige o interpretador e as dependências na máquina de quem vai usá-lo, e um binário em
+Rust, não.
+
+Os hooks de commit têm outro público, que é quem desenvolve o projeto. O `pre-commit`, que os roda, já depende de
+Python.
+
+## Decisão
+
+- **O `wlbr` é em Rust,** em `crates/wlbr`, no mesmo repositório das listas. Tudo o que coleta, filtra, gera ou confere
+  uma lista é dele.
+- **Os hooks e o changelog são em Python,** em `scripts/`, só com a biblioteca padrão. Eles não vão para quem usa as
+  listas.
+- Não há uma terceira linguagem. Um `justfile` junta os comandos.
+
+## Consequências
+
+- Uma versão do projeto traz as listas e o programa que as gera, e o CI confere que os dois batem.
+- Quem contribui precisa de Rust e de Python, mesmo para mudar só uma lista, porque o `just check` usa os dois.
+- São duas suítes de teste: `cargo test`, no `just check`, e `pytest`, no hook de commit e no job `hooks`.
+
+## Rever quando
+
+Os scripts em Python crescerem a ponto de precisar de dependências, ou de repetir uma regra que já está no `wlbr`.

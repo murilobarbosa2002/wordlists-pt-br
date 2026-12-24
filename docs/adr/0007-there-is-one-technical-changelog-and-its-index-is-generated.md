@@ -1,0 +1,33 @@
+# ADR-0007: Há um só histórico, o técnico, e o índice é gerado
+
+## Status
+
+Aceito (2026-12-23)
+
+## Contexto
+
+Um `CHANGELOG.md` escrito à mão mistura dois leitores: quem usa as listas quer saber o que ganhou, e quem mantém o
+projeto quer o motivo, os limites e os testes. Manter dois changelogs resolve isso, mas dobra o trabalho, e um acaba
+contradizendo o outro.
+
+## Decisão
+
+- O histórico é um só, o técnico, em `docs/releases/`: `unreleased.md` e uma página por versão.
+- Nas seções que mudam algo para quem usa, cada entrada traz a linha `**Para quem usa:**`. Ela vira o texto da GitHub
+  Release.
+- O `CHANGELOG.md` da raiz é só a tabela de índice, gerada por `just changelog-index`. Ninguém o edita à mão.
+- `just changelog-check`, dentro do `just check`, recusa uma página fora do formato ou um índice velho.
+- Uma versão fechada nunca é editada.
+
+O guia está em [`docs/releases/README.md`](../releases/README.md).
+
+## Consequências
+
+- Quem abre o `CHANGELOG.md` precisa de mais um clique para ler as mudanças.
+- O `just check` passa a exigir Python ([ADR-0008](0008-the-cli-is-in-rust-and-repository-tools-are-in-python.md)).
+- A conferência olha o formato, não se uma mudança deixou de ser registrada.
+- Publicar a GitHub Release a partir da página ainda não está automatizado.
+
+## Rever quando
+
+O projeto lançar versões com frequência, e as pessoas que usam as listas pedirem um changelog só delas.

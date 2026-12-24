@@ -38,7 +38,7 @@ principal é um dado de cliente ou de um teste real chegar a ele.
 - **O teste de um bug tem de falhar sem o conserto.** Antes de confiar nele, desfaça o conserto, veja o teste falhar e
   volte o conserto. Nunca enfraqueça um teste para ele passar: primeiro descubra se quem está errado é o código.
 - **Uma decisão confirmada pelo mantenedor vira ADR no mesmo trabalho**, com a skill `create-adr`. Não invente a
-  decisão para registrá-la.
+  decisão para registrá-la, e não vá contra um ADR sem propor abertamente a mudança dele.
 - **Dados de clientes e de testes reais nunca entram no repositório,** nem anonimizados, nem como exemplo, nem em
   issue, pull request, commit ou mensagem de erro. Isso inclui nomes, domínios, IPs, rotas e termos que só existem
   por causa de um cliente. Não abra pastas de pentest ou de clientes para tirar termos: o vocabulário vem de fonte
@@ -70,9 +70,10 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | --- | --- |
 | Código Rust (`crates/wlbr`) | [arquitetura](./docs/contributing/architecture.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
 | Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md) e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
-| Listas, `ranking/` ou `config/` | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/fontes.md`](./docs/fontes.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `frameworks/`) |
+| Listas, `ranking/` ou `config/` | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `frameworks/`) |
 | A coleta (`wlbr coletar`) | [segurança](./docs/contributing/security.md) (seção Rede), [privacidade](./docs/contributing/privacy.md) e [`docs/legal.md`](./docs/legal.md) |
 | CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md) e [montar a máquina](./docs/contributing/setup.md) |
+| Uma regra, o fluxo, uma licença ou uma escolha que parece estranha | O [índice das decisões](./docs/adr/README.md) e o ADR do assunto |
 | Abrir issue, branch, commit ou pull request | [`CONTRIBUTING.md`](./CONTRIBUTING.md) e as regras de comportamento acima |
 
 Antes de um trabalho que não seja trivial, olhe também o mapa em [`docs/README.md`](./docs/README.md), para saber se há
@@ -99,12 +100,13 @@ uma página sobre o assunto.
   muda o mapa no mesmo commit.
 - Como o código e as listas são escritos, por área: [`docs/contributing/`](./docs/contributing/README.md), com o índice
   no `README.md` da pasta. Página nova entra no índice no mesmo commit.
+- Por que o projeto é como é: as decisões em [`docs/adr/`](./docs/adr/README.md).
 - O que é o projeto, como usar as listas e o CLI, e o aviso legal: `README.md`. Como contribuir: `CONTRIBUTING.md`.
   Como reportar falha, inclusive dado pessoal achado numa lista: `SECURITY.md`.
 - O que mudou: [`docs/releases/`](./docs/releases/README.md), com `unreleased.md` e uma página por versão.
   `CHANGELOG.md` é só a tabela de índice, gerada por `just changelog-index`: nunca o edite à mão.
 - A base legal da coleta (LGPD, Common Crawl, Internet Archive) e as fontes consultadas:
-  [`docs/legal.md`](./docs/legal.md), [`docs/fontes.md`](./docs/fontes.md) e, para `frameworks/`,
+  [`docs/legal.md`](./docs/legal.md), [`docs/sources.md`](./docs/sources.md) e, para `frameworks/`,
   [`docs/framework-sources.md`](./docs/framework-sources.md).
 - Regras de corte e de coleta, amostra de domínios e stoplist: `config/`.
 - O CLI: `crates/wlbr`. Os mesmos comandos do CI rodam local com o `justfile`: `just check`.

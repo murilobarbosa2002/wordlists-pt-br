@@ -15,6 +15,8 @@ Leia a página da área que você vai mudar, antes de mudá-la. O processo (issu
 | [Privacidade](privacy.md) | Dado pessoal e de cliente: o que barra cada um e o que fazer se vazar |
 | [CI](ci.md) | O que cada job roda, o equivalente local e as armadilhas conhecidas |
 
+O porquê das escolhas maiores está nos [ADRs](../adr/README.md).
+
 Estas páginas são para código novo e para o código que uma mudança toca. Não são motivo para reescrever o que ninguém
 pediu para mudar. Quando uma delas deixar de bater com o projeto, corrija-a no mesmo trabalho que mostrou isso.
 

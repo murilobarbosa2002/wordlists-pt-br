@@ -11,8 +11,9 @@ pasta são em inglês; o texto da documentação é em português.**
 - Antes de mudar código: a página da área em [convenções](contributing/README.md).
 - Antes de mexer em listas ou na coleta: [listas](contributing/lists.md) e [privacidade](contributing/privacy.md).
 - Para entender o CI e o que bloqueia um PR: [CI](contributing/ci.md).
+- Para saber por que algo é como é, antes de mudá-lo: [decisões](adr/README.md).
 - Para registrar uma mudança ou saber o que mudou: [versões](releases/README.md).
-- Para saber em que base legal a coleta se apoia: [aspectos legais](legal.md) e [fontes](fontes.md).
+- Para saber em que base legal a coleta se apoia: [aspectos legais](legal.md) e [fontes](sources.md).
 
 ## Convenções de código: `contributing/`
 
@@ -32,6 +33,11 @@ Em português. Quem muda uma convenção atualiza a página no mesmo trabalho, e
 | [`contributing/privacy.md`](contributing/privacy.md) | **Privacidade.** Dado pessoal e de cliente, o que barra cada um e o que fazer se vazar |
 | [`contributing/ci.md`](contributing/ci.md) | **CI.** O que cada job roda, o equivalente local e as armadilhas conhecidas |
 
+## Decisões: `adr/`
+
+Uma página por decisão importante: o problema, o que foi decidido, o que isso custa e o que faria rever. O índice, com
+todas elas, e as regras para escrever uma nova estão em [`adr/README.md`](adr/README.md).
+
 ## O que mudou: `releases/`
 
 O histórico técnico do projeto. O [`CHANGELOG.md`](../CHANGELOG.md) da raiz é só o índice desta pasta, gerado.
@@ -48,7 +54,7 @@ Cada versão fechada ganha uma página `X.Y.Z.md`. Ainda não há nenhuma.
 | Arquivo | O que é |
 | --- | --- |
 | [`legal.md`](legal.md) | Aspectos legais e éticos da coleta: LGPD, Common Crawl, Internet Archive, dados pessoais |
-| [`fontes.md`](fontes.md) | Registro das fontes das listas gerais e da base legal, com a data da consulta |
+| [`sources.md`](sources.md) | Registro das fontes das listas gerais e da base legal, com a data da consulta |
 | [`framework-sources.md`](framework-sources.md) | De onde veio cada arquivo de `frameworks/` |
 
 ## Documentação fora de `docs`

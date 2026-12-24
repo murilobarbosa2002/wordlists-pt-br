@@ -69,7 +69,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pre-commit
       # cargo fmt, clippy e test já rodam no job de qualidade (just check). O gitleaks roda no job
-      # segredos (histórico inteiro); o hook do pre-commit travou com panic no runtime WASM em
+      # segredos (commits do PR); o hook do pre-commit travou com panic no runtime WASM em
       # alguns runners, antes de ler qualquer arquivo.
       - run: pre-commit run --all-files
         env:

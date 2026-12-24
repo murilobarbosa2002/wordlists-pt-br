@@ -48,7 +48,7 @@ os termos escritos à mão primeiro e as variações depois (sem acento, hífen,
 português). A linha `#! sem-plural` desliga o plural de um arquivo, e `#! literal` desliga todas as variações e mantém
 as maiúsculas, para caminhos exatos como `_next/static`.
 
-**Onde está.** `setores/`, `sementes/`, `crates/wlbr/src/gerar.rs` e `docs/fontes.md`.
+**Onde está.** `setores/`, `sementes/`, `crates/wlbr/src/gerar.rs` e `docs/sources.md`.
 
 **Limites.** Nenhum termo vem de coleta de sites. A medição compara listas com as rotas de projetos públicos (as
 primeiras 500 linhas contêm 55,7% das rotas de cada projeto, em média, contra 24,9% do `raft`) e não prevê acerto num
@@ -202,11 +202,28 @@ detectado), o CLI inteiro com `assert_cmd` contra uma pasta temporária, e a col
 ### README, base legal e documentos de comunidade
 
 `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, modelos de issue e de pull request e `CODEOWNERS`.
-`docs/legal.md` registra a base legal da coleta (LGPD, Common Crawl, Internet Archive), `docs/fontes.md`, cada fonte
+`docs/legal.md` registra a base legal da coleta (LGPD, Common Crawl, Internet Archive), `docs/sources.md`, cada fonte
 consultada com a data, e `docs/framework-sources.md`, as fontes das listas por tecnologia.
 
 **Limites.** A redação vigente da LGPD ainda precisa ser conferida na versão compilada, e a consulta a um advogado
 sobre as listas agregadas não foi feita.
+
+### As decisões do projeto ficam registradas em ADRs
+
+`docs/adr/` tem uma página para cada decisão importante já tomada, com o problema, a decisão, o custo e o que faria
+rever. São 16: idioma, código sem comentários, fluxo de issue e pull request, commits, registro de bugs, changelog, Rust
+e Python, SHA-256, macOS, proteção da `main`, dados de clientes, licenças das listas, `frameworks/`, gitleaks no CI,
+listas sem coleta e o próprio uso de ADRs.
+
+**Por quê.** O motivo dessas escolhas não aparece no código, e sem ele alguém as refaz ou desfaz sem saber o que
+evitavam.
+
+**Como funciona.** Só entra uma decisão confirmada. O número nunca é reaproveitado, e uma decisão nova substitui a
+antiga sem apagá-la.
+
+**Onde está.** `docs/adr/README.md` (índice e regras), `docs/sources.md` e a skill `create-adr`.
+
+**Limites.** Nenhuma ferramenta confere se o índice cita todos os ADRs nem se uma decisão deixou de ser registrada.
 
 ### Convenções de código por área e o mapa da documentação
 

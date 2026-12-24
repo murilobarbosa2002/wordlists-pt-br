@@ -6,12 +6,14 @@ Este documento descreve como as listas são construídas e o que o projeto não 
 
 ## Coleta passiva
 
-- As URLs vêm de arquivos públicos (Wayback Machine e Common Crawl) e de repositórios de código aberto. Nenhuma requisição é feita a sistemas de terceiros.
+As listas deste projeto foram escritas sem coleta ([ADR-0016](adr/0016-lists-are-written-from-public-sources-without-collecting-sites.md)). Esta seção vale para quando ela rodar.
+
+- As URLs vêm de arquivos públicos (hoje, só o Wayback Machine; o Common Crawl não está implementado). Nenhuma requisição é feita aos sites.
 - Só segmentos de caminho e nomes de parâmetro são mantidos, e só em forma agregada, contados por frequência. Nenhuma URL completa e nenhum valor de parâmetro é publicado.
 
 ## Dados pessoais
 
-- O filtro roda no `normalizar.py`, antes de qualquer contagem. A URL inteira é descartada se o caminho ou a query tiver CPF (com dígito verificador válido), CNPJ, e-mail, telefone ou token longo.
+- O filtro roda no `wlbr coletar`, antes de qualquer escrita em disco. A URL inteira é descartada se o caminho ou a query tiver CPF (com dígito verificador válido), CNPJ, e-mail, telefone ou token longo. O `wlbr normalizar` repete o filtro em cada termo.
 - Os dados brutos ficam em `dados/`, que está no `.gitignore` e é barrado por hook de pre-commit. Nunca entram no histórico do Git.
 - Dados vazados (senhas, e-mails, listas de usuários) nunca são usados.
 
@@ -67,11 +69,11 @@ O que foi lido da documentação da API CDX (README em `internetarchive/wayback`
 - O servidor limita o tamanho de cada resposta. A documentação não cita limite de requisições por tempo.
 - O README se descreve como beta e tem histórico de 2013, então pode estar desatualizado.
 
-Por isso `coletar.py` deve usar paginação, esperar entre requisições e respeitar qualquer limite que apareça em resposta (como erro 429), mesmo sem limite documentado.
+Por isso o `wlbr coletar` deve usar paginação, esperar entre requisições e respeitar qualquer limite que apareça em resposta (como erro 429), mesmo sem limite documentado.
 
 ## Licenças das fontes
 
-Cada repositório de código aberto usado como referência e sua licença ficam em [`fontes.md`](fontes.md). Só nomes são extraídos, nunca trechos de código. Projetos públicos usados em conjunto para medir, ordenar e apontar palavras genéricas e nomes públicos de caminho e de parâmetro são descritos em conjunto, sem verificação de licença um a um. As fontes de `frameworks/` ficam em [`framework-sources.md`](framework-sources.md), também sem essa verificação.
+Cada repositório de código aberto usado como referência e sua licença ficam em [`sources.md`](sources.md). Só nomes são extraídos, nunca trechos de código. Projetos públicos usados em conjunto para medir, ordenar e apontar palavras genéricas e nomes públicos de caminho e de parâmetro são descritos em conjunto, sem verificação de licença um a um. As fontes de `frameworks/` ficam em [`framework-sources.md`](framework-sources.md), também sem essa verificação.
 
 ## Listas de terceiros
 

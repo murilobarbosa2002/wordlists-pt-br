@@ -5,7 +5,7 @@ Obrigado por querer ajudar. Este guia explica o que aceitamos e como enviar.
 ## Antes de começar
 
 - Leia o [Código de Conduta](CODE_OF_CONDUCT.md).
-- Para mudança grande (nova lista, nova stack, mudança de regra de coleta), abra uma issue antes do PR.
+- Toda mudança começa numa issue, com o motivo dela. Espere a resposta antes de fazer uma mudança grande (nova lista, nova stack, mudança de regra de coleta).
 - Não envie dados pessoais, dados vazados, URLs completas de sistemas reais, nomes de clientes ou credenciais. PR com isso é fechado e o conteúdo é removido.
 
 ## Dados de clientes e de testes reais
@@ -52,14 +52,15 @@ O que você envia (código, documentação, `setores/`, `sementes/` e `framework
 A `main` é protegida: não aceita push direto, nem de quem mantém o repositório. Toda mudança entra por pull request, e o merge só é liberado com o CI verde (`just check` em Linux e Windows, hooks, `gitleaks`, `cargo-deny`, `cargo-audit`, CodeQL e a validação dos commits). O único tipo de merge permitido é o merge commit, que preserva os commits e suas assinaturas.
 
 ```bash
-git switch -c tipo/assunto-curto
+git switch -c tipo/N-descricao        # N é o número da issue: fix/42-plural-errado
 # ... commits ...
-git push -u origin tipo/assunto-curto
-gh pr create --fill
+git push -u origin tipo/N-descricao
+gh pr create                          # o texto começa por "Closes #N"
 ```
 
 - Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(setores): adiciona termos de saude`.
-- Um assunto por PR. Descreva o que muda e por quê.
+- Uma issue e um assunto por PR. O texto começa por `Closes #N` e diz o que muda e por quê.
+- O porquê das regras do projeto está nos [ADRs](docs/adr/README.md).
 - O PR passa quando o CI está verde: `just check` em Linux e Windows, `cargo-deny`, `cargo-audit`, hooks, `gitleaks` e CodeQL.
 - Mensagem de commit: Conventional Commits, com corpo explicativo, sem `Co-Authored-By` e sem atribuição a ferramentas de IA. Os hooks e o CI recusam o que fugir disso.
 

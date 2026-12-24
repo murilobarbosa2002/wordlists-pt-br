@@ -115,7 +115,7 @@ Um arquivo novo entra também no índice ([`frameworks/README.md`](../../framewo
 
 ## Fontes
 
-Toda fonte usada, e a data em que foi consultada, vai em [`fontes.md`](../fontes.md), ou em
+Toda fonte usada, e a data em que foi consultada, vai em [`sources.md`](../sources.md), ou em
 [`framework-sources.md`](../framework-sources.md) se for de `frameworks/`. Ali, cite quem faz o produto, e não quem o
 usa. Os caminhos marcados como "conhecimento geral" naquela página são da primeira versão: um caminho novo de
 `frameworks/` precisa de fonte pública.
@@ -128,7 +128,8 @@ nomes públicos, e a linha da fonte diz isso. A coleta de URLs arquivadas segue 
 ## Licenças
 
 `setores/`, `sementes/`, `frameworks/`, `conteudo/` e `parametros/` são MIT. O `raft` é GPL-3.0 ou posterior, e por isso
-a combinada também é. O `REUSE.toml` declara a licença de cada arquivo.
+a combinada também é. O `REUSE.toml` declara a licença de cada arquivo. O motivo está no
+[ADR-0013](../adr/0013-own-lists-complement-raft-and-seclists-under-separate-licenses.md).
 
 - **Nenhuma linha é copiada para as listas MIT** a partir de `third-party/`, de `combined/` ou de outra lista pronta. Um
   termo comum, como `login`, pode existir nas duas: o que não pode é usar essas listas como fonte para tirar termos.
