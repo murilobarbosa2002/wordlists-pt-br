@@ -20,9 +20,9 @@ fn root_with_config() -> TempDir {
 #[test]
 fn generate_writes_the_lists_and_checks_sync() {
     let root = root_with_config();
-    fs::create_dir_all(root.path().join("setores")).unwrap();
+    fs::create_dir_all(root.path().join("sectors")).unwrap();
     fs::write(
-        root.path().join("setores/financeiro.txt"),
+        root.path().join("sectors/finance.txt"),
         "# termos\nboleto\nnota-fiscal\npix\n",
     )
     .unwrap();
@@ -34,11 +34,11 @@ fn generate_writes_the_lists_and_checks_sync() {
         .assert()
         .success();
 
-    let list = fs::read_to_string(root.path().join("conteudo/diretorios.txt")).unwrap();
+    let list = fs::read_to_string(root.path().join("content/directories.txt")).unwrap();
     assert!(list.starts_with("boleto\nnota-fiscal\npix"));
     assert!(list.contains("nota_fiscal"));
     assert!(
-        !root.path().join("conteudo/diretorios-top1k.txt").exists(),
+        !root.path().join("content/directories-top1k.txt").exists(),
         "lista pequena não precisa de top1k"
     );
 
@@ -49,7 +49,7 @@ fn generate_writes_the_lists_and_checks_sync() {
         .assert()
         .success();
 
-    fs::write(root.path().join("conteudo/diretorios.txt"), "editado-a-mao").unwrap();
+    fs::write(root.path().join("content/directories.txt"), "editado-a-mao").unwrap();
     cargo_bin_cmd!("wlbr")
         .arg("--root")
         .arg(root.path())
@@ -62,9 +62,9 @@ fn generate_writes_the_lists_and_checks_sync() {
 #[test]
 fn verify_reports_duplicates_and_personal_data() {
     let root = root_with_config();
-    fs::create_dir_all(root.path().join("setores")).unwrap();
+    fs::create_dir_all(root.path().join("sectors")).unwrap();
     fs::write(
-        root.path().join("setores/saude.txt"),
+        root.path().join("sectors/health.txt"),
         "paciente\npaciente\n529.982.247-25\n",
     )
     .unwrap();
@@ -94,7 +94,7 @@ fn collect_refuses_an_empty_domain_sample() {
 #[test]
 fn pipeline_normalizes_ranks_and_generates() {
     let root = root_with_config();
-    let raw = root.path().join("dados/brutos");
+    let raw = root.path().join("data/raw");
     fs::create_dir_all(&raw).unwrap();
     let mut tsv = String::new();
     for domain in ["a.gov.br", "b.gov.br", "c.gov.br"] {
@@ -117,7 +117,7 @@ fn pipeline_normalizes_ranks_and_generates() {
     let ranking = fs::read_to_string(root.path().join("ranking/ranking.tsv")).unwrap();
     assert!(ranking.contains("path\tpainel-administrativo\t6\t3"));
     assert!(!ranking.contains("2024"));
-    let list = fs::read_to_string(root.path().join("conteudo/diretorios.txt")).unwrap();
+    let list = fs::read_to_string(root.path().join("content/directories.txt")).unwrap();
     assert!(list.starts_with("painel-administrativo"));
     assert!(!list.contains("2024"));
 }
@@ -134,7 +134,7 @@ fn benchmark_says_it_is_not_implemented() {
 fn root_with_three_lists() -> TempDir {
     let root = tempfile::tempdir().unwrap();
     for (path, content) in [
-        ("conteudo/diretorios.txt", "login\npainel\n"),
+        ("content/directories.txt", "login\npainel\n"),
         (
             "third-party/raft/raft-medium-directories.txt",
             "images\nlogin\nAdmin\n",

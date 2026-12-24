@@ -1,4 +1,5 @@
-# Dados brutos da coleta: nunca versionar
+# Dados brutos da coleta: nunca versionar (dados/ é o nome antigo da pasta)
+data/
 dados/
 
 # Rust

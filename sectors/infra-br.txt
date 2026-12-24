@@ -1,4 +1,4 @@
-#! sem-plural
+#! no-plural
 # Marcas, produtos, documentos fiscais e siglas de órgãos: não ganham variação de plural.
 mercadopago
 mercado-pago

@@ -63,10 +63,10 @@ repos:
 
       - id: bloquear-dados-brutos
         name: bloquear dados brutos da coleta
-        description: Arquivos em dados/ nunca entram no Git (podem conter dado pessoal).
+        description: Arquivos em data/ nunca entram no Git (podem conter dado pessoal).
         language: fail
-        entry: "dados/ é de uso local e não pode ser commitado. Remova do stage: git restore --staged dados/"
-        files: ^dados/
+        entry: "data/ é de uso local e não pode ser commitada. Remova do stage: git restore --staged <arquivo>"
+        files: ^(data|dados)/
 
       - id: bloquear-termos-de-clientes
         name: bloquear nomes de clientes (lista local em .git/bloqueio-clientes.txt)

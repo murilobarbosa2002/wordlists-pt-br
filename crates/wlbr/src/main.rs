@@ -63,7 +63,7 @@ enum Command {
     Normalize,
     #[command(about = "Conta a frequência dos termos e escreve `ranking/ranking.tsv`")]
     Rank,
-    #[command(about = "Gera as listas finais a partir de `setores/`, `sementes/` e do ranking")]
+    #[command(about = "Gera as listas finais a partir de `sectors/`, `seeds/` e do ranking")]
     Generate {
         #[arg(
             long,
@@ -156,7 +156,7 @@ async fn run_collect(
             "nenhum domínio configurado em config/domains.toml; escolha a amostra antes de coletar"
         );
     }
-    let output_folder = root.join("dados/brutos");
+    let output_folder = root.join("data/raw");
     fs::create_dir_all(&output_folder)?;
     let client = collect::create_client()?;
     let mut total = Summary::default();
@@ -208,7 +208,7 @@ fn read_records(folder: &Path) -> Result<Vec<Record>> {
 fn run_normalize(root: &Path) -> Result<()> {
     let config = read_collection_config(&root.join("config/collection.toml"))?;
     let stoplist = read_stoplist(&root.join("config/stoplist.txt"))?;
-    let records = read_records(&root.join("dados/brutos"))?;
+    let records = read_records(&root.join("data/raw"))?;
     let total = records.len();
     let mut output = String::new();
     let mut kept = 0usize;
@@ -222,16 +222,16 @@ fn run_normalize(root: &Path) -> Result<()> {
             kept += 1;
         }
     }
-    fs::create_dir_all(root.join("dados"))?;
-    fs::write(root.join("dados/normalizados.tsv"), output)?;
+    fs::create_dir_all(root.join("data"))?;
+    fs::write(root.join("data/normalized.tsv"), output)?;
     eprintln!("normalização: {kept} de {total} registros mantidos");
     Ok(())
 }
 
 fn run_rank(root: &Path) -> Result<()> {
     let config = read_collection_config(&root.join("config/collection.toml"))?;
-    let text = fs::read_to_string(root.join("dados/normalizados.tsv"))
-        .context("lendo dados/normalizados.tsv (rode `wlbr normalize` antes)")?;
+    let text = fs::read_to_string(root.join("data/normalized.tsv"))
+        .context("lendo data/normalized.tsv (rode `wlbr normalize` antes)")?;
     let records = text
         .lines()
         .map(Record::from_line)
@@ -304,15 +304,15 @@ fn build_generated_files(root: &Path) -> Result<Vec<(PathBuf, String)>> {
     let list_sources = [
         (
             TermKind::Path,
-            text_files_in(&root.join("setores"))?,
-            "conteudo",
-            "diretorios",
+            text_files_in(&root.join("sectors"))?,
+            "content",
+            "directories",
         ),
         (
             TermKind::Parameter,
-            text_files_in(&root.join("sementes"))?,
-            "parametros",
-            "parametros",
+            text_files_in(&root.join("seeds"))?,
+            "parameters",
+            "parameters",
         ),
     ];
     let mut generated = Vec::new();
@@ -365,7 +365,7 @@ fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
         );
     }
     if generated.is_empty() {
-        eprintln!("nada a gerar: setores/, sementes/ e ranking/ não têm termos");
+        eprintln!("nada a gerar: sectors/, seeds/ e ranking/ não têm termos");
     }
     Ok(ExitCode::SUCCESS)
 }
@@ -386,12 +386,12 @@ fn run_combine(root: &Path, check: bool) -> Result<ExitCode> {
 
 fn run_verify(root: &Path) -> Result<ExitCode> {
     let folders = [
-        "setores",
-        "sementes",
-        "conteudo",
-        "parametros",
+        "sectors",
+        "seeds",
+        "content",
+        "parameters",
         "api",
-        "subdominios",
+        "subdomains",
         "frameworks",
         "combined",
     ]

@@ -107,7 +107,7 @@ pub struct HandwrittenTerm {
 #[must_use]
 pub fn parse_handwritten(text: &str) -> Vec<HandwrittenTerm> {
     let has_directive = |directive: &str| text.lines().any(|line| line.trim() == directive);
-    let has_plural = !has_directive("#! sem-plural");
+    let has_plural = !has_directive("#! no-plural");
     let is_literal = has_directive("#! literal");
     parse_terms(text)
         .into_iter()
@@ -195,7 +195,7 @@ mod tests {
 
     #[test]
     fn brands_and_english_words_get_no_plural() {
-        let brands = parse_handwritten("#! sem-plural\ncielo\ngetnet\n");
+        let brands = parse_handwritten("#! no-plural\ncielo\ngetnet\n");
         assert!(brands.iter().all(|entry| !entry.has_plural));
         let list = build_list(&brands, &[], TermKind::Path);
         assert_eq!(list, ["cielo", "getnet"]);

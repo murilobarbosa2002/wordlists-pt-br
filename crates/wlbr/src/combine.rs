@@ -9,7 +9,7 @@ use crate::pii::contains_personal_data;
 
 pub const COMBINED_LIST: &str = "combined/directories.txt";
 pub const SOURCES_IN_ORDER: [&str; 3] = [
-    "conteudo/diretorios.txt",
+    "content/directories.txt",
     "third-party/raft/raft-medium-directories.txt",
     "third-party/seclists/common_pt-br.txt",
 ];

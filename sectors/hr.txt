@@ -1,4 +1,4 @@
-#! sem-plural
+#! no-plural
 rh
 recursos-humanos
 funcionarios
