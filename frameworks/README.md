@@ -21,7 +21,7 @@ Não sabe qual é a tecnologia? Comece por `conteudo/diretorios-top1k.txt`: ela 
 
 - **Os caminhos são exatos.** Maiúsculas, `_`, `@@` e `?` fazem parte do nome. Não os converta nem gere variações.
 - **O prefixo pode mudar.** Um produto instalado em `/suporte` em vez de `/glpi` responde a partir dessa pasta: rode a lista também ali.
-- **Algumas rotas agem com uma simples visita.** Leia o arquivo antes de rodá-lo num sistema em produção e tire o que tiver cara de tarefa agendada (`cron`), saída (`logout`), exclusão, cancelamento, emissão de cobrança ou de nota, instalação, atualização ou desconexão.
+- **Algumas rotas agem com uma simples visita.** Leia o arquivo antes de rodá-lo num sistema em produção e tire o que tiver cara de tarefa agendada (`cron`), saída (`logout`), exclusão, cancelamento, emissão de cobrança ou de nota, instalação, atualização, desconexão, limpeza, reinício ou desligamento (`shutdown`, `restart`, `quit`). As versões atuais costumam exigir POST para isso, mas as antigas nem sempre.
 - **Algumas rotas são pesadas ou devolvem segredos.** É o caso das que geram despejo de memória ou perfil de execução. Só as use com autorização expressa para isso.
 - **Algumas rotas devolvem dados pessoais.** Cadastros de clientes, alunos e servidores costumam pedir login. Se um deles responder sem pedir, pare na primeira evidência, não guarde a resposta e avise o responsável pelo sistema.
 - **Nenhum caminho foi testado num sistema real.** A lista diz onde o produto costuma responder, segundo a documentação ou o código dele. A versão instalada pode ser outra.
