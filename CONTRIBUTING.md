@@ -23,7 +23,7 @@ Quem mantém o repositório usa um hook local (`scripts/hooks/bloquear_termos.py
 
 ## Critério de entrada
 
-Um termo de `frameworks/` só entra se não estiver em nenhuma lista de `Discovery/Web-Content/` do SecLists. Rode `wlbr diff --seclists <pasta-do-seclists> --lista frameworks/<arquivo>.txt` e anexe o resultado ao PR. Nas listas em português, a sobreposição é só uma métrica: termos em inglês que o SecLists já tem ficam de fora.
+Um termo de `frameworks/` só entra se não estiver em nenhuma lista de `Discovery/Web-Content/` do SecLists. Rode `wlbr diff --seclists <pasta-do-seclists> --lista frameworks/<arquivo>.txt` e anexe o resultado ao PR. Nas listas em português, a sobreposição é só uma métrica: termos em inglês que o SecLists já tem ficam de fora, exceto os que são padrão em sistemas brasileiros. Os gerais (`login`, `admin`, `dashboard`) ficam em `setores/00-core.txt`, os de um setor (`checkout`, `cashback`) no arquivo do setor e os nomes de parâmetro (`token`, `redirect`) em `sementes/parametros.txt`.
 
 ## Arquivos gerados
 
@@ -51,7 +51,8 @@ Os testes nunca fazem requisição real ao Wayback Machine nem ao Common Crawl: 
 ## Formato das listas
 
 - UTF-8, quebra de linha LF, um termo por linha.
-- Minúsculas, sem linhas vazias, sem duplicadas.
+- Minúsculas, salvo nomes de parâmetro em `camelCase`, sem linhas vazias, sem duplicadas.
+- Os arquivos de `setores/` entram em ordem alfabética: `00-core.txt` primeiro, `01-actions.txt` em seguida, depois os setores. A linha `#! sem-plural` desliga o plural do arquivo inteiro, mas um termo repetido em outro arquivo sem ela ainda ganha plural.
 - As listas geradas ficam ordenadas por relevância (manuais, depois por frequência), não em ordem alfabética.
 - Sem espaços nas pontas. Sem barra inicial, salvo nas listas de endpoints.
 

@@ -26,7 +26,7 @@ Fonte: texto da lei no site do Planalto, lido em 2026-12-23. Conclusões abaixo 
 Consequências para o projeto:
 
 1. Dados pessoais que apareçam por acaso em URLs são descartados na origem, não anonimizados depois. Assim a publicação não depende de a anonimização resistir ao art. 12, §1º.
-2. O que se publica é vocabulário agregado (segmentos de caminho e nomes de parâmetro) e não permite identificar uma pessoa. Um segmento só entra se aparecer em pelo menos 3 domínios distintos, o que também afasta termos ligados a uma pessoa ou a um site específico.
+2. O que se publica é vocabulário agregado (segmentos de caminho e nomes de parâmetro) e não permite identificar uma pessoa. Um segmento coletado só entra se aparecer em pelo menos 3 domínios distintos, o que também afasta termos ligados a uma pessoa ou a um site específico. Os termos escritos à mão em `setores/` e `sementes/` são vocabulário geral e não passam por esse corte.
 3. Termos que sejam nome de pessoa são barrados pela stoplist.
 
 Pendência: o texto da lei tem versões empilhadas em alguns artigos (por exemplo o art. 4º, que não é usado aqui). Antes da `v0.1.0`, conferir a redação vigente na versão compilada (`L13709compilado.htm`) e, se houver dúvida real sobre as listas agregadas, consultar um advogado.
@@ -71,7 +71,7 @@ Por isso `coletar.py` deve usar paginação, esperar entre requisições e respe
 
 ## Licenças das fontes
 
-Cada repositório de código aberto consultado e sua licença ficam em [`fontes.md`](fontes.md). Só nomes de rota são extraídos, nunca trechos de código. Repositório sem licença não é usado.
+Cada repositório de código aberto usado como referência e sua licença ficam em [`fontes.md`](fontes.md). Só nomes são extraídos, nunca trechos de código. Projetos públicos usados em conjunto para medir, ordenar e apontar palavras genéricas são descritos numa única linha, sem verificação de licença um a um.
 
 ## Uso permitido
 

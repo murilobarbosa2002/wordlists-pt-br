@@ -2,34 +2,48 @@
 
 Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos, parâmetros, endpoints de API e subdomínios de sistemas brasileiros, mais rotas típicas de frameworks.
 
-> **Status: em desenvolvimento. Ainda não há listas publicadas e nenhuma release.**
-> O CLI `wlbr` já existe e é testado, mas `setores/`, `conteudo/`, `parametros/` e `frameworks/` ainda estão vazios, o benchmark não foi implementado e a coleta nunca rodou em escala. As tabelas e as metas abaixo descrevem o que a `v0.1.0` pretende entregar, não o que existe hoje.
+> **Status: em desenvolvimento, sem release.**
+> As listas de caminhos e de parâmetros existem e podem ser usadas. Elas foram escritas a partir de vocabulário geral, **sem coleta de sites**: a coleta nunca rodou contra o Wayback Machine e o benchmark não está implementado. O que ainda não existe está marcado como planejado na tabela abaixo.
 
 ## Por que existe
 
-As listas mais usadas, como o SecLists, são quase todas em inglês. Um painel em `/painel-administrativo` ou um parâmetro `cpf` passa batido. Este projeto cobre esse buraco e mede o resultado contra as listas existentes em vez de afirmar que é melhor.
+As listas mais usadas são quase todas em inglês. Para conteúdo web, o SecLists tem uma em português, a `common_pt-br.txt`, traduzida da `common.txt`, e ela não traz o vocabulário de negócio brasileiro: `cpf`, `boleto`, `pix`, `nfe`, `painel-administrativo`.
+
+Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de um sistema brasileiro no topo da lista, o vocabulário de cada setor, as integrações nacionais (pagamento, nota fiscal, ERPs, órgãos) e nomes de parâmetro em português.
 
 ## Conteúdo
 
-| Pasta | O que tem |
-| --- | --- |
-| `setores/` | Termos por setor: financeiro, saúde, educação, e-commerce, governo e infraestrutura brasileira. Fonte canônica, editada à mão |
-| `conteudo/` | Diretórios, arquivos e painéis administrativos. Gerado |
-| `parametros/` | Nomes de parâmetros (`cpf`, `cnpj`, `pedido_id`...). Gerado |
-| `api/` | Endpoints de API. Gerado |
-| `subdominios/` | Subdomínios comuns (`painel`, `hml`, `homolog`...). Gerado |
-| `frameworks/` | Rotas e arquivos de Laravel, Next.js e Rails na v0.1 |
+| Pasta | O que tem | Situação |
+| --- | --- | --- |
+| `setores/` | Fonte dos caminhos, escrita à mão: um núcleo comum a todo sistema (`00-core.txt`), financeiro, saúde, educação, e-commerce, governo, RH, ERP, infraestrutura brasileira e as ações (`01-actions.txt`) | Existe |
+| `sementes/` | Fonte dos nomes de parâmetro, escrita à mão | Existe |
+| `conteudo/` | A lista de caminhos, gerada: é a que se carrega no `ffuf` | Existe |
+| `parametros/` | A lista de parâmetros, gerada (`cpf`, `id_cliente`, `idCliente`...) | Existe |
+| `api/`, `subdominios/`, `frameworks/` | Endpoints de API, subdomínios e rotas de Laravel, Next.js e Rails | Planejado |
 
-Cada lista tem versões `-top1k.txt`, `-top10k.txt` e a completa, ordenadas da mais para a menos frequente.
+A lista de caminhos sai nesta ordem: o núcleo, as ações, os setores, os termos coletados por frequência (quando houver coleta) e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
 
 ## Uso das listas
 
 ```bash
-# FFUF
+# As linhas mais prováveis primeiro
 ffuf -w conteudo/diretorios-top1k.txt -u https://alvo.exemplo/FUZZ
+
+# PHP antigo: sem a extensão, nomes como conexao e cadastro não são encontrados
+# (para pastas como css e includes, rode também a lista combinada, abaixo)
+ffuf -w conteudo/diretorios.txt -e .php,.bak,.old,.zip,.sql -u https://alvo.exemplo/FUZZ
+
+# Parâmetros: -ac descarta as respostas iguais às de um parâmetro inexistente
+ffuf -w parametros/parametros.txt -u "https://alvo.exemplo/pagina?FUZZ=1" -ac
 
 # feroxbuster
 feroxbuster -u https://alvo.exemplo -w conteudo/diretorios-top1k.txt
+```
+
+Para usar junto com outra lista, junte as duas num arquivo, com esta na frente. Passar duas opções `-w` ao `ffuf` não soma as listas: multiplica o número de requisições.
+
+```bash
+awk '!visto[$0]++' conteudo/diretorios.txt outra-lista.txt > combinada.txt
 ```
 
 No Burp Intruder, carregue o arquivo como lista de payloads simples.
@@ -45,7 +59,7 @@ wlbr coletar      # URLs arquivadas -> só nomes de caminho e de parâmetro (dad
 wlbr normalizar   # regras de corte e stoplist
 wlbr ranquear     # frequência por domínio e ocorrência -> ranking/ranking.tsv
 wlbr gerar        # setores/ + ranking -> conteudo/ e parametros/ (top1k, top10k, completa)
-wlbr verificar    # ordem, duplicadas, linhas vazias, UTF-8, LF e dados pessoais
+wlbr verificar    # duplicadas, linhas vazias, UTF-8, LF e dados pessoais
 wlbr diff --seclists <pasta> --lista <arquivo>   # sobreposição com o SecLists
 ```
 
@@ -53,7 +67,7 @@ O `coletar` descarta, em memória, qualquer URL com cara de dado pessoal (CPF e 
 
 ## Resultados
 
-Medidos por [`docs/benchmark.md`](docs/benchmark.md) contra alvos de teste, comparando com o `raft-medium-directories` do SecLists. A sobreposição com o SecLists está em [`docs/diff-seclists.md`](docs/diff-seclists.md).
+Ainda não há resultado publicado. Uma medição preliminar, que cruza a lista com rotas de projetos PHP públicos, indica que ela sozinha encontra menos que a `raft-medium-directories` inteira do SecLists, e que as duas juntas encontram mais que a `raft` sozinha. Com o mesmo número de requisições, ela fica próxima da `raft` em projetos Laravel e bem abaixo em PHP antigo, porque não traz pastas técnicas em inglês, como `css`, `js` e `includes`. Isso compara listas entre si: não prevê acerto num sistema em produção, e nenhum teste contra um alvo foi feito.
 
 ## Aviso legal
 

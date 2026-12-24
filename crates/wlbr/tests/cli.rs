@@ -39,7 +39,10 @@ fn gerar_cria_listas_e_verifica_sincronia() {
     let lista = fs::read_to_string(d.path().join("conteudo/diretorios.txt")).unwrap();
     assert!(lista.starts_with("boleto\nnota-fiscal\npix"));
     assert!(lista.contains("nota_fiscal"));
-    assert!(d.path().join("conteudo/diretorios-top1k.txt").exists());
+    assert!(
+        !d.path().join("conteudo/diretorios-top1k.txt").exists(),
+        "lista pequena não precisa de top1k"
+    );
 
     cargo_bin_cmd!("wlbr")
         .arg("--raiz")
