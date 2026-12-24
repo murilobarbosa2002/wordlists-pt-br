@@ -1,0 +1,13 @@
+parse
+parse/health
+parse/users
+parse/functions
+parse/users/me
+parse/login
+parse/schemas
+parse/serverInfo
+parse/config
+parse/classes
+parse/requestPasswordReset
+parse/hooks/functions
+parse-dashboard-config.json

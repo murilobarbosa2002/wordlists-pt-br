@@ -1,0 +1,14 @@
+__
+__/firebase/init.json
+__/firebase/init.js
+__/auth/handler
+firebase-messaging-sw.js
+__/auth/iframe
+firebase.json
+.firebaserc
+firestore.rules
+storage.rules
+database.rules.json
+google-services.json
+GoogleService-Info.plist
+firebase-debug.log

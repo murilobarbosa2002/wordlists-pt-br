@@ -1,0 +1,5 @@
+shop-api
+admin-api
+graphiql
+graphiql/admin
+graphiql/shop

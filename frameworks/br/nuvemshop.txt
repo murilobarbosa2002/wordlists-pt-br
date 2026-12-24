@@ -1,0 +1,7 @@
+nuvemshop/callback
+auth/install
+store/redact
+customers
+customers/redact
+customers/data_request
+webhooks/nuvemshop

@@ -1,0 +1,12 @@
+apsv
+rest
+web
+oemanager
+scripts
+scripts/cgiip.exe
+cgi-bin
+cgi-bin/wspd_cgi.sh
+scripts/cgiip.exe/WService=wsbroker1
+soap
+scripts/cgiip.exe/ping
+cgi-bin/wspd_cgi.sh/WService=wsbroker1

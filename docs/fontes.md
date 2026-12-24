@@ -6,7 +6,7 @@ A coluna de data só é preenchida quando a fonte foi de fato lida. "Não consul
 
 | Fonte | Tipo | Licença ou termos | Data da consulta |
 | --- | --- | --- | --- |
-| Vocabulário geral (`setores/`, `sementes/`) | Termos genéricos de sistemas brasileiros, sem coleta de sites e sem dados de clientes. Termos lidos por quem mantém o repositório em 2026-12-23, e marcas conferidas em 2026-12-24. Falta a leitura termo a termo do que entrou em 2026-12-24 | Próprio (MIT) | 2026-12-24 |
+| Vocabulário geral (`setores/`, `sementes/`) | Termos genéricos de sistemas brasileiros, sem coleta de sites e sem dados de clientes. Termos e marcas lidos por quem mantém o repositório em 2026-12-23 e 2026-12-24 | Próprio (MIT) | 2026-12-24 |
 | SAPL, sistema legislativo da Interlegis | Referência para o vocabulário do Legislativo: só nomes comuns, nenhum código | GPL-3.0 | 2026-12-23 |
 | Seções padrão de Acesso à Informação dos portais gov.br | Nomes das seções | Texto oficial | 2026-12-23 |
 | i-Educar, sistema escolar da Portabilis | Referência para o vocabulário de educação: só nomes comuns, nenhum código | GPL-2.0 | 2026-12-23 |
@@ -14,6 +14,7 @@ A coluna de data só é preenchida quando a fonte foi de fato lida. "Não consul
 | Rotas, nomes de arquivo e nomes de parâmetro de projetos PHP públicos no GitHub | Medir e ordenar as listas, e apontar palavras comuns que faltavam, como `descricao` e `acao`. Só palavras genéricas, nenhum código nem nome de projeto. A licença de cada projeto não foi verificada | Não se aplica | 2026-12-23 |
 | Rotas e nomes de parâmetro de 1.089 projetos públicos no GitHub com cara de sistema brasileiro, em sete linguagens | Escolher e ordenar os termos comuns do núcleo e dos parâmetros, e medir as listas. Só entrou palavra genérica que aparece em pelo menos 3 projetos. Nenhum código foi copiado, e a amostra não é publicada. A licença de cada projeto não foi verificada | Não se aplica | 2026-12-23 |
 | Documentação oficial e código público de frameworks, produtos e integrações | Caminhos de `02-stack-markers.txt` e nomes de `product-params.txt`. Só o nome do caminho ou do parâmetro, nenhum código. A licença de cada projeto não foi verificada | Não se aplica | 2026-12-24 |
+| Documentação e código público dos produtos em `frameworks/` | Caminhos e nomes de arquivo de cada produto, com a leitura por quem mantém o repositório ainda pendente. As fontes de cada arquivo, e os termos sem fonte pública, estão em [framework-sources.md](framework-sources.md). A licença de cada uma não foi verificada | Não se aplica | 2026-12-24 |
 | LGPD, Lei 13.709/2018 (Planalto) | Referência legal | Texto oficial | 2026-12-23 |
 | Common Crawl, Terms of Use | Termos de uso | Atualizado em 2024-03-07 | 2026-12-23 |
 | Wayback CDX Server, README | Documentação da API | Repositório `internetarchive/wayback` | 2026-12-23 |

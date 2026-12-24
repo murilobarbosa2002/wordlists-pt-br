@@ -1,0 +1,14 @@
+v1/sys/health
+v1/sys/seal-status
+v1/sys/init
+ui/vault
+v1/sys/internal/ui/mounts
+v1/secret/data
+v1/sys/leader
+v1/sys/mounts
+v1/sys/metrics
+v1/sys/internal/specs/openapi
+v1/secret/metadata
+v1/sys/auth
+v1/sys/host-info
+v1/sys/in-flight-req

@@ -17,11 +17,12 @@ a utilidade.
    por causa de um cliente ou de um teste real: nome de empresa, de sistema interno, de pessoa, de produto específico
    de uma instalação, um identificador, uma rota com cara de legado de uma organização. Na dúvida, o termo sai. Chame o
    agente `privacy-reviewer` com o diff.
-4. **Fonte registrada.** Uma fonte nova, e a data da consulta, vai em `docs/fontes.md`. Em `frameworks/`, o termo só
-   entra se o SecLists ainda não o tem: rode `wlbr diff` e cite o resultado.
+4. **Fonte registrada.** Uma fonte nova, e a data da consulta, vai em `docs/fontes.md`, ou em
+   `docs/framework-sources.md` se for de `frameworks/`. Ali o termo é o caminho exato do produto, com fonte pública, e
+   entra mesmo que o SecLists já o tenha: rode `wlbr diff` e cite a sobreposição como métrica.
 5. **Utilidade.** O termo faz sentido num sistema brasileiro? Está em português, sem acento nem maiúscula (as variações
    são geradas)? Marcas e produtos ficam em arquivo com `#! sem-plural`. Plural, hífen e sublinhado são gerados: não
-   os escreva.
+   os escreva, salvo em `frameworks/` e em arquivos com `#! literal`, que não passam pelo gerador.
 6. **Ruído.** Algo que inflaria a lista sem achar nada (variações quase iguais, palavras de uma letra, termos de
    conteúdo como nomes de cidade)? A lista é ordenada por relevância, então entrada fraca tem custo.
 7. **Revisão do mantenedor.** Um PR de listas não é mergeado sem o ok dele. Diga no texto do PR o que foi acrescentado,

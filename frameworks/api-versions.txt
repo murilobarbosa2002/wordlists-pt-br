@@ -1,0 +1,9 @@
+api/v1
+api/v2
+v1
+api/admin
+api/v3
+v2
+api/3
+api/v4
+api/public

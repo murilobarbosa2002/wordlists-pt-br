@@ -1,0 +1,16 @@
+lifetimeapi/rest/v2
+ServiceCenter
+moduleservices
+moduleservices/moduleinfo
+moduleservices/moduleversioninfo
+lifetime
+Users
+ServiceCenter/OutSystemsPlatform.asmx
+rest/v1
+screenservices
+ServiceCenter/ServiceStudio.asmx
+ServiceCenter/Operation.asmx
+ServiceCenter/Solutions.asmx
+ServiceCenter/rest/PlatformServices
+PerformanceProbe/ProbeCommunication.asmx
+ECT_Provider/WS_ECT.asmx

@@ -1,0 +1,8 @@
+api/webhooks/evolution
+evolution/webhook
+webhooks
+webhooks/twilio
+wp-content/plugins/jivochat
+webhooks/zapi
+zapi/webhook
+webhooks/zenvia

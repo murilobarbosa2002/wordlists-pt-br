@@ -1,0 +1,14 @@
+config-browser
+config-browser/index.action
+struts
+struts/webconsole.html
+struts/utils.js
+WEB-INF
+WEB-INF/classes/struts.xml
+WEB-INF/struts-config.xml
+config-browser/actionNames.action
+config-browser/showConstants.action
+struts2-showcase
+config-browser/showConfig.action
+config-browser/showBeans.action
+config-browser/showJars.action

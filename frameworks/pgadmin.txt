@@ -1,0 +1,4 @@
+pgadmin4
+misc/ping
+pgadmin4/misc/ping
+pgadmin4/browser

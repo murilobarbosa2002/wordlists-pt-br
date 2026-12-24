@@ -1,0 +1,12 @@
+includes
+includes/config.inc.php-dist
+includes/config.inc.php
+ocomon
+includes/versao.php
+includes/common/login.php
+install
+install/LEIAME.txt
+install/changelog.txt
+admin/geral/usuarios.php
+invmon/geral
+ocomon/geral/abertura.php

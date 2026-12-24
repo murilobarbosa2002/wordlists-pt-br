@@ -1,0 +1,16 @@
+.git
+.git/HEAD
+.git/config
+.git/index
+.git/logs/HEAD
+.git/refs/heads/master
+.gitignore
+.svn
+.svn/wc.db
+.svn/entries
+.DS_Store
+.git/packed-refs
+.git/refs/heads/main
+.gitmodules
+.git/info/exclude
+.hg

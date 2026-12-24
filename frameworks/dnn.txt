@@ -1,0 +1,14 @@
+Install
+Install/InstallWizard.aspx
+DesktopModules
+Portals
+Portals/_default
+Portals/0
+Install/UpgradeWizard.aspx
+Install/install.aspx
+KeepAlive.aspx
+Providers/HtmlEditorProviders
+DnnImageHandler.ashx
+LinkClick.aspx
+API/PersonaBar
+Config/DotNetNuke.config

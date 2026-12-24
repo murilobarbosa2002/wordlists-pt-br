@@ -1,0 +1,10 @@
+webhooks
+webhooks/kiwify
+webhooks/hotmart
+webhook
+webhook/hotmart
+webhook/cakto
+webhooks/eduzz
+webhook/yampi
+webhook/kirvano
+webhooks/monetizze

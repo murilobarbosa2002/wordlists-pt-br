@@ -1,0 +1,14 @@
+console
+v1/version
+v1/metadata
+v2/query
+healthz
+v1/query
+v1alpha1
+v1alpha1/config
+api/swagger/json
+v1/relay
+v1beta1/relay
+v1/graphql/explain
+v1alpha1/pg_dump
+v1alpha1/graphql

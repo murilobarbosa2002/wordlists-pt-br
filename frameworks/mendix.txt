@@ -1,0 +1,15 @@
+xas
+api-doc
+rest-doc
+ws-doc
+odata-doc
+debugger
+file
+oauth
+oauth/v2/login
+oauth/v2/callback
+SSO
+SSO/metadata
+SSO/assertion
+SSO/login
+manifest.webmanifest

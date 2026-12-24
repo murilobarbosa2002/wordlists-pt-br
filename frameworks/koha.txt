@@ -1,0 +1,7 @@
+cgi-bin
+cgi-bin/koha
+cgi-bin/koha/opac-main.pl
+cgi-bin/koha/opac-search.pl
+cgi-bin/koha/opac-detail.pl
+cgi-bin/koha/mainpage.pl
+cgi-bin/koha/catalogue/search.pl

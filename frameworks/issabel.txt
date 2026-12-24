@@ -1,0 +1,17 @@
+pbxapi
+pbxapi/authenticate
+pbxapi/extensions
+pbxapi/trunks
+pbxapi/queues
+pbxapi/ringgroups
+pbxapi/recordings
+pbxapi/manager
+admin
+admin/config.php
+rest.php
+modules
+modules/monitoring
+modules/backup_restore
+admin/page.modules.php
+modules/asterisk_cli
+modules/file_editor

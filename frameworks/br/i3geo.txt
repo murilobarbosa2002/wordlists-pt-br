@@ -1,0 +1,12 @@
+i3geo
+i3geo/admin/index.php
+i3geo/ogc.php
+i3geo/json.php
+i3geo/ms_criamapa.php
+i3geo/init/login.php
+i3geo/interface/osm.htm
+i3geo/datadownload.htm
+i3geo/ms_configura.php
+i3geo/testainstal.php
+i3geo/versao.php
+i3geo/classesphp
