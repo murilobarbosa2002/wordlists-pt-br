@@ -8,11 +8,13 @@ description: Revisar uma mudança em listas de palavras (setores, sementes, cont
 Uma lista é conteúdo público e é o que as pessoas vão usar em testes. A revisão tem três partes: o formato, a origem e
 a utilidade.
 
-1. **Formato.** Rode `cargo run --quiet -p wlbr -- verificar` e `cargo run --quiet -p wlbr -- gerar --verificar`. Os
-   dois precisam terminar limpos: UTF-8, LF, sem linha vazia, sem duplicada, sem dado pessoal, e os arquivos gerados em
-   sincronia com as fontes manuais.
-2. **Arquivo gerado editado à mão?** `conteudo/` e `parametros/` só mudam por `wlbr gerar`. Se o diff mostra uma edição
-   manual neles, desfaça e regere.
+As regras estão em `docs/contributing/lists.md`. Leia-as antes.
+
+1. **Formato.** Rode `just listas` (`verificar`, `gerar --verificar` e `combine --check`). Os três precisam terminar
+   limpos: UTF-8, LF, sem linha vazia, sem duplicada, sem dado pessoal, e os arquivos gerados em sincronia com as fontes
+   manuais.
+2. **Arquivo gerado editado à mão?** `conteudo/` e `parametros/` só mudam por `wlbr gerar`, e
+   `combined/directories.txt`, por `wlbr combine`. Se o diff mostra uma edição manual neles, desfaça e regere.
 3. **Origem.** Para cada termo novo, a pergunta é: é vocabulário genérico, com fonte pública? Procure o que só existe
    por causa de um cliente ou de um teste real: nome de empresa, de sistema interno, de pessoa, de produto específico
    de uma instalação, um identificador, uma rota com cara de legado de uma organização. Na dúvida, o termo sai. Chame o
@@ -21,8 +23,9 @@ a utilidade.
    `docs/framework-sources.md` se for de `frameworks/`. Ali o termo é o caminho exato do produto, com fonte pública, e
    entra mesmo que o SecLists já o tenha: rode `wlbr diff` e cite a sobreposição como métrica.
 5. **Utilidade.** O termo faz sentido num sistema brasileiro? Está em português, sem acento nem maiúscula (as variações
-   são geradas)? Marcas e produtos ficam em arquivo com `#! sem-plural`. Plural, hífen e sublinhado são gerados: não
-   os escreva, salvo em `frameworks/` e em arquivos com `#! literal`, que não passam pelo gerador.
+   são geradas)? Marcas e produtos ficam em arquivo com `#! sem-plural`. Plural, hífen e sublinhado são gerados e vão
+   para o fim da lista: um escrito à mão só se justifica se for tão usado quanto o termo. `frameworks/` e os arquivos
+   com `#! literal` não ganham variação.
 6. **Ruído.** Algo que inflaria a lista sem achar nada (variações quase iguais, palavras de uma letra, termos de
    conteúdo como nomes de cidade)? A lista é ordenada por relevância, então entrada fraca tem custo.
 7. **Revisão do mantenedor.** Um PR de listas não é mergeado sem o ok dele. Diga no texto do PR o que foi acrescentado,

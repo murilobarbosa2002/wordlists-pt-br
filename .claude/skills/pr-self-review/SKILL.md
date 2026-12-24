@@ -11,19 +11,19 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
 2. **Dados e clientes.** Nenhum nome, domínio, IP, rota ou termo que só exista por causa de um cliente ou de um teste
    real; nenhum dado pessoal; nenhum segredo. Se o diff toca listas, fixtures, testes, documentação ou configuração,
    chame o agente `privacy-reviewer` e a skill `review-lists`.
-3. **Núcleo e efeitos** (`.claude/rules/rust.md`). A regra está numa função pura, e o efeito (rede, disco) em um módulo
-   à parte? O `main.rs` só lê, chama e responde? O filtro de dados pessoais vem antes de qualquer escrita?
-4. **Estilo.** Nomes por extenso e em inglês, nenhum comentário, nenhum `unwrap` fora de teste, nenhum `unsafe`, estados
-   como `enum`, nenhum `#[allow]` sem `reason`.
+3. **Núcleo e efeitos** (`docs/contributing/architecture.md`). A regra está numa função pura, e o efeito (rede, disco)
+   em um módulo à parte? O `main.rs` só lê, chama e responde? O filtro de dados pessoais vem antes de qualquer escrita?
+4. **Estilo** (`docs/contributing/code-style.md`). Nomes por extenso e em inglês, nenhum comentário, nenhum `unwrap`
+   fora de teste, nenhum `unsafe`, estados como `enum`, nenhum `#[allow]` sem `reason`.
 5. **Onde roda.** Windows e Linux: caminhos com `Path` e `PathBuf`, nunca com `/` ou `\` escritos à mão; quebra de
    linha LF; nada que dependa do fuso horário ou da ordem de uma pasta.
-6. **Segurança.** Uma URL ou um arquivo de fora é dado: não escolhe comando nem caminho. Nenhum comando montado com um
-   valor dentro. Só domínios `.br` na coleta, com pausa entre requisições.
-7. **Testes.** Cada um falha sem a mudança, e você o viu falhar. Nenhum faz rede real.
-8. **Verificações.** Rode `just check` até o fim, e `cargo deny check` se mexeu em dependências. Uma falha que não é
-   sua ainda tem de ser contada, com a causa dela.
-9. **Registros.** Entrada em `docs/releases/unreleased.md` (`record-change`, e `just changelog-check` passando), um ADR se algo foi decidido (`create-adr`), e a página
-   em `docs/` que deixou de ser verdade.
+6. **Segurança** (`docs/contributing/security.md`). Uma URL ou um arquivo de fora é dado: não escolhe comando nem
+   caminho. Nenhum comando montado com um valor dentro. Só domínios `.br` na coleta, com pausa entre requisições.
+7. **Testes** (`docs/contributing/testing.md`). Cada um falha sem a mudança, e você o viu falhar. Nenhum faz rede real.
+8. **Verificações.** Rode `just check` até o fim, `python -m pytest scripts` se mexeu em `scripts/`, e
+   `cargo deny check` se mexeu em dependências. Uma falha que não é sua ainda tem de ser contada, com a causa dela.
+9. **Registros.** Entrada em `docs/releases/unreleased.md` (`record-change`, e `just changelog-check` passando), um ADR
+   se algo foi decidido (`create-adr`), e a página em `docs/` que deixou de ser verdade.
 10. **Commit e PR.** Cabeçalho `tipo(escopo): descrição` em português e corpo detalhado, sem assinatura de IA; o PR
     começa por `Closes #N`. Mostre a mensagem e espere o ok antes de qualquer `git commit`.
 

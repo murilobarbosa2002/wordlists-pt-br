@@ -7,6 +7,9 @@ paths:
 
 # Rust
 
+Convenções completas em `docs/contributing`: `architecture.md`, `code-style.md`, `design-patterns.md`, `testing.md` e
+`security.md`.
+
 - Nomes de arquivo, pasta, função, tipo e variável em inglês, por extenso. O código não tem comentários, nem `//` nem
   `///` nem `//!`: o nome e o teste explicam. O motivo de um `#[allow]` vai em `reason = "..."`.
 - `unsafe` é proibido (lint do workspace). Nenhum `unwrap` nem `expect` fora de testes: o erro sobe com `?` e
