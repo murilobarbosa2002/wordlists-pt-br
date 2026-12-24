@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] Editei `setores/`, `sementes/` ou o código, e rodei `wlbr gerar` (nada de arquivo gerado editado à mão)
+- [ ] Editei `setores/`, `sementes/` ou o código, e rodei `wlbr gerar` e depois `wlbr combine` (nada de arquivo gerado editado à mão)
 - [ ] `just check` passa
 - [ ] Para `frameworks/`: anexei o resultado do `wlbr diff`
 - [ ] Nenhum dado pessoal, dado vazado, URL completa de sistema real, nome de cliente ou credencial

@@ -27,10 +27,11 @@ Um termo de `frameworks/` só entra se não estiver em nenhuma lista de `Discove
 
 ## Arquivos gerados
 
-`conteudo/` e `parametros/` (e, nas próximas versões, `api/` e `subdominios/`) são gerados. Não edite à mão. Edite `setores/` (ou `sementes/parametros.txt`) e rode:
+`conteudo/`, `parametros/` e `combined/directories.txt` (e, nas próximas versões, `api/` e `subdominios/`) são gerados. Não edite à mão. Edite `setores/` (ou `sementes/parametros.txt`) e rode os dois comandos nesta ordem, porque a combinada começa por `conteudo/diretorios.txt`:
 
 ```bash
 cargo run -p wlbr -- gerar
+cargo run -p wlbr -- combine
 ```
 
 O CI falha se os arquivos gerados não estiverem em sincronia.
@@ -47,6 +48,10 @@ just auditar         # cargo-deny e cargo-audit (opcional, se instalados)
 ```
 
 Os testes nunca fazem requisição real ao Wayback Machine nem ao Common Crawl: o `coletar` é testado contra um servidor simulado.
+
+## Licenças
+
+O que você envia para `setores/`, `sementes/`, código e documentação entra sob a [MIT](LICENSE). Não copie para essas pastas nenhuma linha de `third-party/` ou de `combined/`, nem de outra lista que não seja sua. Um termo comum, como `login`, pode existir nas duas: o que não pode é usar essas listas como fonte para tirar termos. Os arquivos de `third-party/` não são editados: uma versão nova entra inteira, com a origem, a licença e o hash atualizados. A única exceção é retirar um dado pessoal, como descrito no [SECURITY.md](SECURITY.md).
 
 ## Formato das listas
 

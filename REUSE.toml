@@ -1,0 +1,29 @@
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Murilo Barbosa"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "third-party/raft/raft-medium-directories.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "2011-2013 RAFT Team"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = "third-party/seclists/common_pt-br.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "2018 Daniel Miessler"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "combined/*.txt"
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "2011-2013 RAFT Team",
+  "2018 Daniel Miessler",
+  "2026 Murilo Barbosa",
+]
+SPDX-License-Identifier = "GPL-3.0-or-later AND MIT"

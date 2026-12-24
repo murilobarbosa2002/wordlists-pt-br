@@ -3,7 +3,7 @@
 Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos, parâmetros, endpoints de API e subdomínios de sistemas brasileiros, mais rotas típicas de frameworks.
 
 > **Status: em desenvolvimento, sem release.**
-> As listas de caminhos e de parâmetros existem e podem ser usadas. Elas foram escritas a partir de vocabulário geral, **sem coleta de sites**: a coleta nunca rodou contra o Wayback Machine e o benchmark não está implementado. O que ainda não existe está marcado como planejado na tabela abaixo.
+> As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`conteudo/` e `parametros/`) foram escritas a partir de vocabulário geral, **sem coleta de sites**: a coleta nunca rodou contra o Wayback Machine e o benchmark não está implementado. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
 
 ## Por que existe
 
@@ -17,8 +17,10 @@ Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de
 | --- | --- | --- |
 | `setores/` | Fonte dos caminhos, escrita à mão: um núcleo comum a todo sistema (`00-core.txt`), financeiro, saúde, educação, e-commerce, governo, RH, ERP, infraestrutura brasileira e as ações (`01-actions.txt`) | Existe |
 | `sementes/` | Fonte dos nomes de parâmetro, escrita à mão | Existe |
-| `conteudo/` | A lista de caminhos, gerada: é a que se carrega no `ffuf` | Existe |
+| `conteudo/` | A lista de caminhos deste projeto, gerada: a completa e a `-top1k.txt` | Existe |
 | `parametros/` | A lista de parâmetros, gerada (`cpf`, `id_cliente`, `idCliente`...) | Existe |
+| `combined/` | A lista deste projeto, o [`raft`](third-party/raft/README.md) (lista geral de nomes de diretório, quase toda em inglês) e a [lista em português do SecLists](third-party/seclists/README.md) num arquivo só, sem repetições. **GPL-3.0 ou posterior** | Existe |
+| `third-party/` | As duas listas de terceiros, sem alteração, cada uma com a sua licença | Existe |
 | `api/`, `subdominios/`, `frameworks/` | Endpoints de API, subdomínios e rotas de Laravel, Next.js e Rails | Planejado |
 
 A lista de caminhos sai nesta ordem: o núcleo, as ações, os setores, os termos coletados por frequência (quando houver coleta) e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
@@ -30,7 +32,7 @@ A lista de caminhos sai nesta ordem: o núcleo, as ações, os setores, os termo
 ffuf -w conteudo/diretorios-top1k.txt -u https://alvo.exemplo/FUZZ
 
 # PHP antigo: sem a extensão, nomes como conexao e cadastro não são encontrados
-# (para pastas como css e includes, rode também a lista combinada, abaixo)
+# (para pastas como css e includes, rode a lista combinada, abaixo)
 ffuf -w conteudo/diretorios.txt -e .php,.bak,.old,.zip,.sql -u https://alvo.exemplo/FUZZ
 
 # Parâmetros: -ac descarta as respostas iguais às de um parâmetro inexistente
@@ -40,10 +42,16 @@ ffuf -w parametros/parametros.txt -u "https://alvo.exemplo/pagina?FUZZ=1" -ac
 feroxbuster -u https://alvo.exemplo -w conteudo/diretorios-top1k.txt
 ```
 
-Para usar junto com outra lista, junte as duas num arquivo, com esta na frente. Passar duas opções `-w` ao `ffuf` não soma as listas: multiplica o número de requisições.
+Para cobertura máxima, use a lista combinada. Ela começa por esta lista e continua com o `raft` e com a do SecLists. São cerca de 32.700 linhas, contra cerca de 1.400 da lista deste projeto, então ela faz mais de 20 vezes mais requisições:
 
 ```bash
-awk '!visto[$0]++' conteudo/diretorios.txt outra-lista.txt > combinada.txt
+ffuf -w combined/directories.txt -u https://alvo.exemplo/FUZZ
+```
+
+Para usar com outra lista sua, junte as duas num arquivo só, com esta na frente. Passar duas opções `-w` ao `ffuf` não soma as listas: multiplica o número de requisições.
+
+```bash
+awk '!visto[$0]++' conteudo/diretorios.txt minha-lista.txt > juntas.txt
 ```
 
 No Burp Intruder, carregue o arquivo como lista de payloads simples.
@@ -60,6 +68,7 @@ wlbr normalizar   # regras de corte e stoplist
 wlbr ranquear     # frequência por domínio e ocorrência -> ranking/ranking.tsv
 wlbr gerar        # setores/ + ranking -> conteudo/ e parametros/ (top1k, top10k, completa)
 wlbr verificar    # duplicadas, linhas vazias, UTF-8, LF e dados pessoais
+wlbr combine      # conteudo/ + raft + SecLists -> combined/directories.txt (GPL-3.0 ou posterior)
 wlbr diff --seclists <pasta> --lista <arquivo>   # sobreposição com o SecLists
 ```
 
@@ -71,7 +80,7 @@ Ainda não há resultado publicado. Uma medição preliminar, que cruza a lista 
 
 ## Aviso legal
 
-Use apenas em sistemas seus ou com autorização por escrito de quem os administra. Testar sistemas de terceiros sem permissão é crime. Os autores não se responsabilizam pelo uso indevido. Detalhes sobre como as listas são construídas, sem dados pessoais e sem tocar em sistemas de terceiros, estão em [`docs/legal.md`](docs/legal.md).
+Use apenas em sistemas seus ou com autorização por escrito de quem os administra. Testar sistemas de terceiros sem permissão é crime. Os autores não se responsabilizam pelo uso indevido. Detalhes sobre como as listas deste projeto são construídas, sem dados pessoais e sem tocar em sistemas de terceiros, e sobre as listas de terceiros, estão em [`docs/legal.md`](docs/legal.md).
 
 ## Contribuir
 
@@ -79,4 +88,13 @@ Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDU
 
 ## Licença
 
-[MIT](LICENSE).
+O repositório tem arquivos com licenças diferentes, e cada um mantém a sua:
+
+| O quê | Licença |
+| --- | --- |
+| O código, a documentação e as listas deste projeto (`setores/`, `sementes/`, `conteudo/`, `parametros/`) | [MIT](LICENSE) |
+| `third-party/raft/raft-medium-directories.txt` | [GPL-3.0 ou posterior](third-party/raft/COPYING) |
+| `third-party/seclists/common_pt-br.txt` | [MIT, do SecLists](third-party/seclists/LICENSE) |
+| `combined/directories.txt` | [GPL-3.0 ou posterior](LICENSES/GPL-3.0-or-later.txt), porque inclui o `raft` |
+
+Rodar qualquer uma delas num teste autorizado não traz obrigação de licença. Quem **redistribui** a combinada ou o `raft` (publica num repositório, inclui numa ferramenta ou imagem Docker, entrega o arquivo a alguém) precisa manter a GPL e os avisos descritos em [`combined/README.md`](combined/README.md) e [`third-party/raft/README.md`](third-party/raft/README.md). Para ficar só na MIT deste projeto, use os arquivos de `conteudo/` e `parametros/`; ao redistribuí-los, inclua o [`LICENSE`](LICENSE). O `REUSE.toml` declara a licença de cada arquivo num formato que ferramentas leem.

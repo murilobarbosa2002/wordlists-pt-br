@@ -20,6 +20,7 @@ testar:
 listas:
     cargo run --quiet -p wlbr -- verificar
     cargo run --quiet -p wlbr -- gerar --verificar
+    cargo run --quiet -p wlbr -- combine --check
 
 # Tudo o que o CI exige no código e nas listas.
 check: lint testar listas
