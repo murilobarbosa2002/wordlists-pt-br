@@ -21,7 +21,7 @@ Não abra issue pública para isso.
 
 ## Dado pessoal nas listas
 
-Se achar CPF, CNPJ, e-mail, telefone, credencial ou qualquer dado que identifique uma pessoa em uma lista, reporte pelo canal acima. O termo é removido e, se for preciso, o histórico é limpo.
+Se achar CPF, CNPJ, e-mail, telefone, credencial ou qualquer dado que identifique uma pessoa em uma lista, reporte pelo canal acima. O termo é removido e, se for preciso, o histórico é limpo. Isso vale também para `third-party/` e `combined/`. Nesse caso o termo sai da cópia em `third-party/`, o README da pasta passa a dizer que ela foi modificada e quando, e a combinada é gerada de novo.
 
 ## Fora de escopo
 
