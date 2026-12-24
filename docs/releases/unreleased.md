@@ -76,7 +76,9 @@ cada arquivo).
 
 **Limites.** Os caminhos vêm da documentação e do código dos produtos e nunca foram testados num sistema real, e a
 versão instalada pode ser outra. A licença de cada fonte não foi verificada uma a uma, e 41 caminhos não têm fonte
-pública.
+pública. Das 4.967 citações que apontam uma página, 4.327 foram confirmadas nela por um script, 576 foram lidas uma a
+uma e 64 não abriram. Dos 446 caminhos do Brasil achados em busca de código, só uma amostra de 40 foi refeita, e todos
+apareceram.
 
 **Testes.** `crates/wlbr/tests/frameworks.rs` confere que o índice e as fontes citam todos os arquivos e que todo
 caminho pode ser juntado a uma URL.
