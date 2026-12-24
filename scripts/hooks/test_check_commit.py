@@ -1,0 +1,54 @@
+from check_commit import find_problems
+
+BODY = "Explica o que mudou e por que essa mudança foi necessária para o projeto."
+
+
+def build_message(header: str, body: str = BODY, footer: str = "") -> str:
+    text = f"{header}\n\n{body}"
+    return f"{text}\n\n{footer}" if footer else text
+
+
+def test_accepts_a_valid_message():
+    assert find_problems(build_message("feat(setores): adiciona termos de saude")) == []
+
+
+def test_body_is_required():
+    problems = find_problems("feat(setores): adiciona termos de saude")
+    assert any("corpo" in problem for problem in problems)
+
+
+def test_refuses_a_short_body():
+    problems = find_problems(build_message("fix: corrige", body="curto"))
+    assert any("corpo" in problem for problem in problems)
+
+
+def test_requires_a_blank_line_before_the_body():
+    problems = find_problems(f"feat: algo\n{BODY}")
+    assert any("linha em branco" in problem for problem in problems)
+
+
+def test_refuses_a_long_header():
+    problems = find_problems(build_message("feat: " + "a" * 80))
+    assert any("cabeçalho" in problem for problem in problems)
+
+
+def test_refuses_a_coauthor_in_any_case():
+    for footer in ("Co-Authored-By: Alguem <a@b.c>", "co-authored-by: Alguem <a@b.c>"):
+        problems = find_problems(build_message("feat: algo", footer=footer))
+        assert any("Co-Authored-By" in problem for problem in problems)
+
+
+def test_refuses_ai_attribution():
+    assert find_problems(build_message("feat: algo", footer="Generated with [Claude Code](https://x)"))
+
+
+def test_refuses_the_anthropic_address():
+    assert find_problems(build_message("feat: algo", footer="Assinado: noreply@anthropic.com"))
+
+
+def test_refuses_an_empty_message():
+    assert find_problems("# só comentário") == ["a mensagem de commit está vazia"]
+
+
+def test_skips_merge_messages():
+    assert find_problems("Merge branch 'main' into feature") == []

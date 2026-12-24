@@ -92,7 +92,7 @@ jobs:
         run: |
           for sha in $(git rev-list --no-merges "origin/${{ github.base_ref }}..HEAD"); do
             git log -1 --format=%B "$sha" > "$RUNNER_TEMP/msg.txt"
-            python scripts/hooks/verificar_commit.py "$RUNNER_TEMP/msg.txt" || { echo "commit $sha recusado"; exit 1; }
+            python scripts/hooks/check_commit.py "$RUNNER_TEMP/msg.txt" || { echo "commit $sha recusado"; exit 1; }
           done
 
   segredos:
