@@ -23,11 +23,11 @@ Quem mantém o repositório usa um hook local (`scripts/hooks/bloquear_termos.py
 
 ## Critério de entrada
 
-Um termo de `frameworks/` só entra se não estiver em nenhuma lista de `Discovery/Web-Content/` do SecLists. Rode `wlbr diff --seclists <pasta-do-seclists> --lista frameworks/<arquivo>.txt` e anexe o resultado ao PR. Nas listas em português, a sobreposição é só uma métrica: termos em inglês que o SecLists já tem ficam de fora, exceto os que são padrão em sistemas brasileiros. Os gerais (`login`, `admin`, `dashboard`) ficam em `setores/00-core.txt`, os de um setor (`checkout`, `cashback`) no arquivo do setor e os nomes de parâmetro (`token`, `redirect`) em `sementes/parametros.txt`.
+Um termo de `frameworks/` só entra se não estiver em nenhuma lista de `Discovery/Web-Content/` do SecLists. Rode `wlbr diff --seclists <pasta-do-seclists> --lista frameworks/<arquivo>.txt` e anexe o resultado ao PR. Nas listas em português, a sobreposição é só uma métrica: termos em inglês que o SecLists já tem ficam de fora, exceto os que são padrão em sistemas brasileiros. Os gerais (`login`, `admin`, `dashboard`) ficam em `setores/00-core.txt`, os de um setor (`checkout`, `cashback`) no arquivo do setor, os nomes de parâmetro (`token`, `redirect`) em `sementes/parametros.txt` e os de um produto (`preference_id`, `wc-api`) em `sementes/product-params.txt`.
 
 ## Arquivos gerados
 
-`conteudo/`, `parametros/` e `combined/directories.txt` (e, nas próximas versões, `api/` e `subdominios/`) são gerados. Não edite à mão. Edite `setores/` (ou `sementes/parametros.txt`) e rode os dois comandos nesta ordem, porque a combinada começa por `conteudo/diretorios.txt`:
+`conteudo/`, `parametros/` e `combined/directories.txt` (e, nas próximas versões, `api/` e `subdominios/`) são gerados. Não edite à mão. Edite `setores/` (ou `sementes/`) e rode os dois comandos nesta ordem, porque a combinada começa por `conteudo/diretorios.txt`:
 
 ```bash
 cargo run -p wlbr -- gerar
@@ -56,8 +56,9 @@ O que você envia para `setores/`, `sementes/`, código e documentação entra s
 ## Formato das listas
 
 - UTF-8, quebra de linha LF, um termo por linha.
-- Minúsculas, salvo nomes de parâmetro em `camelCase`, sem linhas vazias, sem duplicadas.
-- Os arquivos de `setores/` entram em ordem alfabética: `00-core.txt` primeiro, `01-actions.txt` em seguida, depois os setores. A linha `#! sem-plural` desliga o plural do arquivo inteiro, mas um termo repetido em outro arquivo sem ela ainda ganha plural.
+- Minúsculas, salvo nomes de parâmetro em `camelCase` e caminhos exatos de um produto, sem linhas vazias, sem duplicadas.
+- Os arquivos de `setores/` entram em ordem alfabética: `00-core.txt` primeiro, depois `01-actions.txt`, `02-stack-markers.txt` e os setores. A linha `#! sem-plural` desliga o plural do arquivo inteiro, mas um termo repetido em outro arquivo sem ela ainda ganha plural. A linha `#! literal` desliga todas as variações e mantém as maiúsculas, para caminhos exatos como `_next/static`.
+- O `00-core.txt` começa pelos termos mais usados em projetos brasileiros públicos, do mais comum para o menos. Um termo novo entra na altura que combina com o uso dele.
 - As listas geradas ficam ordenadas por relevância (manuais, depois por frequência), não em ordem alfabética.
 - Sem espaços nas pontas. Sem barra inicial, salvo nas listas de endpoints.
 

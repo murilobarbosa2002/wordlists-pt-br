@@ -3,27 +3,27 @@
 Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos, parâmetros, endpoints de API e subdomínios de sistemas brasileiros, mais rotas típicas de frameworks.
 
 > **Status: em desenvolvimento, sem release.**
-> As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`conteudo/` e `parametros/`) foram escritas a partir de vocabulário geral, **sem coleta de sites**: a coleta nunca rodou contra o Wayback Machine e o benchmark não está implementado. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
+> As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`conteudo/` e `parametros/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**: a coleta nunca rodou contra o Wayback Machine e o benchmark não está implementado. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
 
 ## Por que existe
 
 As listas mais usadas são quase todas em inglês. Para conteúdo web, o SecLists tem uma em português, a `common_pt-br.txt`, traduzida da `common.txt`, e ela não traz o vocabulário de negócio brasileiro: `cpf`, `boleto`, `pix`, `nfe`, `painel-administrativo`.
 
-Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de um sistema brasileiro no topo da lista, o vocabulário de cada setor, as integrações nacionais (pagamento, nota fiscal, ERPs, órgãos) e nomes de parâmetro em português.
+Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de um sistema brasileiro no topo da lista, em português e em inglês, o vocabulário de cada setor, as integrações nacionais (pagamento, nota fiscal, ERPs, órgãos) e nomes de parâmetro em português.
 
 ## Conteúdo
 
 | Pasta | O que tem | Situação |
 | --- | --- | --- |
-| `setores/` | Fonte dos caminhos, escrita à mão: um núcleo comum a todo sistema (`00-core.txt`), financeiro, saúde, educação, e-commerce, governo, RH, ERP, infraestrutura brasileira e as ações (`01-actions.txt`) | Existe |
-| `sementes/` | Fonte dos nomes de parâmetro, escrita à mão | Existe |
+| `setores/` | Fonte dos caminhos, escrita à mão: um núcleo comum a todo sistema, ordenado por uso (`00-core.txt`), caminhos que revelam a tecnologia do alvo (`02-stack-markers.txt`), financeiro, saúde, educação, e-commerce, governo, RH, ERP, infraestrutura brasileira e as ações (`01-actions.txt`) | Existe |
+| `sementes/` | Fonte dos nomes de parâmetro, escrita à mão: os comuns e os de produtos e integrações | Existe |
 | `conteudo/` | A lista de caminhos deste projeto, gerada: a completa e a `-top1k.txt` | Existe |
-| `parametros/` | A lista de parâmetros, gerada (`cpf`, `id_cliente`, `idCliente`...) | Existe |
+| `parametros/` | A lista de parâmetros, gerada (`cpf`, `id_cliente`, `idCliente`...): a completa e a `-top1k.txt` | Existe |
 | `combined/` | A lista deste projeto, o [`raft`](third-party/raft/README.md) (lista geral de nomes de diretório, quase toda em inglês) e a [lista em português do SecLists](third-party/seclists/README.md) num arquivo só, sem repetições. **GPL-3.0 ou posterior** | Existe |
 | `third-party/` | As duas listas de terceiros, sem alteração, cada uma com a sua licença | Existe |
 | `api/`, `subdominios/`, `frameworks/` | Endpoints de API, subdomínios e rotas de Laravel, Next.js e Rails | Planejado |
 
-A lista de caminhos sai nesta ordem: o núcleo, as ações, os setores, os termos coletados por frequência (quando houver coleta) e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
+A lista de caminhos sai nesta ordem: o núcleo, as ações, os caminhos que revelam a tecnologia, os setores, os termos coletados por frequência (quando houver coleta) e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
 
 ## Uso das listas
 
@@ -42,7 +42,9 @@ ffuf -w parametros/parametros.txt -u "https://alvo.exemplo/pagina?FUZZ=1" -ac
 feroxbuster -u https://alvo.exemplo -w conteudo/diretorios-top1k.txt
 ```
 
-Para cobertura máxima, use a lista combinada. Ela começa por esta lista e continua com o `raft` e com a do SecLists. São cerca de 32.700 linhas, contra cerca de 1.400 da lista deste projeto, então ela faz mais de 20 vezes mais requisições:
+As listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Em produção, tire esses nomes antes de rodar, ou combine o uso deles com o responsável pelo sistema.
+
+Para cobertura máxima, use a lista combinada. Ela começa por esta lista e continua com o `raft` e com a do SecLists. São cerca de 32.900 linhas, contra cerca de 2.000 da lista deste projeto, então ela faz cerca de 16 vezes mais requisições:
 
 ```bash
 ffuf -w combined/directories.txt -u https://alvo.exemplo/FUZZ
@@ -76,7 +78,21 @@ O `coletar` descarta, em memória, qualquer URL com cara de dado pessoal (CPF e 
 
 ## Resultados
 
-Ainda não há resultado publicado. Uma medição preliminar, que cruza a lista com rotas de projetos PHP públicos, indica que ela sozinha encontra menos que a `raft-medium-directories` inteira do SecLists, e que as duas juntas encontram mais que a `raft` sozinha. Com o mesmo número de requisições, ela fica próxima da `raft` em projetos Laravel e bem abaixo em PHP antigo, porque não traz pastas técnicas em inglês, como `css`, `js` e `includes`. Isso compara listas entre si: não prevê acerto num sistema em produção, e nenhum teste contra um alvo foi feito.
+Medição de dezembro de 2026, com as rotas de 1.089 projetos brasileiros públicos no GitHub, em PHP, JavaScript, C#, Python, Java, Go e Ruby. Metade deles serviu para escolher e ordenar os termos. Os números abaixo vêm da outra metade, 545 projetos que não participaram da escolha: quanto das rotas de cada projeto a lista contém, em média.
+
+| Primeiras linhas | Esta lista | `raft-medium-directories` |
+| --- | --- | --- |
+| 100 | 37,7% | 13,9% |
+| 500 | 55,7% | 24,9% |
+| 1.000 | 60,2% | 30,4% |
+| Lista inteira | 62,7% (2.043 linhas) | 57,7% (29.999 linhas) |
+| As três listas juntas (`combined/`) | 73,2% (32.931 linhas) | |
+
+O que esses números **não** dizem:
+
+- Eles comparam listas entre si. Não preveem quantos caminhos serão achados num sistema em produção, e nenhum teste contra um alvo foi feito.
+- Muitos dos projetos são pequenos, e a busca por tema (agendamento, clínica, condomínio) favorece o vocabulário desses temas.
+- PHP sem framework continua sendo o caso mais difícil: os nomes de arquivo são compostos e quase únicos, como `cadastrar_produto.php`.
 
 ## Aviso legal
 
