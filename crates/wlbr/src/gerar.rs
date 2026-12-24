@@ -106,20 +106,29 @@ pub fn variacoes(termo: &str, tipo: Tipo, com_plural: bool) -> Vec<String> {
     v
 }
 
-/// Termo escrito à mão e se ele aceita variação de plural (nomes de marcas e produtos não aceitam).
+/// Termo escrito à mão e as variações que ele aceita: nomes de marcas e produtos não têm plural, e um
+/// termo literal (caminho exato de um produto) mantém a grafia e não ganha nenhuma variação.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Manual {
     pub termo: String,
     pub com_plural: bool,
+    pub literal: bool,
 }
 
-/// Lê um arquivo manual. A linha `#! sem-plural` desliga o plural para todo o arquivo.
+/// Lê um arquivo manual. A linha `#! sem-plural` desliga o plural para todo o arquivo, e a linha
+/// `#! literal` desliga todas as variações e mantém as maiúsculas.
 #[must_use]
 pub fn ler_manuais(texto: &str) -> Vec<Manual> {
-    let com_plural = !texto.lines().any(|l| l.trim() == "#! sem-plural");
+    let has_directive = |name: &str| texto.lines().any(|l| l.trim() == name);
+    let com_plural = !has_directive("#! sem-plural");
+    let literal = has_directive("#! literal");
     ler_termos(texto)
         .into_iter()
-        .map(|termo| Manual { termo, com_plural })
+        .map(|termo| Manual {
+            termo,
+            com_plural,
+            literal,
+        })
         .collect()
 }
 
@@ -137,14 +146,14 @@ pub fn montar(manuais: &[Manual], ranking: &[Linha], tipo: Tipo) -> Vec<String> 
     };
     for m in manuais {
         adicionar(match tipo {
-            Tipo::Caminho => m.termo.to_lowercase(),
-            Tipo::Parametro => m.termo.clone(),
+            Tipo::Caminho if !m.literal => m.termo.to_lowercase(),
+            Tipo::Caminho | Tipo::Parametro => m.termo.clone(),
         });
     }
     for l in ranking.iter().filter(|l| l.tipo == tipo) {
         adicionar(l.termo.clone());
     }
-    for m in manuais {
+    for m in manuais.iter().filter(|m| !m.literal) {
         for v in variacoes(&m.termo, tipo, m.com_plural) {
             adicionar(v);
         }
@@ -184,6 +193,7 @@ mod testes {
             .map(|t| Manual {
                 termo: (*t).to_owned(),
                 com_plural,
+                literal: false,
             })
             .collect()
     }
@@ -291,6 +301,24 @@ mod testes {
         }
         assert_eq!(plural("vendedor").as_deref(), Some("vendedores"));
         assert_eq!(plural("matriz").as_deref(), Some("matrizes"));
+    }
+
+    #[test]
+    fn literal_files_keep_case_and_get_no_variations() {
+        let source = ler_manuais("#! literal\n_next/static\nswagger/v1/Swagger.json\nwp-admin\n");
+        let list = montar(&source, &[], Tipo::Caminho);
+        assert_eq!(
+            list,
+            ["_next/static", "swagger/v1/Swagger.json", "wp-admin"]
+        );
+    }
+
+    #[test]
+    fn term_repeated_outside_a_literal_file_still_gets_variations() {
+        let mut source = ler_manuais("#! literal\nminha-conta\n");
+        source.extend(ler_manuais("minha-conta\n"));
+        let list = montar(&source, &[], Tipo::Caminho);
+        assert_eq!(list, ["minha-conta", "minha_conta", "minhaconta"]);
     }
 
     #[test]

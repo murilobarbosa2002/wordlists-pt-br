@@ -304,14 +304,6 @@ fn calcular_saidas(raiz: &Path) -> Result<Vec<(PathBuf, String)>> {
     ];
     let mut saidas = Vec::new();
     for (tipo, fontes, pasta, nome) in por_tipo {
-        let fontes: Vec<_> = if tipo == Tipo::Parametro {
-            fontes
-                .into_iter()
-                .filter(|p| p.file_name().is_some_and(|n| n == "parametros.txt"))
-                .collect()
-        } else {
-            fontes
-        };
         let lista = montar(&ler_arquivos_manuais(&fontes)?, &ranking, tipo);
         if lista.is_empty() {
             continue;
