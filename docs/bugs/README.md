@@ -1,0 +1,92 @@
+# Registro de bugs
+
+Todo bug real encontrado e corrigido neste repositório, com a causa e a lição, separado por categoria. O porquê deste
+registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-root-cause.md).
+
+**Leia este índice antes de um trabalho que não seja trivial**, para não repetir um erro que já aconteceu.
+
+## Como ele se relaciona com o resto
+
+- **O changelog técnico** ([`docs/releases`](../releases/README.md)) diz o que mudou em cada versão. Este registro diz
+  por que o bug existiu, como foi achado e como saber que não voltou. Um não substitui o outro.
+- **A lição que vale para outros lugares** vai também para a página da área em
+  [`docs/contributing`](../contributing/README.md), e uma decisão vai para um [ADR](../adr/README.md).
+- **Entra aqui** o bug real que foi corrigido e a falha de processo que deixou uma lição. Uma ideia de melhoria não
+  entra, e um defeito ainda aberto fica numa issue até ser corrigido. O limite de um serviço de fora que virou uma
+  decisão fica só no ADR, como o [macOS fora do CI](../adr/0010-macos-stays-out-of-ci.md).
+- **Uma falha de segurança** segue o [`SECURITY.md`](../../SECURITY.md) e só entra aqui depois de corrigida.
+- **Nenhuma entrada cita um cliente,** nem um nome da lista de bloqueio, nem um dado de um teste real. Vale o que está
+  em [privacidade](../contributing/privacy.md).
+
+## Índice
+
+| Data | Categoria | Título | Severidade | Commit | Arquivo |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-23 | CI e GitHub | Todos os jobs falhavam no checkout | Alta | `e4a25394` | [ci-and-github.md](ci-and-github.md) |
+| 2026-12-23 | Hooks e testes | Um commit com teste quebrado passava pelo hook | Média | `3e50ae31` | [hooks-and-tests.md](hooks-and-tests.md) |
+| 2026-12-23 | Fluxo de trabalho | Guardar o trabalho com `git stash -u` desligou o hook que estava em teste | Média | `3dc5cf0a` | [workflow-and-process.md](workflow-and-process.md) |
+| 2026-12-23 | Listas | O gerador criava plurais como `cupoms` e `promocaos` | Média | `2ff4fcdc` | [lists.md](lists.md) |
+| 2026-12-23 | CI e GitHub | O gitleaks travava o job `hooks` em alguns pull requests | Média | `1dda90ae` | [ci-and-github.md](ci-and-github.md) |
+| 2026-12-23 | CI e GitHub | Renomear a branch de um PR aberto fechou o PR | Baixa | não há | [ci-and-github.md](ci-and-github.md) |
+| 2026-12-23 | Hooks e testes | O bloqueio de nomes de clientes não checava nada numa worktree | Alta | `f78c4ea3` | [hooks-and-tests.md](hooks-and-tests.md) |
+| 2026-12-23 | Hooks e testes | Um teste que roda `git` agiu no repositório real | Alta | `f78c4ea3` | [hooks-and-tests.md](hooks-and-tests.md) |
+| 2026-12-23 | Hooks e testes | No Windows, os testes do hook falhavam com `WinError 6` | Baixa | `f78c4ea3` | [hooks-and-tests.md](hooks-and-tests.md) |
+| 2026-12-23 | Fluxo de trabalho | O push rodou depois de um commit recusado | Baixa | não há | [workflow-and-process.md](workflow-and-process.md) |
+| 2026-12-23 | Listas | O gerador punha plural em verbo e sigla e mudava a grafia dos parâmetros | Média | `b70c52b8` | [lists.md](lists.md) |
+| 2026-12-24 | Listas | A conferência das listas recusava nomes compridos legítimos | Média | `7935e0a3` | [lists.md](lists.md) |
+| 2026-12-24 | Fluxo de trabalho | O `CLAUDE.md` continuou mandando copiar a lista de clientes depois do conserto | Média | `81be1c67` | [workflow-and-process.md](workflow-and-process.md) |
+| 2026-12-24 | Fluxo de trabalho | O comando de criar uma worktree mexia na branch errada | Média | `bb45bcad` | [workflow-and-process.md](workflow-and-process.md) |
+| 2026-12-24 | CI e GitHub | A documentação dizia que o CI procurava segredos no histórico inteiro | Média | `c2835d70` | [ci-and-github.md](ci-and-github.md) |
+| 2026-12-24 | CI e GitHub | O modelo de termo novo pedia uma etiqueta que não existe | Baixa | `44cb2fe7` | [ci-and-github.md](ci-and-github.md) |
+
+A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
+posterior à do conserto original.
+
+## Categorias
+
+- [ci-and-github.md](ci-and-github.md): jobs do CI, actions, pull requests e modelos do GitHub.
+- [hooks-and-tests.md](hooks-and-tests.md): hooks de commit, de mensagem e de push, e os testes deles.
+- [lists.md](lists.md): o que o gerador produz e o que a conferência das listas aceita ou recusa.
+- [workflow-and-process.md](workflow-and-process.md): worktrees, branches, commits, envio e as instruções de trabalho.
+
+Uma categoria nova é um arquivo novo, com o nome em inglês, e uma linha nesta lista no mesmo commit.
+
+## Severidade
+
+| Severidade | Quando |
+| --- | --- |
+| Crítica | Um dado de cliente, um dado pessoal ou um segredo chega ao repositório, ou trabalho é perdido |
+| Alta | Uma proteção fica desligada sem ninguém perceber, algo age onde não devia, ou o trabalho de todos para |
+| Média | Um resultado sai errado, uma instrução leva ao erro, ou um caminho quebra e há contorno |
+| Baixa | Texto, aviso ou incômodo |
+
+## Registrar um bug
+
+1. A entrada vai no mesmo pull request do conserto, num commit depois dele: assim ela pode citar o commit que corrigiu.
+2. Escreva a seção no arquivo da categoria, no fim, com o modelo abaixo.
+3. Acrescente a linha ao índice, em ordem de data.
+4. Se a lição vale para outros lugares, atualize a página de [`docs/contributing`](../contributing/README.md).
+
+```markdown
+## Título curto, que diz o que a pessoa via
+
+- **Data:** AAAA-MM-DD, a do conserto
+- **Severidade:** baixa | média | alta | crítica
+- **Commit:** `abcdef12`, o do conserto, ou "não há", se a correção não foi um arquivo
+
+### O que aconteceu
+
+### Causa raiz
+
+### Como foi encontrado
+
+### Impacto
+
+### Correção
+
+### Verificação
+```
+
+- **Causa raiz:** se ela não foi encontrada, a entrada diz isso, sem inventar uma.
+- **Como foi encontrado:** se o registro da época não diz, a entrada também diz isso.
+- **Verificação:** o teste que falha sem o conserto, o que foi conferido à mão e o que nada confere.

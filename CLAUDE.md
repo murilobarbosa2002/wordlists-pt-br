@@ -37,6 +37,9 @@ principal é um dado de cliente ou de um teste real chegar a ele.
   confira de novo antes de seguir.
 - **O teste de um bug tem de falhar sem o conserto.** Antes de confiar nele, desfaça o conserto, veja o teste falhar e
   volte o conserto. Nunca enfraqueça um teste para ele passar: primeiro descubra se quem está errado é o código.
+- **Leia o índice de [`docs/bugs`](./docs/bugs/README.md) antes de um trabalho que não seja trivial,** e registre nele
+  todo bug que você corrigir, no mesmo pull request do conserto: a causa raiz, como foi achado e como saber que não
+  voltou. O que não se sabe fica dito. Um bug ainda aberto fica numa issue.
 - **Uma decisão confirmada pelo mantenedor vira ADR no mesmo trabalho**, com a skill `create-adr`. Não invente a
   decisão para registrá-la, e não vá contra um ADR sem propor abertamente a mudança dele.
 - **Dados de clientes e de testes reais nunca entram no repositório,** nem anonimizados, nem como exemplo, nem em
@@ -72,6 +75,7 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | Listas, `ranking/` ou `config/` | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `frameworks/`) |
 | A coleta (`wlbr collect`) | [segurança](./docs/contributing/security.md) (seção Rede), [privacidade](./docs/contributing/privacy.md) e [`docs/legal.md`](./docs/legal.md) |
 | CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md) e [montar a máquina](./docs/contributing/setup.md) |
+| Um conserto de bug, um hook, um teste que roda `git` ou qualquer trabalho que não seja trivial | O [registro de bugs](./docs/bugs/README.md) e a entrada do assunto |
 | Uma regra, o fluxo, uma licença ou uma escolha que parece estranha | O [índice das decisões](./docs/adr/README.md) e o ADR do assunto |
 | Abrir issue, branch, commit ou pull request | [`CONTRIBUTING.md`](./CONTRIBUTING.md) e as regras de comportamento acima |
 
@@ -100,6 +104,7 @@ uma página sobre o assunto.
 - Como o código e as listas são escritos, por área: [`docs/contributing/`](./docs/contributing/README.md), com o índice
   no `README.md` da pasta. Página nova entra no índice no mesmo commit.
 - Por que o projeto é como é: as decisões em [`docs/adr/`](./docs/adr/README.md).
+- O que já deu errado, por quê e como saber que não voltou: [`docs/bugs/`](./docs/bugs/README.md).
 - O que é o projeto, como usar as listas e o CLI, e o aviso legal: `README.md`. Como contribuir: `CONTRIBUTING.md`.
   Como reportar falha, inclusive dado pessoal achado numa lista: `SECURITY.md`.
 - O que mudou: [`docs/releases/`](./docs/releases/README.md), com `unreleased.md` e uma página por versão.

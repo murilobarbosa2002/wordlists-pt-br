@@ -12,6 +12,7 @@ pasta são em inglês; o texto da documentação é em português.**
 - Antes de mexer em listas ou na coleta: [listas](contributing/lists.md) e [privacidade](contributing/privacy.md).
 - Para entender o CI e o que bloqueia um PR: [CI](contributing/ci.md).
 - Para saber por que algo é como é, antes de mudá-lo: [decisões](adr/README.md).
+- Para não repetir um erro que já aconteceu: [registro de bugs](bugs/README.md).
 - Para registrar uma mudança ou saber o que mudou: [versões](releases/README.md).
 - Para saber em que base legal a coleta se apoia: [aspectos legais](legal.md) e [fontes](sources.md).
 
@@ -37,6 +38,19 @@ Em português. Quem muda uma convenção atualiza a página no mesmo trabalho, e
 
 Uma página por decisão importante: o problema, o que foi decidido, o que isso custa e o que faria rever. O índice, com
 todas elas, e as regras para escrever uma nova estão em [`adr/README.md`](adr/README.md).
+
+## Bugs corrigidos: `bugs/`
+
+Cada bug já corrigido, com a causa raiz, como foi achado e como saber que não voltou. Leia o índice antes de um trabalho
+que não seja trivial.
+
+| Arquivo | O que é |
+| --- | --- |
+| [`bugs/README.md`](bugs/README.md) | O índice, as severidades, o modelo de entrada e como registrar |
+| [`bugs/ci-and-github.md`](bugs/ci-and-github.md) | Jobs do CI, actions, pull requests e modelos do GitHub |
+| [`bugs/hooks-and-tests.md`](bugs/hooks-and-tests.md) | Os hooks e os testes deles |
+| [`bugs/lists.md`](bugs/lists.md) | O gerador e a conferência das listas |
+| [`bugs/workflow-and-process.md`](bugs/workflow-and-process.md) | Worktrees, branches, commits, envio e instruções de trabalho |
 
 ## O que mudou: `releases/`
 

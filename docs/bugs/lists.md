@@ -1,0 +1,108 @@
+# Bugs: listas
+
+O índice, as severidades e o modelo de entrada estão no [README](README.md).
+
+## O gerador criava plurais como `cupoms` e `promocaos`
+
+- **Data:** 2026-12-23
+- **Severidade:** média
+- **Commit:** `2ff4fcdc`
+
+### O que aconteceu
+
+O gerador produzia palavras que não existem: `cupoms`, `promocaos`, `vendedors`.
+
+### Causa raiz
+
+O plural era só um `s` no fim da palavra, que não é a regra do português para `ão`, `m`, `r`, `z` e `l`.
+
+### Como foi encontrado
+
+Na leitura de uma amostra da primeira lista gerada.
+
+### Impacto
+
+Cada palavra inexistente é uma requisição gasta à toa. Nenhuma lista com esses termos foi publicada.
+
+### Correção
+
+`pluralize` segue as regras do português e só vale para uma palavra simples, com mais de três letras. A diretiva
+`#! no-plural` desliga o plural de um arquivo inteiro.
+
+### Verificação
+
+`plural_follows_portuguese_rules`, em `crates/wlbr/src/generate.rs`, falha com o plural antigo.
+
+## O gerador punha plural em verbo e sigla e mudava a grafia dos parâmetros
+
+- **Data:** 2026-12-23
+- **Severidade:** média
+- **Commit:** `b70c52b8`
+
+### O que aconteceu
+
+O gerador produzia plurais como `pagares` e `nfses`. Nos parâmetros, um nome escrito à mão como `idProduto` virava
+`idproduto`, e `pedido_id` gerava também `pedido-id`.
+
+### Causa raiz
+
+Eram três causas. Todo termo terminado em `r` ganhava plural, e quase todo verbo termina assim. A lista de siglas sem
+plural era curta. E a montagem da lista passava tudo para minúsculas, o que serve para caminhos, mas não para
+parâmetros, que costumam diferenciar maiúsculas.
+
+### Como foi encontrado
+
+Numa revisão termo a termo das listas, antes do merge.
+
+### Impacto
+
+Requisições gastas com palavras que não existem, e parâmetros com uma grafia que o alvo poderia não reconhecer. `nfses`
+e `pedido-id` chegaram à lista de uma branch enviada ao GitHub, mas não à `main`. `pagares` não chegou a nenhuma.
+
+### Correção
+
+Só palavras em `or` ou `z` ganham `es`, a lista de siglas cresceu, e um parâmetro escrito à mão mantém as maiúsculas e
+não ganha variação com hífen.
+
+### Verificação
+
+`verbs_and_system_names_have_no_plural`, `electronic_invoice_acronyms_have_no_plural`,
+`handwritten_parameters_keep_their_case` e `parameters_have_no_hyphen_variant`, em `crates/wlbr/src/generate.rs`. Os
+quatro falhavam antes do conserto. Uma sigla nova que pareça uma palavra ainda ganha plural até entrar na lista ou num
+arquivo com `#! no-plural`.
+
+## A conferência das listas recusava nomes compridos legítimos
+
+- **Data:** 2026-12-24
+- **Severidade:** média
+- **Commit:** `7935e0a3`
+
+### O que aconteceu
+
+`wlbr verify` acusava dado pessoal em nomes públicos e comuns, como
+`wp-content/plugins/pagarme-payments-for-woocommerce/readme.txt`.
+
+### Causa raiz
+
+A conferência das listas escritas à mão usava o mesmo filtro da coleta, que trata toda sequência longa de letras,
+números e hífens como um token. Na coleta, descartar na dúvida custa pouco. Numa lista revisada por pessoas, o custo é
+perder um caminho útil.
+
+### Como foi encontrado
+
+Ao criar as listas por tecnologia: a conferência recusou nomes de plugins e de integrações.
+
+### Impacto
+
+Dois parâmetros tinham ficado de fora da lista por causa dessa regra.
+
+### Correção
+
+A conferência das listas ganhou uma regra própria, `is_personal_data_in_curated_list`, que aceita um nome comprido feito
+de quatro ou mais palavras. O filtro da coleta e o da lista combinada não mudaram.
+
+### Verificação
+
+`curated_list_accepts_long_names_made_of_words` e `curated_list_still_rejects_tokens_and_identifiers`, em
+`crates/wlbr/src/pii.rs`. O primeiro falha sem a regra, e o segundo garante que tokens, CPF e e-mail continuam
+recusados.

@@ -22,8 +22,9 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
 7. **Testes** (`docs/contributing/testing.md`). Cada um falha sem a mudança, e você o viu falhar. Nenhum faz rede real.
 8. **Verificações.** Rode `just check` até o fim, `python -m pytest scripts` se mexeu em `scripts/`, e
    `cargo deny check` se mexeu em dependências. Uma falha que não é sua ainda tem de ser contada, com a causa dela.
-9. **Registros.** Entrada em `docs/releases/unreleased.md` (`record-change`, e `just changelog-check` passando), um ADR
-   se algo foi decidido (`create-adr`), e a página em `docs/` que deixou de ser verdade.
+9. **Registros.** Entrada em `docs/releases/unreleased.md` (`record-change`, e `just changelog-check` passando), a causa
+   em `docs/bugs` se um bug foi corrigido, um ADR se algo foi decidido (`create-adr`), e a página em `docs/` que deixou
+   de ser verdade.
 10. **Commit e PR.** Cabeçalho `tipo(escopo): descrição` em português e corpo detalhado, sem assinatura de IA; o PR
     começa por `Closes #N`. Mostre a mensagem e espere o ok antes de qualquer `git commit`.
 

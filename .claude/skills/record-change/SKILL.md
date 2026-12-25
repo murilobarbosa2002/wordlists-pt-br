@@ -17,10 +17,14 @@ O `CHANGELOG.md` da raiz é só a tabela de índice, **gerada**: nunca o edite �
 3. Nas cinco primeiras seções, a entrada termina com `**Para quem usa:**`, o que a pessoa que usa as listas ou o CLI
    percebe, em palavras simples, ou o motivo de não aparecer. Essa linha vira o texto da GitHub Release: sem caminhos,
    nomes de código, commits, endereços nem detalhes de segurança que não sejam públicos.
-4. Atualize o `Resumo` do `unreleased.md` se a mudança altera o que a versão traz.
-5. Rode `just changelog-index` e depois `just changelog-check`.
+4. Se a mudança corrige um bug, registre-o também em `docs/bugs`, no mesmo pull request: a seção no arquivo da
+   categoria e a linha no índice. O modelo está em `docs/bugs/README.md`. Diga a causa raiz e como saber que o bug não
+   voltou, e o que o registro da época não conta, em vez de inventar.
+5. Atualize o `Resumo` do `unreleased.md` se a mudança altera o que a versão traz.
+6. Rode `just changelog-index` e depois `just changelog-check`.
 
 Nunca edite a página de uma versão já fechada, nem mude a versão do workspace à mão: `just release X.Y.Z` faz isso.
 
 Documentação interna, CI e refatoração sem efeito visível também entram (seções Build e publicação, Testes e
-Documentação), porque este é o histórico técnico. Termine dizendo em que seção a entrada foi e se o resumo mudou.
+Documentação), porque este é o histórico técnico. Termine dizendo em que seção a entrada foi, se o resumo mudou e se um
+bug foi registrado.
