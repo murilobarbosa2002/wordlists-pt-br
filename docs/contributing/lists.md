@@ -30,6 +30,9 @@ O CI roda `wlbr generate --check` e `wlbr combine --check`, e falha se o que est
 `generate` também escreve uma versão `-top1k` quando a lista passa de 1.000 linhas, e uma `-top10k` quando passa de
 10.000 (nenhuma passa hoje).
 
+Uma pasta de listas nova, renomeada ou removida muda também as opções de `.github/ISSUE_TEMPLATE/new-term.yml`, no mesmo
+pull request. Nada confere isso sozinho.
+
 ## Formato
 
 Vale para todas as listas escritas à mão:

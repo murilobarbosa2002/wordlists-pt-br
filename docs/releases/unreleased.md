@@ -235,8 +235,12 @@ detectado), o CLI inteiro com `assert_cmd` contra uma pasta temporária, e a col
 `docs/legal.md` registra a base legal da coleta (LGPD, Common Crawl, Internet Archive), `docs/sources.md`, cada fonte
 consultada com a data, e `docs/framework-sources.md`, as fontes das listas por tecnologia.
 
+**Como funciona.** São três modelos de issue: reportar um problema, sugerir termos e propor uma mudança. A issue em
+branco fica desligada, e a falha de segurança tem um link direto para o relatório privado do repositório.
+
 **Limites.** A redação vigente da LGPD ainda precisa ser conferida na versão compilada, e a consulta a um advogado
-sobre as listas agregadas não foi feita.
+sobre as listas agregadas não foi feita. Nenhuma ferramenta confere se as etiquetas, as listas e o link dos modelos de
+issue existem.
 
 ### As decisões do projeto ficam registradas em ADRs
 
@@ -257,8 +261,8 @@ antiga sem apagá-la.
 
 ### Os bugs corrigidos ficam registrados com a causa raiz
 
-`docs/bugs/` tem um índice e um arquivo por categoria (CI e GitHub, hooks e testes, listas e fluxo de trabalho). Começa
-com 16 bugs e falhas já corrigidos, cada um com o que aconteceu, a causa raiz, como foi achado, o impacto, a correção e
+`docs/bugs/` tem um índice e um arquivo por categoria (CI e GitHub, hooks e testes, listas e fluxo de trabalho). Traz
+os bugs e as falhas já corrigidos, cada um com o que aconteceu, a causa raiz, como foi achado, o impacto, a correção e
 como saber que não voltou.
 
 **Por quê.** Isso só aparecia, em parte, nas mensagens de commit, e dois erros tinham causas que quem escreve o próximo

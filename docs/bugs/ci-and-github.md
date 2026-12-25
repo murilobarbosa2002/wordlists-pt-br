@@ -173,3 +173,76 @@ O modelo passou a pedir `listas`.
 
 As etiquetas pedidas pelos dois modelos (`bug` e `listas`) foram conferidas com as do repositório. Nada faz essa
 conferência sozinho.
+
+## O link de falha de segurança não levava ao relatório privado
+
+- **Data:** 2026-12-25
+- **Severidade:** média
+- **Commit:** `5e3c3936`
+
+### O que aconteceu
+
+Na tela de abrir uma issue, "Falha de segurança" levava a `https://github.com/security/advisories`, um endereço sem
+nome de repositório. Sem login, ele responde 404. O que ele mostra a quem entrou na conta não foi conferido, mas não é o
+relatório privado deste repositório.
+
+### Causa raiz
+
+O endereço foi escrito sem o dono e o nome do repositório, já na primeira versão do arquivo. O GitHub não confere se um
+link de `contact_links` existe. O registro não diz por que ele saiu incompleto.
+
+### Como foi encontrado
+
+Na leitura dos modelos durante a troca dos nomes para o inglês, em 2026-12-24.
+
+### Impacto
+
+Quem achasse uma falha não chegaria ao relatório privado por ali, e poderia desistir ou contar a falha numa issue
+pública. O caminho descrito no [`SECURITY.md`](../../SECURITY.md) não depende desse link. Até o conserto, ninguém de
+fora tinha aberto uma issue.
+
+### Correção
+
+O link aponta para `security/advisories/new` deste repositório, que abre o relatório privado.
+
+### Verificação
+
+Sem login, o endereço novo leva à tela de entrada do GitHub com a volta para o relatório, e o relato privado está
+ligado no repositório. O formulário não foi aberto com a conta de outra pessoa. Nada confere o link sozinho.
+
+## Os modelos de issue pediam versões e listas que não valem para o projeto
+
+- **Data:** 2026-12-25
+- **Severidade:** baixa
+- **Commit:** `5e3c3936`
+
+### O que aconteceu
+
+O modelo de bug pedia as versões de Python e do `uv`, mas o CLI é em Rust. O de termo novo oferecia as listas `api` e
+`subdomains`, que ainda não foram criadas.
+
+### Causa raiz
+
+Os modelos foram escritos antes do código. O CLI seria em Python e passou para Rust no mesmo dia, sem que ninguém
+relesse os modelos. As duas listas estavam no plano e continuam nele.
+
+### Como foi encontrado
+
+Na leitura dos modelos durante a troca dos nomes para o inglês, em 2026-12-24, e ao escrever a issue da correção.
+
+### Impacto
+
+Quem reportasse um bug poderia não dizer a versão do `wlbr`, e um termo poderia ser sugerido para uma lista sem lugar no
+projeto. Nenhuma issue foi aberta por esses modelos.
+
+### Correção
+
+O modelo de bug pede os comandos, a versão ou o commit do `wlbr`, o sistema operacional e, se a pessoa compilou, a
+versão do Rust. O de termo novo só oferece `sectors`, `parameters` e `frameworks`.
+
+### Verificação
+
+As três opções foram conferidas com as pastas do repositório, e `wlbr --version` responde. Quando `api/` ou
+`subdomains/` for criada, a opção volta no mesmo pull request. Nada faz essa conferência sozinho.
+
+**Lição:** uma mudança de linguagem ou de estrutura inclui os textos de `.github`, que nenhum teste lê.

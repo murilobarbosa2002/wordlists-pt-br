@@ -38,6 +38,8 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-24 | Fluxo de trabalho | O comando de criar uma worktree mexia na branch errada | Média | `bb45bcad` | [workflow-and-process.md](workflow-and-process.md) |
 | 2026-12-24 | CI e GitHub | A documentação dizia que o CI procurava segredos no histórico inteiro | Média | `c2835d70` | [ci-and-github.md](ci-and-github.md) |
 | 2026-12-24 | CI e GitHub | O modelo de termo novo pedia uma etiqueta que não existe | Baixa | `44cb2fe7` | [ci-and-github.md](ci-and-github.md) |
+| 2026-12-25 | CI e GitHub | O link de falha de segurança não levava ao relatório privado | Média | `5e3c3936` | [ci-and-github.md](ci-and-github.md) |
+| 2026-12-25 | CI e GitHub | Os modelos de issue pediam versões e listas que não valem para o projeto | Baixa | `5e3c3936` | [ci-and-github.md](ci-and-github.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
