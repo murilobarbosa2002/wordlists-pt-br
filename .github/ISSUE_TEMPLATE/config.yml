@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Falha de segurança
-    url: https://github.com/security/advisories
+    url: https://github.com/murilobarbosa2002/wordlists-pt-br/security/advisories/new
     about: Use o relatório privado de vulnerabilidade do repositório (aba Security). Não abra issue pública.

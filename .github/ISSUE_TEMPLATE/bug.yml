@@ -15,7 +15,7 @@ body:
     id: reproduction
     attributes:
       label: Como reproduzir
-      description: Comandos e versões (Python, uv, sistema operacional).
+      description: Os comandos que você rodou, a versão ou o commit do `wlbr`, o sistema operacional e, se você compilou, a versão do Rust.
   - type: textarea
     id: expected
     attributes:

@@ -1,0 +1,21 @@
+name: Propor uma mudança
+description: Propor uma melhoria no CLI, nas listas, na documentação ou no fluxo
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Falha de segurança não vai aqui. Veja o SECURITY.md. Não inclua dados pessoais, dados vazados, URLs completas de sistemas reais nem nomes de clientes.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema
+      description: O que falta ou atrapalha hoje, e para quem.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: O que você mudaria. Se pensou em outro caminho, diga por que não o escolheu.
+    validations:
+      required: true

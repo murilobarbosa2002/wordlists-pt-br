@@ -64,6 +64,6 @@ gh pr create                          # o texto começa por "Closes #N"
 - O PR passa quando o CI está verde: `just check` em Linux e Windows, `cargo-deny`, `cargo-audit`, hooks, `gitleaks` e CodeQL.
 - Mensagem de commit: Conventional Commits, com corpo explicativo, sem `Co-Authored-By` e sem atribuição a ferramentas de IA. Os hooks e o CI recusam o que fugir disso.
 
-## Reportar problemas
+## Reportar problemas e propor mudanças
 
-Use os modelos de issue. Falha de segurança no próprio projeto não vai em issue pública: veja o [SECURITY.md](SECURITY.md).
+Há um modelo de issue para cada caso: reportar um problema, sugerir termos e propor uma mudança. Falha de segurança no próprio projeto não vai em issue pública: veja o [SECURITY.md](SECURITY.md).
