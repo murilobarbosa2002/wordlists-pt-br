@@ -2,13 +2,16 @@
 
 ## Status
 
-Aceito (2026-12-24)
+Aceito (2026-12-24). Emendado (2026-12-25): o contexto dizia que a falha bloqueava qualquer merge, e ela só atingiu dois
+pull requests. A decisão é a mesma.
 
 ## Contexto
 
 O job `hooks` roda o `pre-commit` em todos os arquivos. Nele, o hook do gitleaks terminou com `panic` do runtime WASM ao
-carregar a configuração, em duas execuções seguidas, antes de ler qualquer arquivo. Não era um segredo encontrado, e a
-causa raiz não foi determinada. Como o `hooks` é obrigatório, a falha bloqueava qualquer merge.
+carregar a configuração, antes de ler qualquer arquivo. Não era um segredo encontrado, e a causa raiz não foi
+determinada. A falha não era constante: os pull requests #6 e #19 falharam nas duas tentativas de cada um, e o #15 e o
+#16 passaram no mesmo dia. Como o `hooks` é obrigatório, os afetados não podiam ser mergeados
+([registro](../bugs/ci-and-github.md#o-gitleaks-travava-o-job-hooks-em-alguns-pull-requests)).
 
 O gitleaks também roda em outros dois lugares: no commit local e no job `secrets`, pela action própria dele.
 

@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-23)
+Aceito (2026-12-23). Emendado (2026-12-25): a pasta `docs/bugs` passou a existir, e a skill `record-change` e o modelo
+de PR pedem a entrada. A decisão é a mesma.
 
 ## Contexto
 
@@ -25,8 +26,8 @@ próximo hook ou o próximo teste não descobre isso lendo o código.
 ## Consequências
 
 - Cada correção custa mais uma entrada, além do changelog.
-- A pasta `docs/bugs` ainda não existe: a issue #17 a cria e registra os bugs já corrigidos.
-- Nenhuma ferramenta cobra a entrada. A skill `record-change` e o modelo de PR passam a pedi-la na issue #17.
+- [`docs/bugs`](../bugs/README.md) começa com os bugs corrigidos antes de a pasta existir.
+- Nenhuma ferramenta cobra a entrada. A skill `record-change` e o modelo de PR a pedem, e a revisão confere.
 
 ## Rever quando
 

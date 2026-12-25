@@ -29,7 +29,7 @@ mudou depois vai para o `unreleased.md` e sai na próxima.
 2. Nas cinco primeiras seções, toda entrada precisa da linha `**Para quem usa:**`, com o que muda para quem usa as
    listas ou o CLI, ou o motivo de não aparecer ("não aparece, porque é uma regra interna"). Build, Testes e
    Documentação não precisam dela.
-3. Se a mudança corrige um bug, registre-o também em `docs/bugs`, quando o registro existir.
+3. Se a mudança corrige um bug, registre-o também em [`docs/bugs`](../bugs/README.md), com a causa raiz.
 4. Rode `just changelog-index` e `just changelog-check`. O `just check` também confere.
 
 Descreva a mudança em relação à última versão lançada, não passo a passo. Um trabalho que continua outro já registrado

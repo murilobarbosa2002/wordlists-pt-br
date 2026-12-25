@@ -36,7 +36,8 @@ um módulo nosso testa o que imaginamos que ele faz.
 ## Um teste que roda `git`
 
 Dentro de um hook, o `git` define variáveis como `GIT_DIR` e `GIT_INDEX_FILE`, e um subprocesso as herda. Um teste que
-cria um repositório temporário sem limpá-las age sobre o repositório **real**: já aconteceu, e deixou o repositório
+cria um repositório temporário sem limpá-las age sobre o repositório **real**:
+[já aconteceu](../bugs/hooks-and-tests.md#um-teste-que-roda-git-agiu-no-repositório-real), e deixou o repositório
 principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um ambiente sem nenhuma variável `GIT_*` e
 `stdin=subprocess.DEVNULL`. Veja `scripts/hooks/test_block_client_terms.py`.
 

@@ -255,6 +255,23 @@ antiga sem apagá-la.
 
 **Limites.** Nenhuma ferramenta confere se o índice cita todos os ADRs nem se uma decisão deixou de ser registrada.
 
+### Os bugs corrigidos ficam registrados com a causa raiz
+
+`docs/bugs/` tem um índice e um arquivo por categoria (CI e GitHub, hooks e testes, listas e fluxo de trabalho). Começa
+com 16 bugs e falhas já corrigidos, cada um com o que aconteceu, a causa raiz, como foi achado, o impacto, a correção e
+como saber que não voltou.
+
+**Por quê.** Isso só aparecia, em parte, nas mensagens de commit, e dois erros tinham causas que quem escreve o próximo
+hook ou o próximo teste não descobre lendo o código.
+
+**Como funciona.** A entrada vai no mesmo pull request do conserto. O índice é lido antes de um trabalho que não seja
+trivial. A skill `record-change` e o modelo de pull request pedem a entrada.
+
+**Onde está.** `docs/bugs/README.md` e o ADR-0006.
+
+**Limites.** Nenhuma ferramenta cobra a entrada nem confere o índice. A causa do `panic` do gitleaks no CI não foi
+encontrada, e as falhas de processo dependem só de atenção para não voltar.
+
 ### Convenções de código por área e o mapa da documentação
 
 `docs/contributing/` tem uma página por área: montar a máquina, arquitetura, estilo de código, design patterns, testes,
