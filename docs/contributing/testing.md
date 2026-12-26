@@ -56,9 +56,8 @@ trabalho, com a issue dele.
 1. **Grave antes de mexer** a saída dos cinco comandos: os arquivos, o stdout, o stderr e o código de saída, como
    [abaixo](#gravar-e-comparar-a-saída). Num script, o `pytest` faz esse papel.
 2. **Cubra o que você vai mexer e nenhum teste vê.** O teste entra num commit só dele, antes da mudança, e você o vê
-   falhar com o código quebrado de propósito. Hoje nenhum teste do CLI roda o `diff`, gera uma lista com os cortes
-   `-top1k` e `-top10k`, lê o texto do `--help` nem confere as mensagens de sucesso do `generate`, do `combine` e do
-   `verify`. A gravação cobre isso na sua máquina, e não no CI: ela basta para mover código, e não para mudá-lo.
+   falhar com o código quebrado de propósito. A gravação roda só na sua máquina, e não no CI: ela basta para mover código,
+   e não para mudá-lo. Do `--help`, os testes do CLI conferem só um trecho de cada descrição, e o resto só a gravação vê.
 3. **Mova antes de mudar, em commits separados.** No commit que move só mudam o lugar, os `mod` e `use`, a visibilidade
    e o recuo, e nenhuma asserção muda. O hook roda o `clippy` e os testes em todo commit que toca Rust, então mover e
    acertar os `use` vão juntos. Num commit que troca um tipo, um teste que lê o campo trocado muda a pergunta, e nunca
@@ -73,11 +72,12 @@ No caminho:
 - **Um comportamento estranho fica como está** e vira uma issue, porque
   [alguém pode depender dele](https://michaelfeathers.silvrback.com/characterization-testing). A exceção é dado pessoal
   ou de cliente numa saída: pare e avise quem mantém.
-- **Uma função extraída não ganha um teste só por existir,** se um teste
-  [já passa por ela](https://blog.cleancoder.com/uncle-bob/2017/10/03/TestContravariance.html). Os de `target.rs` entram
-  todos por `build_target_lists`: dividir o arquivo não pode mudar nenhum.
+- **Uma função extraída não ganha um teste só por existir,** se um teste do mesmo arquivo [já passa por
+  ela](https://blog.cleancoder.com/uncle-bob/2017/10/03/TestContravariance.html). Os de `target.rs` entram todos por
+  `build_target_lists`: dividir o arquivo não pode mudar nenhum. Uma regra que só um teste do CLI alcança, como era a
+  dos cortes, ganha o dela.
 - **Um teste que lê o código não acompanha a mudança.** `the_binary_never_embeds_list_files`, em `tests/third_party.rs`,
-  só lê os arquivos soltos em `crates/wlbr/src` e quebra com a primeira subpasta. Faça-o descer nela, e não pulá-la.
+  lê `crates/wlbr/src` com as subpastas. Se o código sair dessa pasta, o teste continua verde sem ler o que saiu.
 
 ### Gravar e comparar a saída
 
@@ -102,17 +102,18 @@ python scripts/refactoring/cli_snapshot.py compare ../wlbr-snapshot/before ../wl
 
 "Nada mudou" quer dizer que a saída é a mesma, byte a byte. A gravação só vale na mesma máquina, porque o separador dos
 caminhos muda com o sistema. Se falta um caso que a sua mudança toca, acrescente-o em `CASES` **antes** de mexer no
-código e grave o `before` de novo.
+código e grave o `before` de novo. Todas as worktrees veem a mesma `../wlbr-snapshot`: com mais de uma aberta, ponha o
+número da issue no nome.
 
 ### O que o `--check` prova
 
 | Comando | Prova | Não prova |
 | --- | --- | --- |
-| `generate --check` | Cada lista que o código de agora gera é igual, byte a byte, à que está em `content/` ou `parameters/` | A gravação, que ele não executa, e o corte `-top10k`, que nenhuma lista alcança. Ele só olha o que foi gerado: se o código deixa de gerar uma lista, como a `-top1k`, ele aprova |
+| `generate --check` | Cada lista que o código de agora gera é igual, byte a byte, à que está em `content/` ou `parameters/` | A gravação, que ele não executa, e o corte `-top10k`, que nenhuma lista alcança. Ele só olha o que foi gerado: se o código deixa de gerar uma lista, como a `-top1k`, ele aprova. Quem prova os cortes é `a_cut_exists_only_above_its_limit`, em `generate.rs` |
 | `combine --check` | O código de agora produz, byte a byte, `combined/directories.txt` a partir das três fontes | A gravação, e se `content/directories.txt`, uma das fontes, está em dia. O filtro de dado pessoal quase não aparece: nas fontes de hoje ele só tira uma linha, por token longo. Que o `combine` tira CPF e e-mail, quem prova é `drops_terms_with_inner_whitespace_or_personal_data`, em `combine.rs` |
 
-Nenhum dos dois diz algo sobre o `verify`, o `diff`, o `target` nem sobre as mensagens ao gravar. Quem confere isso é a
-gravação acima.
+Nenhum dos dois diz algo sobre o `verify`, o `diff`, o `target` nem sobre as mensagens ao gravar. Quem confere isso são
+os testes do CLI e a gravação acima.
 
 **Não rode `wlbr generate` nem `wlbr combine` no repositório durante uma refatoração.** O código novo regravaria as
 listas, e o `--check` aprovaria o próprio erro. No fim, estes dois comandos não podem mostrar nada nessas pastas, nem
@@ -128,8 +129,8 @@ hoje.
 | --- | --- | --- |
 | [Move Function](https://refactoring.com/catalog/moveFunction.html) | A função mora longe do assunto dela | `to_file_content`, em `generate.rs`, também serve ao `combine` e ao `target` |
 | [Extract Function](https://refactoring.com/catalog/extractFunction.html) | Um trecho aceita um nome e se repete | A busca dos `.txt` em subpastas está em `find_problems_in_folders` e em `read_terms_in_folder`. Extraia só a busca. A pasta que falta e o arquivo que não é UTF-8 continuam com cada comando, porque o `verify` e o `diff` os tratam de modos diferentes |
-| [Split Phase](https://refactoring.com/catalog/splitPhase.html) | Uma função lê, decide e monta a saída | `build_generated_files`, em `main.rs`, lê as fontes e decide os cortes. A decisão vira uma função pura |
-| [Remove Flag Argument](https://refactoring.com/catalog/removeFlagArgument.html) | Um booleano escolhe entre dois trabalhos | `run_generate` e `run_combine`, em `main.rs`, conferem ou gravam conforme o `check`. Cada uma pode virar duas funções, escolhidas no `match` de `run` |
+| [Split Phase](https://refactoring.com/catalog/splitPhase.html) | Uma função lê, decide e monta a saída | `read_terms_in_folder`, em `diff.rs`, lê o SecLists e normaliza cada termo. A normalização vira uma função pura |
+| [Remove Flag Argument](https://refactoring.com/catalog/removeFlagArgument.html) | Um booleano escolhe entre dois trabalhos | `run_generate` e `run_combine`, em `bin/wlbr/`, conferem ou gravam conforme o `check`. Cada uma pode virar duas funções, escolhidas no `match` de `run` |
 | [Replace Primitive with Object](https://refactoring.com/catalog/replacePrimitiveWithObject.html) | Um valor simples carrega uma regra | O conjunto que `compare`, em `diff.rs`, recebe ([newtype](design-patterns.md#newtype)) |
 
 Para trocar a assinatura de uma função com muitos usos, ponha a nova ao lado da antiga, migre os usos e apague a antiga

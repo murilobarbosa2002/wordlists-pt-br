@@ -5,8 +5,8 @@ use unicode_normalization::char::is_combining_mark;
 
 use crate::url_terms::TermKind;
 
-pub const TOP_1K: usize = 1_000;
-pub const TOP_10K: usize = 10_000;
+const TOP_1K: usize = 1_000;
+const TOP_10K: usize = 10_000;
 
 fn fold_accents(text: &str) -> String {
     text.nfd()
@@ -149,6 +149,17 @@ pub fn build_list(handwritten: &[HandwrittenTerm], kind: TermKind) -> Vec<String
         }
     }
     list
+}
+
+#[must_use]
+pub fn versions_by_suffix(list: &[String]) -> Vec<(&'static str, &[String])> {
+    let mut versions = vec![("", list)];
+    for (suffix, limit) in [("-top10k", TOP_10K), ("-top1k", TOP_1K)] {
+        if list.len() > limit {
+            versions.push((suffix, &list[..limit]));
+        }
+    }
+    versions
 }
 
 #[must_use]
@@ -309,6 +320,27 @@ mod tests {
         unique.sort();
         unique.dedup();
         assert_eq!(list.len(), unique.len());
+    }
+
+    #[test]
+    fn a_cut_exists_only_above_its_limit() {
+        let list: Vec<String> = (0..=10_000).map(|number| number.to_string()).collect();
+        let sizes = |terms: usize| -> Vec<(&str, usize)> {
+            versions_by_suffix(&list[..terms])
+                .into_iter()
+                .map(|(suffix, version)| {
+                    assert_eq!(version, &list[..version.len()]);
+                    (suffix, version.len())
+                })
+                .collect()
+        };
+        assert_eq!(sizes(1_000), [("", 1_000)]);
+        assert_eq!(sizes(1_001), [("", 1_001), ("-top1k", 1_000)]);
+        assert_eq!(sizes(10_000), [("", 10_000), ("-top1k", 1_000)]);
+        assert_eq!(
+            sizes(10_001),
+            [("", 10_001), ("-top10k", 10_000), ("-top1k", 1_000)]
+        );
     }
 
     #[test]

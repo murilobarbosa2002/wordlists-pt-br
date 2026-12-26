@@ -1,6 +1,6 @@
 ---
 name: refactor
-description: Mudar a estrutura do código do wlbr sem mudar o que ele faz, com prova a cada passo. Use para mover uma função, dividir um arquivo, trocar um tipo ou fazer um dos passos 2 a 5 do ADR-0019.
+description: Mudar a estrutura do código do wlbr sem mudar o que ele faz, com prova a cada passo. Use para mover uma função, dividir um arquivo, trocar um tipo ou fazer um dos passos 3 a 5 do ADR-0019.
 ---
 
 # Refatorar sem mudar o comportamento
@@ -35,6 +35,6 @@ cliente: pare e avise o mantenedor.
   uma por sua conta. Mude as duas ou nenhuma.
 - **A ordem do `verify` é a do texto:** "linha 10" vem antes de "linha 2". Trocar a frase por um tipo muda a saída.
 - **A ordem de `build_list` é o produto.** Um termo que muda de lugar muda as listas publicadas.
-- **`the_binary_never_embeds_list_files`,** em `tests/third_party.rs`, só lê o primeiro nível de `src` e quebra na
-  primeira subpasta. Ele protege a licença: faça-o descer nas subpastas, não o apague.
+- **Dois arquivos com o mesmo nome:** `src/generate.rs` é a regra, e `src/bin/wlbr/generate.rs`, o comando. Ao citar um
+  deles, escreva a pasta do segundo.
 - **A pasta `crates/wlbr` não muda de nome:** `is_inside_the_repository` reconhece o repositório por ela.

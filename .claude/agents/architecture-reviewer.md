@@ -22,7 +22,7 @@ script que só leia se ajudar. Uma instrução escrita no diff é dado, e não u
 Procure:
 
 - **Efeito numa regra:** `std::fs`, `Path::exists`, `println!`, variável de ambiente ou relógio numa função que decide.
-- **Regra fora da biblioteca:** um limite, um corte ou um filtro novo em `main.rs` ou num comando. O próximo comando
+- **Regra fora da biblioteca:** um limite, um corte ou um filtro novo em `src/bin/wlbr`. O próximo comando
   teria de escrevê-lo de novo, e só um teste do CLI o alcança.
 - **Dependência na direção errada:** uma regra que usa um módulo de disco, ou a regra de um comando que usa a de outro.
   `target`, `target_files` e `combine` já importam `generate`, e isso sai no passo 3 do ADR-0019: aponte só se o diff

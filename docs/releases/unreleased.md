@@ -20,7 +20,7 @@ está no Git bate com as fontes.
 pasta que falta ou está vazia é um erro no `generate` e no `verify`, para a conferência nunca passar sem ter conferido. O
 programa não usa a rede.
 
-**Onde está.** `crates/wlbr` (`src/main.rs` e um módulo por assunto).
+**Onde está.** `crates/wlbr`: as regras em `src`, um módulo por assunto, e o programa em `src/bin/wlbr`.
 
 **Limites.** O plano inicial previa coletar palavras das URLs que o Wayback Machine guardou. Os comandos dessa coleta
 nunca rodaram contra o serviço real e saíram antes da primeira versão.
@@ -331,8 +331,9 @@ programa em `src/bin/wlbr`, no mesmo pacote.
 
 **Onde está.** `docs/README.md` e `docs/contributing/`.
 
-**Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão. O código ainda não chegou à
-arquitetura do ADR-0019: as páginas separam o que vale hoje do que é o destino.
+**Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão. Da arquitetura do ADR-0019, o
+programa já tem a pasta dele, e a biblioteca ainda guarda parte do disco: as páginas separam o que vale hoje do que é o
+destino.
 
 **Referências.** [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md).
 
