@@ -4,7 +4,7 @@ use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
 use wlbr::generate::{
-    HandwrittenTerm, TOP_1K, TOP_10K, build_list, parse_handwritten, to_file_content,
+    HandwrittenTerm, build_list, parse_handwritten, to_file_content, versions_by_suffix,
 };
 use wlbr::url_terms::TermKind;
 
@@ -48,13 +48,9 @@ fn build_generated_files(root: &Path) -> Result<Vec<(PathBuf, String)>> {
         if list.is_empty() {
             bail!("nenhum termo em {source_folder}/; confira a opção --root");
         }
-        let path_with = |suffix: &str| PathBuf::from(folder).join(format!("{name}{suffix}.txt"));
-        generated.push((path_with(""), to_file_content(&list)));
-        if list.len() > TOP_10K {
-            generated.push((path_with("-top10k"), to_file_content(&list[..TOP_10K])));
-        }
-        if list.len() > TOP_1K {
-            generated.push((path_with("-top1k"), to_file_content(&list[..TOP_1K])));
+        for (suffix, terms) in versions_by_suffix(&list) {
+            let path = PathBuf::from(folder).join(format!("{name}{suffix}.txt"));
+            generated.push((path, to_file_content(terms)));
         }
     }
     Ok(generated)
