@@ -1,29 +1,10 @@
 use percent_encoding::percent_decode_str;
 use url::Url;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TermKind {
     Path,
     Parameter,
-}
-
-impl TermKind {
-    #[must_use]
-    pub fn name(self) -> &'static str {
-        match self {
-            TermKind::Path => "path",
-            TermKind::Parameter => "parameter",
-        }
-    }
-
-    #[must_use]
-    pub fn from_name(name: &str) -> Option<Self> {
-        match name {
-            "path" => Some(TermKind::Path),
-            "parameter" => Some(TermKind::Parameter),
-            _ => None,
-        }
-    }
 }
 
 #[must_use]
@@ -47,11 +28,6 @@ pub fn parse_url(text: &str) -> Option<Url> {
     } else {
         Url::parse(&format!("http://{text}")).ok()
     }
-}
-
-#[must_use]
-pub fn extract_names(url: &str) -> Vec<(TermKind, String)> {
-    parse_url(url).as_ref().map(names_in).unwrap_or_default()
 }
 
 #[must_use]
@@ -79,6 +55,10 @@ fn decode_name(encoded: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn extract_names(text: &str) -> Vec<(TermKind, String)> {
+        parse_url(text).as_ref().map(names_in).unwrap_or_default()
+    }
 
     #[test]
     fn a_name_in_latin_1_is_read_in_the_path_and_in_the_query() {

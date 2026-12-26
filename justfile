@@ -12,7 +12,7 @@ lint:
     cargo fmt --all -- --check
     cargo clippy --workspace --all-targets -- -D warnings
 
-# Testes unitários, de propriedades, de integração e com servidor simulado.
+# Testes unitários, de propriedades e de integração.
 test:
     cargo test --workspace
 

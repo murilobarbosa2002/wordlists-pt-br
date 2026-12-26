@@ -72,7 +72,7 @@ repos:
         pass_filenames: false
 
       - id: block-raw-data
-        name: bloquear dados brutos da coleta
+        name: bloquear a pasta data/, de uso local
         description: Arquivos em data/ nunca entram no Git (podem conter dado pessoal).
         language: fail
         entry: "data/ é de uso local e não pode ser commitada. Remova do stage: git restore --staged <arquivo>"

@@ -1,11 +1,19 @@
 use std::collections::HashSet;
 
-use crate::normalize::fold_accents;
-use crate::rank::RankedTerm;
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
+
 use crate::url_terms::TermKind;
 
 pub const TOP_1K: usize = 1_000;
 pub const TOP_10K: usize = 10_000;
+
+fn fold_accents(text: &str) -> String {
+    text.nfd()
+        .filter(|character| !is_combining_mark(*character))
+        .collect::<String>()
+        .to_lowercase()
+}
 
 #[must_use]
 pub fn pluralize(word: &str) -> Option<String> {
@@ -120,11 +128,7 @@ pub fn parse_handwritten(text: &str) -> Vec<HandwrittenTerm> {
 }
 
 #[must_use]
-pub fn build_list(
-    handwritten: &[HandwrittenTerm],
-    ranking: &[RankedTerm],
-    kind: TermKind,
-) -> Vec<String> {
+pub fn build_list(handwritten: &[HandwrittenTerm], kind: TermKind) -> Vec<String> {
     let mut seen = HashSet::new();
     let mut list = Vec::new();
     let mut add = |term: String| {
@@ -138,9 +142,6 @@ pub fn build_list(
             TermKind::Path if !entry.is_literal => entry.term.to_lowercase(),
             TermKind::Path | TermKind::Parameter => entry.term.clone(),
         });
-    }
-    for ranked in ranking.iter().filter(|ranked| ranked.kind == kind) {
-        add(ranked.term.clone());
     }
     for entry in handwritten.iter().filter(|entry| !entry.is_literal) {
         for variation in variations(&entry.term, kind, entry.has_plural) {
@@ -184,20 +185,11 @@ mod tests {
             .collect()
     }
 
-    fn ranked(term: &str, kind: TermKind, domains: usize) -> RankedTerm {
-        RankedTerm {
-            kind,
-            term: term.into(),
-            occurrences: 10,
-            domains,
-        }
-    }
-
     #[test]
     fn brands_and_english_words_get_no_plural() {
         let brands = parse_handwritten("#! no-plural\ncielo\ngetnet\n");
         assert!(brands.iter().all(|entry| !entry.has_plural));
-        let list = build_list(&brands, &[], TermKind::Path);
+        let list = build_list(&brands, TermKind::Path);
         assert_eq!(list, ["cielo", "getnet"]);
         assert_eq!(pluralize("banner"), None);
         assert_eq!(pluralize("enem"), None);
@@ -205,20 +197,21 @@ mod tests {
     }
 
     #[test]
-    fn handwritten_terms_come_first_then_ranking_then_variations() {
-        let handwritten = handwritten(&["relatório", "nota-fiscal"], true);
-        let ranking = vec![
-            ranked("painel", TermKind::Path, 9),
-            ranked("pagina", TermKind::Parameter, 9),
-        ];
-        let list = build_list(&handwritten, &ranking, TermKind::Path);
-        assert_eq!(&list[..3], ["relatório", "nota-fiscal", "painel"]);
-        assert!(list.contains(&"relatorio".to_owned()));
-        assert!(list.contains(&"nota_fiscal".to_owned()));
-        assert!(list.contains(&"notafiscal".to_owned()));
-        assert!(
-            !list.contains(&"pagina".to_owned()),
-            "parâmetro não entra na lista de caminhos"
+    fn handwritten_terms_come_first_then_variations() {
+        let list = build_list(
+            &handwritten(&["relatório", "nota-fiscal"], true),
+            TermKind::Path,
+        );
+        assert_eq!(
+            list,
+            [
+                "relatório",
+                "nota-fiscal",
+                "relatorio",
+                "relatorios",
+                "nota_fiscal",
+                "notafiscal"
+            ]
         );
     }
 
@@ -252,9 +245,9 @@ mod tests {
 
     #[test]
     fn handwritten_parameters_keep_their_case() {
-        let parameters = build_list(&handwritten(&["idProduto"], true), &[], TermKind::Parameter);
+        let parameters = build_list(&handwritten(&["idProduto"], true), TermKind::Parameter);
         assert_eq!(parameters.first().map(String::as_str), Some("idProduto"));
-        let paths = build_list(&handwritten(&["Painel"], false), &[], TermKind::Path);
+        let paths = build_list(&handwritten(&["Painel"], false), TermKind::Path);
         assert_eq!(paths, ["painel"]);
     }
 
@@ -294,7 +287,7 @@ mod tests {
     fn literal_files_keep_case_and_get_no_variations() {
         let source =
             parse_handwritten("#! literal\n_next/static\nswagger/v1/Swagger.json\nwp-admin\n");
-        let list = build_list(&source, &[], TermKind::Path);
+        let list = build_list(&source, TermKind::Path);
         assert_eq!(
             list,
             ["_next/static", "swagger/v1/Swagger.json", "wp-admin"]
@@ -305,17 +298,13 @@ mod tests {
     fn term_repeated_outside_a_literal_file_still_gets_variations() {
         let mut source = parse_handwritten("#! literal\nminha-conta\n");
         source.extend(parse_handwritten("minha-conta\n"));
-        let list = build_list(&source, &[], TermKind::Path);
+        let list = build_list(&source, TermKind::Path);
         assert_eq!(list, ["minha-conta", "minha_conta", "minhaconta"]);
     }
 
     #[test]
     fn never_repeats_a_term() {
-        let list = build_list(
-            &handwritten(&["painel", "Painel"], true),
-            &[ranked("painel", TermKind::Path, 5)],
-            TermKind::Path,
-        );
+        let list = build_list(&handwritten(&["painel", "Painel"], true), TermKind::Path);
         let mut unique = list.clone();
         unique.sort();
         unique.dedup();
