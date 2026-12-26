@@ -33,8 +33,7 @@ cliente: pare e avise o mantenedor.
 - **O `diff` aceita um arquivo que não é UTF-8,** com `from_utf8_lossy`, em `read_seclists_terms`. Uma leitura comum com
   `read_to_string` o faria falhar nele.
 - **Dois valores iguais:** só junte numa constante os que mudam pelo mesmo motivo. O 4 de `MAX_DIGITS` e o do ano, em
-  `target.rs`, são assuntos diferentes. Já o 32 de `LONG_TOKEN`, em `pii.rs`, e o de `SHORTEST_TOKEN`, em `target.rs`, são
-  o mesmo limite, e podem sair de uma constante só.
+  `target.rs`, são assuntos diferentes, e o 11 do tamanho de um celular e o da conta do CPF, em `pii.rs`, também.
 - **A ordem do `verify` é a do texto:** "linha 10" vem antes de "linha 2". Trocar a frase por um tipo muda a saída.
 - **A ordem de `build_list` é o produto.** Um termo que muda de lugar muda as listas publicadas.
 - **Dois arquivos com o mesmo nome:** `src/generate.rs` é a regra, e `src/bin/wlbr/generate.rs`, o comando. Ao citar um

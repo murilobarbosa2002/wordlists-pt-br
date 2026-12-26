@@ -35,11 +35,11 @@ num lugar e fica velho no outro.
 | O valor | Vira | Neste código |
 | --- | --- | --- |
 | Diz em qual de poucos casos se está, e o código decide por ele | Um `enum`, com um `match` sem `_ =>` que engula um caso novo | `TermKind`, `SensitiveData` |
-| É um limite, um tamanho, um nome ou um caminho | Uma `const` | `MAX_WORDS`, `COMBINED_LIST` |
-| É uma marca: um texto que um arquivo, outro ponto do código ou quem usa tem de reconhecer, como uma extensão ou um sufixo | Uma `const`, mesmo com um uso só | `REPOSITORY_MARK` |
+| É um limite, um tamanho, um nome ou um caminho | Uma `const` | `MAX_WORDS`, `RAFT_LIST` |
+| É uma marca: um texto que um arquivo, outro ponto do código ou quem usa tem de reconhecer, como uma extensão ou um sufixo | Uma `const`, mesmo com um uso só | `LITERAL_DIRECTIVE`, `LIST_EXTENSION` |
 | São vários do mesmo tipo, e alguém percorre todos ou usa a ordem | Uma `const` com a lista ou a tabela | `PAGE_EXTENSIONS`, `CUTS` |
-| É uma frase com um dado dentro, dita em mais de um lugar | Uma função que a monta | `describe_reading` |
-| Já tem nome na biblioteca padrão | O nome de lá | `ErrorKind::NotFound` e `ExitCode::SUCCESS`. A falha é `ExitCode::FAILURE`, e não `ExitCode::from(1)` |
+| É uma frase com um dado dentro, dita em mais de um lugar | Uma função que a monta | `describe_reading`, `describe_written` |
+| Já tem nome na biblioteca padrão | O nome de lá | `ErrorKind::NotFound`, e `ExitCode::FAILURE` em vez de `ExitCode::from(1)` |
 | É escolhido por quem usa | Uma opção do comando | `--root` |
 
 **`enum` ou `const`?** Pergunte se o código toma outro caminho conforme o valor. Se toma, é um `enum`, porque um caso novo
@@ -58,13 +58,13 @@ Fica solto o que a linha já explica:
 
 - `0`, `0.0`, `1` e `index + 1`, quando contam, somam, perguntam se está vazio ou pegam o primeiro.
 - `windows(2)`, `to_digit(10)` e o `100.0` de uma porcentagem.
-- Os números dentro da própria tabela, como os pesos em `WEIGHTS`. O nome é o da tabela.
-- O valor de uma função de uma linha que só confere aquilo. `is_a_year` já dá nome ao `19` e ao `20`. `is_valid_cpf` faz
-  várias contas, e lá cada valor precisa do seu.
+- Os números dentro da própria tabela, como os pesos em `CPF_WEIGHTS`. O nome é o da tabela.
+- O valor de uma função de uma linha que só confere aquilo. `is_a_year` já dá nome ao `19` e ao `20`. Numa função com
+  várias contas, como `has_valid_check_digits`, cada valor tem o seu.
 - Uma mensagem ou um formato usado num lugar só, e um símbolo da própria sintaxe, como `'/'` e `'.'`.
 
-**Dois valores iguais por motivos diferentes são duas constantes.** Em `is_valid_cpf`, um `11` é o tamanho do CPF, e o
-outro, o divisor da conta do dígito: juntar os dois faria um mudar quando só o outro deveria.
+**Dois valores iguais por motivos diferentes são duas constantes.** Em `pii.rs`, o tamanho de um celular com o DDD e o
+divisor da conta do CPF são 11: juntar os dois faria um mudar quando só o outro deveria.
 
 ### Como se chama e onde mora
 
@@ -72,13 +72,14 @@ outro, o divisor da conta do dígito: juntar os dois faria um mudar quando só o
   como em `MAX_`, `MOST_` e `SHORTEST_`. Um tamanho exato termina em `_LENGTH`. Uma medida diz a unidade, menos quando é
   uma contagem de caracteres.
 - **Mora no começo do arquivo que o usa, sem `pub`.** Se só uma função o usa, pode ficar dentro dela, como `LONGEST_CODE`.
-- **Quando um segundo arquivo precisa dele,** vai para o módulo do assunto, e os dois o importam de lá. Não existe um
-  `constants.rs`: ele junta valores que não têm nada em comum, e todos os arquivos passam a depender dele.
+- **Quando um segundo arquivo precisa dele,** vai para o módulo do assunto, e os dois o importam de lá: `SHORTEST_TOKEN`
+  fica em `pii.rs`, e as pastas das listas, em `bin/wlbr/repository.rs`. Não existe um `constants.rs`: ele junta valores
+  que não têm nada em comum, e todos os arquivos passam a depender dele.
 - **O que se calcula a partir de outro não é escrito de novo.** Vale também para uma regex que repete um limite: monte-a
-  com a constante.
-- Um limite ou uma marca das listas é regra e fica na biblioteca. Um caminho do repositório e a mensagem de um comando
-  ficam no programa ([arquitetura](architecture.md#camadas)). A frase que descreve um problema de uma lista é da regra que
-  o acha, em `verify.rs`.
+  com a constante, como em `LONG_TOKEN`.
+- Um limite e uma marca escrita dentro de uma lista são regra e ficam na biblioteca. Um caminho do repositório, com o
+  nome e a extensão do arquivo, e a mensagem de um comando ficam no programa ([arquitetura](architecture.md#camadas)). A
+  frase que descreve um problema de uma lista é da regra que o acha, em `verify.rs`.
 
 ### Nos testes
 
