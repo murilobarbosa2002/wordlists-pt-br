@@ -338,6 +338,7 @@ lista do `clippy.toml`.
 
 **Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão. A lista do `clippy.toml` é função por
 função, e uma função nova passa até entrar nela. Uma regra escrita dentro de um comando também só a revisão vê.
+A divisão do `target.rs` na pasta `target/`, prevista no ADR-0019, não foi feita.
 
 **Referências.** [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md).
 

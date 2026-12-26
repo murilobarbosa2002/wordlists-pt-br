@@ -1,30 +1,36 @@
 use std::collections::HashSet;
 
 use crate::terms::{TermKind, parse_terms};
-use crate::variations::variations;
+use crate::variations::{Plural, variations};
 
 const TOP_1K: usize = 1_000;
 const TOP_10K: usize = 10_000;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Expansion {
+    Literal,
+    Variations(Plural),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HandwrittenTerm {
     pub term: String,
-    pub has_plural: bool,
-    pub is_literal: bool,
+    pub expansion: Expansion,
 }
 
 #[must_use]
 pub fn parse_handwritten(text: &str) -> Vec<HandwrittenTerm> {
     let has_directive = |directive: &str| text.lines().any(|line| line.trim() == directive);
-    let has_plural = !has_directive("#! no-plural");
-    let is_literal = has_directive("#! literal");
+    let expansion = if has_directive("#! literal") {
+        Expansion::Literal
+    } else if has_directive("#! no-plural") {
+        Expansion::Variations(Plural::Skip)
+    } else {
+        Expansion::Variations(Plural::Add)
+    };
     parse_terms(text)
         .into_iter()
-        .map(|term| HandwrittenTerm {
-            term,
-            has_plural,
-            is_literal,
-        })
+        .map(|term| HandwrittenTerm { term, expansion })
         .collect()
 }
 
@@ -39,14 +45,16 @@ pub fn build_list(handwritten: &[HandwrittenTerm], kind: TermKind) -> Vec<String
         }
     };
     for entry in handwritten {
-        add(match kind {
-            TermKind::Path if !entry.is_literal => entry.term.to_lowercase(),
-            TermKind::Path | TermKind::Parameter => entry.term.clone(),
+        add(match (kind, entry.expansion) {
+            (TermKind::Path, Expansion::Variations(_)) => entry.term.to_lowercase(),
+            (TermKind::Path, Expansion::Literal) | (TermKind::Parameter, _) => entry.term.clone(),
         });
     }
-    for entry in handwritten.iter().filter(|entry| !entry.is_literal) {
-        for variation in variations(&entry.term, kind, entry.has_plural) {
-            add(variation);
+    for entry in handwritten {
+        if let Expansion::Variations(plural) = entry.expansion {
+            for variation in variations(&entry.term, kind, plural) {
+                add(variation);
+            }
         }
     }
     list
@@ -67,13 +75,12 @@ pub fn versions_by_suffix(list: &[String]) -> Vec<(&'static str, &[String])> {
 mod tests {
     use super::*;
 
-    fn handwritten(terms: &[&str], has_plural: bool) -> Vec<HandwrittenTerm> {
+    fn handwritten(terms: &[&str], plural: Plural) -> Vec<HandwrittenTerm> {
         terms
             .iter()
             .map(|term| HandwrittenTerm {
                 term: (*term).to_owned(),
-                has_plural,
-                is_literal: false,
+                expansion: Expansion::Variations(plural),
             })
             .collect()
     }
@@ -81,16 +88,20 @@ mod tests {
     #[test]
     fn brands_get_no_plural() {
         let brands = parse_handwritten("#! no-plural\ncielo\ngetnet\n");
-        assert!(brands.iter().all(|entry| !entry.has_plural));
+        let without_plural = Expansion::Variations(Plural::Skip);
+        assert!(brands.iter().all(|entry| entry.expansion == without_plural));
         let list = build_list(&brands, TermKind::Path);
         assert_eq!(list, ["cielo", "getnet"]);
-        assert!(parse_handwritten("boleto\n")[0].has_plural);
+        assert_eq!(
+            parse_handwritten("boleto\n")[0].expansion,
+            Expansion::Variations(Plural::Add)
+        );
     }
 
     #[test]
     fn handwritten_terms_come_first_then_variations() {
         let list = build_list(
-            &handwritten(&["relatório", "nota-fiscal"], true),
+            &handwritten(&["relatório", "nota-fiscal"], Plural::Add),
             TermKind::Path,
         );
         assert_eq!(
@@ -108,9 +119,12 @@ mod tests {
 
     #[test]
     fn handwritten_parameters_keep_their_case() {
-        let parameters = build_list(&handwritten(&["idProduto"], true), TermKind::Parameter);
+        let parameters = build_list(
+            &handwritten(&["idProduto"], Plural::Add),
+            TermKind::Parameter,
+        );
         assert_eq!(parameters.first().map(String::as_str), Some("idProduto"));
-        let paths = build_list(&handwritten(&["Painel"], false), TermKind::Path);
+        let paths = build_list(&handwritten(&["Painel"], Plural::Skip), TermKind::Path);
         assert_eq!(paths, ["painel"]);
     }
 
@@ -126,6 +140,20 @@ mod tests {
     }
 
     #[test]
+    fn a_literal_parameter_gets_no_variations() {
+        let source = parse_handwritten("#! literal\npedido_id\n");
+        assert_eq!(build_list(&source, TermKind::Parameter), ["pedido_id"]);
+    }
+
+    #[test]
+    fn literal_wins_when_a_file_has_both_directives() {
+        for directives in ["#! no-plural\n#! literal", "#! literal\n#! no-plural"] {
+            let source = parse_handwritten(&format!("{directives}\nwp-Admin\n"));
+            assert_eq!(build_list(&source, TermKind::Path), ["wp-Admin"]);
+        }
+    }
+
+    #[test]
     fn term_repeated_outside_a_literal_file_still_gets_variations() {
         let mut source = parse_handwritten("#! literal\nminha-conta\n");
         source.extend(parse_handwritten("minha-conta\n"));
@@ -135,7 +163,10 @@ mod tests {
 
     #[test]
     fn never_repeats_a_term() {
-        let list = build_list(&handwritten(&["painel", "Painel"], true), TermKind::Path);
+        let list = build_list(
+            &handwritten(&["painel", "Painel"], Plural::Add),
+            TermKind::Path,
+        );
         let mut unique = list.clone();
         unique.sort();
         unique.dedup();
