@@ -36,8 +36,9 @@ Leia antes `docs/contributing/architecture.md`, `docs/contributing/security.md` 
      `with_context`.
    - O filtro de dado pessoal roda antes de gravar, e a mensagem dá o número da linha, nunca o dado.
    - A ajuda vai em `#[command(about = "...")]` e `#[arg(help = "...")]`, em português.
-   - Um comando que escreve um arquivo versionado ganha `--check`, uma linha em `just lists` e a mesma chamada no hook
-     `lists-in-sync`, do `.pre-commit-config.yaml`, que repete os comandos. Uma pasta nova de listas entra em
+   - Um comando que escreve um arquivo versionado ganha `--check`, com uma função só dele, como `run_generate_check`,
+     escolhida no `match` de `run`. Ganha também uma linha em `just lists` e a mesma chamada no hook `lists-in-sync`, do
+     `.pre-commit-config.yaml`, que repete os comandos. Uma pasta nova de listas entra em
      `LIST_FOLDERS`, de `repository.rs`, e no modelo de issue citado em `docs/contributing/lists.md`.
 6. **Teste o comando inteiro** em `crates/wlbr/tests`, com `cargo_bin_cmd!`, numa pasta temporária e com dados
    inventados: o que ele grava, a mensagem, o código de saída, cada recusa sem deixar arquivo para trás e duas

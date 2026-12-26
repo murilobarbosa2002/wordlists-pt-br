@@ -141,7 +141,7 @@ hoje.
 | [Move Function](https://refactoring.com/catalog/moveFunction.html) | A função mora longe do assunto dela | `find_url`, em `target.rs`, acha a URL numa linha e mora com a limpeza dos nomes |
 | [Extract Function](https://refactoring.com/catalog/extractFunction.html) | Um trecho aceita um nome | Em `choose_files`, de `bin/wlbr/target.rs`, o trecho que monta o nome do arquivo de parâmetros |
 | [Split Phase](https://refactoring.com/catalog/splitPhase.html) | Uma função lê, decide e monta a saída | `run_diff`, em `bin/wlbr/diff.rs`, lê, compara e escreve a tabela. A tabela vira uma função que devolve o texto |
-| [Remove Flag Argument](https://refactoring.com/catalog/removeFlagArgument.html) | Um booleano escolhe entre dois trabalhos | `run_generate` e `run_combine`, em `bin/wlbr/`, conferem ou gravam conforme o `check`. Cada uma pode virar duas funções, escolhidas no `match` de `run` |
+| [Remove Flag Argument](https://refactoring.com/catalog/removeFlagArgument.html) | Um booleano escolhe entre dois trabalhos | `check_page`, em `scripts/changelog/changelog.py`, confere a página em andamento ou a de uma versão conforme o `unreleased`. Em Rust, o `clippy` já recusa: `run_generate` grava, e `run_generate_check` confere |
 | [Replace Magic Literal](https://refactoring.com/catalog/replaceMagicLiteral.html) | Um número ou um texto sem nome precisa de explicação, ou se repete | Em `fetch_issue`, de `scripts/hooks/check_flow.py`, o `404` e o `410` ([literais](code-style.md#literais)) |
 | [Replace Primitive with Object](https://refactoring.com/catalog/replacePrimitiveWithObject.html) | Um valor simples carrega uma regra | O conjunto que `compare`, em `diff.rs`, recebe ([newtype](design-patterns.md#newtype)) |
 

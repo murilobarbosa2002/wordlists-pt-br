@@ -35,8 +35,10 @@ Procure:
   repositório (0017), comentário no código (0003).
 - **Refatoração que muda o comportamento:** o commit diz `refactor`, mas muda uma mensagem, um código de saída, a ordem
   de uma lista ou o valor que um teste espera.
-- **Tipo fraco:** um `true` solto na chamada, dois `bool` que se excluem, um estado em texto, um `_ =>` que engole uma
-  variante nova.
+- **Tipo fraco:** um estado em texto; uma decisão tomada por uma frase; dois `bool` que se excluem numa variante de
+  `enum`; um `Option<bool>` ou um `&bool`; um `==`, um `matches!`, um `if let` ou um `_` num par de valores, num
+  `Option` ou num `Result`, que engole uma variante nova. O `clippy` já recusa um `bool` num parâmetro ou num campo de
+  `struct`, e um `_` no `match` direto de um `enum`: procure o `#[allow]` que os cala.
 - **Valor solto:** um limite, um caminho, uma marca ou uma frase repetida sem nome; o mesmo valor em dois arquivos sem
   nada que os ligue; dois valores iguais por acaso juntos numa constante; um `enum` que ninguém compara; um arquivo só de
   constantes; um teste que importa a constante que devia conferir. As exceções estão em "Literais", de `code-style.md`:

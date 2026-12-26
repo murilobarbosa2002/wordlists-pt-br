@@ -40,7 +40,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | O nome ou o lugar de uma pasta de listas | `bin/wlbr/repository.rs`. O texto de ajuda, em `cli.rs`, repete alguns |
 | As fontes da lista combinada | `bin/wlbr/combine.rs`: `build_combined_list` |
 | O que a lista combinada descarta | `combine.rs`: `combine` |
-| O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, e `bin/wlbr/text_files.rs`: `describe_folder_without_lists`, para a pasta sem nenhuma lista |
+| O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, com as frases em `Problem` e `LineProblem`, e `bin/wlbr/text_files.rs`: `describe_folder_without_lists`, para a pasta sem nenhuma lista |
 | Que arquivos de uma pasta são lidos | `bin/wlbr/text_files.rs`: `text_files_in`, para o `generate`, e `visit_text_files`, para o `verify` e o `diff` |
 | As pastas que o `verify` confere | `bin/wlbr/repository.rs`: `LIST_FOLDERS` |
 | Quando um termo conta como já presente no SecLists | `diff.rs`: `as_compared`, usada por `compare` e por `seclists_terms` |
@@ -52,7 +52,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | Onde o `target` pode ler e gravar | `bin/wlbr/target.rs`: `choose_files` e `read_urls` |
 | A codificação do arquivo de URLs | `text_decoding.rs`: `decode_file` |
 | Um argumento ou um texto de ajuda | `bin/wlbr/cli.rs`: `Cli` e `Command` |
-| A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O código do `diff` e o `1` de todo erro estão em `bin/wlbr/main.rs`. As mensagens que mais de um comando diz, como a de um erro de leitura ou de gravação, estão em `bin/wlbr/text_files.rs` |
+| A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O `1` de todo erro e o `0` de quem só grava ou mostra (`generate`, `combine`, `target` e `diff`) estão em `bin/wlbr/main.rs`. As mensagens que mais de um comando diz, como a de um erro de leitura ou de gravação, estão em `bin/wlbr/text_files.rs` |
 
 Uma mudança no plural, nas variações, nas diretivas, na ordem, nas fontes ou no filtro de dado pessoal pode mudar uma
 lista gerada. Refaça-as como em [listas](lists.md#o-que-é-escrito-à-mão-e-o-que-é-gerado). O plural e as variações mudam
