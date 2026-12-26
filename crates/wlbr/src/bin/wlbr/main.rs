@@ -3,6 +3,7 @@ mod combine;
 mod diff;
 mod generate;
 mod target;
+mod text_files;
 mod verify;
 
 use std::process::ExitCode;

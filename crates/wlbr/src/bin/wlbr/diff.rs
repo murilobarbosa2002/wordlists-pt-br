@@ -6,32 +6,19 @@ use anyhow::{Context, Result};
 use wlbr::diff::{compare, seclists_terms};
 use wlbr::terms::parse_terms;
 
-fn read_terms_in_folder(root: &Path) -> Result<HashSet<String>> {
+use crate::text_files::{describe_reading, visit_text_files};
+
+fn read_seclists_terms(folder: &Path) -> Result<HashSet<String>> {
     let mut terms = HashSet::new();
-    let mut pending = vec![root.to_path_buf()];
-    while let Some(folder) = pending.pop() {
-        let describe = || format!("lendo {}", folder.display());
-        for entry in std::fs::read_dir(&folder).with_context(describe)? {
-            let path = entry.with_context(describe)?.path();
-            let details =
-                std::fs::metadata(&path).with_context(|| format!("lendo {}", path.display()))?;
-            if details.is_dir() {
-                pending.push(path);
-            } else if path.extension().is_some_and(|extension| extension == "txt") {
-                let bytes =
-                    std::fs::read(&path).with_context(|| format!("lendo {}", path.display()))?;
-                terms.extend(seclists_terms(&String::from_utf8_lossy(&bytes)));
-            }
-        }
-    }
+    visit_text_files(folder, describe_reading, |_, bytes| {
+        terms.extend(seclists_terms(&String::from_utf8_lossy(bytes)));
+    })?;
     Ok(terms)
 }
 
 pub fn run_diff(seclists: &Path, list: &Path) -> Result<()> {
-    let seclists_terms = read_terms_in_folder(seclists)?;
-    let terms = parse_terms(
-        &fs::read_to_string(list).with_context(|| format!("lendo {}", list.display()))?,
-    );
+    let seclists_terms = read_seclists_terms(seclists)?;
+    let terms = parse_terms(&fs::read_to_string(list).with_context(|| describe_reading(list))?);
     let comparison = compare(&terms, &seclists_terms);
     println!("| Lista | Termos | Já no `SecLists` | Novos | Sobreposição |");
     println!("| --- | --- | --- | --- | --- |");

@@ -7,6 +7,8 @@ use wlbr::target::{TargetLists, build_target_lists};
 use wlbr::terms::to_file_content;
 use wlbr::text_decoding::decode_file;
 
+use crate::text_files::describe_reading;
+
 const REPOSITORY_MARK: [&str; 3] = ["crates", "wlbr", "Cargo.toml"];
 const MOST_PERSONAL_DATA_LINES: usize = 100;
 const MOST_TOKEN_LINES: usize = 10;
@@ -136,14 +138,14 @@ fn read_urls(source: Option<&Path>) -> Result<String> {
     let bytes = if let Some(path) = source {
         let real_path = path
             .canonicalize()
-            .with_context(|| format!("lendo {}", path.display()))?;
+            .with_context(|| describe_reading(path))?;
         if is_inside_the_repository(real_path.parent().unwrap_or(&real_path))? {
             bail!(
                 "o arquivo de URLs tem dados do alvo e está dentro do repositório das listas, que \
                  é público; mova-o para fora dele"
             );
         }
-        fs::read(path).with_context(|| format!("lendo {}", path.display()))?
+        fs::read(path).with_context(|| describe_reading(path))?
     } else {
         let mut input = stdin();
         if input.is_terminal() {

@@ -1,41 +1,25 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use wlbr::verify::find_problems;
 
-fn find_problems_in_folders(roots: &[&Path]) -> Result<Vec<(String, String)>> {
+use crate::text_files::{describe_list_folder, visit_text_files};
+
+fn find_problems_in_folders(folders: &[PathBuf]) -> Result<Vec<(String, String)>> {
     let mut found = Vec::new();
-    for root in roots {
+    for folder in folders {
         let mut has_a_list = false;
-        let mut pending = vec![root.to_path_buf()];
-        while let Some(folder) = pending.pop() {
-            let describe = || {
-                format!(
-                    "abrindo a pasta {}; confira a opção --root",
-                    folder.display()
-                )
-            };
-            for entry in std::fs::read_dir(&folder).with_context(describe)? {
-                let path = entry.with_context(describe)?.path();
-                let details = std::fs::metadata(&path)
-                    .with_context(|| format!("lendo {}", path.display()))?;
-                if details.is_dir() {
-                    pending.push(path);
-                } else if path.extension().is_some_and(|extension| extension == "txt") {
-                    has_a_list = true;
-                    let bytes = std::fs::read(&path)
-                        .with_context(|| format!("lendo {}", path.display()))?;
-                    for problem in find_problems(&bytes) {
-                        found.push((path.display().to_string(), problem));
-                    }
-                }
+        visit_text_files(folder, describe_list_folder, |path, bytes| {
+            has_a_list = true;
+            for problem in find_problems(bytes) {
+                found.push((path.display().to_string(), problem));
             }
-        }
+        })?;
         if !has_a_list {
             bail!(
                 "nenhuma lista em {}; confira a opção --root",
-                root.display()
+                folder.display()
             );
         }
     }
@@ -53,8 +37,7 @@ pub fn run_verify(root: &Path) -> Result<ExitCode> {
         "combined",
     ]
     .map(|folder| root.join(folder));
-    let paths: Vec<&Path> = folders.iter().map(PathBuf::as_path).collect();
-    let problems = find_problems_in_folders(&paths)?;
+    let problems = find_problems_in_folders(&folders)?;
     if problems.is_empty() {
         eprintln!("listas ok");
         return Ok(ExitCode::SUCCESS);
