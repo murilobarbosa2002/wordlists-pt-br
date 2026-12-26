@@ -14,7 +14,7 @@ fn find_problems_in_folders(folders: &[PathBuf]) -> Result<Vec<(String, String)>
     for folder in folders {
         let lists = visit_text_files(folder, describe_list_folder, |path, bytes| {
             for problem in find_problems(bytes) {
-                found.push((path.display().to_string(), problem));
+                found.push((path.display().to_string(), problem.to_string()));
             }
         })?;
         if lists == 0 {
