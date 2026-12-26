@@ -1,6 +1,7 @@
+use std::fmt;
 use std::path::Path;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -28,9 +29,40 @@ pub struct CollectionConfig {
     pub requests: RequestLimits,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "String")]
+pub struct SectorName(String);
+
+impl SectorName {
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl TryFrom<String> for SectorName {
+    type Error = anyhow::Error;
+
+    fn try_from(name: String) -> Result<Self> {
+        let has_only_allowed_characters = name
+            .chars()
+            .all(|character| character.is_ascii_alphanumeric() || character == '-');
+        if name.is_empty() || !has_only_allowed_characters {
+            bail!("nome de setor inválido: use só letras sem acento, números e hífen");
+        }
+        Ok(Self(name))
+    }
+}
+
+impl fmt::Display for SectorName {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct Sector {
-    pub name: String,
+    pub name: SectorName,
     pub quota: usize,
     #[serde(default)]
     pub domains: Vec<String>,
@@ -95,5 +127,64 @@ pub(crate) fn rules_for_tests() -> Rules {
         max_digits: 2,
         max_slug_words: 4,
         ignored: vec!["wp-content".into()],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse_name(name: &str) -> Result<SectorName> {
+        SectorName::try_from(name.to_owned())
+    }
+
+    #[test]
+    fn accepts_letters_digits_and_hyphens() {
+        for name in ["government", "ecommerce", "health-2", "SaaS"] {
+            assert_eq!(parse_name(name).unwrap().as_str(), name);
+        }
+    }
+
+    #[test]
+    fn refuses_a_name_that_could_change_the_path() {
+        for name in [
+            "",
+            ".",
+            "..",
+            "../outside",
+            "a/b",
+            "a\\b",
+            "/absolute",
+            "C:drive",
+            "name.tsv",
+            "saúde",
+            "two words",
+            "line\nbreak",
+            "null\0byte",
+        ] {
+            assert!(parse_name(name).is_err(), "{name:?}");
+        }
+    }
+
+    #[test]
+    fn domain_sample_with_an_invalid_name_is_not_read() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("domains.toml");
+        std::fs::write(&path, "[[sector]]\nname = \"a/b\"\nquota = 1\n").unwrap();
+        let error = format!("{:#}", read_domain_sample(&path).unwrap_err());
+        assert!(error.contains("domains.toml"), "{error}");
+        assert!(error.contains("nome de setor inválido"), "{error}");
+    }
+
+    proptest::proptest! {
+        #[test]
+        fn every_accepted_name_stays_in_its_folder(name in r"[a-z0-9./\\:-]{1,4}") {
+            if let Ok(name) = parse_name(&name) {
+                let folder = Path::new("raw");
+                let file = folder.join(format!("{name}.tsv"));
+                proptest::prop_assert_eq!(file.parent(), Some(folder));
+                proptest::prop_assert_eq!(file.components().count(), 2);
+            }
+        }
     }
 }

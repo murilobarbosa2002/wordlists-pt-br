@@ -92,6 +92,30 @@ fn collect_refuses_an_empty_domain_sample() {
 }
 
 #[test]
+fn collect_refuses_a_sector_name_that_leaves_the_raw_folder() {
+    let root = root_with_config();
+    fs::write(
+        root.path().join("config/domains.toml"),
+        "[[sector]]\nname = \"../../outside\"\nquota = 1\ndomains = [\"exemplo.com.br\"]\n",
+    )
+    .unwrap();
+    let outside = root.path().join("outside.tsv");
+    fs::write(&outside, "conteúdo anterior").unwrap();
+
+    let result = cargo_bin_cmd!("wlbr")
+        .arg("--root")
+        .arg(root.path())
+        .args(["collect", "--base-url", "http://127.0.0.1:9/cdx"])
+        .assert();
+
+    assert_eq!(fs::read_to_string(&outside).unwrap(), "conteúdo anterior");
+    assert!(!root.path().join("data").exists());
+    result
+        .code(1)
+        .stderr(predicate::str::contains("nome de setor inválido"));
+}
+
+#[test]
 fn pipeline_normalizes_ranks_and_generates() {
     let root = root_with_config();
     let raw = root.path().join("data/raw");

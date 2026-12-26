@@ -1,5 +1,6 @@
 # Amostra de domínios por setor, com cota. Escolher de um ranking público (Tranco filtrado
 # por .br) e registrar aqui o critério e a data. Só domínios .br públicos e grandes.
+# O nome do setor vira nome de arquivo: só letras sem acento, números e hífen.
 #
 # criterion = "TODO: ranking, filtro e data da escolha"
 

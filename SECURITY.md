@@ -17,7 +17,7 @@ Não abra issue pública para isso.
 
 - Confirmação do recebimento em até 7 dias.
 - Correção ou plano de correção em até 30 dias, conforme a gravidade.
-- Divulgação coordenada: o relato é publicado só depois da correção.
+- Divulgação coordenada: com o conserto pronto, quem mantém o projeto abre a issue e o pull request dele, e o relato é publicado depois do merge.
 
 ## Dado pessoal nas listas
 

@@ -149,7 +149,7 @@ async fn run_collect(
     let selected: Vec<_> = sample
         .sectors
         .iter()
-        .filter(|candidate| sector.is_none_or(|name| name == candidate.name))
+        .filter(|candidate| sector.is_none_or(|name| name == candidate.name.as_str()))
         .collect();
     if selected.iter().all(|sector| sector.domains.is_empty()) {
         bail!(

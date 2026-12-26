@@ -5,7 +5,7 @@ Obrigado por querer ajudar. Este guia explica o que aceitamos e como enviar.
 ## Antes de começar
 
 - Leia o [Código de Conduta](CODE_OF_CONDUCT.md).
-- Toda mudança começa numa issue, com o motivo dela. Espere a resposta antes de fazer uma mudança grande (nova lista, nova stack, mudança de regra de coleta).
+- Toda mudança começa numa issue, com o motivo dela, menos uma falha de segurança, que começa num relatório privado ([SECURITY.md](SECURITY.md)). Espere a resposta antes de fazer uma mudança grande (nova lista, nova stack, mudança de regra de coleta).
 - Não envie dados pessoais, dados vazados, URLs completas de sistemas reais, nomes de clientes ou credenciais. PR com isso é fechado e o conteúdo é removido.
 
 ## Dados de clientes e de testes reais

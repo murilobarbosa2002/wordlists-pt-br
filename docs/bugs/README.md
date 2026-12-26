@@ -40,6 +40,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-24 | CI e GitHub | O modelo de termo novo pedia uma etiqueta que não existe | Baixa | `44cb2fe7` | [ci-and-github.md](ci-and-github.md) |
 | 2026-12-25 | CI e GitHub | O link de falha de segurança não levava ao relatório privado | Média | `5e3c3936` | [ci-and-github.md](ci-and-github.md) |
 | 2026-12-25 | CI e GitHub | Os modelos de issue pediam versões e listas que não valem para o projeto | Baixa | `5e3c3936` | [ci-and-github.md](ci-and-github.md) |
+| 2026-12-25 | Coleta | O nome de um setor podia levar a coleta a escrever fora da pasta dela | Alta | `3bbbc40d` | [collection.md](collection.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
@@ -47,6 +48,7 @@ posterior à do conserto original.
 ## Categorias
 
 - [ci-and-github.md](ci-and-github.md): jobs do CI, actions, pull requests e modelos do GitHub.
+- [collection.md](collection.md): o que o `wlbr collect` lê e grava.
 - [hooks-and-tests.md](hooks-and-tests.md): hooks de commit, de mensagem e de push, e os testes deles.
 - [lists.md](lists.md): o que o gerador produz e o que a conferência das listas aceita ou recusa.
 - [workflow-and-process.md](workflow-and-process.md): worktrees, branches, commits, envio e as instruções de trabalho.

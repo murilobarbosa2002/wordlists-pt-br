@@ -2,8 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-23). Emendado (2026-12-25): o check `flow` e os hooks passam a conferir o fluxo, e o nome da branch de
-um fork é só um aviso. A decisão é a mesma.
+Aceito (2026-12-23). Emendado (2026-12-25): o check `flow` e os hooks passam a conferir o fluxo, o nome da branch de um
+fork é só um aviso, e a issue de uma falha de segurança só é aberta com o conserto pronto. A decisão é a mesma.
 
 ## Contexto
 
@@ -21,7 +21,8 @@ Mais de uma pessoa ou agente pode trabalhar na mesma máquina. Trocar de branch 
 - **O que já foi enviado não se reescreve:** nada de rebase, amend ou force push. Para trazer a `main`, faz-se o merge
   dela na branch.
 - **Exceções:** os PRs do Dependabot não têm issue. Num PR vindo de um fork, o nome da branch fora do padrão só gera um
-  aviso, porque trocá-lo fecharia o PR.
+  aviso, porque trocá-lo fecharia o PR. Uma falha de segurança começa num relatório privado, e a issue dela é aberta
+  junto com o PR, quando o conserto está pronto: antes disso, a issue contaria a falha a todo mundo.
 
 ## Consequências
 

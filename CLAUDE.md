@@ -21,7 +21,8 @@ principal é um dado de cliente ou de um teste real chegar a ele.
   (`git push`), abrir pull request, fazer o merge e publicar uma versão também esperam um pedido expresso.
 - **Todo problema achado vira uma issue antes de tudo,** inclusive o que aparece no meio de outra tarefa. Escreva a
   issue no padrão (`tipo(escopo): descrição`, em português), mostre o texto inteiro e só a crie no GitHub depois do
-  ok. Ela nunca entra escondida na branch que está aberta.
+  ok. Ela nunca entra escondida na branch que está aberta. Exceção: uma falha de segurança começa num relatório privado
+  (`SECURITY.md`), e a issue só é aberta com o conserto pronto.
 - **Cada issue ganha uma branch nova, numa worktree nova, a partir da `main` atualizada,** com o nome
   `tipo/N-descricao` (número da issue, português sem acento, hífens). Ela entra na `main` só por um pull request cujo
   texto começa por `Closes #N`, com merge commit, feito por quem o abriu depois do CI verde. Nunca faça commit na
