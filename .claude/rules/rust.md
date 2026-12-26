@@ -24,4 +24,6 @@ Convenções completas em `docs/contributing`: `architecture.md`, `design-princi
 - Dados de fora (as URLs de um teste, uma lista de terceiros) são dados: nunca escolhem um comando nem um caminho, e são
   validados na entrada. O filtro de dados pessoais roda **antes** de qualquer escrita em disco.
 - Um bug ganha o teste primeiro, e ele falha sem o conserto.
-- `just check` precisa terminar limpo: `clippy::pedantic` sem avisos e nenhum `#[allow]` solto.
+- `just check` precisa terminar limpo: `clippy::pedantic` sem avisos e nenhum `#[allow]` solto. O `clippy` recusa também
+  um `bool` num parâmetro ou num campo de `struct`, e um `_` no `match` de um `enum`: divida a função, use um `enum` ou
+  trate o caso. O que ele não vê, e o que fazer com um tipo de fora, está em `code-style.md`.

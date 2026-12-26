@@ -34,7 +34,8 @@ cliente: pare e avise o mantenedor.
   `read_to_string` o faria falhar nele.
 - **Dois valores iguais:** só junte numa constante os que mudam pelo mesmo motivo. O 4 de `MAX_DIGITS` e o do ano, em
   `target.rs`, são assuntos diferentes, e o 11 do tamanho de um celular e o da conta do CPF, em `pii.rs`, também.
-- **A ordem do `verify` é a do texto:** "linha 10" vem antes de "linha 2". Trocar a frase por um tipo muda a saída.
+- **A ordem do `verify` é a do texto:** "linha 10" vem antes de "linha 2", porque o comando ordena pelas frases. Ordenar
+  pelo `Problem` muda a saída.
 - **A ordem de `build_list` é o produto.** Um termo que muda de lugar muda as listas publicadas.
 - **Dois arquivos com o mesmo nome:** `src/generate.rs` é a regra, e `src/bin/wlbr/generate.rs`, o comando. Ao citar um
   deles, escreva a pasta do segundo.

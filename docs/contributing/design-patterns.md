@@ -71,7 +71,7 @@ Hoje o código não tem nenhum. O `compare` ganharia com um, mas é só uma suge
 | --- | --- | --- |
 | `compare`, em `diff.rs`, recebe um `HashSet<String>` | Um conjunto que não veio de `seclists_terms`, com maiúsculas ou com `/` no começo, e a contagem sai errada | Um newtype do conjunto inteiro, criado por uma função que normaliza cada termo |
 
-Um argumento ou um campo que diz um entre poucos casos é um `enum`, e não um `bool`:
+Um argumento ou um campo que diz um entre poucos casos é um `enum`, e não um `bool`, que o `clippy` recusa nos dois:
 
 - **`Plural`, em `variations.rs`:** `variations(name, kind, Plural::Add)` diz o que um `true` esconderia.
 - **`Expansion`, em `generate.rs`:** um termo escrito à mão é literal, ou ganha variações com ou sem plural. Dois `bool`
@@ -103,9 +103,10 @@ Estes três não entram hoje:
 | State | Um comando roda uma vez e termina: nenhum objeto muda de estado | [Um tipo por estado](https://doc.rust-lang.org/book/ch18-03-oo-design-patterns.html), para a transição errada não compilar |
 | Template Method | [Rust não tem herança de `struct`](https://doc.rust-lang.org/book/ch18-01-what-is-oo.html) | Uma função para a parte comum, que recebe pronto o que varia. Não uma `trait` com método padrão só para dividir código |
 
-`run_generate` e `run_combine`, em `bin/wlbr/`, parecem pedir um Template Method, porque os dois geram, comparam ou gravam
-e avisam. O que têm em comum coube em `text_files.rs`: `is_in_sync` compara uma lista com o texto esperado, `write_list` a
-grava, com a pasta dela, e as mensagens iguais saem de `describe_written` e `describe_outdated`. O resto é de cada um.
+Os comandos `generate` e `combine`, em `bin/wlbr/`, parecem pedir um Template Method, porque os dois geram, comparam ou
+gravam e avisam. O que têm em comum coube em `text_files.rs`: `is_in_sync` compara uma lista com o texto esperado,
+`write_list` a grava, com a pasta dela, e as mensagens iguais saem de `describe_written` e `describe_outdated`. O resto
+é de cada um.
 
 ## Quando não usar
 

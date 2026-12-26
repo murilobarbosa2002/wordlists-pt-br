@@ -73,7 +73,8 @@ fn find_outdated(root: &Path, lists: &GeneratedLists) -> Result<Vec<String>> {
     Ok(outdated)
 }
 
-fn write_lists(root: &Path, lists: &GeneratedLists) -> Result<()> {
+pub fn run_generate(root: &Path) -> Result<()> {
+    let lists = build_generated_lists(root)?;
     for (path, content) in &lists.files {
         write_list(&root.join(path), content)?;
         eprintln!(
@@ -94,17 +95,12 @@ fn write_lists(root: &Path, lists: &GeneratedLists) -> Result<()> {
     Ok(())
 }
 
-pub fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
-    let lists = build_generated_lists(root)?;
-    if check {
-        let outdated = find_outdated(root, &lists)?;
-        if outdated.is_empty() {
-            eprintln!("listas geradas em sincronia");
-            return Ok(ExitCode::SUCCESS);
-        }
-        eprintln!("{}", describe_outdated(&outdated.join(", "), "generate"));
-        return Ok(ExitCode::FAILURE);
+pub fn run_generate_check(root: &Path) -> Result<ExitCode> {
+    let outdated = find_outdated(root, &build_generated_lists(root)?)?;
+    if outdated.is_empty() {
+        eprintln!("listas geradas em sincronia");
+        return Ok(ExitCode::SUCCESS);
     }
-    write_lists(root, &lists)?;
-    Ok(ExitCode::SUCCESS)
+    eprintln!("{}", describe_outdated(&outdated.join(", "), "generate"));
+    Ok(ExitCode::FAILURE)
 }

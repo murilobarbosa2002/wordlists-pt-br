@@ -13,9 +13,9 @@ use anyhow::Result;
 use clap::Parser;
 
 use crate::cli::{Cli, Command};
-use crate::combine::run_combine;
+use crate::combine::{run_combine, run_combine_check};
 use crate::diff::run_diff;
-use crate::generate::run_generate;
+use crate::generate::{run_generate, run_generate_check};
 use crate::target::run_target;
 use crate::verify::run_verify;
 
@@ -33,9 +33,11 @@ fn main() -> ExitCode {
 fn run(cli: Cli) -> Result<ExitCode> {
     let root = cli.root;
     match cli.command {
-        Command::Generate { check } => return run_generate(&root, check),
+        Command::Generate { check: true } => return run_generate_check(&root),
+        Command::Generate { check: false } => run_generate(&root)?,
         Command::Verify => return run_verify(&root),
-        Command::Combine { check } => return run_combine(&root, check),
+        Command::Combine { check: true } => return run_combine_check(&root),
+        Command::Combine { check: false } => run_combine(&root)?,
         Command::Target { urls, output } => run_target(urls.as_deref(), &output)?,
         Command::Diff { seclists, list } => run_diff(&seclists, &list)?,
     }

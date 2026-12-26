@@ -1,4 +1,7 @@
-# Só valem na biblioteca, que as liga no lib.rs. Um caminho errado aqui não quebra o lint: veja cada linha nova recusar.
+max-fn-params-bools = 0
+max-struct-bools = 0
+
+# As duas listas abaixo só valem na biblioteca, que as liga no lib.rs. Um caminho errado aqui não quebra o lint: veja cada linha nova recusar.
 disallowed-methods = [
   "std::env::args",
   "std::env::args_os",

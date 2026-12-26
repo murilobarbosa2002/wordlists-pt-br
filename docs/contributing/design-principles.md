@@ -62,7 +62,7 @@ uma pessoa que pede a mudança. "Fazer uma coisa só" é outra regra, a das fun�
 
 - Segue: um setor novo é um arquivo em `vocabulary/sectors/`, e o gerador não muda.
 - Aceito: um comando novo mexe no `enum Command`, em `cli.rs`, e no `match` de `run`, em `main.rs`.
-- Confere: o compilador, enquanto o `match` não tiver `_`. Um caso esquecido não compila.
+- Confere: o compilador, porque um caso esquecido não compila, e o `clippy`, que recusa um `_` no `match` de um `enum`.
 - Não crie um sistema de plugins para um conjunto pequeno e fechado, como os comandos. Ele é um `enum`.
 
 **L, substituição de Liskov.** Quem usa uma interface não pode ser surpreendido por uma implementação dela. Vale para
@@ -100,8 +100,8 @@ O número de linhas não decide. Extraia um trecho quando as três respostas for
 2. **O trecho faz menos que a função de onde sai?** Senão, só mudou de lugar.
 3. **Dá para entendê-lo sem voltar a quem o chama?** `find_sensitive_data` recebe uma URL e responde sozinha.
 
-Divida também a função em que um booleano escolhe entre dois trabalhos. Hoje `run_generate` e `run_combine` conferem ou
-gravam conforme o `check`, e cada uma pode virar duas, escolhidas no `match` do comando.
+Divida também a função em que um booleano escolhe entre dois trabalhos. O `--check` é assim: `run_generate` grava,
+`run_generate_check` confere, e o `match` de `run`, em `main.rs`, escolhe uma das duas.
 
 Um booleano que é um dado não pede divisão. Ele vira um tipo com nome, como o `Plural` de `variations`, porque ninguém
 entende um `true` solto sem abrir a função.

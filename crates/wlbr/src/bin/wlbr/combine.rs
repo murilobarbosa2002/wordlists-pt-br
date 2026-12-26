@@ -31,19 +31,21 @@ fn build_combined_list(root: &Path) -> Result<String> {
     Ok(to_file_content(&combine(&sources)))
 }
 
-pub fn run_combine(root: &Path, check: bool) -> Result<ExitCode> {
+pub fn run_combine(root: &Path) -> Result<()> {
     let content = build_combined_list(root)?;
     let combined_list = directories_list_in(COMBINED);
-    let list = root.join(&combined_list);
-    if !check {
-        write_list(&list, &content)?;
-        eprintln!(
-            "{}",
-            describe_written(&combined_list, content.lines().count())
-        );
-        return Ok(ExitCode::SUCCESS);
-    }
-    if is_in_sync(&list, &content)? {
+    write_list(&root.join(&combined_list), &content)?;
+    eprintln!(
+        "{}",
+        describe_written(&combined_list, content.lines().count())
+    );
+    Ok(())
+}
+
+pub fn run_combine_check(root: &Path) -> Result<ExitCode> {
+    let content = build_combined_list(root)?;
+    let combined_list = directories_list_in(COMBINED);
+    if is_in_sync(&root.join(&combined_list), &content)? {
         eprintln!("lista combinada em sincronia");
         return Ok(ExitCode::SUCCESS);
     }

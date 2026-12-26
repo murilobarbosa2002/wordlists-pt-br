@@ -351,7 +351,8 @@ arquivo, com risco de um contradizer o outro.
 `.claude/rules/` apontam para a página da área.
 
 A página de estilo diz quando um valor vira um `enum`, uma constante ou uma função, onde ele mora e o que pode ficar
-solto.
+solto. O `clippy` recusa um `bool` num parâmetro ou num campo de `struct`, e um `_` no `match` de um `enum`, para um
+caso novo não passar sem aviso.
 
 A página de princípios explica a regra da dependência, o núcleo puro, SOLID e código limpo com exemplos deste código, o
 que confere cada um e quando não aplicar. Para refatorar, `scripts/refactoring/cli_snapshot.py` grava a saída de 30
@@ -362,8 +363,10 @@ lista do `clippy.toml`.
 **Onde está.** `docs/README.md` e `docs/contributing/`.
 
 **Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão. A lista do `clippy.toml` é função por
-função, e uma função nova passa até entrar nela. Uma regra escrita dentro de um comando e um valor sem nome também só a
-revisão vê. A divisão do `target.rs` na pasta `target/`, prevista no ADR-0019, não foi feita.
+função, e uma função nova passa até entrar nela. Um caso novo de um `enum` também passa sem aviso por um `==`, um
+`matches!`, um `if let` ou um `_` num `Option`, num `Result` ou num par de valores. Uma regra escrita dentro de um
+comando e um valor sem nome também só a revisão vê. A divisão do `target.rs` na pasta `target/`, prevista no ADR-0019,
+não foi feita.
 
 **Referências.** [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md).
 

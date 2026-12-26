@@ -339,24 +339,34 @@ fn verify_names_the_list_it_could_not_read() {
 }
 
 #[test]
-fn verify_reports_duplicates_and_personal_data() {
+fn verify_says_every_problem_with_the_file_and_the_line() {
     let root = root_with_a_list_in_every_folder();
+    let folder = root.path().join(native("vocabulary/sectors"));
+    let list = folder.join("health.txt");
+    let latin_1 = folder.join("latin-1.txt");
     fs::write(
-        root.path().join("vocabulary/sectors/health.txt"),
-        "paciente\npaciente\n529.982.247-25\n",
+        &list,
+        "paciente\npaciente\n\n  \n\n exame\n529.982.247-25\nclinica\nmedico\nlaudo \nreceita\r\nalta",
     )
     .unwrap();
-    cargo_bin_cmd!("wlbr")
-        .arg("--root")
-        .arg(root.path())
-        .arg("verify")
-        .assert()
-        .failure()
-        .stderr(
-            predicate::str::contains("duplicada")
-                .and(predicate::str::contains("dado pessoal"))
-                .and(predicate::str::ends_with("\n2 problema(s) encontrado(s)\n")),
-        );
+    fs::write(&latin_1, b"relat\xf3rio\n").unwrap();
+    let (list, latin_1) = (list.display(), latin_1.display());
+    run_in(root.path(), &["verify"])
+        .code(1)
+        .stdout("")
+        .stderr(format!(
+            "{list}: contém CR (use quebra de linha LF)\n\
+             {list}: linha 10: espaços nas pontas\n\
+             {list}: linha 2: duplicada\n\
+             {list}: linha 3: vazia\n\
+             {list}: linha 4: vazia\n\
+             {list}: linha 5: vazia\n\
+             {list}: linha 6: espaços nas pontas\n\
+             {list}: linha 7: parece conter dado pessoal\n\
+             {list}: sem quebra de linha no final\n\
+             {latin_1}: não é UTF-8 válido\n\
+             10 problema(s) encontrado(s)\n"
+        ));
 }
 
 fn root_with_three_lists() -> TempDir {

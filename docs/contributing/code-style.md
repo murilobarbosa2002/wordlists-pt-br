@@ -42,9 +42,14 @@ num lugar e fica velho no outro.
 | Já tem nome na biblioteca padrão | O nome de lá | `ErrorKind::NotFound`, e `ExitCode::FAILURE` em vez de `ExitCode::from(1)` |
 | É escolhido por quem usa | Uma opção do comando | `--root` |
 
-**`enum` ou `const`?** Pergunte se o código toma outro caminho conforme o valor. Se toma, é um `enum`, porque um caso novo
-não compila até cada `match` tratá-lo. Um `==` não avisa. Se o valor só é usado, é uma `const`: um `enum` que ninguém
-compara só acrescenta um `match` para devolver o texto de volta.
+**`enum` ou `const`?** Pergunte se o código toma outro caminho conforme o valor. Se toma, é um `enum`, porque um caso
+novo não compila até cada `match` tratá-lo. Se o valor só é usado, é uma `const`: um `enum` que ninguém compara só
+acrescenta um `match` para devolver o texto de volta.
+
+O `clippy` recusa o `_`, e o nome que pega o resto, como `other`, no `match` direto de um `enum`. Só a revisão vê um
+`==`, um `matches!`, um `if let` e um `_` num par de valores, num `Option` ou num `Result`, mesmo com um `enum` dentro.
+Para separar um caso de um `enum` de fora com muitas variantes, use uma guarda, como a de `ErrorKind::NotFound` em
+`is_in_sync`.
 
 ### Quando dar um nome
 
@@ -89,8 +94,8 @@ ela e não acusa nada. Por isso `a_cut_exists_only_above_its_limit` escreve `1_0
 ### Textos para pessoas
 
 Um texto que o programa mostra a uma pessoa vem de um lugar só, e nenhuma decisão é tomada comparando-o. Se uma função ou
-o teste de uma regra precisa saber qual problema aconteceu, o problema é um `enum`, e a frase sai dele. O teste do comando
-inteiro confere a mensagem, porque é o que a pessoa lê.
+o teste de uma regra precisa saber qual problema aconteceu, o problema é um `enum`, e a frase sai dele, como em `Problem`,
+de `verify.rs`. O teste do comando inteiro confere a mensagem, porque é o que a pessoa lê.
 
 O `clippy` não tem lint para número nem para texto solto. Quem confere é a revisão.
 
@@ -109,7 +114,9 @@ O `clippy` não tem lint para número nem para texto solto. Quem confere é a re
 - Um nível de detalhe por função. Saia cedo em vez de aninhar.
 - Mais de quatro parâmetros viram uma `struct` com nomes.
 - Um booleano que escolhe entre dois trabalhos vira duas funções. Se ele é um dado, vira um `enum`, porque um `true`
-  solto na chamada não diz o que liga ([princípios](design-principles.md#dividir-uma-função)).
+  solto na chamada não diz o que liga ([princípios](design-principles.md#dividir-uma-função)). O `clippy` recusa um `bool`
+  num parâmetro e num campo de `struct`. Numa variante de `enum` ele passa: é assim que o `clap` entrega o `--check`. Uma
+  opção global, que o `clap` põe numa `struct`, é o caso para um `#[allow]` com `reason`.
 - Ler e mudar são funções separadas. Uma função pura não imprime, não lê variável de ambiente e não olha o relógio.
 
 ## Compartilhar
