@@ -117,6 +117,99 @@ fn generate_writes_the_lists_and_checks_sync() {
         ));
 }
 
+fn run_in(root: &Path, arguments: &[&str]) -> assert_cmd::assert::Assert {
+    cargo_bin_cmd!("wlbr")
+        .arg("--root")
+        .arg(root)
+        .args(arguments)
+        .assert()
+}
+
+fn error_about(action: &str, path: &Path) -> impl Predicate<str> {
+    predicate::str::starts_with(format!("erro: {action} {}: ", path.display()))
+}
+
+#[cfg(windows)]
+fn while_unreadable(file: &Path, check: impl FnOnce()) {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let lock = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(file)
+        .unwrap();
+    check();
+    drop(lock);
+}
+
+#[cfg(unix)]
+fn while_unreadable(file: &Path, check: impl FnOnce()) {
+    fs::remove_file(file).unwrap();
+    std::os::unix::fs::symlink("missing", file).unwrap();
+    check();
+}
+
+#[test]
+fn generate_check_calls_a_missing_or_different_list_outdated() {
+    let root = root_with_a_list_in_every_folder();
+    let relative = Path::new("content").join("directories.txt");
+    let list = root.path().join(&relative);
+    let outdated = format!(
+        "fora de sincronia (rode `wlbr generate`): {}\n",
+        relative.display()
+    );
+    for content in [None, Some("editado\n".as_bytes()), Some(&[0xff, b'\n'])] {
+        run_in(root.path(), &["generate"]).success();
+        match content {
+            None => fs::remove_file(&list).unwrap(),
+            Some(bytes) => fs::write(&list, bytes).unwrap(),
+        }
+        run_in(root.path(), &["generate", "--check"])
+            .code(1)
+            .stderr(outdated.clone());
+    }
+}
+
+#[test]
+fn generate_check_names_the_list_it_could_not_read() {
+    let root = root_with_a_list_in_every_folder();
+    let list = root.path().join("content").join("directories.txt");
+    run_in(root.path(), &["generate"]).success();
+    fs::remove_file(&list).unwrap();
+    fs::create_dir(&list).unwrap();
+    run_in(root.path(), &["generate", "--check"])
+        .code(1)
+        .stderr(error_about("lendo", &list));
+}
+
+#[test]
+fn generate_names_the_list_or_the_folder_it_could_not_write() {
+    let root = root_with_a_list_in_every_folder();
+    let folder = root.path().join("content");
+    let list = folder.join("directories.txt");
+    fs::create_dir(&list).unwrap();
+    run_in(root.path(), &["generate"])
+        .code(1)
+        .stderr(error_about("escrevendo", &list));
+
+    fs::remove_dir_all(&folder).unwrap();
+    fs::write(&folder, "").unwrap();
+    run_in(root.path(), &["generate"])
+        .code(1)
+        .stderr(error_about("criando a pasta", &folder));
+}
+
+#[test]
+fn verify_names_the_list_it_could_not_read() {
+    let root = root_with_a_list_in_every_folder();
+    let list = root.path().join("content").join("list.txt");
+    while_unreadable(&list, || {
+        run_in(root.path(), &["verify"])
+            .code(1)
+            .stderr(error_about("lendo", &list));
+    });
+}
+
 #[test]
 fn verify_reports_duplicates_and_personal_data() {
     let root = root_with_a_list_in_every_folder();

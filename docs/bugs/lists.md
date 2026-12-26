@@ -141,3 +141,40 @@ deixou de citar as pastas que não existem.
 
 `a_missing_or_empty_source_folder_stops_generate_before_it_writes` e `a_missing_or_empty_list_folder_fails_verify`, em
 `crates/wlbr/tests/cli.rs`. Os dois falham sem o conserto. O erro ao listar uma pasta que abriu não tem teste.
+
+## O `verify` e o `generate` não diziam qual arquivo falhou
+
+- **Data:** 2026-12-26
+- **Severidade:** média
+- **Commit:** `c0610609`
+
+### O que aconteceu
+
+Se uma lista não abria, o `verify` mostrava só o erro do sistema, como "Acesso negado", sem dizer qual. O `generate`
+fazia o mesmo ao gravar. Já o `generate --check` respondia "fora de sincronia (rode `wlbr generate`)", e gerar as listas
+de novo não resolve um arquivo que não abre.
+
+### Causa raiz
+
+Um erro do `std::fs` não traz o caminho do arquivo, e essas leituras e gravações o deixavam subir com um `?`, sem
+contexto. No `generate --check`, um `.ok()` transformava qualquer erro de leitura em lista desatualizada.
+
+### Como foi encontrado
+
+Na leitura do código durante a reorganização do `wlbr`. Cada caso foi depois reproduzido.
+
+### Impacto
+
+Nenhum conhecido. Os comandos já saíam com erro, então nada passava sem ser conferido.
+
+### Correção
+
+As mensagens dizem o que o comando fazia, com que arquivo ou pasta, e o motivo. No `generate --check`, só uma lista
+ausente ou com outro conteúdo está fora de sincronia. Outro erro de leitura interrompe a conferência.
+
+### Verificação
+
+`generate_check_calls_a_missing_or_different_list_outdated`, `generate_check_names_the_list_it_could_not_read`,
+`generate_names_the_list_or_the_folder_it_could_not_write` e `verify_names_the_list_it_could_not_read`, em
+`crates/wlbr/tests/cli.rs`. Os três últimos falham sem o conserto, e o primeiro garante que uma lista ausente continua
+fora de sincronia. O erro ao listar uma pasta que abriu não tem teste.

@@ -43,18 +43,20 @@ pub fn find_problems_in_folders(roots: &[&Path]) -> Result<Vec<(String, String)>
         let mut has_a_list = false;
         let mut pending = vec![root.to_path_buf()];
         while let Some(folder) = pending.pop() {
-            for entry in std::fs::read_dir(&folder).with_context(|| {
+            let describe = || {
                 format!(
                     "abrindo a pasta {}; confira a opção --root",
                     folder.display()
                 )
-            })? {
-                let path = entry?.path();
+            };
+            for entry in std::fs::read_dir(&folder).with_context(describe)? {
+                let path = entry.with_context(describe)?.path();
                 if path.is_dir() {
                     pending.push(path);
                 } else if path.extension().is_some_and(|extension| extension == "txt") {
                     has_a_list = true;
-                    let bytes = std::fs::read(&path)?;
+                    let bytes = std::fs::read(&path)
+                        .with_context(|| format!("lendo {}", path.display()))?;
                     for problem in find_problems(&bytes) {
                         found.push((path.display().to_string(), problem));
                     }

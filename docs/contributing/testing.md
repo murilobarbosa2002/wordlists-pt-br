@@ -44,6 +44,9 @@ principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um
 - Um caminho é montado com `Path` e `PathBuf`, também no valor esperado: no Windows o separador é outro.
 - Quebra de linha é LF, em arquivo gerado e em fixture (`.gitattributes` garante isso no Git).
 - Não dependa do fuso horário, do idioma do sistema nem da ordem dos arquivos numa pasta.
+- Para simular um arquivo que não abre, ponha uma pasta no lugar dele: a leitura e a gravação falham no Windows e no
+  Linux. O `verify` e o `diff` entrariam nessa pasta, e para eles há `while_unreadable`, em `tests/cli.rs`. No Linux ela
+  usa um link quebrado, que o `generate --check` veria como lista ausente.
 - Um teste que só faz sentido num sistema é pulado nos outros pelo nome (`#[cfg(windows)]` ou `#[ignore = "motivo"]`),
   nunca com um `return` antecipado, que conta como sucesso.
 

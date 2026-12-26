@@ -1,4 +1,5 @@
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -56,12 +57,20 @@ fn build_generated_files(root: &Path) -> Result<Vec<(PathBuf, String)>> {
     Ok(generated)
 }
 
+fn is_in_sync(list: &Path, content: &str) -> Result<bool> {
+    match fs::read(list) {
+        Ok(current) => Ok(current == content.as_bytes()),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error).with_context(|| format!("lendo {}", list.display())),
+    }
+}
+
 pub fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
     let generated = build_generated_files(root)?;
     if check {
         let mut outdated = Vec::new();
         for (path, content) in &generated {
-            if fs::read_to_string(root.join(path)).ok().as_deref() != Some(content.as_str()) {
+            if !is_in_sync(&root.join(path), content)? {
                 outdated.push(path.display().to_string());
             }
         }
@@ -78,9 +87,10 @@ pub fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
     for (path, content) in &generated {
         let target = root.join(path);
         if let Some(parent) = target.parent() {
-            fs::create_dir_all(parent)?;
+            fs::create_dir_all(parent)
+                .with_context(|| format!("criando a pasta {}", parent.display()))?;
         }
-        fs::write(&target, content)?;
+        fs::write(&target, content).with_context(|| format!("escrevendo {}", target.display()))?;
         eprintln!(
             "escrito {} ({} linhas)",
             path.display(),

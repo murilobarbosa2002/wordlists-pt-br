@@ -60,7 +60,8 @@ O `rustfmt` e o `clippy` (nível `pedantic`, sem avisos) cuidam da forma. Esta p
 ## Erros
 
 - Trate um erro onde algo pode ser feito a respeito. Senão, deixe-o subir com contexto:
-  `.with_context(|| format!("lendo {}", path.display()))`.
+  `.with_context(|| format!("lendo {}", path.display()))`. O erro do `std::fs` não traz o caminho: com um `?` sozinho,
+  quem usa lê só "Acesso negado" ([já aconteceu](../bugs/lists.md#o-verify-e-o-generate-não-diziam-qual-arquivo-falhou)).
 - Nunca ignore um `Result` em silêncio: nem `let _ =`, nem `.ok()` para esconder uma falha. Se ignorar é certo, o
   nome da função ou do teste diz por quê.
 - "Não consegui descobrir" não é "não existe": uma leitura que falhou não vira uma lista vazia.
