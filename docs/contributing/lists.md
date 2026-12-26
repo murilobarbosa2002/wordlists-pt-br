@@ -38,7 +38,8 @@ Vale para todas as listas escritas à mão:
 
 - Um termo por linha, em UTF-8, com quebra de linha LF e uma quebra no final do arquivo.
 - Sem linha vazia, sem duplicada, sem espaço nas pontas e sem dado pessoal. `wlbr verify` confere isso em todas as
-  pastas de listas, menos em `third-party/`.
+  pastas de listas, menos em `third-party/`. Uma pasta que falta ou não tem lista é um erro: uma pasta nova ou renomeada
+  muda também a lista de pastas do comando.
 - Sem barra no início, salvo nas listas de endpoints de API, quando existirem.
 - A ordem importa: a lista é lida de cima para baixo, e o que está no topo é o que acha mais coisa nas primeiras
   requisições. Nenhuma lista fica em ordem alfabética.

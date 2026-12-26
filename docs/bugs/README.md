@@ -41,6 +41,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-25 | CI e GitHub | O link de falha de segurança não levava ao relatório privado | Média | `5e3c3936` | [ci-and-github.md](ci-and-github.md) |
 | 2026-12-25 | CI e GitHub | Os modelos de issue pediam versões e listas que não valem para o projeto | Baixa | `5e3c3936` | [ci-and-github.md](ci-and-github.md) |
 | 2026-12-25 | Coleta | O nome de um setor podia levar a coleta a escrever fora da pasta dela | Alta | `3bbbc40d` | [collection.md](collection.md) |
+| 2026-12-26 | Listas | A conferência das listas passava sem conferir quando faltava uma pasta | Alta | `a9e77ed4` | [lists.md](lists.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
