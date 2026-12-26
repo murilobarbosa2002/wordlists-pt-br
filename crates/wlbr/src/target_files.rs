@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
-use crate::generate::to_file_content;
 use crate::target::{TargetLists, build_target_lists};
-use crate::url_terms::decode_utf8_or_latin1;
+use crate::terms::to_file_content;
+use crate::text_decoding::decode_file;
 
 const REPOSITORY_MARK: [&str; 3] = ["crates", "wlbr", "Cargo.toml"];
 const MOST_PERSONAL_DATA_LINES: usize = 100;
@@ -152,29 +152,6 @@ fn read_urls(source: Option<&Path>) -> Result<String> {
         bytes
     };
     Ok(decode_file(&bytes))
-}
-
-fn decode_file(bytes: &[u8]) -> String {
-    let decode_utf_16 = |bytes: &[u8], to_unit: fn([u8; 2]) -> u16| {
-        let units: Vec<u16> = bytes
-            .chunks_exact(2)
-            .map(|pair| to_unit([pair[0], pair[1]]))
-            .collect();
-        String::from_utf16_lossy(&units)
-    };
-    let decode_lines = |bytes: &[u8]| {
-        let lines: Vec<String> = bytes
-            .split(|byte| *byte == b'\n')
-            .map(decode_utf8_or_latin1)
-            .collect();
-        lines.join("\n")
-    };
-    match bytes {
-        [0xff, 0xfe, rest @ ..] => decode_utf_16(rest, u16::from_le_bytes),
-        [0xfe, 0xff, rest @ ..] => decode_utf_16(rest, u16::from_be_bytes),
-        [0xef, 0xbb, 0xbf, rest @ ..] => decode_lines(rest),
-        _ => decode_lines(bytes),
-    }
 }
 
 fn write_new_file(path: &Path, terms: &[String]) -> Result<()> {

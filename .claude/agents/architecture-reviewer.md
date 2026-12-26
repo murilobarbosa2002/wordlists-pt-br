@@ -25,8 +25,7 @@ Procure:
 - **Regra fora da biblioteca:** um limite, um corte ou um filtro novo em `src/bin/wlbr`. O próximo comando
   teria de escrevê-lo de novo, e só um teste do CLI o alcança.
 - **Dependência na direção errada:** uma regra que usa um módulo de disco, ou a regra de um comando que usa a de outro.
-  `target`, `target_files` e `combine` já importam `generate`, e isso sai no passo 3 do ADR-0019: aponte só se o diff
-  aumenta o que eles importam.
+  O que mais de um módulo usa fica num módulo próprio, como `pii`, `terms`, `variations` e `text_decoding`.
 - **Dado pessoal sem filtro:** um texto de fora que chega ao disco sem passar por `pii`, ou uma mensagem que repete o
   dado. `find_problems` e `describe` mostram só o número da linha.
 - **Falha escondida:** `.ok()`, `unwrap_or_default` ou `filter_map` que trocam um erro por vazio. Uma pasta que não

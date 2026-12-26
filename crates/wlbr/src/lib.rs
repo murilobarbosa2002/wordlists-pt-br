@@ -4,5 +4,8 @@ pub mod generate;
 pub mod pii;
 pub mod target;
 pub mod target_files;
+pub mod terms;
+pub mod text_decoding;
 pub mod url_terms;
+pub mod variations;
 pub mod verify;

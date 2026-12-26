@@ -29,8 +29,10 @@ regra dele: `bin/wlbr/generate.rs` e `generate.rs`. O teste de uma regra está n
 | Quero mudar | Abro |
 | --- | --- |
 | O que conta como dado pessoal | `pii.rs`: `contains_personal_data`, e `is_personal_data_in_curated_list`, a versão com folga para nomes compridos. A lista combinada usa a primeira. O `verify` e o `target`, a segunda. O aviso de documento ou e-mail do `target` usa também `contains_document_or_email` |
-| O plural e as palavras que não têm plural | `generate.rs`: `pluralize` |
-| As variações (hífen, sublinhado, `camelCase`, acento) | `generate.rs`: `variations`. Vale também para a lista do alvo |
+| O plural e as palavras que não têm plural | `variations.rs`: `pluralize` |
+| As variações (hífen, sublinhado, `camelCase`, acento) | `variations.rs`: `variations`. Vale também para a lista do alvo |
+| O que conta como termo em `sectors/`, `seeds/` e no `--list` do `diff` | `terms.rs`: `parse_terms`. O `combine` e a leitura do SecLists, em `read_terms_in_folder`, têm cada um a sua regra |
+| A quebra de linha de uma lista gravada | `terms.rs`: `to_file_content` |
 | As diretivas `#! no-plural` e `#! literal` | `generate.rs`: `parse_handwritten` |
 | A ordem das listas geradas | `generate.rs`: `build_list` |
 | Os cortes `-top1k` e `-top10k` | `generate.rs`: `versions_by_suffix`, e os dois limites no começo do arquivo |
@@ -44,7 +46,7 @@ regra dele: `bin/wlbr/generate.rs` e `generate.rs`. O teste de uma regra está n
 | Que linha de texto é lida como URL | `target.rs`: `find_url`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
 | Que URL o `target` manda conferir | `target.rs`: `find_sensitive_data`. O texto do aviso está em `target_files.rs`: `describe` |
 | Onde o `target` pode ler e gravar | `target_files.rs`: `choose_files` e `read_urls` |
-| A codificação do arquivo de URLs | `target_files.rs`: `decode_file` |
+| A codificação do arquivo de URLs | `text_decoding.rs`: `decode_file` |
 | Um argumento ou um texto de ajuda | `bin/wlbr/cli.rs`: `Cli` e `Command` |
 | A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O código do `diff` e o `1` de todo erro estão em `bin/wlbr/main.rs`. A mensagem de um erro de leitura ou de gravação está na função que lê ou grava |
 
@@ -62,13 +64,16 @@ O programa já tem a pasta dele, e a biblioteca ainda guarda parte do disco.
 
 | Camada | Guarda | Pode usar |
 | --- | --- | --- |
-| Núcleo puro | `pii`, `url_terms`, `generate`, `target` e as funções `combine`, `find_problems`, `compare` e `decode_file` | A biblioteca padrão, sem disco, tela, ambiente nem relógio, e as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) |
+| Núcleo puro | `pii`, `terms`, `variations`, `text_decoding`, `url_terms`, `generate`, `target` e as funções `combine`, `find_problems` e `compare` | A biblioteca padrão, sem disco, tela, ambiente nem relógio, e as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) |
 | Efeitos | O resto de `combine`, `verify`, `diff` e `target_files`, que lê e grava arquivos | O núcleo e `anyhow` |
 | Programa | `bin/wlbr/`: `main.rs` (o despacho e o `target`), `cli.rs` (os argumentos) e um arquivo para cada um dos outros comandos, com as mensagens e, menos no `diff`, o código de saída. O do `generate` lê e grava as listas, e o do `diff` lê o `--list` | Tudo |
 
 A biblioteca não consegue importar o programa, porque os dois são crates diferentes. Entre os módulos da biblioteca, o
 compilador não impede nada. Quem revisa procura, num módulo puro ou numa função pura de um módulo de efeito: um `use` de
 um módulo de efeito, `std::fs`, `println!` e `Path::exists`, que lê o disco sem citar `std::fs`.
+
+A regra de um comando também não usa a de outro. O que mais de um módulo usa fica num módulo próprio: `pii`, `terms`,
+`variations` e `text_decoding`.
 
 ### Para onde vai
 
@@ -77,12 +82,9 @@ O número é o do passo no ADR-0019. O pull request que faz o passo corrige esta
 
 | Passo | Sai de | Vai para |
 | --- | --- | --- |
-| 3 | `generate.rs` (`parse_terms`, `to_file_content`) e `url_terms.rs` (`TermKind`) | `terms.rs` |
-| 3 | `generate.rs` (`variations`, `pluralize`) | `variations.rs` |
-| 3 | `target_files.rs` (`decode_file`) e `url_terms.rs` (`decode_utf8_or_latin1`) | `text_decoding.rs` |
-| 4 | `combine.rs` (`COMBINED_LIST`, `SOURCES_IN_ORDER`, `render`, `write_combined`, `is_in_sync`) e o resto de `target_files.rs` | `bin/wlbr/combine.rs` e `bin/wlbr/target.rs` |
+| 4 | `combine.rs` (`COMBINED_LIST`, `SOURCES_IN_ORDER`, `render`, `write_combined`, `is_in_sync`) e `target_files.rs` | `bin/wlbr/combine.rs` e `bin/wlbr/target.rs` |
 | 4 | `verify.rs` (`find_problems_in_folders`) e `diff.rs` (`read_terms_in_folder`) | `bin/wlbr/verify.rs` e `bin/wlbr/diff.rs`, com a leitura das pastas, comum aos dois, em `bin/wlbr/text_files.rs`. A parte de `read_terms_in_folder` que normaliza o termo é regra e fica em `diff.rs`, na biblioteca |
-| Sem passo marcado | `target.rs` e o resto de `url_terms.rs` | `target.rs` e a pasta `target/` (`urls.rs`, `names.rs` e `sensitive_data.rs`) |
+| Sem passo marcado | `target.rs` e `url_terms.rs` | `target.rs` e a pasta `target/` (`urls.rs`, `names.rs` e `sensitive_data.rs`) |
 
 Até lá, código novo já segue ["onde fica uma regra"](#onde-fica-uma-regra). A regra nasce pura na biblioteca, mesmo que
 só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em `bin/wlbr/`.

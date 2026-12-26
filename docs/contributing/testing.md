@@ -133,7 +133,7 @@ hoje.
 
 | Refactoring | Quando | Exemplo |
 | --- | --- | --- |
-| [Move Function](https://refactoring.com/catalog/moveFunction.html) | A função mora longe do assunto dela | `to_file_content`, em `generate.rs`, também serve ao `combine` e ao `target` |
+| [Move Function](https://refactoring.com/catalog/moveFunction.html) | A função mora longe do assunto dela | `write_combined`, em `combine.rs`, grava no disco e mora entre as regras |
 | [Extract Function](https://refactoring.com/catalog/extractFunction.html) | Um trecho aceita um nome e se repete | A busca dos `.txt` em subpastas está em `find_problems_in_folders` e em `read_terms_in_folder`. Extraia só a busca. A pasta que falta e o arquivo que não é UTF-8 continuam com cada comando, porque o `verify` e o `diff` os tratam de modos diferentes |
 | [Split Phase](https://refactoring.com/catalog/splitPhase.html) | Uma função lê, decide e monta a saída | `read_terms_in_folder`, em `diff.rs`, lê o SecLists e normaliza cada termo. A normalização vira uma função pura |
 | [Remove Flag Argument](https://refactoring.com/catalog/removeFlagArgument.html) | Um booleano escolhe entre dois trabalhos | `run_generate` e `run_combine`, em `bin/wlbr/`, conferem ou gravam conforme o `check`. Cada uma pode virar duas funções, escolhidas no `match` de `run` |

@@ -31,7 +31,7 @@ Cada palavra inexistente é uma requisição gasta à toa. Nenhuma lista com ess
 
 ### Verificação
 
-`plural_follows_portuguese_rules`, em `crates/wlbr/src/generate.rs`, falha com o plural antigo.
+`plural_follows_portuguese_rules`, em `crates/wlbr/src/variations.rs`, falha com o plural antigo.
 
 ## O gerador punha plural em verbo e sigla e mudava a grafia dos parâmetros
 
@@ -66,10 +66,10 @@ não ganha variação com hífen.
 
 ### Verificação
 
-`verbs_and_system_names_have_no_plural`, `electronic_invoice_acronyms_have_no_plural`,
-`handwritten_parameters_keep_their_case` e `parameters_have_no_hyphen_variant`, em `crates/wlbr/src/generate.rs`. Os
-quatro falhavam antes do conserto. Uma sigla nova que pareça uma palavra ainda ganha plural até entrar na lista ou num
-arquivo com `#! no-plural`.
+`verbs_and_system_names_have_no_plural`, `electronic_invoice_acronyms_have_no_plural` e
+`parameters_have_no_hyphen_variant`, em `crates/wlbr/src/variations.rs`, e `handwritten_parameters_keep_their_case`, em
+`crates/wlbr/src/generate.rs`. Os quatro falhavam antes do conserto. Uma sigla nova que pareça uma palavra ainda ganha
+plural até entrar na lista ou num arquivo com `#! no-plural`.
 
 ## A conferência das listas recusava nomes compridos legítimos
 

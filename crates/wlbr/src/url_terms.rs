@@ -1,19 +1,8 @@
 use percent_encoding::percent_decode_str;
 use url::Url;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum TermKind {
-    Path,
-    Parameter,
-}
-
-#[must_use]
-pub fn decode_utf8_or_latin1(bytes: &[u8]) -> String {
-    match std::str::from_utf8(bytes) {
-        Ok(text) => text.to_owned(),
-        Err(_) => bytes.iter().copied().map(char::from).collect(),
-    }
-}
+use crate::terms::TermKind;
+use crate::text_decoding::decode_utf8_or_latin1;
 
 #[must_use]
 pub fn has_scheme(text: &str) -> bool {
