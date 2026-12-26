@@ -31,23 +31,18 @@ fn a_missing_or_empty_source_folder_stops_generate_before_it_writes() {
         let root = root_with_a_list_in_every_folder();
         let source = root.path().join(folder);
         fs::remove_file(source.join("list.txt")).unwrap();
-        for _ in ["empty", "missing"] {
-            for arguments in [vec!["generate"], vec!["generate", "--check"]] {
-                cargo_bin_cmd!("wlbr")
-                    .arg("--root")
-                    .arg(root.path())
-                    .args(arguments)
-                    .assert()
-                    .code(1)
-                    .stderr(predicate::str::contains(folder));
-            }
-            if source.exists() {
-                fs::remove_dir(&source).unwrap();
-            }
+        let commands = [vec!["generate"], vec!["generate", "--check"]];
+        for arguments in &commands {
+            run_in(root.path(), arguments).code(1).stderr(format!(
+                "erro: nenhum termo em {folder}/; confira a opção --root\n"
+            ));
         }
-        run_in(root.path(), &["generate"])
-            .code(1)
-            .stderr(error_about_folder(&source));
+        fs::remove_dir(&source).unwrap();
+        for arguments in &commands {
+            run_in(root.path(), arguments)
+                .code(1)
+                .stderr(error_about_folder(&source));
+        }
         assert!(!root.path().join("content/directories.txt").exists());
         assert!(!root.path().join("parameters/parameters.txt").exists());
     }
