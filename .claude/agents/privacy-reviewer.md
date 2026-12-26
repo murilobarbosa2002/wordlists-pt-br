@@ -22,8 +22,8 @@ Procure:
 - um termo de lista que só faça sentido em um sistema específico (um nome de produto interno, um identificador, uma
   rota com cara de legado de uma empresa), ou que venha de dados vazados;
 - uma URL completa de um sistema real, ou o valor de um parâmetro, onde só o nome deveria estar;
-- uma fonte nova sem registro em `docs/sources.md`, ou uma coleta sem respeitar os termos do Internet Archive;
-- um arquivo de `data/` ou `ranking/` com mais do que termo, tipo e contagens agregadas.
+- uma fonte nova sem registro em `docs/sources.md`;
+- uma lista feita pelo `wlbr target`, ou um arquivo de URLs, dentro do repositório.
 
 Devolva, em português, uma lista com severidade (bloqueante, importante, menor), o arquivo, a linha e o motivo, sem
 repetir o dado sensível. Se nada apareceu, diga o que olhou. Termine com um veredito em uma linha: pode seguir, ou

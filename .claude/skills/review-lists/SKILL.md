@@ -1,6 +1,6 @@
 ---
 name: review-lists
-description: Revisar uma mudança em listas de palavras (sectors, seeds, content, parameters, frameworks) e na configuração da coleta antes do pull request. Use sempre que o diff toca esses arquivos.
+description: Revisar uma mudança em listas de palavras (sectors, seeds, content, parameters, frameworks) antes do pull request. Use sempre que o diff toca esses arquivos.
 ---
 
 # Revisar listas

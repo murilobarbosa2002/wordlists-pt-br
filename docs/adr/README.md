@@ -22,11 +22,12 @@ assunto antes de propor uma mudança que vá contra ele.
 | [0007](0007-there-is-one-technical-changelog-and-its-index-is-generated.md) | Há um só histórico, o técnico, e o índice é gerado | Aceito | 2026-12-23 |
 | [0008](0008-the-cli-is-in-rust-and-repository-tools-are-in-python.md) | O CLI é em Rust, e as ferramentas do repositório, em Python | Aceito | 2026-12-23 |
 | [0009](0009-the-repository-uses-sha-256-objects.md) | O repositório usa o formato de objetos SHA-256 | Emendado (2026-12-25) | 2026-12-23 |
-| [0010](0010-macos-stays-out-of-ci.md) | O macOS fica fora do CI | Aceito | 2026-12-23 |
+| [0010](0010-macos-stays-out-of-ci.md) | O macOS fica fora do CI | Emendado (2026-12-26) | 2026-12-23 |
 | [0011](0011-main-is-protected-and-only-accepts-merge-commits.md) | A main é protegida e só aceita merge commit | Emendado (2026-12-25) | 2026-12-23 |
 | [0012](0012-client-and-real-test-data-never-enter-the-repository.md) | Dados de clientes e de testes reais nunca entram no repositório | Aceito | 2026-12-23 |
 | [0013](0013-own-lists-complement-raft-and-seclists-under-separate-licenses.md) | As listas próprias complementam o raft e o SecLists, cada uma com a sua licença | Aceito | 2026-12-23 |
 | [0014](0014-frameworks-has-one-list-per-technology-and-accepts-seclists-overlap.md) | frameworks/ tem uma lista por tecnologia e aceita caminhos que o SecLists já tem | Aceito | 2026-12-24 |
 | [0015](0015-gitleaks-stays-out-of-the-hooks-job.md) | O gitleaks fica fora do job hooks do CI | Emendado (2026-12-25) | 2026-12-24 |
-| [0016](0016-lists-are-written-from-public-sources-without-collecting-sites.md) | As listas são escritas a partir de fontes públicas, sem coleta de sites | Aceito | 2026-12-24 |
-| [0017](0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) | A lista do alvo sai das URLs de quem testa e fica fora do repositório | Aceito | 2026-12-26 |
+| [0016](0016-lists-are-written-from-public-sources-without-collecting-sites.md) | As listas são escritas a partir de fontes públicas, sem coleta de sites | Substituído pelo ADR-0018 | 2026-12-24 |
+| [0017](0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) | A lista do alvo sai das URLs de quem testa e fica fora do repositório | Emendado (2026-12-26) | 2026-12-26 |
+| [0018](0018-wlbr-does-not-collect-sites.md) | O wlbr não coleta sites, e as listas vêm de fontes públicas | Aceito | 2026-12-26 |

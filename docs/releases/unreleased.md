@@ -2,45 +2,41 @@
 
 - **Situação:** Em desenvolvimento
 - **Resumo:** O projeto ganha as primeiras listas em português do Brasil (caminhos e parâmetros ordenados por uso, uma
-  lista por tecnologia e uma combinada com o `raft` e o SecLists) e o CLI `wlbr`, que coleta, filtra, ranqueia e gera as
-  listas, com o filtro de dados pessoais antes de qualquer escrita em disco. O `wlbr` também monta uma lista sob medida
-  para um teste autorizado, a partir das URLs do alvo. Ainda não há versão lançada: o benchmark
-  não está implementado e a coleta nunca rodou contra o Wayback Machine de verdade.
+  lista por tecnologia e uma combinada com o `raft` e o SecLists) e o CLI `wlbr`, que gera e confere as listas e monta uma
+  lista sob medida para um teste autorizado, a partir das URLs do alvo. Ainda não há versão lançada.
 
 ## Adicionado
 
-### O CLI `wlbr` coleta, filtra, ranqueia e gera as listas
+### O CLI `wlbr` gera, junta e confere as listas
 
-Um binário em Rust com sete subcomandos que formam uma linha de montagem, cada etapa lendo e escrevendo arquivos:
-`collect` guarda os termos das URLs arquivadas em `data/raw/`, `normalize` aplica as regras de corte e a stoplist,
-`rank` conta frequência e escreve `ranking/ranking.tsv`, `generate` monta as listas finais, `combine` junta a lista do
-projeto com as de terceiros, `verify` confere o formato das listas e `diff` compara uma lista com o SecLists.
+Um binário em Rust. `generate` monta as listas finais a partir dos arquivos escritos à mão, `combine` junta a lista do
+projeto com as de terceiros, `verify` confere o formato das listas e `diff` compara uma lista com o SecLists. O `target`
+tem uma entrada própria, abaixo.
 
-**Por quê.** As listas existentes têm quase só termos em inglês. Gerá-las por um comando torna a coleta reproduzível e
-deixa o resultado conferível no CI, em vez de uma pilha de arquivos escritos à mão.
+**Por quê.** Gerar as listas por um comando aplica as mesmas variações a todos os termos e deixa o CI conferir se o que
+está no Git bate com as fontes.
 
-**Como funciona.** As regras de cada etapa vêm de `config/collection.toml`, `config/domains.toml` e
-`config/stoplist.txt`. O ranking só mantém um termo que apareça em pelo menos 3 domínios e 5 vezes. `generate --check` e
-`combine --check` falham se as listas no Git diferem do que seriam geradas.
+**Como funciona.** `generate --check` e `combine --check` falham se as listas no Git diferem do que seriam geradas. O
+programa não usa a rede.
 
-**Onde está.** `crates/wlbr` (`src/main.rs` e um módulo por etapa).
+**Onde está.** `crates/wlbr` (`src/main.rs` e um módulo por assunto).
 
-**Limites.** O subcomando `benchmark` existe, mas responde que não está implementado e sai com código 2. A coleta só
-fala com o Wayback Machine (o Common Crawl não está implementado) e nunca rodou contra o serviço real: só contra um
-servidor simulado. `config/domains.toml` não tem nenhum domínio, e o `collect` recusa rodar assim.
+**Limites.** O plano inicial previa coletar palavras das URLs que o Wayback Machine guardou. Os comandos dessa coleta
+nunca rodaram contra o serviço real e saíram antes da primeira versão.
 
 **Testes.** Unitários, de propriedades e do CLI inteiro (veja a entrada de testes).
 
-**Para quem usa:** o `wlbr` ainda não foi lançado. Quando for, traz `collect`, `normalize`, `rank`, `generate`,
-`combine`, `verify` e `diff`, além do `target`, da entrada seguinte.
+**Referências.** [ADR-0018](../adr/0018-wlbr-does-not-collect-sites.md).
+
+**Para quem usa:** o `wlbr` ainda não foi lançado. Quando for, traz `target`, para quem testa, e `generate`, `combine`,
+`verify` e `diff`, para quem mantém as listas.
 
 ### Uma lista sob medida para o alvo: `wlbr target`
 
 Lê as URLs de um teste autorizado, de um arquivo ou da entrada padrão, e grava duas listas: os caminhos e os parâmetros.
 Não usa a rede e aceita qualquer domínio.
 
-**Por quê.** As listas prontas não aproveitam o vocabulário do alvo, e o `collect` não serve num teste: só aceita `.br`,
-descarta a URL inteira quando ela tem dado pessoal e grava na pasta que alimenta as listas públicas.
+**Por quê.** As listas prontas não aproveitam o vocabulário do alvo.
 
 **Como funciona.** Os nomes que aparecem em mais páginas vêm primeiro, com as maiúsculas do alvo, e as variações em
 português, depois. Cada página conta uma vez, seja qual for a consulta. Saem números de identificação, datas, hashes,
@@ -48,8 +44,7 @@ nomes com mais de cinco palavras, com espaço ou com símbolos, imagens, áudio,
 da URL com dado pessoal ou token longo. O comando mostra as linhas com documento, e-mail, conta ou senha (até 100) e, à
 parte, as com token longo ou telefone (até 10). Ele recusa gravar dentro do repositório das listas, ler dali o arquivo de
 `--urls` e substituir um arquivo. Numa linha com outros textos, como a saída do `httpx` ou um log de acesso do nginx ou
-do Apache, ele usa a primeira URL. Lê UTF-8, Latin-1 e UTF-16, que o PowerShell 5.1 grava por padrão. O `collect` passa a
-ler também nomes de caminho e de parâmetro em Latin-1, que antes viravam um caractere inválido.
+do Apache, ele usa a primeira URL. Lê UTF-8, Latin-1 e UTF-16, que o PowerShell 5.1 grava por padrão.
 
 **Onde está.** `crates/wlbr/src/target.rs` (as regras), `crates/wlbr/src/target_files.rs` (leitura e escrita) e
 `crates/wlbr/src/url_terms.rs` (a leitura da URL).
@@ -146,22 +141,18 @@ são MIT.
 
 ### Pastas, listas, comandos e código passam a ter nomes em inglês
 
-As pastas de listas, os arquivos gerados, os subcomandos e as opções do `wlbr`, a configuração, as receitas do
+As pastas de listas, os arquivos gerados, os subcomandos e as opções do `wlbr`, as receitas do
 `justfile` e os jobs do CI deixam de ter nome em português, e o código fica sem comentários.
 
 **Por quê.** Um nome de arquivo aparece em comandos, links e scripts, e metade deles já era em inglês. Antes da primeira
 versão, a troca não quebra quem segue uma versão.
 
 **Como funciona.** `setores/` virou `sectors/`; `sementes/`, `seeds/`; `conteudo/diretorios.txt`,
-`content/directories.txt`; `parametros/parametros.txt`, `parameters/parameters.txt`. No CLI, `coletar`, `normalizar`,
-`ranquear`, `gerar` e `verificar` viraram `collect`, `normalize`, `rank`, `generate` e `verify`, e `gerar --verificar`,
-`generate --check`. As opções `--raiz`, `--setor`, `--pausa-ms` e `--lista` viraram `--root`, `--sector`, `--pause-ms` e
-`--list`; `config/coleta.toml` e `config/dominios.toml`, `config/collection.toml` e `config/domains.toml`, com chaves em
-inglês; e `just testar`, `listas`, `auditar` e `construir`, `just test`, `lists`, `audit` e `build`. A diretiva
-`#! sem-plural` virou `#! no-plural`. Nos arquivos intermediários da coleta, o tipo do termo passa de `caminho` e
-`parametro` para `path` e `parameter`: um arquivo gravado com os nomes antigos dá erro, e não é lido pela metade. Não há
-apelidos para os nomes antigos. Duas proteções aceitam os dois: o hook lê a lista de nomes de clientes pelo nome novo e
-pelo antigo, e tanto `data/` quanto `dados/` ficam fora do Git.
+`content/directories.txt`; `parametros/parametros.txt`, `parameters/parameters.txt`. No CLI, `gerar` e `verificar` viraram
+`generate` e `verify`, e `gerar --verificar`, `generate --check`. As opções `--raiz` e `--lista` viraram `--root` e
+`--list`; e `just testar`, `listas`, `auditar` e `construir`, `just test`, `lists`, `audit` e `build`. A diretiva
+`#! sem-plural` virou `#! no-plural`. Não há apelidos para os nomes antigos. Duas proteções aceitam os dois: o hook lê a
+lista de nomes de clientes pelo nome novo e pelo antigo, e tanto `data/` quanto `dados/` ficam fora do Git.
 
 **Limites.** As listas têm exatamente as mesmas linhas. Só os termos de saúde mudam de posição, depois da linha 1.000,
 porque os setores entram em ordem alfabética.
@@ -174,48 +165,29 @@ seus scripts, e as listas trazem os mesmos termos.
 
 ## Segurança
 
-### Dado pessoal e dado de cliente não chegam ao disco nem ao Git
+### Dado pessoal e dado de cliente não chegam às listas nem ao Git
 
-A coleta descarta, na memória, a URL inteira que tenha CPF ou CNPJ válidos, e-mail (também codificado), telefone
-brasileiro ou token longo, e só grava nomes de caminho e de parâmetro, nunca a URL nem um valor. Um hook de commit
+O `verify` recusa uma lista com CPF ou CNPJ válidos, e-mail, telefone brasileiro ou token longo, e o `combine` tira isso
+das listas de terceiros. O `target` tira esses dados da lista do alvo e recusa gravá-la no repositório. Um hook de commit
 recusa qualquer arquivo em `data/`, e outro recusa um commit cujo stage ou mensagem cite um nome de uma lista local de
 clientes.
 
-**Por quê.** Os termos do Internet Archive proíbem armazenar dado pessoal, e o repositório é público: um dado que
-chegue a ele não se desfaz. Por isso o filtro vem antes da escrita, e não depois.
+**Por quê.** O repositório é público: um dado que chegue a ele não se desfaz.
 
 **Como funciona.** `contains_personal_data` valida o dígito verificador de CPF e CNPJ. A lista de nomes de clientes fica
 em `.git/blocked-clients.txt`, fora do versionamento, e o hook a lê do `.git` comum a todas as worktrees: antes, numa
 worktree, ele procurava no lugar errado e passava sem checar nada. Sem a lista, ele avisa e não bloqueia.
 
-**Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/collect.rs` e `scripts/hooks/block_client_terms.py`.
+**Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/target_files.rs` e `scripts/hooks/block_client_terms.py`.
 
 **Limites.** O filtro é uma heurística e não reconhece o nome de uma pessoa num caminho. Nas listas escritas à mão, o
-`verify` aceita um nome comprido feito de quatro ou mais palavras, que o filtro da coleta trataria como token. Os
-hooks são locais e dá para contorná-los. A lista de clientes só existe na máquina de quem a criou.
+`verify` aceita um nome comprido feito de quatro ou mais palavras, que poderia ser um token. Os hooks são locais e dá para
+contorná-los. A lista de clientes só existe na máquina de quem a criou.
 
 **Testes.** Propriedades (todo CPF e CNPJ válido é detectado) e testes dos hooks que montam repositórios temporários,
 inclusive com uma worktree.
 
-**Para quem usa:** as listas geradas não contêm dado pessoal, e a ferramenta nunca guarda uma URL completa.
-
-### A coleta respeita o servidor e só fala com domínios `.br`
-
-Pagina o CDX do Wayback Machine, espera entre as requisições, espera mais ao receber `429` ou `503` (respeitando
-`Retry-After`) e desiste depois de um número de tentativas, em vez de pressionar o servidor. Só aceita domínios `.br` com
-letras, números, ponto e hífen, e identifica o projeto no `User-Agent` sem dado pessoal. O nome do setor vira o nome do
-arquivo em `data/raw/`, e por isso só aceita letras sem acento, números e hífen.
-
-**Por quê.** Os termos do Internet Archive proíbem interferir nos servidores deles. E um nome de setor com `../` faria a
-coleta escrever fora da pasta dela.
-
-**Onde está.** `crates/wlbr/src/collect.rs`, `crates/wlbr/src/config.rs` (`SectorName`) e `config/collection.toml`
-(`pause_ms`, `max_pages`, `max_attempts`).
-
-**Limites.** O cliente HTTP usa a política padrão de redirecionamento do `reqwest`, e o código não confere se o destino
-continua em `.br`. A documentação da API CDX é de 2013 e não cita limite de requisições.
-
-**Para quem usa:** a ferramenta não sobrecarrega o serviço de onde as URLs vêm.
+**Para quem usa:** as listas publicadas são conferidas contra documentos, e-mails, telefones e tokens longos.
 
 ## Build e publicação
 
@@ -282,36 +254,34 @@ o do Dependabot só foram testados com dados simulados.
 
 ## Testes
 
-### Quatro níveis de teste, e nenhuma requisição real
+### Três níveis de teste, e nenhum usa a rede
 
-Funções puras testadas ao lado do código, propriedades com `proptest` (normalização idempotente, todo CPF e CNPJ válido
-detectado), o CLI inteiro com `assert_cmd` contra uma pasta temporária, e a coleta contra um servidor simulado
-(`wiremock`: paginação, pausa, `429` e desistência). Os scripts dos hooks e do changelog têm testes em `pytest`.
+Funções puras testadas ao lado do código, propriedades com `proptest` (todo CPF e CNPJ válido é detectado, todo nome da
+lista do alvo cabe numa URL) e o CLI inteiro com `assert_cmd` contra uma pasta temporária. Os scripts dos hooks e do
+changelog têm testes em `pytest`.
 
-**Limites.** Nenhum teste fala com o Wayback Machine, então o comportamento real do serviço não está coberto.
+**Limites.** Nenhum teste roda o `ffuf` nem fala com um alvo.
 
 ## Documentação
 
 ### README, base legal e documentos de comunidade
 
 `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, modelos de issue e de pull request e `CODEOWNERS`.
-`docs/legal.md` registra a base legal da coleta (LGPD, Common Crawl, Internet Archive), `docs/sources.md`, cada fonte
-consultada com a data, e `docs/framework-sources.md`, as fontes das listas por tecnologia.
+`docs/legal.md` registra os aspectos legais (LGPD, licenças das listas e termos do Wayback Machine e do Common Crawl),
+`docs/sources.md`, cada fonte consultada com a data, e `docs/framework-sources.md`, as fontes das listas por tecnologia.
 
 **Como funciona.** São três modelos de issue: reportar um problema, sugerir termos e propor uma mudança. Cada um já
 começa o título pelo tipo e avisa para não incluir dado pessoal nem nome de cliente. A issue em branco fica desligada, e
 a falha de segurança tem um link direto para o relatório privado do repositório.
 
 **Limites.** A redação vigente da LGPD ainda precisa ser conferida na versão compilada, e a consulta a um advogado
-sobre as listas agregadas não foi feita. Nenhuma ferramenta confere se as etiquetas, as listas e o link dos modelos de
+sobre as listas não foi feita. Nenhuma ferramenta confere se as etiquetas, as listas e o link dos modelos de
 issue existem.
 
 ### As decisões do projeto ficam registradas em ADRs
 
 `docs/adr/` tem uma página para cada decisão importante já tomada, com o problema, a decisão, o custo e o que faria
-rever. São 16: idioma, código sem comentários, fluxo de issue e pull request, commits, registro de bugs, changelog, Rust
-e Python, SHA-256, macOS, proteção da `main`, dados de clientes, licenças das listas, `frameworks/`, gitleaks no CI,
-listas sem coleta e o próprio uso de ADRs.
+rever. A lista completa está em `docs/adr/README.md`.
 
 **Por quê.** O motivo dessas escolhas não aparece no código, e sem ele alguém as refaz ou desfaz sem saber o que
 evitavam.

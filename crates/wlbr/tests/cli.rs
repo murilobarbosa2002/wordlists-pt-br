@@ -1,25 +1,12 @@
-use std::fmt::Write as _;
 use std::fs;
-use std::path::Path;
 
 use assert_cmd::cargo_bin_cmd;
 use predicates::prelude::*;
 use tempfile::TempDir;
 
-fn root_with_config() -> TempDir {
-    let root = tempfile::tempdir().unwrap();
-    let config = root.path().join("config");
-    fs::create_dir_all(&config).unwrap();
-    let repository_config = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../config");
-    for file in ["collection.toml", "domains.toml", "stoplist.txt"] {
-        fs::copy(repository_config.join(file), config.join(file)).unwrap();
-    }
-    root
-}
-
 #[test]
 fn generate_writes_the_lists_and_checks_sync() {
-    let root = root_with_config();
+    let root = tempfile::tempdir().unwrap();
     fs::create_dir_all(root.path().join("sectors")).unwrap();
     fs::write(
         root.path().join("sectors/finance.txt"),
@@ -61,7 +48,7 @@ fn generate_writes_the_lists_and_checks_sync() {
 
 #[test]
 fn verify_reports_duplicates_and_personal_data() {
-    let root = root_with_config();
+    let root = tempfile::tempdir().unwrap();
     fs::create_dir_all(root.path().join("sectors")).unwrap();
     fs::write(
         root.path().join("sectors/health.txt"),
@@ -77,82 +64,6 @@ fn verify_reports_duplicates_and_personal_data() {
         .stderr(
             predicate::str::contains("duplicada").and(predicate::str::contains("dado pessoal")),
         );
-}
-
-#[test]
-fn collect_refuses_an_empty_domain_sample() {
-    let root = root_with_config();
-    cargo_bin_cmd!("wlbr")
-        .arg("--root")
-        .arg(root.path())
-        .arg("collect")
-        .assert()
-        .failure()
-        .stderr(predicate::str::contains("nenhum domínio configurado"));
-}
-
-#[test]
-fn collect_refuses_a_sector_name_that_leaves_the_raw_folder() {
-    let root = root_with_config();
-    fs::write(
-        root.path().join("config/domains.toml"),
-        "[[sector]]\nname = \"../../outside\"\nquota = 1\ndomains = [\"exemplo.com.br\"]\n",
-    )
-    .unwrap();
-    let outside = root.path().join("outside.tsv");
-    fs::write(&outside, "conteúdo anterior").unwrap();
-
-    let result = cargo_bin_cmd!("wlbr")
-        .arg("--root")
-        .arg(root.path())
-        .args(["collect", "--base-url", "http://127.0.0.1:9/cdx"])
-        .assert();
-
-    assert_eq!(fs::read_to_string(&outside).unwrap(), "conteúdo anterior");
-    assert!(!root.path().join("data").exists());
-    result
-        .code(1)
-        .stderr(predicate::str::contains("nome de setor inválido"));
-}
-
-#[test]
-fn pipeline_normalizes_ranks_and_generates() {
-    let root = root_with_config();
-    let raw = root.path().join("data/raw");
-    fs::create_dir_all(&raw).unwrap();
-    let mut tsv = String::new();
-    for domain in ["a.gov.br", "b.gov.br", "c.gov.br"] {
-        for _ in 0..2 {
-            writeln!(tsv, "{domain}\tpath\tPainel-Administrativo").unwrap();
-            writeln!(tsv, "{domain}\tparameter\tpedido_id").unwrap();
-            writeln!(tsv, "{domain}\tpath\t2024-03-12").unwrap();
-        }
-    }
-    fs::write(raw.join("government.tsv"), tsv).unwrap();
-
-    for command in ["normalize", "rank", "generate"] {
-        cargo_bin_cmd!("wlbr")
-            .arg("--root")
-            .arg(root.path())
-            .arg(command)
-            .assert()
-            .success();
-    }
-    let ranking = fs::read_to_string(root.path().join("ranking/ranking.tsv")).unwrap();
-    assert!(ranking.contains("path\tpainel-administrativo\t6\t3"));
-    assert!(!ranking.contains("2024"));
-    let list = fs::read_to_string(root.path().join("content/directories.txt")).unwrap();
-    assert!(list.starts_with("painel-administrativo"));
-    assert!(!list.contains("2024"));
-}
-
-#[test]
-fn benchmark_says_it_is_not_implemented() {
-    cargo_bin_cmd!("wlbr")
-        .arg("benchmark")
-        .assert()
-        .code(2)
-        .stderr(predicate::str::contains("não implementado"));
 }
 
 fn root_with_three_lists() -> TempDir {

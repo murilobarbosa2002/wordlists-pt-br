@@ -67,7 +67,5 @@ Os hooks do `pre-commit` valem em toda worktree, e a lista local de nomes de cli
 
 ## O que não rodar
 
-- **`wlbr collect` contra o Wayback Machine** sem um pedido expresso: ele fala com um serviço de terceiros e os
-  [termos do Internet Archive](../legal.md) valem. Os testes usam um servidor simulado e nunca fazem requisição real.
-- **`git add -f` em algo de `data/`:** essa pasta pode conter dado pessoal e o Git a ignora de propósito.
+- **`git add -f` em algo de `data/`:** essa pasta é só da sua máquina, e o Git a ignora de propósito.
 - **`--no-verify`:** os hooks existem para barrar o que o CI barraria depois.

@@ -10,12 +10,12 @@ pasta são em inglês; o texto da documentação é em português.**
 - Para montar a máquina e rodar o projeto: [setup](contributing/setup.md).
 - Antes de abrir uma issue ou um pull request: [o fluxo](contributing/issues-branches-and-pull-requests.md).
 - Antes de mudar código: a página da área em [convenções](contributing/README.md).
-- Antes de mexer em listas ou na coleta: [listas](contributing/lists.md) e [privacidade](contributing/privacy.md).
+- Antes de mexer em listas: [listas](contributing/lists.md) e [privacidade](contributing/privacy.md).
 - Para entender o CI e o que bloqueia um PR: [CI](contributing/ci.md).
 - Para saber por que algo é como é, antes de mudá-lo: [decisões](adr/README.md).
 - Para não repetir um erro que já aconteceu: [registro de bugs](bugs/README.md).
 - Para registrar uma mudança ou saber o que mudou: [versões](releases/README.md).
-- Para saber em que base legal a coleta se apoia: [aspectos legais](legal.md) e [fontes](sources.md).
+- Para saber em que base legal o projeto se apoia: [aspectos legais](legal.md) e [fontes](sources.md).
 
 ## Convenções de código: `contributing/`
 
@@ -51,7 +51,7 @@ que não seja trivial.
 | --- | --- |
 | [`bugs/README.md`](bugs/README.md) | O índice, as severidades, o modelo de entrada e como registrar |
 | [`bugs/ci-and-github.md`](bugs/ci-and-github.md) | Jobs do CI, actions, pull requests e modelos do GitHub |
-| [`bugs/collection.md`](bugs/collection.md) | O que o `wlbr collect` lê e grava |
+| [`bugs/collection.md`](bugs/collection.md) | A coleta, que saiu do `wlbr`: a entrada fica pela lição |
 | [`bugs/hooks-and-tests.md`](bugs/hooks-and-tests.md) | Os hooks e os testes deles |
 | [`bugs/lists.md`](bugs/lists.md) | O gerador e a conferência das listas |
 | [`bugs/workflow-and-process.md`](bugs/workflow-and-process.md) | Worktrees, branches, commits, envio e instruções de trabalho |
@@ -71,7 +71,7 @@ Cada versão fechada ganha uma página `X.Y.Z.md`. Ainda não há nenhuma.
 
 | Arquivo | O que é |
 | --- | --- |
-| [`legal.md`](legal.md) | Aspectos legais e éticos da coleta: LGPD, Common Crawl, Internet Archive, dados pessoais |
+| [`legal.md`](legal.md) | Aspectos legais e éticos: LGPD, dados pessoais, licenças das listas e termos do Wayback Machine e do Common Crawl |
 | [`sources.md`](sources.md) | Registro das fontes das listas gerais e da base legal, com a data da consulta |
 | [`framework-sources.md`](framework-sources.md) | De onde veio cada arquivo de `frameworks/` |
 

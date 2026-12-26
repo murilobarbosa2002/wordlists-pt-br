@@ -48,7 +48,7 @@ posterior à do conserto original.
 ## Categorias
 
 - [ci-and-github.md](ci-and-github.md): jobs do CI, actions, pull requests e modelos do GitHub.
-- [collection.md](collection.md): o que o `wlbr collect` lê e grava.
+- [collection.md](collection.md): a coleta, que saiu do `wlbr`. A entrada fica pela lição.
 - [hooks-and-tests.md](hooks-and-tests.md): hooks de commit, de mensagem e de push, e os testes deles.
 - [lists.md](lists.md): o que o gerador produz e o que a conferência das listas aceita ou recusa.
 - [workflow-and-process.md](workflow-and-process.md): worktrees, branches, commits, envio e as instruções de trabalho.

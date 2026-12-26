@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceito (2026-12-24)
+Substituído pelo [ADR-0018](0018-wlbr-does-not-collect-sites.md) em 2026-12-26: a coleta saiu do `wlbr`. Aceito em 2026-12-24.
 
 ## Contexto
 

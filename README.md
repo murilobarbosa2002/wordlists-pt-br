@@ -3,7 +3,7 @@
 Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos, parâmetros, endpoints de API e subdomínios de sistemas brasileiros, mais os caminhos típicos de mais de 250 frameworks, produtos e plataformas.
 
 > **Status: em desenvolvimento, sem release.**
-> As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`content/`, `parameters/` e `frameworks/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**: a coleta nunca rodou contra o Wayback Machine e o benchmark não está implementado. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
+> As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`content/`, `parameters/` e `frameworks/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
 
 ## Por que existe
 
@@ -24,7 +24,7 @@ Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de
 | `third-party/` | As duas listas de terceiros, sem alteração, cada uma com a sua licença | Existe |
 | `api/`, `subdomains/` | Endpoints de API e subdomínios | Planejado |
 
-A lista de caminhos sai nesta ordem: o núcleo, as ações, os caminhos que revelam a tecnologia, os setores, os termos coletados por frequência (quando houver coleta) e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
+A lista de caminhos sai nesta ordem: o núcleo, as ações, os caminhos que revelam a tecnologia, os setores e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
 
 ## Uso das listas
 
@@ -97,16 +97,11 @@ cargo build --release -p wlbr      # binário em target/release/wlbr
 Os outros comandos só interessam a quem mantém as listas, e rodam na pasta do repositório:
 
 ```bash
-wlbr collect      # URLs arquivadas -> só nomes de caminho e de parâmetro (data/raw/)
-wlbr normalize    # regras de corte e stoplist
-wlbr rank         # frequência por domínio e ocorrência -> ranking/ranking.tsv
-wlbr generate     # sectors/ e seeds/ + ranking -> content/ e parameters/ (completa e top1k)
+wlbr generate     # sectors/ e seeds/ -> content/ e parameters/ (completa e top1k)
 wlbr verify       # duplicadas, linhas vazias, UTF-8, LF e dados pessoais
 wlbr combine      # content/ + raft + SecLists -> combined/directories.txt (GPL-3.0 ou posterior)
 wlbr diff --seclists <pasta> --list <arquivo>   # sobreposição com o SecLists
 ```
-
-As regras da coleta estão em [`docs/legal.md`](docs/legal.md). O subcomando `benchmark` ainda não está implementado.
 
 ## Resultados
 

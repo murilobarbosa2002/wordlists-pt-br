@@ -12,8 +12,7 @@ para cá.
 | `sectors/*.txt` | Uma pessoa | **Fonte da verdade** dos caminhos: o núcleo, as ações, os caminhos que revelam a tecnologia e os setores |
 | `seeds/*.txt` | Uma pessoa | **Fonte da verdade** dos parâmetros: os comuns (`common-params.txt`) e os de produtos (`product-params.txt`) |
 | `frameworks/**/*.txt` | Uma pessoa | Os caminhos de um framework, produto ou plataforma, um arquivo para cada. Os do Brasil ficam em `br/` |
-| `ranking/ranking.tsv` | `wlbr rank` | Contagem agregada vinda da coleta. Ainda não existe: a coleta nunca rodou |
-| `content/directories.txt` | `wlbr generate` | Caminhos: termos manuais primeiro, depois os coletados por frequência, depois as variações |
+| `content/directories.txt` | `wlbr generate` | Caminhos: termos manuais primeiro, depois as variações |
 | `parameters/parameters.txt` | `wlbr generate` | Parâmetros, na mesma ordem |
 | `third-party/**/*.txt` | Outros projetos | O `raft` e a lista em português do SecLists, sem alteração, cada uma com a sua licença |
 | `combined/directories.txt` | `wlbr combine` | `content/directories.txt`, o `raft` e a do SecLists, nessa ordem e sem repetições |
@@ -126,8 +125,8 @@ usa. Os caminhos marcados como "conhecimento geral" naquela página são da prim
 
 De código aberto se extraem só nomes de rota e de parâmetro, nunca trechos de código, e nada é copiado de um repositório
 sem licença. Um projeto cuja licença não foi verificada só serve para medir, ordenar e apontar palavras genéricas e
-nomes públicos, e a linha da fonte diz isso. A coleta de URLs arquivadas segue as regras de
-[aspectos legais](../legal.md): só segmentos de caminho e nomes de parâmetro, nunca uma URL completa nem um valor.
+nomes públicos, e a linha da fonte diz isso. Nenhum termo vem da coleta de sites
+([ADR-0018](../adr/0018-wlbr-does-not-collect-sites.md)).
 
 ## Licenças
 
@@ -140,13 +139,6 @@ combinada também é. O `REUSE.toml` declara a licença de cada arquivo. O motiv
 - **Um arquivo de `third-party/` não é editado.** Uma versão nova entra inteira, com a origem, a licença e o hash
   atualizados (`third-party/SHA256SUMS`), e um teste falha se ele mudar sem isso. A única exceção é retirar um dado
   pessoal, como descrito no [`SECURITY.md`](../../SECURITY.md).
-
-## Regras de corte da coleta
-
-`config/collection.toml` decide o que a coleta deixa passar: o termo precisa aparecer em um mínimo de domínios e de
-vezes, ter tamanho razoável, pouco número e nenhum padrão de ID, data, hash ou título de notícia, e não estar na
-stoplist. O ranking ordena por número de domínios, depois por ocorrências e, no empate, em ordem alfabética, para a
-saída ser sempre a mesma. Mudar uma regra muda o que a coleta produz: descreva o efeito no PR.
 
 ## Medição
 

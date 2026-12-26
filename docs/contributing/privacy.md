@@ -6,17 +6,11 @@ o que fazer se vazar.
 
 ## Dado pessoal
 
-- **A coleta descarta antes de gravar.** `wlbr collect` olha cada URL na memória; se ela tem CPF ou CNPJ numérico
-  válidos (com dígito verificador), e-mail (também codificado), telefone brasileiro ou um token longo, a URL **inteira**
-  é descartada. Na dúvida, ela sai: perder um termo útil custa pouco. Só nomes de caminho e de parâmetro chegam ao
-  disco, nunca a URL e nunca um valor. Os termos do Internet Archive proíbem armazenar dado pessoal: por isso o filtro
-  vem antes da escrita, e não depois.
-- **`data/` nunca vai para o Git.** Ele está no `.gitignore` e um hook de pre-commit recusa qualquer arquivo dentro
-  dele.
-- **`wlbr verify` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail, telefone ou token longo. A regra do token
-  tem uma folga que a coleta não tem: numa lista escrita à mão, um nome comprido passa se for feito de quatro ou mais
-  palavras (com no máximo um código curto, como `g5`), porque plugins e integrações têm nomes assim. Uma chave separada
-  em grupos do mesmo tamanho continua recusada.
+- **`data/` nunca vai para o Git.** A pasta é para o que é só da sua máquina: está no `.gitignore`, e um hook de
+  pre-commit recusa qualquer arquivo dentro dela.
+- **`wlbr verify` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail, telefone ou token longo. Um nome comprido
+  passa se for feito de quatro ou mais palavras (com no máximo um código curto, como `g5`), porque plugins e integrações
+  têm nomes assim. Uma chave separada em grupos do mesmo tamanho continua recusada.
 - **As listas de terceiros** não passam pelo `verify`, porque ficam sem alteração. O `wlbr combine` tira delas o que
   tem cara de dado pessoal antes de escrever a combinada.
 - **O `wlbr target` tira só o pedaço da URL** com cara de dado pessoal, de token longo ou de número de identificação, e

@@ -8,8 +8,8 @@ trabalha aqui está neste arquivo.
 ## O projeto
 
 `wordlists-pt-br`: listas de palavras em português do Brasil para fuzzing de aplicações web, mais o CLI `wlbr`, em
-Rust, que coleta, filtra, ranqueia e gera as listas. O repositório é **público** e de segurança ofensiva: o risco
-principal é um dado de cliente ou de um teste real chegar a ele.
+Rust, que gera e confere as listas e monta a lista de um alvo. O repositório é **público** e de segurança ofensiva: o
+risco principal é um dado de cliente ou de um teste real chegar a ele.
 
 ## Regras de comportamento
 
@@ -47,9 +47,7 @@ principal é um dado de cliente ou de um teste real chegar a ele.
   issue, pull request, commit ou mensagem de erro. Isso inclui nomes, domínios, IPs, rotas e termos que só existem
   por causa de um cliente. Não abra pastas de pentest ou de clientes para tirar termos: o vocabulário vem de fonte
   pública ou do que o mantenedor escrever aqui. Se um dado desses aparecer, pare, não faça commit e avise.
-- **Nenhuma coleta real sem pedido expresso.** `wlbr collect` fala com o Wayback Machine e os termos do Internet
-  Archive valem: pausa entre requisições, nenhum dado pessoal gravado, só domínios `.br`. Os testes nunca fazem
-  requisição real.
+- **O `wlbr` não usa a rede,** e os testes também não. Um comando que precise dela exige um ADR novo.
 - **As listas do repositório passam pela revisão do mantenedor antes do merge.** Termo novo em `sectors/` ou `seeds/` é
   conteúdo público: um PR de listas não é mergeado sem o ok dele.
 - **Nada que fica no repositório narra a conversa:** nem commit, nem pull request, nem ADR, nem documentação. Escreva o
@@ -73,8 +71,8 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | --- | --- |
 | Código Rust (`crates/wlbr`) | [arquitetura](./docs/contributing/architecture.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
 | Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md) e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
-| Listas, `ranking/` ou `config/` | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `frameworks/`) |
-| A coleta (`wlbr collect`) | [segurança](./docs/contributing/security.md) (seção Rede), [privacidade](./docs/contributing/privacy.md) e [`docs/legal.md`](./docs/legal.md) |
+| Listas | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `frameworks/`) |
+| A lista do alvo (`wlbr target`) | [privacidade](./docs/contributing/privacy.md), [segurança](./docs/contributing/security.md) e o [ADR-0017](./docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) |
 | CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md) e [montar a máquina](./docs/contributing/setup.md) |
 | Um conserto de bug, um hook, um teste que roda `git` ou qualquer trabalho que não seja trivial | O [registro de bugs](./docs/bugs/README.md) e a entrada do assunto |
 | Uma regra, o fluxo, uma licença ou uma escolha que parece estranha | O [índice das decisões](./docs/adr/README.md) e o ADR do assunto |
@@ -110,10 +108,9 @@ uma página sobre o assunto.
   Como reportar falha, inclusive dado pessoal achado numa lista: `SECURITY.md`.
 - O que mudou: [`docs/releases/`](./docs/releases/README.md), com `unreleased.md` e uma página por versão.
   `CHANGELOG.md` é só a tabela de índice, gerada por `just changelog-index`: nunca o edite à mão.
-- A base legal da coleta (LGPD, Common Crawl, Internet Archive) e as fontes consultadas:
+- Os aspectos legais (LGPD, licenças das listas, termos do Wayback Machine) e as fontes consultadas:
   [`docs/legal.md`](./docs/legal.md), [`docs/sources.md`](./docs/sources.md) e, para `frameworks/`,
   [`docs/framework-sources.md`](./docs/framework-sources.md).
-- Regras de corte e de coleta, amostra de domínios e stoplist: `config/`.
 - O CLI: `crates/wlbr`. Os mesmos comandos do CI rodam local com o `justfile`: `just check`.
 - Os hooks de commit e de mensagem: `.pre-commit-config.yaml` e `scripts/hooks/`.
 - O plano de longo prazo (roadmap) fica fora do repositório, no espaço pessoal do mantenedor.
