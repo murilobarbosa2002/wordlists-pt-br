@@ -2,7 +2,7 @@
 
 Registro de todas as fontes usadas ou consultadas. Nenhum código nem lista é copiado de repositório sem licença. Projetos cuja licença não foi verificada só servem para medir, ordenar e apontar palavras genéricas e nomes públicos de caminho e de parâmetro, e a linha da fonte diz isso.
 
-A coluna de data só é preenchida quando a fonte foi de fato lida. "Não consultado" significa que ainda não houve leitura, e a data entra no dia em que isso acontecer.
+A data é a do dia em que a fonte foi de fato lida.
 
 | Fonte | Tipo | Licença ou termos | Data da consulta |
 | --- | --- | --- | --- |
@@ -19,7 +19,5 @@ A coluna de data só é preenchida quando a fonte foi de fato lida. "Não consul
 | Common Crawl, Terms of Use | Termos de uso | Atualizado em 2024-03-07 | 2026-12-23 |
 | Wayback CDX Server, README | Documentação da API | Repositório `internetarchive/wayback` | 2026-12-23 |
 | Internet Archive, Terms of Use e Privacy Policy | Termos de uso (31/12/2014) e privacidade (10/03/2001) | Termos do Internet Archive | 2026-12-23 |
-| Wayback Machine | URLs arquivadas | Termos do Internet Archive | Não consultado |
-| Common Crawl | URLs arquivadas | Termos do Common Crawl | Não consultado |
 | SecLists, commit `d3d6b550` | Comparação com `common_pt-br.txt`, `common.txt`, `raft-medium` e `burp-parameter-names.txt`. Nenhuma delas foi usada como fonte de termos para `sectors/` ou `seeds/`. `common_pt-br.txt` está copiada em `third-party/seclists/` | MIT | 2026-12-23 |
 | RAFT, `raft-medium-directories.txt` | Copiada em `third-party/raft/`, a partir do SecLists, e usada na lista combinada. Não foi usada como fonte de termos para `sectors/` ou `seeds/` | GPL-3.0 ou posterior | 2026-12-23 |

@@ -4,12 +4,9 @@ Este documento descreve como as listas são construídas e o que o projeto não 
 
 Última revisão das fontes: 2026-12-23.
 
-## Coleta passiva
+## Como as listas são feitas
 
-As listas deste projeto foram escritas sem coleta ([ADR-0016](adr/0016-lists-are-written-from-public-sources-without-collecting-sites.md)). Esta seção vale para quando ela rodar.
-
-- As URLs vêm de arquivos públicos (hoje, só o Wayback Machine; o Common Crawl não está implementado). Nenhuma requisição é feita aos sites.
-- Só segmentos de caminho e nomes de parâmetro são mantidos, e só em forma agregada, contados por frequência. Nenhuma URL completa e nenhum valor de parâmetro é publicado.
+As listas deste projeto são escritas à mão, sem coleta de sites: vêm de documentação oficial, código público e conhecimento geral ([ADR-0018](adr/0018-wlbr-does-not-collect-sites.md)). O `wlbr` não usa a rede. As páginas consultadas estão em [`sources.md`](sources.md) e em [`framework-sources.md`](framework-sources.md).
 
 ## A lista do alvo de um teste
 
@@ -17,8 +14,8 @@ O `wlbr target` não consulta nenhum serviço: ele lê as URLs que quem testa j�
 
 ## Dados pessoais
 
-- O filtro roda no `wlbr collect`, antes de qualquer escrita em disco. A URL inteira é descartada se o caminho ou a query tiver CPF (com dígito verificador válido), CNPJ, e-mail, telefone ou token longo. O `wlbr normalize` repete o filtro em cada termo.
-- Os dados brutos ficam em `data/`, que está no `.gitignore` e é barrado por hook de pre-commit. Nunca entram no histórico do Git.
+- O `wlbr verify` recusa uma lista com cara de CPF (com dígito verificador válido), CNPJ, e-mail, telefone ou token longo, e roda no CI. O `wlbr combine` tira das listas de terceiros o que tem essa cara.
+- O `wlbr target` tira esses dados da lista do alvo e aponta as primeiras linhas do arquivo de URLs em que eles estavam. O arquivo de URLs continua com eles, e a guarda é de quem testa.
 - Dados vazados (senhas, e-mails, listas de usuários) nunca são usados.
 
 ## LGPD (Lei 13.709/2018)
@@ -31,13 +28,14 @@ Fonte: texto da lei no site do Planalto, lido em 2026-12-23. Conclusões abaixo 
 
 Consequências para o projeto:
 
-1. Dados pessoais que apareçam por acaso em URLs são descartados na origem, não anonimizados depois. Assim a publicação não depende de a anonimização resistir ao art. 12, §1º.
-2. Nas listas deste projeto (`sectors/`, `seeds/`, `content/`, `parameters/` e `frameworks/`), o que se publica é vocabulário (segmentos de caminho, nomes de parâmetro e caminhos completos de produtos) e não permite identificar uma pessoa. Um segmento coletado só entra se aparecer em pelo menos 3 domínios distintos, o que também afasta termos ligados a uma pessoa ou a um site específico. Os termos escritos à mão em `sectors/` e `seeds/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e os de `frameworks/` são caminhos completos de produtos, às vezes com um valor fixo do próprio produto, como `?servico=sei`. Nenhum deles passa por esse corte.
-3. Nas listas deste projeto, um termo coletado que seja nome de pessoa deve ser barrado pela stoplist. Ela ainda não tem nomes próprios, e isso precisa estar pronto antes da primeira coleta.
+1. Nas listas deste projeto (`sectors/`, `seeds/`, `content/`, `parameters/` e `frameworks/`), o que se publica é vocabulário (segmentos de caminho, nomes de parâmetro e caminhos completos de produtos) e não permite identificar uma pessoa. Os termos de `sectors/` e `seeds/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e os de `frameworks/` são caminhos completos de produtos, às vezes com um valor fixo do próprio produto, como `?servico=sei`.
+2. Quem usa o `wlbr target` trata as URLs do teste na própria máquina, e responde por elas. O comando tira da lista o que reconhece como dado pessoal, mas não reconhece o nome de uma pessoa num caminho.
 
-Pendência: o texto da lei tem versões empilhadas em alguns artigos (por exemplo o art. 4º, que não é usado aqui). Antes da `v0.1.0`, conferir a redação vigente na versão compilada (`L13709compilado.htm`) e, se houver dúvida real sobre as listas agregadas, consultar um advogado.
+Pendência: o texto da lei tem versões empilhadas em alguns artigos (por exemplo o art. 4º, que não é usado aqui). Antes da `v0.1.0`, conferir a redação vigente na versão compilada (`L13709compilado.htm`) e, se houver dúvida real sobre as listas, consultar um advogado.
 
-## Termos de uso das fontes
+## Termos de uso de arquivos públicos de URLs
+
+O projeto não usa esses serviços. Os resumos ficam para quem obtém URLs neles, por outra ferramenta, e as passa ao `wlbr target`.
 
 ### Common Crawl
 
@@ -46,8 +44,6 @@ Fonte: <https://commoncrawl.org/terms-of-use>, última atualização indicada na
 - O uso do conteúdo rastreado deve cumprir as leis aplicáveis, e o conteúdo pode estar sujeito aos termos dos donos dos sites de origem (seção 2).
 - São proibidos, entre outros, invadir a privacidade de outras pessoas (2, b) e coletar informação pessoal identificável para uso separado do conteúdo rastreado (2, l).
 - O Common Crawl recomenda consultar um advogado antes de usar o conteúdo, inclusive para fins comerciais (seção 3), e exige respeitar os direitos autorais de terceiros.
-
-Compatibilidade: o projeto não guarda nem publica informação pessoal, só vocabulário agregado de caminhos e parâmetros. Isso está alinhado com 2 (b) e (l). Nomes de caminho e de parâmetro não são obras protegidas por direito autoral na forma publicada aqui, mas o risco residual é registrado neste documento.
 
 ### Internet Archive (Wayback Machine)
 
@@ -61,19 +57,7 @@ Fonte: <https://archive.org/about/terms>, página "Terms of Use, Privacy Policy,
 - O Archive pode encerrar o acordo a qualquer momento e alterar os termos, e o uso continuado vale como aceitação.
 - A política de privacidade avisa que as coleções podem conter informação pessoal identificável e que avanços em mineração de dados podem facilitar a descoberta de mais.
 
-Compatibilidade e riscos:
-
-1. **Dados pessoais (cláusula d).** O `wlbr collect` deve filtrar antes de gravar em disco, e não depois. A URL com dado pessoal é descartada em memória, e só nomes de caminho e de parâmetro chegam a `data/`. Se o filtro rodasse depois da gravação, o projeto estaria armazenando dados pessoais, o que a cláusula proíbe.
-2. **Servidores (interferência).** Paginação, pausa entre requisições, respeito a `429` e volume modesto, como abaixo.
-3. **Finalidade ("scholarship and research").** Os termos limitam o acesso a estudo e pesquisa. O uso aqui é pesquisa de vocabulário agregado para segurança defensiva e testes autorizados, mas a frase não define "pesquisa", então fica como risco residual. Os termos não proíbem publicar o resultado agregado. Se houver dúvida real, escrever ao Archive (`info@archive.org`) descrevendo o projeto antes da coleta em escala.
-
-O que foi lido da documentação da API CDX (README em `internetarchive/wayback`, lido em 2026-12-23):
-
-- Para consultas grandes, a documentação recomenda usar a paginação (`page` ou `resumeKey`) em vez de `offset`.
-- O servidor limita o tamanho de cada resposta. A documentação não cita limite de requisições por tempo.
-- O README se descreve como beta e tem histórico de 2013, então pode estar desatualizado.
-
-Por isso o `wlbr collect` deve usar paginação, esperar entre requisições e respeitar qualquer limite que apareça em resposta (como erro 429), mesmo sem limite documentado.
+Os termos não dizem o que conta como pesquisa, então o uso num teste contratado é um risco de quem o faz.
 
 ## Licenças das fontes
 
@@ -87,7 +71,7 @@ O repositório distribui duas listas que não são dele, em `third-party/`, e um
 - **`common_pt-br.txt`** vem do SecLists, sob MIT. A `common.txt` que ela traduz é muito parecida com a do DIRB, que o Debian declara como GPL-2.0 ou posterior. Por isso a origem exata fica em aberto, e a lista só é usada separada ou dentro da combinada, que é GPL-3.0 ou posterior.
 - **A lista combinada** é uma obra derivada do `raft` e sai inteira sob a GPL-3.0 ou posterior. Material sob MIT pode entrar nela; o contrário não vale, e por isso nenhuma linha dela volta para as listas MIT.
 - Guardar uma lista GPL-3.0 ao lado de arquivos MIT não muda a licença deles (GPL-3.0, seção 5, sobre obras agregadas). O programa lê as listas como arquivos externos e nunca as embute no binário.
-- As listas de terceiros não passaram pela coleta, pelo corte de 3 domínios nem pela stoplist deste projeto, e podem conter nomes próprios que já estavam na publicação original. A combinada herda esses nomes: dela só saem os termos com cara de CPF, CNPJ, e-mail, telefone ou token longo.
+- As listas de terceiros não foram revisadas termo a termo, e podem conter nomes próprios que já estavam na publicação original. A combinada herda esses nomes: dela só saem os termos com cara de CPF, CNPJ, e-mail, telefone ou token longo.
 
 Continuam em aberto: se uma lista de nomes de diretório tem proteção de direito autoral, e a origem exata da `common_pt-br.txt`. Esta é uma leitura das licenças, não um parecer jurídico.
 

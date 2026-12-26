@@ -9,11 +9,9 @@ paths:
   - "frameworks/**"
   - "third-party/**"
   - "combined/**"
-  - "ranking/**"
-  - "config/**"
 ---
 
-# Listas e configuração
+# Listas
 
 Convenções completas em `docs/contributing/lists.md` e `docs/contributing/privacy.md`.
 
@@ -32,7 +30,5 @@ Convenções completas em `docs/contributing/lists.md` e `docs/contributing/priv
   métrica, que vai no PR. Ele é usado como está, sem gerador, e um arquivo novo entra também em `frameworks/README.md`.
 - Em `frameworks/`, nada que só exista numa instalação, que entregue dado pessoal sem login ou que desligue algo com uma
   simples visita. A fonte citada é quem faz o produto, nunca um órgão ou empresa que o usa.
-- `ranking/ranking.tsv` guarda só termo, tipo, ocorrências e domínios, agregados. O que é bruto fica em `data/`, que o
-  Git ignora e um hook barra.
-- Uma mudança nas regras de corte (`config/collection.toml`) muda o que a coleta produz: descreva o efeito no PR.
+- Uma lista do `wlbr target` tem nomes de um alvo real e nunca entra no repositório.
 - Um PR de listas só é mergeado depois do ok do mantenedor.

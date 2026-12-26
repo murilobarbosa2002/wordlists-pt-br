@@ -16,7 +16,7 @@ fica no histórico, nas referências dos pull requests e nas cópias.
 - Nada que venha de um cliente ou de um teste real entra em arquivo, issue, pull request, commit ou mensagem de erro,
   **nem anonimizado**. Isso inclui nome, domínio, IP, rota e termo.
 - Pastas de trabalho de clientes não são abertas para tirar vocabulário. Os termos vêm de fonte pública ou de
-  conhecimento geral ([ADR-0016](0016-lists-are-written-from-public-sources-without-collecting-sites.md)).
+  conhecimento geral ([ADR-0018](0018-wlbr-does-not-collect-sites.md)).
 - O hook `scripts/hooks/block_client_terms.py` recusa um commit que cite um nome da lista local
   `.git/blocked-clients.txt`, que nunca é versionada.
 - Se um dado desses aparecer, o trabalho para e quem mantém o repositório é avisado.

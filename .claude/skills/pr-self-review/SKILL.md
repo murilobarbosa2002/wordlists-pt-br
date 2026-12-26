@@ -18,7 +18,7 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
 5. **Onde roda.** Windows e Linux: caminhos com `Path` e `PathBuf`, nunca com `/` ou `\` escritos à mão; quebra de
    linha LF; nada que dependa do fuso horário ou da ordem de uma pasta.
 6. **Segurança** (`docs/contributing/security.md`). Uma URL ou um arquivo de fora é dado: não escolhe comando nem
-   caminho. Nenhum comando montado com um valor dentro. Só domínios `.br` na coleta, com pausa entre requisições.
+   caminho. Nenhum comando montado com um valor dentro. O `wlbr` não usa a rede.
 7. **Testes** (`docs/contributing/testing.md`). Cada um falha sem a mudança, e você o viu falhar. Nenhum faz rede real.
 8. **Verificações.** Rode `just check` até o fim, `python -m pytest scripts` se mexeu em `scripts/`, e
    `cargo deny check` se mexeu em dependências. Uma falha que não é sua ainda tem de ser contada, com a causa dela.

@@ -2,6 +2,9 @@
 
 O índice, as severidades e o modelo de entrada estão no [README](README.md).
 
+A coleta saiu do `wlbr` em 2026-12-26 ([ADR-0018](../adr/0018-wlbr-does-not-collect-sites.md)). A entrada fica pela lição:
+um nome lido de um arquivo é validado antes de virar nome de arquivo.
+
 ## O nome de um setor podia levar a coleta a escrever fora da pasta dela
 
 - **Data:** 2026-12-25
@@ -37,6 +40,5 @@ ler a configuração, antes de qualquer escrita.
 
 ### Verificação
 
-`collect_refuses_a_sector_name_that_leaves_the_raw_folder`, em `crates/wlbr/tests/cli.rs`, falha sem o conserto: o
-arquivo de fora fica vazio. Em `crates/wlbr/src/config.rs`, `every_accepted_name_stays_in_its_folder` confere, com nomes
-sorteados, que o caminho montado com um nome aceito continua na pasta.
+Um teste do CLI falhava sem o conserto, com o arquivo de fora vazio, e uma propriedade conferia, com nomes sorteados, que o
+caminho montado com um nome aceito continuava na pasta. Os dois saíram junto com o comando.

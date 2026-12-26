@@ -18,7 +18,7 @@ O `rustfmt` e o `clippy` (nível `pedantic`, sem avisos) cuidam da forma. Esta p
 
 ## Nomes
 
-- Palavras inteiras: `workspace`, não `ws`; `error`, não `e`. Aceitos: siglas do domínio (`pii`, `cpf`, `cnpj`, `tsv`),
+- Palavras inteiras: `workspace`, não `ws`; `error`, não `e`. Aceitos: siglas do domínio (`pii`, `cpf`, `cnpj`),
   `index` num laço curto e `n` numa contagem de uma linha.
 - Um booleano se lê como uma afirmação: `is_valid`, `contains_personal_data`, `has_rules`.
 - Uma função diz o que faz e o que devolve: `find_untranslated_terms`, não `process_data`.
@@ -27,8 +27,8 @@ O `rustfmt` e o `clippy` (nível `pedantic`, sem avisos) cuidam da forma. Esta p
 
 ## Literais
 
-- Um valor com significado tem nome e lugar: `const MAX_PAGES: u32 = 50`. Os que o usuário ajusta vão para
-  `config/`, não para o código.
+- Um valor com significado tem nome e lugar: `const MAX_WORDS: usize = 5`. Os que o usuário ajusta são uma opção do
+  comando.
 - Estados e tipos são um `enum`, não uma string solta. Um `match` cobre todos os casos, sem `_ =>` que engula um estado
   novo.
 - Um texto que uma pessoa lê vem de um lugar só e nenhuma decisão é tomada comparando-o.
@@ -66,8 +66,7 @@ O `rustfmt` e o `clippy` (nível `pedantic`, sem avisos) cuidam da forma. Esta p
 - A mensagem que uma pessoa lê diz o que aconteceu e o que fazer, em português. O detalhe técnico vem do contexto do
   erro, sem dado pessoal nem segredo.
 - Quem chama o CLI distingue sucesso de falha pelo código de saída, nunca pelo texto da mensagem. Os códigos que
-  existem: `0` sucesso, `1` falha ou checagem reprovada, e `2` argumentos inválidos (o `clap` usa esse código) ou
-  comando ainda não implementado.
+  existem: `0` sucesso, `1` falha ou checagem reprovada, e `2` argumentos inválidos (o `clap` usa esse código).
 
 ## Python (`scripts/`)
 

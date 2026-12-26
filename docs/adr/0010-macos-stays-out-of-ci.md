@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-23)
+Aceito (2026-12-23). Emendado (2026-12-26): as dependências de rede, que compilavam código em C, saíram com o
+[ADR-0018](0018-wlbr-does-not-collect-sites.md). A decisão é a mesma.
 
 ## Contexto
 
@@ -17,8 +18,8 @@ aposentados pelo GitHub.
 
 ## Consequências
 
-- O código do projeto não usa nada próprio de um sistema e deve compilar no macOS, mas ninguém verifica. As dependências
-  de rede compilam código em C, onde um erro é mais provável. Um defeito só do macOS chega por uma issue.
+- O código do projeto não usa nada próprio de um sistema e deve compilar no macOS, mas ninguém verifica. Um
+  defeito só do macOS chega por uma issue.
 - Publicar um binário para macOS exigiria antes um jeito de compilá-lo e testá-lo.
 - As listas não são afetadas: são arquivos de texto.
 

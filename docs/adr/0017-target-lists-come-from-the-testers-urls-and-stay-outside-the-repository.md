@@ -2,7 +2,9 @@
 
 ## Status
 
-Aceito (2026-12-26)
+Aceito (2026-12-26). Emendado (2026-12-26): o `collect` e a pasta `config/`, citados no texto, saíram do `wlbr`
+([ADR-0018](0018-wlbr-does-not-collect-sites.md)), e com eles a consequência que tratava do `collect`. A decisão é a
+mesma.
 
 ## Contexto
 
@@ -40,7 +42,6 @@ Foram descartados dois caminhos:
   um token sem 32 caracteres seguidos.
 - A trava do repositório procura o arquivo `crates/wlbr/Cargo.toml` nas pastas acima. Um teste a confere contra este
   repositório, para ela não morrer se a pasta mudar de nome.
-- O `collect` continua só para as listas públicas, com o filtro que descarta a URL inteira.
 
 ## Rever quando
 
