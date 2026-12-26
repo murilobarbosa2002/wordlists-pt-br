@@ -25,7 +25,8 @@ uma falha, o [`SECURITY.md`](../../SECURITY.md).
 - O CLI só escreve abaixo da raiz do repositório (`--root`), em pastas fixas, e só lê fora dela o que quem o roda
   escolhe: `--seclists` e `--list`, do `diff`.
 - Um dado de fora não compõe um caminho. Se um nome lido de um arquivo precisar virar nome de arquivo, valide antes:
-  letras, números e hífen, sem ponto nem barra.
+  letras sem acento, números e hífen, sem ponto nem barra. O nome do setor, em `config/domains.toml`, é o caso que
+  existe: o tipo `SectorName` recusa um nome inválido ao ler a configuração, antes de qualquer escrita.
 - `data/` é a única pasta de trabalho que pode conter algo sensível, e o Git a ignora.
 
 ## Rede
@@ -67,4 +68,5 @@ Não os amplie, e diga no PR se uma mudança toca algum deles.
 ## Quando algo falha
 
 Recuse. Uma verificação que não pôde rodar não é uma verificação que passou. Uma falha de segurança encontrada no
-caminho vai por um relatório privado do GitHub (`SECURITY.md`), nunca para uma issue pública nem para o changelog.
+caminho vai por um relatório privado do GitHub (`SECURITY.md`). Até o conserto ficar pronto, ela não aparece numa issue
+pública, numa branch enviada nem no changelog ([o caminho](issues-branches-and-pull-requests.md#a-issue)).

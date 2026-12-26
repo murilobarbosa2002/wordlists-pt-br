@@ -24,7 +24,9 @@ porquê está no [ADR-0004](../adr/0004-every-change-starts-as-an-issue-and-reac
   minúsculas sem acento, números e hífens. O limite é de 110 caracteres, e não de 72, porque o título não vira commit.
 - **O texto diz o problema e o que se espera.** Nada de dado pessoal, nome de cliente ou endereço de sistema real, nem
   num comando colado ([privacidade](privacy.md)).
-- **Uma falha de segurança não vira issue:** veja o [`SECURITY.md`](../../SECURITY.md).
+- **Uma falha de segurança começa num relatório privado,** e não numa issue: veja o [`SECURITY.md`](../../SECURITY.md).
+  O conserto fica só na sua máquina até estar pronto e revisado. Aí, em seguida: abra a issue, porque o `flow` a exige,
+  ponha o número dela no nome da branch, envie e abra o pull request.
 
 ## A branch
 

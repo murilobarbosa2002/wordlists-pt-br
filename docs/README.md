@@ -51,6 +51,7 @@ que não seja trivial.
 | --- | --- |
 | [`bugs/README.md`](bugs/README.md) | O índice, as severidades, o modelo de entrada e como registrar |
 | [`bugs/ci-and-github.md`](bugs/ci-and-github.md) | Jobs do CI, actions, pull requests e modelos do GitHub |
+| [`bugs/collection.md`](bugs/collection.md) | O que o `wlbr collect` lê e grava |
 | [`bugs/hooks-and-tests.md`](bugs/hooks-and-tests.md) | Os hooks e os testes deles |
 | [`bugs/lists.md`](bugs/lists.md) | O gerador e a conferência das listas |
 | [`bugs/workflow-and-process.md`](bugs/workflow-and-process.md) | Worktrees, branches, commits, envio e instruções de trabalho |
