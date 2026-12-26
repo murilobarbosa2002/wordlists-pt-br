@@ -253,3 +253,46 @@ terminavam com sucesso.
 `verify_and_diff_name_the_link_they_could_not_follow`, em `crates/wlbr/tests/cli.rs`, com um link para si mesmo e um com o
 destino apagado. Falha sem o conserto de cada comando. O link para uma pasta acima foi conferido à mão, no Windows, e não
 tem teste.
+
+## Três comandos ignoravam listas sem avisar
+
+- **Data:** 2026-12-26
+- **Severidade:** alta
+- **Commit:** `eb905bf4`
+
+### O que aconteceu
+
+- Com uma lista numa subpasta de `sectors/` ou `seeds/`, o `verify` a aprovava, e o `generate` não a lia. Os termos não
+  chegavam às listas finais, e o `generate --check` respondia "listas geradas em sincronia". O `generate` pulava
+  também um link quebrado nessas pastas, se o nome não terminava em `.txt`.
+- Um arquivo com a extensão `.TXT` era pulado pelo `verify`, pelo `generate` e pelo `diff`. O `verify` respondia "listas
+  ok" mesmo que ele tivesse uma linha repetida ou um dado pessoal. Os testes do índice de `frameworks/` e das licenças de
+  `third-party/` também não o viam.
+- Com uma pasta do SecLists sem nenhuma lista, o `diff` mostrava 0% de sobreposição, como se todo termo fosse novo.
+
+### Causa raiz
+
+A leitura das pastas passava por cima do que não reconhecia, sem dizer. A do `generate` não olhava se um item era uma
+pasta, a extensão era comparada com `txt` exatamente, e o `diff` não conferia se tinha achado alguma lista, como o
+`generate` e o `verify` já faziam.
+
+### Como foi encontrado
+
+Na revisão do conserto [anterior](#o-verify-e-o-diff-pulavam-em-silêncio-um-link-que-não-conseguiam-seguir), ao procurar
+outras formas de um comando terminar com sucesso sem ter lido tudo.
+
+### Impacto
+
+Nenhum conhecido. O repositório nunca teve subpasta em `sectors/` ou `seeds/`, nem arquivo `.TXT`.
+
+### Correção
+
+O `generate` recusa uma subpasta e um link que não consegue seguir, e diz qual é. A extensão é comparada sem diferenciar
+maiúsculas, também nesses dois testes. O `diff` falha quando a pasta do SecLists não tem nenhuma lista.
+
+### Verificação
+
+`generate_refuses_a_subfolder_in_the_sources`, `generate_names_the_link_it_could_not_follow`,
+`a_list_with_an_uppercase_extension_is_read` e `diff_refuses_a_seclists_folder_without_lists`, em
+`crates/wlbr/tests/cli.rs`. Os quatro falham sem o conserto. Os filtros dos dois testes do repositório foram conferidos
+com um `.TXT` plantado em cada pasta. Um arquivo com outra extensão, como `.md`, continua sendo pulado sem aviso.

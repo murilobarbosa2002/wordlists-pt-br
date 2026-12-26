@@ -45,6 +45,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-26 | Listas | O `verify` e o `generate` não diziam qual arquivo falhou | Média | `c0610609` | [lists.md](lists.md) |
 | 2026-12-26 | Listas | O `combine` e o `diff` não diziam qual arquivo falhou | Média | `8e86416d` | [lists.md](lists.md) |
 | 2026-12-26 | Listas | O `verify` e o `diff` pulavam em silêncio um link que não conseguiam seguir | Alta | `d262daa7` | [lists.md](lists.md) |
+| 2026-12-26 | Listas | Três comandos ignoravam listas sem avisar | Alta | `eb905bf4` | [lists.md](lists.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
