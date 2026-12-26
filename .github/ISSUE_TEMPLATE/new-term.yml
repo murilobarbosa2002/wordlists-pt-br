@@ -1,10 +1,14 @@
 name: Sugerir termos
 description: Sugerir termos novos para uma lista
+title: "feat(listas): "
 labels: [listas]
 body:
   - type: markdown
     attributes:
-      value: Não inclua dados pessoais, dados vazados, URLs completas de sistemas reais nem nomes de clientes.
+      value: |
+        Não inclua dados pessoais, dados vazados, URLs completas de sistemas reais nem nomes de clientes.
+
+        O título diz quais termos, em português: `feat(listas): adiciona termos de cartório`.
   - type: dropdown
     id: list
     attributes:

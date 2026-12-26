@@ -1,0 +1,30 @@
+name: Flow
+
+# "edited" faz o check rodar de novo quando só o título ou o texto do PR muda.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: flow-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  flow:
+    # Editar um PR já mergeado não roda o check: a issue dele está fechada.
+    if: github.event.pull_request.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # O script lê o título e o texto do arquivo do evento: uma variável em "env" sairia no log público.
+      - run: python scripts/hooks/check_flow.py --pull-request
+        env:
+          GH_TOKEN: ${{ github.token }}
