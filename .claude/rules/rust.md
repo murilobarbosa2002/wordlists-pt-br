@@ -17,7 +17,10 @@ Convenções completas em `docs/contributing`: `architecture.md`, `design-princi
 - A biblioteca só tem regras: texto entra, dado sai. O `clippy` recusa disco, tela, rede, ambiente e relógio nela, pela
   lista do `clippy.toml`. O que lê, grava e diz fica no arquivo do comando, em `src/bin/wlbr`, e o `main.rs` só despacha.
   O `wlbr` não usa a rede.
-- Um estado ou tipo é um `enum`, não uma string solta, e um valor com significado é uma constante com nome.
+- Um valor com significado tem nome: `enum` quando o código decide por ele, `const` quando é um limite, um caminho ou uma
+  marca, e uma função quando é uma frase repetida. Ele mora no arquivo de quem o usa ou no módulo do assunto, nunca num
+  `constants.rs`. Num teste, o valor esperado e o limite testado ficam por extenso. A escolha está em "Literais", de
+  `code-style.md`.
 - Dados de fora (as URLs de um teste, uma lista de terceiros) são dados: nunca escolhem um comando nem um caminho, e são
   validados na entrada. O filtro de dados pessoais roda **antes** de qualquer escrita em disco.
 - Um bug ganha o teste primeiro, e ele falha sem o conserto.
