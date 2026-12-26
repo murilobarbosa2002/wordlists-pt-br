@@ -8,13 +8,20 @@ const CNPJ_WEIGHTS: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 const CHECK_DIGITS: usize = 2;
 const CHECK_DIGIT_DIVISOR: u32 = 11;
 const LARGEST_DIGIT: u32 = 9;
+const COUNTRY_CODE: &str = "55";
+const AREA_CODE_LENGTH: usize = 2;
+const LANDLINE_WITH_AREA_CODE_LENGTH: usize = 10;
+const MOBILE_WITH_AREA_CODE_LENGTH: usize = 11;
+const MOBILE_PREFIX: char = '9';
+pub const SHORTEST_TOKEN: usize = 32;
 
 static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}").unwrap()
 });
 static NUMBER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[0-9][0-9.\-/() ]*[0-9]|[0-9]").unwrap());
-static LONG_TOKEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[A-Za-z0-9_\-]{32,}").unwrap());
+static LONG_TOKEN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"[A-Za-z0-9_\-]{{{SHORTEST_TOKEN},}}")).unwrap());
 
 #[must_use]
 pub fn is_valid_cpf(text: &str) -> bool {
@@ -44,16 +51,20 @@ fn has_valid_check_digits(text: &str, weights: &[u32]) -> bool {
 }
 
 fn looks_like_brazilian_phone(digits: &str) -> bool {
-    let without_country_code = match digits.len() {
-        12 | 13 if digits.starts_with("55") => &digits[2..],
-        10 | 11 => digits,
-        _ => return false,
+    let without_country_code = digits
+        .strip_prefix(COUNTRY_CODE)
+        .filter(|rest| rest.len() >= LANDLINE_WITH_AREA_CODE_LENGTH)
+        .unwrap_or(digits);
+    let Some((area_code, number)) = without_country_code.split_at_checked(AREA_CODE_LENGTH) else {
+        return false;
     };
-    let has_valid_area_code = without_country_code[..2]
-        .parse::<u8>()
-        .is_ok_and(|area_code| (11..=99).contains(&area_code) && area_code % 10 != 0);
-    let is_landline = without_country_code.len() == 10;
-    has_valid_area_code && (is_landline || without_country_code.as_bytes()[2] == b'9')
+    let has_valid_area_code = !area_code.contains('0');
+    let is_landline_or_mobile = match without_country_code.len() {
+        LANDLINE_WITH_AREA_CODE_LENGTH => true,
+        MOBILE_WITH_AREA_CODE_LENGTH => number.starts_with(MOBILE_PREFIX),
+        _ => false,
+    };
+    has_valid_area_code && is_landline_or_mobile
 }
 
 #[must_use]

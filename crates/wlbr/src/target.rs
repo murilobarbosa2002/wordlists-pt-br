@@ -5,7 +5,7 @@ use percent_encoding::{CONTROLS, percent_decode_str, utf8_percent_encode};
 use regex::Regex;
 use url::{Position, Url};
 
-use crate::pii::{contains_document_or_email, is_personal_data_in_curated_list};
+use crate::pii::{SHORTEST_TOKEN, contains_document_or_email, is_personal_data_in_curated_list};
 use crate::terms::TermKind;
 use crate::url_terms::{has_scheme, names_in, parse_url};
 use crate::variations::{Plural, variations};
@@ -15,7 +15,6 @@ const MAX_WORDS: usize = 5;
 const MAX_DIGITS: usize = 4;
 const LONGEST_NUMBER: usize = 3;
 const SHORTEST_HASH: usize = 8;
-const SHORTEST_TOKEN: usize = 32;
 const SYMBOLS_IN_A_PATH: &str = "-_.~+:$";
 const SYMBOLS_IN_A_PARAMETER: &str = "-_.[]:$";
 const PAGE_EXTENSIONS: [&str; 19] = [
