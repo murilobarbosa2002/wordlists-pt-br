@@ -6,29 +6,31 @@ use crate::variations::{Plural, variations};
 const TOP_1K: usize = 1_000;
 const TOP_10K: usize = 10_000;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Expansion {
+    Literal,
+    Variations(Plural),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HandwrittenTerm {
     pub term: String,
-    pub plural: Plural,
-    pub is_literal: bool,
+    pub expansion: Expansion,
 }
 
 #[must_use]
 pub fn parse_handwritten(text: &str) -> Vec<HandwrittenTerm> {
     let has_directive = |directive: &str| text.lines().any(|line| line.trim() == directive);
-    let plural = if has_directive("#! no-plural") {
-        Plural::Skip
+    let expansion = if has_directive("#! literal") {
+        Expansion::Literal
+    } else if has_directive("#! no-plural") {
+        Expansion::Variations(Plural::Skip)
     } else {
-        Plural::Add
+        Expansion::Variations(Plural::Add)
     };
-    let is_literal = has_directive("#! literal");
     parse_terms(text)
         .into_iter()
-        .map(|term| HandwrittenTerm {
-            term,
-            plural,
-            is_literal,
-        })
+        .map(|term| HandwrittenTerm { term, expansion })
         .collect()
 }
 
@@ -43,14 +45,16 @@ pub fn build_list(handwritten: &[HandwrittenTerm], kind: TermKind) -> Vec<String
         }
     };
     for entry in handwritten {
-        add(match kind {
-            TermKind::Path if !entry.is_literal => entry.term.to_lowercase(),
-            TermKind::Path | TermKind::Parameter => entry.term.clone(),
+        add(match (kind, entry.expansion) {
+            (TermKind::Path, Expansion::Variations(_)) => entry.term.to_lowercase(),
+            (TermKind::Path, Expansion::Literal) | (TermKind::Parameter, _) => entry.term.clone(),
         });
     }
-    for entry in handwritten.iter().filter(|entry| !entry.is_literal) {
-        for variation in variations(&entry.term, kind, entry.plural) {
-            add(variation);
+    for entry in handwritten {
+        if let Expansion::Variations(plural) = entry.expansion {
+            for variation in variations(&entry.term, kind, plural) {
+                add(variation);
+            }
         }
     }
     list
@@ -76,8 +80,7 @@ mod tests {
             .iter()
             .map(|term| HandwrittenTerm {
                 term: (*term).to_owned(),
-                plural,
-                is_literal: false,
+                expansion: Expansion::Variations(plural),
             })
             .collect()
     }
@@ -85,10 +88,14 @@ mod tests {
     #[test]
     fn brands_get_no_plural() {
         let brands = parse_handwritten("#! no-plural\ncielo\ngetnet\n");
-        assert!(brands.iter().all(|entry| entry.plural == Plural::Skip));
+        let without_plural = Expansion::Variations(Plural::Skip);
+        assert!(brands.iter().all(|entry| entry.expansion == without_plural));
         let list = build_list(&brands, TermKind::Path);
         assert_eq!(list, ["cielo", "getnet"]);
-        assert_eq!(parse_handwritten("boleto\n")[0].plural, Plural::Add);
+        assert_eq!(
+            parse_handwritten("boleto\n")[0].expansion,
+            Expansion::Variations(Plural::Add)
+        );
     }
 
     #[test]
