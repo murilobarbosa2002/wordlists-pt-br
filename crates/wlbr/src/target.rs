@@ -8,7 +8,7 @@ use url::{Position, Url};
 use crate::pii::{contains_document_or_email, is_personal_data_in_curated_list};
 use crate::terms::TermKind;
 use crate::url_terms::{has_scheme, names_in, parse_url};
-use crate::variations::variations;
+use crate::variations::{Plural, variations};
 
 const MAX_LENGTH: usize = 100;
 const MAX_WORDS: usize = 5;
@@ -230,10 +230,10 @@ fn to_list(usage: HashMap<String, usize>, kind: TermKind) -> Vec<String> {
 }
 
 fn derived_names(name: &str, kind: TermKind) -> Vec<String> {
-    let mut derived = variations(name, kind, true);
+    let mut derived = variations(name, kind, Plural::Add);
     if let Some(stem) = stem_before(name, &PAGE_EXTENSIONS).filter(|_| kind == TermKind::Path) {
         derived.push(stem.to_owned());
-        derived.extend(variations(stem, kind, true));
+        derived.extend(variations(stem, kind, Plural::Add));
     }
     derived
 }

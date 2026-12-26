@@ -3,8 +3,14 @@ use unicode_normalization::char::is_combining_mark;
 
 use crate::terms::TermKind;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Plural {
+    Add,
+    Skip,
+}
+
 #[must_use]
-pub fn variations(term: &str, kind: TermKind, has_plural: bool) -> Vec<String> {
+pub fn variations(term: &str, kind: TermKind, plural: Plural) -> Vec<String> {
     let folded = fold_accents(term);
     let mut variations = vec![folded.clone()];
     match kind {
@@ -16,7 +22,7 @@ pub fn variations(term: &str, kind: TermKind, has_plural: bool) -> Vec<String> {
                     variations.push(folded.replace(separator, ""));
                 }
             }
-            if has_plural {
+            if plural == Plural::Add {
                 variations.extend(pluralize(&folded));
             }
         }
@@ -130,16 +136,18 @@ mod tests {
 
     #[test]
     fn parameters_get_camel_case_and_no_plural() {
-        let parameter = variations("pedido_id", TermKind::Parameter, true);
+        let parameter = variations("pedido_id", TermKind::Parameter, Plural::Add);
         assert!(parameter.contains(&"pedidoId".to_owned()));
         assert!(parameter.contains(&"pedidoid".to_owned()));
-        assert!(!variations("cpf", TermKind::Parameter, true).contains(&"cpfs".to_owned()));
-        assert!(variations("produto", TermKind::Path, true).contains(&"produtos".to_owned()));
+        assert!(!variations("cpf", TermKind::Parameter, Plural::Add).contains(&"cpfs".to_owned()));
+        assert!(
+            variations("produto", TermKind::Path, Plural::Add).contains(&"produtos".to_owned())
+        );
     }
 
     #[test]
     fn parameters_have_no_hyphen_variant() {
-        let parameter = variations("pedido_id", TermKind::Parameter, true);
+        let parameter = variations("pedido_id", TermKind::Parameter, Plural::Add);
         assert!(!parameter.contains(&"pedido-id".to_owned()));
     }
 

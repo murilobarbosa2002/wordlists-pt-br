@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use crate::terms::{TermKind, parse_terms};
-use crate::variations::variations;
+use crate::variations::{Plural, variations};
 
 const TOP_1K: usize = 1_000;
 const TOP_10K: usize = 10_000;
@@ -9,20 +9,24 @@ const TOP_10K: usize = 10_000;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HandwrittenTerm {
     pub term: String,
-    pub has_plural: bool,
+    pub plural: Plural,
     pub is_literal: bool,
 }
 
 #[must_use]
 pub fn parse_handwritten(text: &str) -> Vec<HandwrittenTerm> {
     let has_directive = |directive: &str| text.lines().any(|line| line.trim() == directive);
-    let has_plural = !has_directive("#! no-plural");
+    let plural = if has_directive("#! no-plural") {
+        Plural::Skip
+    } else {
+        Plural::Add
+    };
     let is_literal = has_directive("#! literal");
     parse_terms(text)
         .into_iter()
         .map(|term| HandwrittenTerm {
             term,
-            has_plural,
+            plural,
             is_literal,
         })
         .collect()
@@ -45,7 +49,7 @@ pub fn build_list(handwritten: &[HandwrittenTerm], kind: TermKind) -> Vec<String
         });
     }
     for entry in handwritten.iter().filter(|entry| !entry.is_literal) {
-        for variation in variations(&entry.term, kind, entry.has_plural) {
+        for variation in variations(&entry.term, kind, entry.plural) {
             add(variation);
         }
     }
@@ -67,12 +71,12 @@ pub fn versions_by_suffix(list: &[String]) -> Vec<(&'static str, &[String])> {
 mod tests {
     use super::*;
 
-    fn handwritten(terms: &[&str], has_plural: bool) -> Vec<HandwrittenTerm> {
+    fn handwritten(terms: &[&str], plural: Plural) -> Vec<HandwrittenTerm> {
         terms
             .iter()
             .map(|term| HandwrittenTerm {
                 term: (*term).to_owned(),
-                has_plural,
+                plural,
                 is_literal: false,
             })
             .collect()
@@ -81,16 +85,16 @@ mod tests {
     #[test]
     fn brands_get_no_plural() {
         let brands = parse_handwritten("#! no-plural\ncielo\ngetnet\n");
-        assert!(brands.iter().all(|entry| !entry.has_plural));
+        assert!(brands.iter().all(|entry| entry.plural == Plural::Skip));
         let list = build_list(&brands, TermKind::Path);
         assert_eq!(list, ["cielo", "getnet"]);
-        assert!(parse_handwritten("boleto\n")[0].has_plural);
+        assert_eq!(parse_handwritten("boleto\n")[0].plural, Plural::Add);
     }
 
     #[test]
     fn handwritten_terms_come_first_then_variations() {
         let list = build_list(
-            &handwritten(&["relatório", "nota-fiscal"], true),
+            &handwritten(&["relatório", "nota-fiscal"], Plural::Add),
             TermKind::Path,
         );
         assert_eq!(
@@ -108,9 +112,12 @@ mod tests {
 
     #[test]
     fn handwritten_parameters_keep_their_case() {
-        let parameters = build_list(&handwritten(&["idProduto"], true), TermKind::Parameter);
+        let parameters = build_list(
+            &handwritten(&["idProduto"], Plural::Add),
+            TermKind::Parameter,
+        );
         assert_eq!(parameters.first().map(String::as_str), Some("idProduto"));
-        let paths = build_list(&handwritten(&["Painel"], false), TermKind::Path);
+        let paths = build_list(&handwritten(&["Painel"], Plural::Skip), TermKind::Path);
         assert_eq!(paths, ["painel"]);
     }
 
@@ -149,7 +156,10 @@ mod tests {
 
     #[test]
     fn never_repeats_a_term() {
-        let list = build_list(&handwritten(&["painel", "Painel"], true), TermKind::Path);
+        let list = build_list(
+            &handwritten(&["painel", "Painel"], Plural::Add),
+            TermKind::Path,
+        );
         let mut unique = list.clone();
         unique.sort();
         unique.dedup();
