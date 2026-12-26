@@ -126,6 +126,20 @@ mod tests {
     }
 
     #[test]
+    fn a_literal_parameter_gets_no_variations() {
+        let source = parse_handwritten("#! literal\npedido_id\n");
+        assert_eq!(build_list(&source, TermKind::Parameter), ["pedido_id"]);
+    }
+
+    #[test]
+    fn literal_wins_when_a_file_has_both_directives() {
+        for directives in ["#! no-plural\n#! literal", "#! literal\n#! no-plural"] {
+            let source = parse_handwritten(&format!("{directives}\nwp-Admin\n"));
+            assert_eq!(build_list(&source, TermKind::Path), ["wp-Admin"]);
+        }
+    }
+
+    #[test]
     fn term_repeated_outside_a_literal_file_still_gets_variations() {
         let mut source = parse_handwritten("#! literal\nminha-conta\n");
         source.extend(parse_handwritten("minha-conta\n"));
