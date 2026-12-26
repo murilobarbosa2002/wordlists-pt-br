@@ -25,7 +25,7 @@ fn main() -> ExitCode {
         Ok(code) => code,
         Err(error) => {
             eprintln!("erro: {error:#}");
-            ExitCode::from(1)
+            ExitCode::FAILURE
         }
     }
 }

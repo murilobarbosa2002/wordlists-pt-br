@@ -12,7 +12,8 @@ use crate::repository::{
     CONTENT, DIRECTORIES_NAME, LIST_EXTENSION, PARAMETERS, PARAMETERS_NAME, SECTORS, SEEDS,
 };
 use crate::text_files::{
-    describe_reading, exists, is_in_sync, remove_list, text_files_in, write_list,
+    ROOT_HINT, describe_outdated, describe_reading, describe_written, exists, is_in_sync,
+    remove_list, text_files_in, write_list,
 };
 
 struct GeneratedLists {
@@ -41,7 +42,7 @@ fn build_generated_lists(root: &Path) -> Result<GeneratedLists> {
         let sources = text_files_in(&root.join(source_folder))?;
         let list = build_list(&read_handwritten_files(&sources)?, kind);
         if list.is_empty() {
-            bail!("nenhum termo em {source_folder}/; confira a opção --root");
+            bail!("nenhum termo em {source_folder}/; {ROOT_HINT}");
         }
         let path_of =
             |suffix: &str| PathBuf::from(folder).join(format!("{name}{suffix}.{LIST_EXTENSION}"));
@@ -75,9 +76,8 @@ fn write_lists(root: &Path, lists: &GeneratedLists) -> Result<()> {
     for (path, content) in &lists.files {
         write_list(&root.join(path), content)?;
         eprintln!(
-            "escrito {} ({} linhas)",
-            path.display(),
-            content.lines().count()
+            "{}",
+            describe_written(path.display(), content.lines().count())
         );
     }
     for path in &lists.unused_cuts {
@@ -101,11 +101,8 @@ pub fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
             eprintln!("listas geradas em sincronia");
             return Ok(ExitCode::SUCCESS);
         }
-        eprintln!(
-            "fora de sincronia (rode `wlbr generate`): {}",
-            outdated.join(", ")
-        );
-        return Ok(ExitCode::from(1));
+        eprintln!("{}", describe_outdated(&outdated.join(", "), "generate"));
+        return Ok(ExitCode::FAILURE);
     }
     write_lists(root, &lists)?;
     Ok(ExitCode::SUCCESS)

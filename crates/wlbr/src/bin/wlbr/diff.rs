@@ -6,7 +6,7 @@ use anyhow::{Context, Result, bail};
 use wlbr::diff::{compare, seclists_terms};
 use wlbr::terms::parse_terms;
 
-use crate::text_files::{describe_reading, visit_text_files};
+use crate::text_files::{describe_folder_without_lists, describe_reading, visit_text_files};
 
 fn read_seclists_terms(folder: &Path) -> Result<HashSet<String>> {
     let mut terms = HashSet::new();
@@ -14,10 +14,10 @@ fn read_seclists_terms(folder: &Path) -> Result<HashSet<String>> {
         terms.extend(seclists_terms(&String::from_utf8_lossy(bytes)));
     })?;
     if lists == 0 {
-        bail!(
-            "nenhuma lista em {}; confira a opção --seclists",
-            folder.display()
-        );
+        bail!(describe_folder_without_lists(
+            folder,
+            "confira a opção --seclists"
+        ));
     }
     Ok(terms)
 }

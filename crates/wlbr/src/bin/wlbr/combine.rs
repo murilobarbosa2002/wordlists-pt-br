@@ -7,7 +7,9 @@ use wlbr::combine::combine;
 use wlbr::terms::to_file_content;
 
 use crate::repository::{COMBINED, CONTENT, DIRECTORIES_NAME, LIST_EXTENSION};
-use crate::text_files::{describe_reading, is_in_sync, write_list};
+use crate::text_files::{
+    describe_outdated, describe_reading, describe_written, is_in_sync, write_list,
+};
 
 const RAFT_LIST: &str = "third-party/raft/raft-medium-directories.txt";
 const SECLISTS_LIST: &str = "third-party/seclists/common_pt-br.txt";
@@ -36,8 +38,8 @@ pub fn run_combine(root: &Path, check: bool) -> Result<ExitCode> {
     if !check {
         write_list(&list, &content)?;
         eprintln!(
-            "escrito {combined_list} ({} linhas)",
-            content.lines().count()
+            "{}",
+            describe_written(&combined_list, content.lines().count())
         );
         return Ok(ExitCode::SUCCESS);
     }
@@ -45,6 +47,6 @@ pub fn run_combine(root: &Path, check: bool) -> Result<ExitCode> {
         eprintln!("lista combinada em sincronia");
         return Ok(ExitCode::SUCCESS);
     }
-    eprintln!("fora de sincronia (rode `wlbr combine`): {combined_list}");
-    Ok(ExitCode::from(1))
+    eprintln!("{}", describe_outdated(&combined_list, "combine"));
+    Ok(ExitCode::FAILURE)
 }
