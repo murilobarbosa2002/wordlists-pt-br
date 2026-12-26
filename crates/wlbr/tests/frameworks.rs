@@ -10,7 +10,10 @@ fn names_in(folder: &Path, prefix: &str) -> BTreeSet<String> {
     fs::read_dir(folder)
         .unwrap()
         .map(|entry| entry.unwrap().path())
-        .filter(|path| path.extension().is_some_and(|extension| extension == "txt"))
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension.eq_ignore_ascii_case("txt"))
+        })
         .map(|path| format!("{prefix}{}", path.file_stem().unwrap().to_str().unwrap()))
         .collect()
 }

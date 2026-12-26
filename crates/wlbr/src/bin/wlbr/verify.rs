@@ -9,14 +9,12 @@ use crate::text_files::{describe_list_folder, visit_text_files};
 fn find_problems_in_folders(folders: &[PathBuf]) -> Result<Vec<(String, String)>> {
     let mut found = Vec::new();
     for folder in folders {
-        let mut has_a_list = false;
-        visit_text_files(folder, describe_list_folder, |path, bytes| {
-            has_a_list = true;
+        let lists = visit_text_files(folder, describe_list_folder, |path, bytes| {
             for problem in find_problems(bytes) {
                 found.push((path.display().to_string(), problem));
             }
         })?;
-        if !has_a_list {
+        if lists == 0 {
             bail!(
                 "nenhuma lista em {}; confira a opção --root",
                 folder.display()

@@ -60,6 +60,7 @@ Vale para todas as listas escritas à mão:
 | `#! literal` | Desliga todas as variações e mantém as maiúsculas, para caminhos e parâmetros exatos | `02-stack-markers.txt`, `product-params.txt` |
 
 - Um termo repetido em dois arquivos segue o menos restrito: se um deles não tem a diretiva, as variações aparecem.
+- As listas de `sectors/` e `seeds/` ficam todas no primeiro nível: o `generate` recusa uma subpasta.
 - Os arquivos entram em ordem alfabética, e por isso o núcleo, as ações e os caminhos que revelam a tecnologia têm um
   número no nome (`00-core.txt`, `01-actions.txt`, `02-stack-markers.txt`). Um setor novo não leva número.
 - `00-core.txt` começa pelos termos mais usados em projetos brasileiros públicos, do mais comum para o menos. Um termo

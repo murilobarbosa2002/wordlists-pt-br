@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use wlbr::diff::{compare, seclists_terms};
 use wlbr::terms::parse_terms;
 
@@ -10,9 +10,15 @@ use crate::text_files::{describe_reading, visit_text_files};
 
 fn read_seclists_terms(folder: &Path) -> Result<HashSet<String>> {
     let mut terms = HashSet::new();
-    visit_text_files(folder, describe_reading, |_, bytes| {
+    let lists = visit_text_files(folder, describe_reading, |_, bytes| {
         terms.extend(seclists_terms(&String::from_utf8_lossy(bytes)));
     })?;
+    if lists == 0 {
+        bail!(
+            "nenhuma lista em {}; confira a opção --seclists",
+            folder.display()
+        );
+    }
     Ok(terms)
 }
 

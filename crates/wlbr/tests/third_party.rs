@@ -25,7 +25,10 @@ fn third_party_lists() -> BTreeSet<String> {
     for folder in third_party_folders() {
         for entry in fs::read_dir(&folder).unwrap() {
             let path = entry.unwrap().path();
-            if path.extension().is_some_and(|extension| extension == "txt") {
+            if path
+                .extension()
+                .is_some_and(|extension| extension.eq_ignore_ascii_case("txt"))
+            {
                 let folder_name = folder.file_name().unwrap().to_str().unwrap();
                 let file_name = path.file_name().unwrap().to_str().unwrap();
                 lists.insert(format!("{folder_name}/{file_name}"));
