@@ -25,8 +25,8 @@ cliente: pare e avise o mantenedor.
 
 ## O que parece igual e não é
 
-- **`generate --check` e `combine --check`:** uma lista que não é UTF-8 está "fora de sincronia" para o primeiro e é um
-  erro de leitura para o segundo. Uma pasta sem permissão de acesso é o contrário. Juntar os dois muda um deles.
+- **`generate --check` e `combine --check`:** os dois decidem igual o que está fora de sincronia, mas não escrevem igual.
+  O primeiro mostra o caminho com o separador do sistema, e o segundo, sempre com `/`. Juntar as mensagens muda a saída.
 - **As três leituras de pasta:** `text_files_in` não entra em subpastas e ordena. `find_problems_in_folders` e
   `read_terms_in_folder` entram. Antes de juntar duas, compare o que cada uma faz com uma pasta ausente ou vazia.
 - **`read_terms_in_folder` aceita um arquivo que não é UTF-8,** com `from_utf8_lossy`. Uma leitura comum com

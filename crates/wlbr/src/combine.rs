@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -49,7 +50,8 @@ pub fn write_combined(root: &Path) -> Result<(PathBuf, usize)> {
     let content = render(root)?;
     let target = root.join(COMBINED_LIST);
     if let Some(parent) = target.parent() {
-        fs::create_dir_all(parent)?;
+        fs::create_dir_all(parent)
+            .with_context(|| format!("criando a pasta {}", parent.display()))?;
     }
     fs::write(&target, &content).with_context(|| format!("escrevendo {}", target.display()))?;
     Ok((target, content.lines().count()))
@@ -58,12 +60,11 @@ pub fn write_combined(root: &Path) -> Result<(PathBuf, usize)> {
 pub fn is_in_sync(root: &Path) -> Result<bool> {
     let expected = render(root)?;
     let target = root.join(COMBINED_LIST);
-    if !target.exists() {
-        return Ok(false);
+    match fs::read(&target) {
+        Ok(current) => Ok(current == expected.as_bytes()),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error).with_context(|| format!("lendo {}", target.display())),
     }
-    let current =
-        fs::read_to_string(&target).with_context(|| format!("lendo {}", target.display()))?;
-    Ok(current == expected)
 }
 
 #[cfg(test)]
