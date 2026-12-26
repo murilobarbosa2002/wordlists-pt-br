@@ -2,7 +2,9 @@
 
 ## Status
 
-Aceito (2026-12-24)
+Aceito (2026-12-24). Emendado (2026-12-26): os arquivos, citados aqui em `frameworks/`, ficam em `lists/frameworks/`
+([ADR-0020](0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md)).
+A decisão é a mesma.
 
 ## Contexto
 
