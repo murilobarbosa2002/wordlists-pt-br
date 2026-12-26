@@ -27,9 +27,9 @@ cliente: pare e avise o mantenedor.
 
 - **`generate --check` e `combine --check`:** os dois decidem igual o que está fora de sincronia, mas não escrevem igual.
   O primeiro mostra o caminho com o separador do sistema, e o segundo, sempre com `/`. Juntar as mensagens muda a saída.
-- **As duas leituras de pasta, em `text_files.rs`:** `text_files_in` não entra em subpastas e ordena. `visit_text_files`
-  entra, não ordena, lê um arquivo por vez e para num link que não consegue seguir. A frase de uma pasta que não abre
-  também muda: a do `diff` é outra.
+- **As duas leituras de pasta, em `text_files.rs`:** `text_files_in` recusa uma subpasta e ordena. `visit_text_files`
+  entra nela, não ordena e lê um arquivo por vez. As duas param num link que não conseguem seguir. A frase de uma pasta
+  que não abre também muda: a do `diff` é outra.
 - **O `diff` aceita um arquivo que não é UTF-8,** com `from_utf8_lossy`, em `read_seclists_terms`. Uma leitura comum com
   `read_to_string` o faria falhar nele.
 - **A ordem do `verify` é a do texto:** "linha 10" vem antes de "linha 2". Trocar a frase por um tipo muda a saída.

@@ -218,6 +218,63 @@ fn generate_check_names_the_list_it_could_not_read() {
 }
 
 #[test]
+fn generate_refuses_a_subfolder_in_the_sources() {
+    for folder in SOURCE_FOLDERS {
+        let root = root_with_a_list_in_every_folder();
+        let source = root.path().join(folder);
+        let subfolder = source.join("br");
+        fs::create_dir(&subfolder).unwrap();
+        fs::write(subfolder.join("list.txt"), "pix\n").unwrap();
+        for arguments in [vec!["generate"], vec!["generate", "--check"]] {
+            run_in(root.path(), &arguments).code(1).stderr(format!(
+                "erro: {} é uma subpasta, que o generate não lê; ponha as listas direto em {}\n",
+                subfolder.display(),
+                source.display()
+            ));
+        }
+        assert!(!root.path().join("content/directories.txt").exists());
+    }
+}
+
+#[test]
+fn generate_names_the_link_it_could_not_follow() {
+    let root = root_with_a_list_in_every_folder();
+    let link = root.path().join("sectors").join("br");
+    link_folder(&link, &root.path().join("missing"));
+    run_in(root.path(), &["generate"])
+        .code(1)
+        .stderr(error_about("lendo", &link));
+}
+
+#[test]
+fn a_list_with_an_uppercase_extension_is_read() {
+    let root = root_with_a_list_in_every_folder();
+    let list = root.path().join("sectors").join("HEALTH.TXT");
+    fs::write(&list, "paciente\npaciente\n").unwrap();
+    run_in(root.path(), &["verify"]).code(1).stderr(format!(
+        "{}: linha 2: duplicada\n1 problema(s) encontrado(s)\n",
+        list.display()
+    ));
+    run_in(root.path(), &["generate"]).success();
+    let generated = fs::read_to_string(root.path().join("content/directories.txt")).unwrap();
+    assert!(generated.starts_with("paciente\n"), "{generated}");
+    cargo_bin_cmd!("wlbr")
+        .current_dir(root.path())
+        .args([
+            "diff",
+            "--seclists",
+            "sectors",
+            "--list",
+            "sectors/HEALTH.TXT",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::ends_with(
+            "| `sectors/HEALTH.TXT` | 2 | 2 | 0 | 100.0% |\n",
+        ));
+}
+
+#[test]
 fn generate_names_the_source_it_could_not_read() {
     let root = root_with_a_list_in_every_folder();
     let source = root.path().join("sectors").join("list.txt");
@@ -556,6 +613,21 @@ fn diff_prints_a_table_with_what_seclists_already_has() {
         .code(1)
         .stdout("")
         .stderr(predicate::str::contains("lendo missing.txt"));
+}
+
+#[test]
+fn diff_refuses_a_seclists_folder_without_lists() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir_all(folder.path().join("seclists/web")).unwrap();
+    fs::write(folder.path().join("seclists/README.md"), "admin\n").unwrap();
+    fs::write(folder.path().join("list.txt"), "admin\n").unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["diff", "--seclists", "seclists", "--list", "list.txt"])
+        .assert()
+        .code(1)
+        .stdout("")
+        .stderr("erro: nenhuma lista em seclists; confira a opção --seclists\n");
 }
 
 #[test]

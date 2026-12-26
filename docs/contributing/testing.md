@@ -45,8 +45,8 @@ principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um
 - Quebra de linha é LF, em arquivo gerado e em fixture (`.gitattributes` garante isso no Git).
 - Não dependa do fuso horário, do idioma do sistema nem da ordem dos arquivos numa pasta.
 - Para simular um arquivo que não abre, ponha uma pasta no lugar dele: a leitura e a gravação falham no Windows e no
-  Linux. O `verify` e o `diff` entrariam nessa pasta, e para eles há `while_unreadable`, em `tests/cli.rs`: o arquivo
-  existe, e só a leitura dele falha.
+  Linux. O `verify` e o `diff` entrariam nessa pasta, e o `generate` a recusa em `sectors/` e `seeds/`. Para esses casos
+  há `while_unreadable`, em `tests/cli.rs`: o arquivo existe, e só a leitura dele falha.
 - Para simular um link que o sistema não consegue seguir, use `link_folder`, no mesmo arquivo, com um link para si mesmo.
   É o caso em que `Path::exists` e `Path::is_dir` respondem "não" sem ter descoberto, e uma pasta no lugar do arquivo não
   o mostra.

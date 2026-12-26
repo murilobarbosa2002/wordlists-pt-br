@@ -2,13 +2,21 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 
 pub fn text_files_in(folder: &Path) -> Result<Vec<PathBuf>> {
     let describe = || describe_list_folder(folder);
     let mut files = Vec::new();
     for entry in fs::read_dir(folder).with_context(describe)? {
         let path = entry.with_context(describe)?.path();
+        let details = fs::metadata(&path).with_context(|| describe_reading(&path))?;
+        if details.is_dir() {
+            bail!(
+                "{} é uma subpasta, que o generate não lê; ponha as listas direto em {}",
+                path.display(),
+                folder.display()
+            );
+        }
         if is_text_file(&path) {
             files.push(path);
         }
@@ -21,7 +29,8 @@ pub fn visit_text_files(
     root: &Path,
     describe_folder: impl Fn(&Path) -> String,
     mut visit: impl FnMut(&Path, &[u8]),
-) -> Result<()> {
+) -> Result<usize> {
+    let mut visited = 0;
     let mut pending = vec![root.to_path_buf()];
     while let Some(folder) = pending.pop() {
         let describe = || describe_folder(&folder);
@@ -33,10 +42,11 @@ pub fn visit_text_files(
             } else if is_text_file(&path) {
                 let bytes = fs::read(&path).with_context(|| describe_reading(&path))?;
                 visit(&path, &bytes);
+                visited += 1;
             }
         }
     }
-    Ok(())
+    Ok(visited)
 }
 
 pub fn is_in_sync(list: &Path, content: &str) -> Result<bool> {
@@ -67,5 +77,6 @@ pub fn describe_reading(path: &Path) -> String {
 }
 
 fn is_text_file(path: &Path) -> bool {
-    path.extension().is_some_and(|extension| extension == "txt")
+    path.extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("txt"))
 }
