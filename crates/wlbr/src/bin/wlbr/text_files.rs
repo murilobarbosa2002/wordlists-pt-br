@@ -1,0 +1,71 @@
+use std::fs;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context, Result};
+
+pub fn text_files_in(folder: &Path) -> Result<Vec<PathBuf>> {
+    let describe = || describe_list_folder(folder);
+    let mut files = Vec::new();
+    for entry in fs::read_dir(folder).with_context(describe)? {
+        let path = entry.with_context(describe)?.path();
+        if is_text_file(&path) {
+            files.push(path);
+        }
+    }
+    files.sort();
+    Ok(files)
+}
+
+pub fn visit_text_files(
+    root: &Path,
+    describe_folder: impl Fn(&Path) -> String,
+    mut visit: impl FnMut(&Path, &[u8]),
+) -> Result<()> {
+    let mut pending = vec![root.to_path_buf()];
+    while let Some(folder) = pending.pop() {
+        let describe = || describe_folder(&folder);
+        for entry in fs::read_dir(&folder).with_context(describe)? {
+            let path = entry.with_context(describe)?.path();
+            let details = fs::metadata(&path).with_context(|| describe_reading(&path))?;
+            if details.is_dir() {
+                pending.push(path);
+            } else if is_text_file(&path) {
+                let bytes = fs::read(&path).with_context(|| describe_reading(&path))?;
+                visit(&path, &bytes);
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn is_in_sync(list: &Path, content: &str) -> Result<bool> {
+    match fs::read(list) {
+        Ok(current) => Ok(current == content.as_bytes()),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error).with_context(|| describe_reading(list)),
+    }
+}
+
+pub fn write_list(list: &Path, content: &str) -> Result<()> {
+    if let Some(folder) = list.parent() {
+        fs::create_dir_all(folder)
+            .with_context(|| format!("criando a pasta {}", folder.display()))?;
+    }
+    fs::write(list, content).with_context(|| format!("escrevendo {}", list.display()))
+}
+
+pub fn describe_list_folder(folder: &Path) -> String {
+    format!(
+        "abrindo a pasta {}; confira a opção --root",
+        folder.display()
+    )
+}
+
+pub fn describe_reading(path: &Path) -> String {
+    format!("lendo {}", path.display())
+}
+
+fn is_text_file(path: &Path) -> bool {
+    path.extension().is_some_and(|extension| extension == "txt")
+}

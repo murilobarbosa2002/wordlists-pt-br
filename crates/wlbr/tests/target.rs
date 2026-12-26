@@ -136,6 +136,24 @@ fn target_reads_a_file_in_latin_1() {
 }
 
 #[test]
+fn target_names_the_file_of_urls_it_could_not_read() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir(folder.path().join("folder")).unwrap();
+    for source in ["missing.txt", "folder"] {
+        cargo_bin_cmd!("wlbr")
+            .current_dir(folder.path())
+            .args(["target", "--output", "alvo.txt", "--urls", source])
+            .assert()
+            .code(1)
+            .stdout("")
+            .stderr(predicate::str::starts_with(format!(
+                "erro: lendo {source}: "
+            )));
+    }
+    assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
+}
+
+#[test]
 fn target_recognizes_this_repository() {
     let inside = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
     cargo_bin_cmd!("wlbr")

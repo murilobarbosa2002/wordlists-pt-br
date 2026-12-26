@@ -30,5 +30,5 @@ assunto antes de propor uma mudança que vá contra ele.
 | [0015](0015-gitleaks-stays-out-of-the-hooks-job.md) | O gitleaks fica fora do job hooks do CI | Emendado (2026-12-25) | 2026-12-24 |
 | [0016](0016-lists-are-written-from-public-sources-without-collecting-sites.md) | As listas são escritas a partir de fontes públicas, sem coleta de sites | Substituído pelo ADR-0018 | 2026-12-24 |
 | [0017](0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) | A lista do alvo sai das URLs de quem testa e fica fora do repositório | Emendado (2026-12-26) | 2026-12-26 |
-| [0018](0018-wlbr-does-not-collect-sites.md) | O wlbr não coleta sites, e as listas vêm de fontes públicas | Aceito | 2026-12-26 |
-| [0019](0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md) | A biblioteca do wlbr só tem regras, e o programa fica em src/bin/wlbr, no mesmo pacote | Aceito | 2026-12-26 |
+| [0018](0018-wlbr-does-not-collect-sites.md) | O wlbr não coleta sites, e as listas vêm de fontes públicas | Emendado (2026-12-26) | 2026-12-26 |
+| [0019](0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md) | A biblioteca do wlbr só tem regras, e o programa fica em src/bin/wlbr, no mesmo pacote | Emendado (2026-12-26) | 2026-12-26 |

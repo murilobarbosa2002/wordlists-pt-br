@@ -11,8 +11,8 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
 2. **Dados e clientes.** Nenhum nome, domínio, IP, rota ou termo que só exista por causa de um cliente ou de um teste
    real; nenhum dado pessoal; nenhum segredo. Se o diff toca listas, fixtures, testes, documentação ou configuração,
    chame o agente `privacy-reviewer`. Se toca listas, use também a skill `review-lists`.
-3. **Núcleo e efeitos** (`docs/contributing/architecture.md`). A regra está numa função pura, e o disco, em um módulo à
-   parte? O `main.rs` só despacha? O filtro de dados pessoais vem antes de qualquer escrita?
+3. **Regras e programa** (`docs/contributing/architecture.md`). A regra está numa função pura, na biblioteca, e o disco e
+   as mensagens, em `src/bin/wlbr`? O `main.rs` só despacha? O filtro de dados pessoais vem antes de qualquer escrita?
 4. **Estilo** (`docs/contributing/code-style.md`). Nomes por extenso e em inglês, nenhum comentário, nenhum `unwrap`
    fora de teste, nenhum `unsafe`, estados como `enum`, nenhum `#[allow]` sem `reason`.
 5. **Onde roda.** Windows e Linux: caminhos com `Path` e `PathBuf`, nunca com `/` ou `\` escritos à mão; quebra de

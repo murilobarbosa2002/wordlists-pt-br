@@ -2,8 +2,9 @@
 
 ## Status
 
-Aceito (2026-12-26). Nesta data nada do código mudou ainda. O que já foi feito está em
-[arquitetura](../contributing/architecture.md#camadas).
+Aceito (2026-12-26). Emendado (2026-12-26): o passo 4 ligou as travas, e cada linha do `clippy.toml` foi vista recusar um
+uso proibido. Uma quinta trava recusa o `dbg!`, que as quatro previstas deixavam passar. A decisão é a mesma. O que já
+foi feito está em [arquitetura](../contributing/architecture.md#camadas).
 
 ## Contexto
 
@@ -55,13 +56,14 @@ crates/wlbr/src/
   bin/wlbr/
     main.rs  cli.rs                                          o despacho e os argumentos
     generate.rs  combine.rs  verify.rs  diff.rs  target.rs   o que cada comando lê, grava e diz
-    text_files.rs                                            a leitura das pastas de listas
+    text_files.rs                                            as pastas de listas: ler, comparar e gravar
 ```
 
 ### As travas
 
-Elas entram no mesmo pull request que tira o disco da biblioteca, para ela não voltar a sujar. Nada disto foi executado
-ainda: vem da documentação e do código das ferramentas, e o passo 4 tem de ver cada trava recusar.
+Elas entram no mesmo pull request que tira o disco da biblioteca, para ela não voltar a sujar. Quando esta decisão foi
+escrita, nada disto tinha sido executado: vinha da documentação e do código das ferramentas. O passo 4 viu cada trava
+recusar.
 
 - **`clippy.toml`,** com `disallowed-methods` e `disallowed-types`, recusa disco, rede, ambiente, processo e relógio. A
   lista inclui `Path` e `PathBuf`, porque `Path::exists`

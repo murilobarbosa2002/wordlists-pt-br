@@ -1,15 +1,24 @@
+use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result};
-use wlbr::diff::{compare, read_terms_in_folder};
+use wlbr::diff::{compare, seclists_terms};
 use wlbr::terms::parse_terms;
 
+use crate::text_files::{describe_reading, visit_text_files};
+
+fn read_seclists_terms(folder: &Path) -> Result<HashSet<String>> {
+    let mut terms = HashSet::new();
+    visit_text_files(folder, describe_reading, |_, bytes| {
+        terms.extend(seclists_terms(&String::from_utf8_lossy(bytes)));
+    })?;
+    Ok(terms)
+}
+
 pub fn run_diff(seclists: &Path, list: &Path) -> Result<()> {
-    let seclists_terms = read_terms_in_folder(seclists)?;
-    let terms = parse_terms(
-        &fs::read_to_string(list).with_context(|| format!("lendo {}", list.display()))?,
-    );
+    let seclists_terms = read_seclists_terms(seclists)?;
+    let terms = parse_terms(&fs::read_to_string(list).with_context(|| describe_reading(list))?);
     let comparison = compare(&terms, &seclists_terms);
     println!("| Lista | Termos | Já no `SecLists` | Novos | Sobreposição |");
     println!("| --- | --- | --- | --- | --- |");
