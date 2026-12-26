@@ -18,7 +18,7 @@ fica dentro. Que módulo está de cada lado, hoje e no destino, está em [arquit
 
 | O que se confere | Hoje | Destino |
 | --- | --- | --- |
-| A direção | O compilador só recusa a biblioteca que use o `main.rs`. O resto é com a revisão | O compilador recusa a que use qualquer parte do programa |
+| A direção | O compilador recusa a biblioteca que use `src/bin/wlbr`. O disco que ainda mora nela é com a revisão | O compilador recusa a que use qualquer parte do programa |
 | A pureza | A revisão | O `clippy` recusa disco e tela na biblioteca, pelo `just lint` |
 
 A biblioteca e o binário de um pacote já são duas crates, e só o binário enxerga a outra. Hoje parte do disco está do
@@ -41,7 +41,6 @@ O que ainda foge disso:
 
 | Onde | O que está misturado | Destino |
 | --- | --- | --- |
-| `build_generated_files`, em `main.rs` | Lê as fontes e decide os cortes `-top1k` e `-top10k` | O corte em `src/generate.rs`, a leitura em `src/bin/wlbr/generate.rs` |
 | `read_terms_in_folder`, em `diff.rs` | Lê o SecLists, tira as barras do começo, passa para minúsculas e descarta linha vazia ou com `#`. `compare` repete as barras e as minúsculas: até lá, mude as duas ou nenhuma | A troca em `src/diff.rs`, uma vez só. A busca nas pastas, comum ao `verify`, em `src/bin/wlbr/text_files.rs` |
 | `decode_file`, em `target_files.rs` | Já é pura, mas mora no módulo de disco | `src/text_decoding.rs` |
 | `COMBINED_LIST` e `SOURCES_IN_ORDER`, em `combine.rs` | São caminhos do repositório ao lado da regra `combine` | `src/bin/wlbr/combine.rs` |
@@ -74,7 +73,7 @@ uma pessoa que pede a mudança. "Fazer uma coisa só" é outra regra, a das fun�
 **O, aberto e fechado.** Acrescente comportamento sem mexer no código que já está certo.
 
 - Segue: um setor novo é um arquivo em `sectors/`, e o gerador não muda.
-- Aceito: um comando novo mexe no `enum Command` e no `match` de `run`, em `main.rs`.
+- Aceito: um comando novo mexe no `enum Command`, em `cli.rs`, e no `match` de `run`, em `main.rs`.
 - Confere: o compilador, enquanto o `match` não tiver `_`. Um caso esquecido não compila.
 - Não crie um sistema de plugins para um conjunto pequeno e fechado, como os comandos. Ele é um `enum`.
 

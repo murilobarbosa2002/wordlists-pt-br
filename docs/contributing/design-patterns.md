@@ -33,7 +33,7 @@ Fique com a primeira opção que resolve:
 2. **Um `enum` com `match`,** quando os casos são conhecidos. Com um caso novo, o código
    [não compila](https://doc.rust-lang.org/book/ch06-02-match.html) até cada `match` tratá-lo. Um `==` e uma tabela não
    avisam: ao mexer em `TermKind`, procure também `clean_name` e `derived_names`, em `target.rs`, e
-   `build_generated_files`, em `main.rs`.
+   `build_generated_files`, em `bin/wlbr/generate.rs`.
 3. **Um passo recebido como parâmetro,** com `impl Fn`, como em `has_number`, em `pii.rs`.
 4. **Uma `trait` da biblioteca padrão,** como `Iterator`, `TryFrom` ou `Display`.
 5. **Uma `trait` nossa,** só com duas implementações reais e uma função genérica que receba as duas. Sem essa função, a
@@ -84,7 +84,7 @@ of Responsibility e Factory Method, a ligação com o nome do padrão é nossa, 
 | Padrão | O que vira em Rust | Neste código |
 | --- | --- | --- |
 | Strategy | [Uma função ou closure como parâmetro](https://rust-unofficial.github.io/patterns/patterns/behavioural/strategy.html). Com casos fixos, um `match` | `has_number`, em `pii.rs`, recebe a regra que aplica a cada número. `variations`, em `generate.rs`, escolhe pelo `TermKind` |
-| Command | [Um `enum` de subcomandos e um `match`](https://docs.rs/clap/latest/clap/_derive/_tutorial/index.html) | `Command` e `run`, em `main.rs`. Um comando novo é uma variante, um braço do `match` e uma função. Sem `trait` com `execute`: o `wlbr` não enfileira nem desfaz nada |
+| Command | [Um `enum` de subcomandos e um `match`](https://docs.rs/clap/latest/clap/_derive/_tutorial/index.html) | `Command`, em `cli.rs`, e `run`, em `main.rs`. Um comando novo é uma variante, um braço do `match` e um arquivo. Sem `trait` com `execute`: o `wlbr` não enfileira nem desfaz nada |
 | Iterator | [Adaptadores em cadeia](https://doc.rust-lang.org/book/ch13-02-iterators.html) | `combine`, em `combine.rs`. Com vários acumuladores, o `for` se lê melhor, como em `build_target_lists` |
 | Decorator | [Um adaptador em volta de outro iterador](https://doc.rust-lang.org/std/iter/index.html) | Cada `.filter(...)` de `combine`. Um filtro a mais é uma linha a mais, com uma função que tem nome |
 | Adapter | Uma função pura que converte o formato de fora no nosso | `decode_file`, em `target_files.rs`: UTF-8, UTF-16 e Latin-1 viram `String`, e a regra só conhece texto |
@@ -101,7 +101,7 @@ Estes três não entram hoje:
 | State | Um comando roda uma vez e termina: nenhum objeto muda de estado | [Um tipo por estado](https://doc.rust-lang.org/book/ch18-03-oo-design-patterns.html), para a transição errada não compilar |
 | Template Method | [Rust não tem herança de `struct`](https://doc.rust-lang.org/book/ch18-01-what-is-oo.html) | Uma função para a parte comum, que recebe pronto o que varia. Não uma `trait` com método padrão só para dividir código |
 
-`run_generate` e `run_combine`, em `main.rs`, parecem pedir um Template Method, porque os dois geram, comparam ou gravam
+`run_generate` e `run_combine`, em `bin/wlbr/`, parecem pedir um Template Method, porque os dois geram, comparam ou gravam
 e avisam. Mas eles diferem quando o arquivo gerado não pode ser lido: com `--check`, o primeiro diz "fora de sincronia"
 e o segundo mostra o erro de leitura. Juntá-los muda um dos dois, e isso pede uma issue própria.
 

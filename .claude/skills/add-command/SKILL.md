@@ -12,14 +12,16 @@ Leia antes `docs/contributing/architecture.md`, `docs/contributing/security.md` 
    - Ele usa a rede? O ADR-0018 exige um ADR novo.
    - Ele lê ou grava dados de um alvo? Vale o ADR-0017: nada dentro do repositório, e só em arquivos novos.
    - Qual é o nome, em inglês, o que ele lê, o que escreve e quando sai com erro?
-2. **Ponha cada parte no seu lugar.** Os caminhos são de `crates/wlbr`, e o destino vale depois do passo 2 do ADR-0019:
+2. **Ponha cada parte no seu lugar.** Os caminhos são de `crates/wlbr`:
 
-   | Parte | Hoje | Destino |
-   | --- | --- | --- |
-   | A regra: texto entra, dado sai | `src/X.rs`, com `pub mod X` em `lib.rs` | O mesmo |
-   | Ler e gravar | Um módulo de efeito, como `src/target_files.rs` | `src/bin/wlbr/X.rs` |
-   | Argumentos e ajuda | `Command`, em `main.rs` | `src/bin/wlbr/cli.rs` |
-   | Mensagens e código de saída | O texto no módulo de efeito, como `describe`. O `main.rs` só imprime e devolve o código | `src/bin/wlbr/X.rs` |
+   | Parte | Onde |
+   | --- | --- |
+   | A regra: texto entra, dado sai | `src/X.rs`, com `pub mod X` em `lib.rs` |
+   | Argumentos e ajuda | `Command`, em `src/bin/wlbr/cli.rs` |
+   | Ler, gravar, mensagens e código de saída | `src/bin/wlbr/X.rs`, com `mod X` em `main.rs` |
+
+   Nada solto em `src/bin/`: ali cada arquivo vira outro binário. O `target` ainda guarda o disco na biblioteca, em
+   `src/target_files.rs`, até o passo 4 do ADR-0019: não copie o lugar.
 
 3. **Escreva de dentro para fora:** a regra com o teste no mesmo arquivo, a leitura e a gravação, a variante em
    `Command` e o braço em `run`, que o compilador cobra. Por fim, o teste do comando inteiro.
