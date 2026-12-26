@@ -16,10 +16,10 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | O quê | Como |
 | --- | --- |
 | Uma regra | Uma função pura, num `#[cfg(test)] mod` no mesmo arquivo. O padrão |
-| Uma propriedade que vale para toda entrada | `proptest`: todo CPF e CNPJ válido é detectado, todo nome da lista do alvo cabe numa URL |
+| Uma propriedade que vale para toda entrada | `proptest`: todo CPF e CNPJ válido é detectado, todo caminho da lista do alvo cabe numa URL |
 | O CLI inteiro | `assert_cmd` contra uma pasta temporária (`tempfile`): `crates/wlbr/tests/cli.rs` e `tests/target.rs` |
 | Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice, fontes e forma dos caminhos) e `tests/third_party.rs` (hash e licença) |
-| Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/` e `scripts/changelog/` |
+| Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/`, `scripts/changelog/` e `scripts/refactoring/` |
 
 Faça mock só do que é lento, pago ou aleatório. Hoje, só a API do GitHub é simulada, por um servidor local em
 `scripts/hooks/test_check_flow.py`. Um mock de um módulo nosso testa o que imaginamos que ele faz.
@@ -47,13 +47,102 @@ principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um
 - Um teste que só faz sentido num sistema é pulado nos outros pelo nome (`#[cfg(windows)]` ou `#[ignore = "motivo"]`),
   nunca com um `return` antecipado, que conta como sucesso.
 
+## Refatorar com segurança
+
+Refatorar é mudar a forma sem mudar o que o programa faz, em passos pequenos que funcionam um a um
+([Fowler](https://refactoring.com/)). Se muda um byte de uma lista, uma mensagem ou um código de saída, é outro
+trabalho, com a issue dele.
+
+1. **Grave antes de mexer** a saída dos cinco comandos: os arquivos, o stdout, o stderr e o código de saída, como
+   [abaixo](#gravar-e-comparar-a-saída). Num script, o `pytest` faz esse papel.
+2. **Cubra o que você vai mexer e nenhum teste vê.** O teste entra num commit só dele, antes da mudança, e você o vê
+   falhar com o código quebrado de propósito. Hoje nenhum teste do CLI roda o `diff`, gera uma lista com os cortes
+   `-top1k` e `-top10k`, lê o texto do `--help` nem confere as mensagens de sucesso do `generate`, do `combine` e do
+   `verify`. A gravação cobre isso na sua máquina, e não no CI: ela basta para mover código, e não para mudá-lo.
+3. **Mova antes de mudar, em commits separados.** No commit que move só mudam o lugar, os `mod` e `use`, a visibilidade
+   e o recuo, e nenhuma asserção muda. O hook roda o `clippy` e os testes em todo commit que toca Rust, então mover e
+   acertar os `use` vão juntos. Num commit que troca um tipo, um teste que lê o campo trocado muda a pergunta, e nunca
+   o valor esperado. Para revisar, este comando esmaece o que só trocou de lugar:
+   `git show --color-moved=dimmed-zebra --color-moved-ws=allow-indentation-change`.
+4. **Um passo verde por vez.** Depois de cada passo, rode `cargo test -p wlbr`, `just lists` e a comparação. Se algo
+   falhar, desfaça o passo e tente um menor, em vez de consertar por cima.
+5. **Compare de novo no fim** e escreva o resultado no pull request.
+
+No caminho:
+
+- **Um comportamento estranho fica como está** e vira uma issue, porque
+  [alguém pode depender dele](https://michaelfeathers.silvrback.com/characterization-testing). A exceção é dado pessoal
+  ou de cliente numa saída: pare e avise quem mantém.
+- **Uma função extraída não ganha um teste só por existir,** se um teste
+  [já passa por ela](https://blog.cleancoder.com/uncle-bob/2017/10/03/TestContravariance.html). Os de `target.rs` entram
+  todos por `build_target_lists`: dividir o arquivo não pode mudar nenhum.
+- **Um teste que lê o código não acompanha a mudança.** `the_binary_never_embeds_list_files`, em `tests/third_party.rs`,
+  só lê os arquivos soltos em `crates/wlbr/src` e quebra com a primeira subpasta. Faça-o descer nela, e não pulá-la.
+
+### Gravar e comparar a saída
+
+`scripts/refactoring/cli_snapshot.py` roda 30 casos, com sucessos, erros e ajudas dos cinco comandos, numa pasta com
+cópias das listas e URLs inventadas. Ele guarda tudo o que sai, e acusa um caso que termina com um código de saída
+diferente do esperado. A pasta fica fora do repositório, porque o `target` recusa gravar dentro dele.
+
+Antes de mexer:
+
+```bash
+cargo build -p wlbr
+python scripts/refactoring/cli_snapshot.py record target/debug/wlbr ../wlbr-snapshot/before
+```
+
+Depois de cada passo:
+
+```bash
+cargo build -p wlbr
+python scripts/refactoring/cli_snapshot.py record target/debug/wlbr ../wlbr-snapshot/after
+python scripts/refactoring/cli_snapshot.py compare ../wlbr-snapshot/before ../wlbr-snapshot/after
+```
+
+"Nada mudou" quer dizer que a saída é a mesma, byte a byte. A gravação só vale na mesma máquina, porque o separador dos
+caminhos muda com o sistema. Se falta um caso que a sua mudança toca, acrescente-o em `CASES` **antes** de mexer no
+código e grave o `before` de novo.
+
+### O que o `--check` prova
+
+| Comando | Prova | Não prova |
+| --- | --- | --- |
+| `generate --check` | Cada lista que o código de agora gera é igual, byte a byte, à que está em `content/` ou `parameters/` | A gravação, que ele não executa, e o corte `-top10k`, que nenhuma lista alcança. Ele só olha o que foi gerado: se o código deixa de gerar uma lista, como a `-top1k`, ele aprova |
+| `combine --check` | O código de agora produz, byte a byte, `combined/directories.txt` a partir das três fontes | A gravação, e se `content/directories.txt`, uma das fontes, está em dia. O filtro de dado pessoal quase não aparece: nas fontes de hoje ele só tira uma linha, por token longo. Que o `combine` tira CPF e e-mail, quem prova é `drops_terms_with_inner_whitespace_or_personal_data`, em `combine.rs` |
+
+Nenhum dos dois diz algo sobre o `verify`, o `diff`, o `target` nem sobre as mensagens ao gravar. Quem confere isso é a
+gravação acima.
+
+**Não rode `wlbr generate` nem `wlbr combine` no repositório durante uma refatoração.** O código novo regravaria as
+listas, e o `--check` aprovaria o próprio erro. No fim, estes dois comandos não podem mostrar nada nessas pastas, nem
+num arquivo novo nem no que já está num commit: `git status --short` e
+`git diff --stat $(git merge-base origin/main HEAD) -- content parameters combined`.
+
+### Os refactorings que mais servem aqui
+
+Cite o nome do catálogo do Fowler no corpo do commit: quem revisa já sabe o que esperar. Os exemplos são do código de
+hoje.
+
+| Refactoring | Quando | Exemplo |
+| --- | --- | --- |
+| [Move Function](https://refactoring.com/catalog/moveFunction.html) | A função mora longe do assunto dela | `to_file_content`, em `generate.rs`, também serve ao `combine` e ao `target` |
+| [Extract Function](https://refactoring.com/catalog/extractFunction.html) | Um trecho aceita um nome e se repete | A busca dos `.txt` em subpastas está em `find_problems_in_folders` e em `read_terms_in_folder`. Extraia só a busca. A pasta que falta e o arquivo que não é UTF-8 continuam com cada comando, porque o `verify` e o `diff` os tratam de modos diferentes |
+| [Split Phase](https://refactoring.com/catalog/splitPhase.html) | Uma função lê, decide e monta a saída | `build_generated_files`, em `main.rs`, lê as fontes e decide os cortes. A decisão vira uma função pura |
+| [Remove Flag Argument](https://refactoring.com/catalog/removeFlagArgument.html) | Um booleano escolhe entre dois trabalhos | `run_generate` e `run_combine`, em `main.rs`, conferem ou gravam conforme o `check`. Cada uma pode virar duas funções, escolhidas no `match` de `run` |
+| [Replace Primitive with Object](https://refactoring.com/catalog/replacePrimitiveWithObject.html) | Um valor simples carrega uma regra | O conjunto que `compare`, em `diff.rs`, recebe ([newtype](design-patterns.md#newtype)) |
+
+Para trocar a assinatura de uma função com muitos usos, ponha a nova ao lado da antiga, migre os usos e apague a antiga
+no mesmo pull request ([Parallel Change](https://martinfowler.com/bliki/ParallelChange.html)). Com poucos usos, troque
+todos num commit só: o compilador acha cada um.
+
 ## Rodando
 
 ```bash
 just test                           # cargo test --workspace
 cargo test -p wlbr nome_do_teste    # um teste só
-python -m pytest scripts            # os scripts dos hooks e do changelog
-just check                          # tudo, como o CI
+python -m pytest scripts            # os scripts dos hooks, do changelog e da refatoração
+just check                          # o job quality do CI: lint, testes, listas e changelog
 ```
 
 O `just check` **não** roda os testes dos scripts: quem mexe em `scripts/` roda o `pytest` à mão. O hook de commit e o

@@ -46,8 +46,9 @@ O `rustfmt` e o `clippy` (nível `pedantic`, sem avisos) cuidam da forma. Esta p
 ## Funções
 
 - Um nível de detalhe por função. Saia cedo em vez de aninhar.
-- Mais de quatro parâmetros viram uma `struct` com nomes. O mesmo vale para um booleano que escolhe entre dois
-  comportamentos.
+- Mais de quatro parâmetros viram uma `struct` com nomes.
+- Um booleano que escolhe entre dois trabalhos vira duas funções. Se ele é um dado, vira um `enum`, porque um `true`
+  solto na chamada não diz o que liga ([princípios](design-principles.md#dividir-uma-função)).
 - Ler e mudar são funções separadas. Uma função pura não imprime, não lê variável de ambiente e não olha o relógio.
 
 ## Compartilhar
@@ -65,12 +66,14 @@ O `rustfmt` e o `clippy` (nível `pedantic`, sem avisos) cuidam da forma. Esta p
 - "Não consegui descobrir" não é "não existe": uma leitura que falhou não vira uma lista vazia.
 - A mensagem que uma pessoa lê diz o que aconteceu e o que fazer, em português. O detalhe técnico vem do contexto do
   erro, sem dado pessoal nem segredo.
+- Em stdout vai só o resultado que alguém redireciona, como a tabela do `diff`. O resto vai para stderr.
 - Quem chama o CLI distingue sucesso de falha pelo código de saída, nunca pelo texto da mensagem. Os códigos que
   existem: `0` sucesso, `1` falha ou checagem reprovada, e `2` argumentos inválidos (o `clap` usa esse código).
 
 ## Python (`scripts/`)
 
-O Python fica só nos scripts de apoio: os hooks e o changelog. Tudo o que mexe com listas é do `wlbr`.
+O Python fica só nos scripts de apoio: os hooks, o changelog e a comparação da saída do CLI. Tudo o que mexe com listas
+é do `wlbr`.
 
 Valem as mesmas regras de idioma, de comentários e de erros. Use anotações de tipo, `pathlib` em vez de concatenar
 caminhos, e passe argumentos de processo como lista (`subprocess.run([...])`), nunca como uma string para o shell.

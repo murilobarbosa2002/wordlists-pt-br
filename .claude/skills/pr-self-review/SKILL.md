@@ -10,9 +10,9 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
 1. **Escopo.** Cada linha serve à issue da branch? Nada temporário ficou para trás? Algo que pertence a outra issue?
 2. **Dados e clientes.** Nenhum nome, domínio, IP, rota ou termo que só exista por causa de um cliente ou de um teste
    real; nenhum dado pessoal; nenhum segredo. Se o diff toca listas, fixtures, testes, documentação ou configuração,
-   chame o agente `privacy-reviewer` e a skill `review-lists`.
-3. **Núcleo e efeitos** (`docs/contributing/architecture.md`). A regra está numa função pura, e o efeito (rede, disco)
-   em um módulo à parte? O `main.rs` só lê, chama e responde? O filtro de dados pessoais vem antes de qualquer escrita?
+   chame o agente `privacy-reviewer`. Se toca listas, use também a skill `review-lists`.
+3. **Núcleo e efeitos** (`docs/contributing/architecture.md`). A regra está numa função pura, e o disco, em um módulo à
+   parte? O `main.rs` só lê, chama e responde? O filtro de dados pessoais vem antes de qualquer escrita?
 4. **Estilo** (`docs/contributing/code-style.md`). Nomes por extenso e em inglês, nenhum comentário, nenhum `unwrap`
    fora de teste, nenhum `unsafe`, estados como `enum`, nenhum `#[allow]` sem `reason`.
 5. **Onde roda.** Windows e Linux: caminhos com `Path` e `PathBuf`, nunca com `/` ou `\` escritos à mão; quebra de
@@ -22,6 +22,8 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
 7. **Testes** (`docs/contributing/testing.md`). Cada um falha sem a mudança, e você o viu falhar. Nenhum faz rede real.
 8. **Verificações.** Rode `just check` até o fim, `python -m pytest scripts` se mexeu em `scripts/`, e
    `cargo deny check` se mexeu em dependências. Uma falha que não é sua ainda tem de ser contada, com a causa dela.
+   Com tudo verde, se o diff toca `crates/wlbr`, `scripts/`, um `Cargo.toml` ou o `clippy.toml`, chame o agente
+   `architecture-reviewer`.
 9. **Registros.** Entrada em `docs/releases/unreleased.md` (`record-change`, e `just changelog-check` passando), a causa
    em `docs/bugs` se um bug foi corrigido, um ADR se algo foi decidido (`create-adr`), e a página em `docs/` que deixou
    de ser verdade.

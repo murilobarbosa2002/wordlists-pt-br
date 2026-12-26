@@ -1,0 +1,46 @@
+---
+name: add-command
+description: Acrescentar um comando ou uma opção ao CLI wlbr, da regra ao teste e à documentação. Use quando a issue pede um subcomando novo ou uma opção que muda o que um comando faz.
+---
+
+# Acrescentar um comando ao `wlbr`
+
+Leia antes `docs/contributing/architecture.md`, `docs/contributing/security.md` e `docs/contributing/testing.md`.
+
+1. **Antes do código, responda e combine com o mantenedor:**
+   - Uma opção num comando que já existe resolve?
+   - Ele usa a rede? O ADR-0018 exige um ADR novo.
+   - Ele lê ou grava dados de um alvo? Vale o ADR-0017: nada dentro do repositório, e só em arquivos novos.
+   - Qual é o nome, em inglês, o que ele lê, o que escreve e quando sai com erro?
+2. **Ponha cada parte no seu lugar.** Os caminhos são de `crates/wlbr`, e o destino vale depois do passo 2 do ADR-0019:
+
+   | Parte | Hoje | Destino |
+   | --- | --- | --- |
+   | A regra: texto entra, dado sai | `src/X.rs`, com `pub mod X` em `lib.rs` | O mesmo |
+   | Ler e gravar | Um módulo de efeito, como `src/target_files.rs` | `src/bin/wlbr/X.rs` |
+   | Argumentos e ajuda | `Command`, em `main.rs` | `src/bin/wlbr/cli.rs` |
+   | Mensagens e código de saída | O texto no módulo de efeito, como `describe`. O `main.rs` só imprime e devolve o código | `src/bin/wlbr/X.rs` |
+
+3. **Escreva de dentro para fora:** a regra com o teste no mesmo arquivo, a leitura e a gravação, a variante em
+   `Command` e o braço em `run`, que o compilador cobra. Por fim, o teste do comando inteiro.
+4. **Siga a forma de `create_target_lists`:** confere o que pode impedir a gravação, lê, chama a função pura
+   `build_target_lists`, grava e monta o relato. Se a regra precisa abrir um arquivo no meio, leia-o antes e passe o
+   texto.
+5. **Cumpra o contrato do CLI:**
+   - Código de saída, stdout e stderr seguem `docs/contributing/code-style.md`, seção Erros. Um erro sobe com `?` e
+     `with_context`.
+   - O filtro de dado pessoal roda antes de gravar, e a mensagem dá o número da linha, nunca o dado.
+   - A ajuda vai em `#[command(about = "...")]` e `#[arg(help = "...")]`, em português.
+   - Um comando que escreve um arquivo versionado ganha `--check`, uma linha em `just lists` e a mesma chamada no hook
+     `lists-in-sync`, do `.pre-commit-config.yaml`, que repete os comandos. Uma pasta nova de listas entra em
+     `run_verify` e no modelo de issue citado em `docs/contributing/lists.md`.
+6. **Teste o comando inteiro** em `crates/wlbr/tests`, com `cargo_bin_cmd!`, numa pasta temporária e com dados
+   inventados: o que ele grava, a mensagem, o código de saída, cada recusa sem deixar arquivo para trás e duas
+   execuções seguidas. Tire o filtro ou a recusa e veja o teste falhar.
+7. **Atualize as páginas:** o `README.md` ("O CLI `wlbr`"), a tabela e o fluxo de `architecture.md`, `security.md` se
+   ele lê ou grava fora da raiz, e `lists.md` se mexe em listas.
+8. **Feche** com um caso novo em `CASES`, de `scripts/refactoring/cli_snapshot.py`, e com `record-change` e
+   `pr-self-review`.
+
+Não crie `trait` nem `struct` por comando, camada que só repassa a chamada nem arquivo `utils`. O `match` de `run` já é
+a lista dos comandos.

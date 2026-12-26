@@ -28,10 +28,11 @@ Em português. Quem muda uma convenção atualiza a página no mesmo trabalho, e
 | [`contributing/setup.md`](contributing/setup.md) | **Montar a máquina.** O que instalar, como rodar e o que não rodar |
 | [`contributing/issues-branches-and-pull-requests.md`](contributing/issues-branches-and-pull-requests.md) | **Fluxo.** Issue, branch e pull request, as exceções e o que confere cada regra |
 | [`contributing/commits.md`](contributing/commits.md) | **Commits.** Cabeçalho, corpo, tipos e o que recusa uma mensagem |
-| [`contributing/architecture.md`](contributing/architecture.md) | **Arquitetura.** Núcleo puro e efeitos, fluxo de dados, onde fica cada coisa |
+| [`contributing/architecture.md`](contributing/architecture.md) | **Arquitetura.** Que arquivo abrir para cada mudança, núcleo puro e efeitos, fluxo de dados |
 | [`contributing/code-style.md`](contributing/code-style.md) | **Estilo de código.** Nomes, literais, tipos, funções, erros, sem comentários |
-| [`contributing/design-patterns.md`](contributing/design-patterns.md) | **Padrões** que o código já usa, por problema, e quando não usar |
-| [`contributing/testing.md`](contributing/testing.md) | **Testes.** O que testar, em que nível, e como saber se um teste vale a pena |
+| [`contributing/design-principles.md`](contributing/design-principles.md) | **Princípios.** Regra da dependência, núcleo puro, SOLID, código limpo e quando não aplicar |
+| [`contributing/design-patterns.md`](contributing/design-patterns.md) | **Padrões** por problema, os clássicos e o que viram em Rust, e quando não usar |
+| [`contributing/testing.md`](contributing/testing.md) | **Testes.** O que testar, em que nível, como saber se um teste vale a pena e como refatorar |
 | [`contributing/security.md`](contributing/security.md) | **Segurança.** Em quem confiar, comandos, caminhos, rede, segredos, dependências |
 | [`contributing/lists.md`](contributing/lists.md) | **Listas.** Formato, fontes, o que é gerado, critério de entrada e revisão |
 | [`contributing/privacy.md`](contributing/privacy.md) | **Privacidade.** Dado pessoal e de cliente, o que barra cada um e o que fazer se vazar |
