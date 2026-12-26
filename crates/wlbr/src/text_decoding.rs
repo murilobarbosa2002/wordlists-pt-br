@@ -1,3 +1,7 @@
+const UTF_8_MARK: [u8; 3] = [0xef, 0xbb, 0xbf];
+const UTF_16_LITTLE_ENDIAN_MARK: [u8; 2] = [0xff, 0xfe];
+const UTF_16_BIG_ENDIAN_MARK: [u8; 2] = [0xfe, 0xff];
+
 #[must_use]
 pub fn decode_file(bytes: &[u8]) -> String {
     let decode_utf_16 = |bytes: &[u8], to_unit: fn([u8; 2]) -> u16| {
@@ -14,11 +18,12 @@ pub fn decode_file(bytes: &[u8]) -> String {
             .collect();
         lines.join("\n")
     };
-    match bytes {
-        [0xff, 0xfe, rest @ ..] => decode_utf_16(rest, u16::from_le_bytes),
-        [0xfe, 0xff, rest @ ..] => decode_utf_16(rest, u16::from_be_bytes),
-        [0xef, 0xbb, 0xbf, rest @ ..] => decode_lines(rest),
-        _ => decode_lines(bytes),
+    if let Some(text) = bytes.strip_prefix(&UTF_16_LITTLE_ENDIAN_MARK) {
+        decode_utf_16(text, u16::from_le_bytes)
+    } else if let Some(text) = bytes.strip_prefix(&UTF_16_BIG_ENDIAN_MARK) {
+        decode_utf_16(text, u16::from_be_bytes)
+    } else {
+        decode_lines(bytes.strip_prefix(&UTF_8_MARK).unwrap_or(bytes))
     }
 }
 

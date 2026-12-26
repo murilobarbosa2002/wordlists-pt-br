@@ -15,6 +15,7 @@ const MAX_WORDS: usize = 5;
 const MAX_DIGITS: usize = 4;
 const LONGEST_NUMBER: usize = 3;
 const SHORTEST_HASH: usize = 8;
+const PLACEHOLDER_HOST: &str = "host.invalid";
 const SYMBOLS_IN_A_PATH: &str = "-_.~+:$";
 const SYMBOLS_IN_A_PARAMETER: &str = "-_.[]:$";
 const PAGE_EXTENSIONS: [&str; 19] = [
@@ -111,7 +112,10 @@ fn find_url(line: &str) -> Option<Url> {
     if has_scheme(text) || text.starts_with("//") || first_part.contains(['.', ':']) {
         parse_url(text)
     } else {
-        parse_url(&format!("host.invalid/{}", text.trim_start_matches('/')))
+        parse_url(&format!(
+            "{PLACEHOLDER_HOST}/{}",
+            text.trim_start_matches('/')
+        ))
     }
 }
 

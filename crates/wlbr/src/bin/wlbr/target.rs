@@ -10,6 +10,7 @@ use wlbr::text_decoding::decode_file;
 use crate::text_files::{describe_reading, exists};
 
 const REPOSITORY_MARK: [&str; 3] = ["crates", "wlbr", "Cargo.toml"];
+const PARAMETERS_SUFFIX: &str = "-parameters";
 const MOST_PERSONAL_DATA_LINES: usize = 100;
 const MOST_TOKEN_LINES: usize = 10;
 
@@ -98,7 +99,7 @@ fn choose_files(output: &Path) -> Result<TargetFiles> {
         );
     }
     let mut parameters_name = stem.to_owned();
-    parameters_name.push("-parameters");
+    parameters_name.push(PARAMETERS_SUFFIX);
     if let Some(extension) = output.extension() {
         parameters_name.push(".");
         parameters_name.push(extension);
