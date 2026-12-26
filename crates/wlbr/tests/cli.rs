@@ -1,4 +1,5 @@
 use std::fs;
+use std::path::Path;
 
 use assert_cmd::cargo_bin_cmd;
 use predicates::prelude::*;
@@ -109,8 +110,11 @@ fn generate_writes_the_lists_and_checks_sync() {
         .arg(root.path())
         .args(["generate", "--check"])
         .assert()
-        .failure()
-        .stderr(predicate::str::contains("fora de sincronia"));
+        .code(1)
+        .stderr(format!(
+            "fora de sincronia (rode `wlbr generate`): {}\n",
+            Path::new("content").join("directories.txt").display()
+        ));
 }
 
 #[test]
@@ -128,7 +132,9 @@ fn verify_reports_duplicates_and_personal_data() {
         .assert()
         .failure()
         .stderr(
-            predicate::str::contains("duplicada").and(predicate::str::contains("dado pessoal")),
+            predicate::str::contains("duplicada")
+                .and(predicate::str::contains("dado pessoal"))
+                .and(predicate::str::ends_with("\n2 problema(s) encontrado(s)\n")),
         );
 }
 
@@ -170,7 +176,7 @@ fn combine_writes_the_three_lists_in_order_and_checks_sync() {
     fs::write(&combined, "login\n").unwrap();
     run(&["combine", "--check"])
         .code(1)
-        .stderr(predicate::str::contains("fora de sincronia"));
+        .stderr("fora de sincronia (rode `wlbr combine`): combined/directories.txt\n");
 }
 
 #[test]
@@ -184,4 +190,166 @@ fn combine_names_the_missing_list() {
         .assert()
         .failure()
         .stderr(predicate::str::contains("common_pt-br.txt"));
+}
+
+fn written_line(folder: &str, name: &str, lines: usize) -> String {
+    let path = Path::new(folder).join(format!("{name}.txt"));
+    format!("escrito {} ({lines} linhas)\n", path.display())
+}
+
+#[test]
+fn generate_writes_a_cut_only_when_the_list_passes_its_limit() {
+    let cases: [(usize, &[(&str, usize)]); 4] = [
+        (1_000, &[("directories", 1_000)]),
+        (
+            1_001,
+            &[("directories", 1_001), ("directories-top1k", 1_000)],
+        ),
+        (
+            10_000,
+            &[("directories", 10_000), ("directories-top1k", 1_000)],
+        ),
+        (
+            10_001,
+            &[
+                ("directories", 10_001),
+                ("directories-top10k", 10_000),
+                ("directories-top1k", 1_000),
+            ],
+        ),
+    ];
+    for (terms, written) in cases {
+        let root = tempfile::tempdir().unwrap();
+        for folder in SOURCE_FOLDERS {
+            fs::create_dir(root.path().join(folder)).unwrap();
+        }
+        let lines: Vec<String> = (0..terms).map(|number| format!("termo-{number}")).collect();
+        fs::write(
+            root.path().join("sectors/list.txt"),
+            format!("#! literal\n{}\n", lines.join("\n")),
+        )
+        .unwrap();
+        fs::write(root.path().join("seeds/list.txt"), "id\n").unwrap();
+        let mut messages: String = written
+            .iter()
+            .map(|(name, count)| written_line("content", name, *count))
+            .collect();
+        messages.push_str(&written_line("parameters", "parameters", 1));
+
+        cargo_bin_cmd!("wlbr")
+            .arg("--root")
+            .arg(root.path())
+            .arg("generate")
+            .assert()
+            .success()
+            .stdout("")
+            .stderr(messages);
+
+        assert_eq!(
+            fs::read_dir(root.path().join("content")).unwrap().count(),
+            written.len()
+        );
+        for (name, count) in written {
+            let list = root.path().join("content").join(format!("{name}.txt"));
+            let expected = format!("{}\n", lines[..*count].join("\n"));
+            assert_eq!(fs::read_to_string(list).unwrap(), expected, "{name}");
+        }
+    }
+}
+
+#[test]
+fn every_check_says_that_it_passed() {
+    let root = root_with_three_lists();
+    for folder in LIST_FOLDERS {
+        fs::create_dir_all(root.path().join(folder)).unwrap();
+        fs::write(root.path().join(folder).join("list.txt"), "boleto\n").unwrap();
+    }
+    let run = |arguments: &[&str]| {
+        cargo_bin_cmd!("wlbr")
+            .arg("--root")
+            .arg(root.path())
+            .args(arguments)
+            .assert()
+            .success()
+            .stdout("")
+    };
+    run(&["generate"]);
+    run(&["generate", "--check"]).stderr("listas geradas em sincronia\n");
+    run(&["combine"]).stderr("escrito combined/directories.txt (7 linhas)\n");
+    run(&["combine", "--check"]).stderr("lista combinada em sincronia\n");
+    run(&["verify"]).stderr("listas ok\n");
+}
+
+#[test]
+fn diff_prints_a_table_with_what_seclists_already_has() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir_all(folder.path().join("seclists/web")).unwrap();
+    fs::write(
+        folder.path().join("seclists/web/common.txt"),
+        "# lista\nadmin\n/Login\n",
+    )
+    .unwrap();
+    fs::write(
+        folder.path().join("list.txt"),
+        "admin\nlogin\npainel\nboleto\npix\n",
+    )
+    .unwrap();
+    let diff = |seclists: &str, list: &str| {
+        cargo_bin_cmd!("wlbr")
+            .current_dir(folder.path())
+            .args(["diff", "--seclists", seclists, "--list", list])
+            .assert()
+    };
+    diff("seclists", "list.txt").success().stderr("").stdout(
+        "| Lista | Termos | Já no `SecLists` | Novos | Sobreposição |\n\
+         | --- | --- | --- | --- | --- |\n\
+         | `list.txt` | 5 | 2 | 3 | 40.0% |\n",
+    );
+    diff("missing", "list.txt")
+        .code(1)
+        .stdout("")
+        .stderr(predicate::str::contains("lendo missing"));
+    diff("seclists", "missing.txt")
+        .code(1)
+        .stdout("")
+        .stderr(predicate::str::contains("lendo missing.txt"));
+}
+
+fn help_has_line(arguments: &[&str], start: &str, description: &str) -> bool {
+    let assertion = cargo_bin_cmd!("wlbr").args(arguments).assert().success();
+    String::from_utf8_lossy(&assertion.get_output().stdout)
+        .lines()
+        .any(|line| line.trim_start().starts_with(start) && line.contains(description))
+}
+
+#[test]
+fn help_describes_every_command() {
+    for (command, about) in [
+        ("generate", "Gera as listas finais"),
+        ("verify", "Checagens de qualidade das listas"),
+        ("combine", "Junta a lista própria, o raft e o SecLists"),
+        ("target", "Monta listas sob medida para um teste autorizado"),
+        ("diff", "Compara uma lista com o SecLists"),
+    ] {
+        assert!(help_has_line(&["--help"], command, about), "{command}");
+        assert!(help_has_line(&[command, "--help"], about, ""), "{command}");
+    }
+}
+
+#[test]
+fn help_describes_every_option() {
+    for (command, option, description) in [
+        ("generate", "--root ", "Raiz do repositório das listas"),
+        ("generate", "--check ", "arquivos commitados"),
+        ("combine", "--check ", "arquivo commitado"),
+        ("target", "--urls ", "Arquivo com uma URL por linha"),
+        ("target", "--output ", "Arquivo novo para os caminhos"),
+        ("diff", "--seclists ", "Pasta local do SecLists"),
+        ("diff", "--list ", "Arquivo de lista a comparar"),
+    ] {
+        assert!(
+            help_has_line(&[command, "--help"], option, description),
+            "{command} {option}"
+        );
+    }
 }

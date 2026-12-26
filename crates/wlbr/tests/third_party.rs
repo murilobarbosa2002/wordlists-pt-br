@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 
@@ -117,10 +117,23 @@ fn the_root_license_stays_mit_only() {
     assert!(!license.contains("GNU"));
 }
 
+fn files_under(folder: &Path) -> Vec<PathBuf> {
+    fs::read_dir(folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .flat_map(|path| {
+            if path.is_dir() {
+                files_under(&path)
+            } else {
+                vec![path]
+            }
+        })
+        .collect()
+}
+
 #[test]
 fn the_binary_never_embeds_list_files() {
-    for entry in fs::read_dir(package_root().join("src")).unwrap() {
-        let path = entry.unwrap().path();
+    for path in files_under(&package_root().join("src")) {
         let code = fs::read_to_string(&path).unwrap();
         for macro_name in ["include_str!", "include_bytes!", "include_dir!"] {
             assert!(

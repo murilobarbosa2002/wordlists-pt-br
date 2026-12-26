@@ -51,12 +51,24 @@ fn target_reads_standard_input_and_skips_an_empty_list() {
         .args(["target", "--output", "alvo.txt"])
         .write_stdin("https://loja.exemplo/painel\n")
         .assert()
-        .success();
+        .success()
+        .stdout("")
+        .stderr("escrito alvo.txt (2 linhas)\n1 URLs lidas, 0 linhas ignoradas\n");
     assert_eq!(
         read_lines(&folder.path().join("alvo.txt")),
         ["painel", "paineis"]
     );
     assert!(!folder.path().join("alvo-parameters.txt").exists());
+}
+
+#[test]
+fn target_without_an_output_is_a_usage_error() {
+    cargo_bin_cmd!("wlbr")
+        .arg("target")
+        .assert()
+        .code(2)
+        .stdout("")
+        .stderr(predicate::str::contains("--output"));
 }
 
 #[test]
