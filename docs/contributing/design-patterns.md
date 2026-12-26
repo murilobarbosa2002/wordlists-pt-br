@@ -11,6 +11,7 @@ Parta do problema. Se nenhuma destas linhas descreve o seu, escreva a função s
 | Dado que pode ser calculado | Derivado: calculado, nunca guardado à mão | As listas em `content/`, `parameters/` e `combined/`, e o `CHANGELOG.md` |
 | Garantir que o derivado está em dia | Comparar o que está no Git com o que seria gerado | `wlbr generate --check`, `wlbr combine --check` e `just changelog-check`, no CI |
 | Uma entrada que pode conter dado pessoal | Filtro que falha fechado, antes de qualquer escrita | `contains_personal_data` dentro de `write_names_from_urls` |
+| Uma entrada de quem testa, com dado pessoal no meio | Filtro por nome: sai o pedaço, e o resto é aproveitado | `clean_name`, no `target` |
 | Uma propriedade que vale para qualquer entrada | Teste de propriedades | Normalização idempotente, todo CPF válido detectado (`proptest`) |
 | Um comportamento por arquivo de dados | Uma linha de diretiva no próprio arquivo | `#! no-plural` e `#! literal` nas listas manuais |
 | Um arquivo de terceiros que não pode mudar | O hash gravado ao lado, comparado por um teste | `third-party/SHA256SUMS` e `tests/third_party.rs` |

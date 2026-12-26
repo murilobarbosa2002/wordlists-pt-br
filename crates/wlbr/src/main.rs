@@ -18,6 +18,7 @@ use wlbr::normalize::normalize_term;
 use wlbr::pii::contains_personal_data;
 use wlbr::rank::{RankedTerm, rank_terms};
 use wlbr::record::Record;
+use wlbr::target_files::create_target_lists;
 use wlbr::url_terms::TermKind;
 use wlbr::verify::find_problems_in_folders;
 
@@ -85,6 +86,21 @@ enum Command {
         )]
         check: bool,
     },
+    #[command(
+        about = "Monta listas sob medida para um teste autorizado, a partir das URLs do alvo (não usa a rede)"
+    )]
+    Target {
+        #[arg(
+            long,
+            help = "Arquivo com uma URL por linha (sem ele, lê a entrada padrão)"
+        )]
+        urls: Option<PathBuf>,
+        #[arg(
+            long,
+            help = "Arquivo novo para os caminhos; os parâmetros vão para outro, com `-parameters` no nome"
+        )]
+        output: PathBuf,
+    },
     #[command(about = "Compara uma lista com o SecLists")]
     Diff {
         #[arg(long, help = "Pasta local do SecLists (commit fixado)")]
@@ -121,6 +137,9 @@ async fn run(cli: Cli) -> Result<ExitCode> {
         Command::Generate { check } => return run_generate(&root, check),
         Command::Verify => return run_verify(&root),
         Command::Combine { check } => return run_combine(&root, check),
+        Command::Target { urls, output } => {
+            eprintln!("{}", create_target_lists(urls.as_deref(), &output)?);
+        }
         Command::Diff { seclists, list } => run_diff(&seclists, &list)?,
         Command::Benchmark => {
             eprintln!(

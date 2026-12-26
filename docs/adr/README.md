@@ -29,3 +29,4 @@ assunto antes de propor uma mudança que vá contra ele.
 | [0014](0014-frameworks-has-one-list-per-technology-and-accepts-seclists-overlap.md) | frameworks/ tem uma lista por tecnologia e aceita caminhos que o SecLists já tem | Aceito | 2026-12-24 |
 | [0015](0015-gitleaks-stays-out-of-the-hooks-job.md) | O gitleaks fica fora do job hooks do CI | Emendado (2026-12-25) | 2026-12-24 |
 | [0016](0016-lists-are-written-from-public-sources-without-collecting-sites.md) | As listas são escritas a partir de fontes públicas, sem coleta de sites | Aceito | 2026-12-24 |
+| [0017](0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) | A lista do alvo sai das URLs de quem testa e fica fora do repositório | Aceito | 2026-12-26 |

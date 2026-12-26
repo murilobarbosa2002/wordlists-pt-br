@@ -1,0 +1,48 @@
+# ADR-0017: A lista do alvo sai das URLs de quem testa e fica fora do repositório
+
+## Status
+
+Aceito (2026-12-26)
+
+## Contexto
+
+As listas prontas servem para qualquer sistema. Num teste autorizado, o vocabulário do próprio alvo costuma valer mais, e
+quem testa já tem URLs dele: do proxy, de um crawler ou de um arquivo público.
+
+O `wlbr collect` não serve para isso. Ele só aceita `.br`, só consulta o Wayback Machine e descarta a URL inteira quando
+ela tem dado pessoal. E grava em `data/`, de onde saem as listas públicas: o corte de três domínios seguraria um nome de
+um cliente só, mas os nomes dele ficariam na pasta do repositório público.
+
+Foram descartados dois caminhos:
+
+- **Abrir o `collect` a qualquer domínio.** Os termos do Internet Archive limitam o uso a estudo e pesquisa
+  ([aspectos legais](../legal.md)), o que é duvidoso num teste pago.
+- **Uma opção que desliga o filtro.** Gravaria dado pessoal e deixaria nomes do cliente ao lado das listas públicas.
+
+## Decisão
+
+- **`wlbr target` lê URLs de um arquivo ou da entrada padrão** e não usa a rede. De onde elas vêm é escolha de quem
+  testa.
+- **O filtro age em cada nome, e não na URL inteira.** Um CPF, um e-mail, um token longo ou um número de identificação
+  sai, e os nomes em volta ficam. Um valor assim nunca seria uma palavra útil. O comando diz em que linhas havia dado
+  pessoal, sem mostrá-lo.
+- **Nada do alvo fica dentro deste repositório,** nem numa cópia dele: o comando recusa gravar a lista ali e ler dali o
+  arquivo de `--urls`. Ele também nunca substitui um arquivo.
+- **Nada do alvo volta para as listas públicas.** O
+  [ADR-0012](0012-client-and-real-test-data-never-enter-the-repository.md) continua valendo inteiro.
+- As regras de corte ficam no código, e não em `config/`, para o binário funcionar sozinho, fora do repositório.
+
+## Consequências
+
+- Quem testa precisa de outra ferramenta para obter as URLs.
+- A lista tem nomes do alvo e tem de ser guardada com os dados do teste. O comando não a protege depois de gravada.
+- O filtro é uma heurística. Passam o nome de uma pessoa num caminho, um número de até três dígitos ou com cara de ano e
+  um token sem 32 caracteres seguidos.
+- A trava do repositório procura o arquivo `crates/wlbr/Cargo.toml` nas pastas acima. Um teste a confere contra este
+  repositório, para ela não morrer se a pasta mudar de nome.
+- O `collect` continua só para as listas públicas, com o filtro que descarta a URL inteira.
+
+## Rever quando
+
+Uma medição mostrar que a lista do alvo não acha mais do que a geral, ou quem testa precisar de uma fonte de URLs dentro
+do próprio `wlbr`.

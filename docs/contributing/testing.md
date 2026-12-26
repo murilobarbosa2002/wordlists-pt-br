@@ -17,7 +17,7 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | --- | --- |
 | Uma regra | Uma função pura, num `#[cfg(test)] mod` no mesmo arquivo. O padrão |
 | Uma propriedade que vale para toda entrada | `proptest`: normalização idempotente, todo CPF e CNPJ válido é detectado |
-| O CLI inteiro | `assert_cmd` em `crates/wlbr/tests/cli.rs`, contra uma pasta temporária (`tempfile`) com os arquivos de `config/` copiados |
+| O CLI inteiro | `assert_cmd` contra uma pasta temporária (`tempfile`): `crates/wlbr/tests/cli.rs`, com os arquivos de `config/` copiados, e `tests/target.rs`, sem eles |
 | A coleta | `wiremock`: paginação, pausa, 429, desistência. **Nunca** o Wayback de verdade |
 | Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice, fontes e forma dos caminhos) e `tests/third_party.rs` (hash e licença) |
 | Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/` e `scripts/changelog/` |

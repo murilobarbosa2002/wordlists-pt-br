@@ -23,7 +23,8 @@ uma falha, o [`SECURITY.md`](../../SECURITY.md).
 ## Caminhos
 
 - O CLI só escreve abaixo da raiz do repositório (`--root`), em pastas fixas, e só lê fora dela o que quem o roda
-  escolhe: `--seclists` e `--list`, do `diff`.
+  escolhe: `--seclists` e `--list`, do `diff`. A exceção é o `wlbr target`, que lê e grava onde quem o roda manda, mas
+  nunca dentro do repositório, e só grava em arquivos novos.
 - Um dado de fora não compõe um caminho. Se um nome lido de um arquivo precisar virar nome de arquivo, valide antes:
   letras sem acento, números e hífen, sem ponto nem barra. O nome do setor, em `config/domains.toml`, é o caso que
   existe: o tipo `SectorName` recusa um nome inválido ao ler a configuração, antes de qualquer escrita.
@@ -57,7 +58,8 @@ Não os amplie, e diga no PR se uma mudança toca algum deles.
 
 - **O filtro de dados pessoais é heurístico.** Ele pega CPF e CNPJ numérico válidos, e-mail, telefone e token longo, mas
   não reconhece o nome de uma pessoa num caminho como `/maria-silva`. O que reduz o risco: um termo coletado só entra se
-  aparecer em pelo menos 3 domínios, e a stoplist, que **ainda não tem nomes próprios**
+  aparecer em pelo menos 3 domínios (na lista do `wlbr target`, que não é publicada, esse corte não existe), e a
+  stoplist, que **ainda não tem nomes próprios**
   ([aspectos legais](../legal.md)). Num termo escrito à mão, quem barra é a revisão.
 - **O cliente HTTP usa a política padrão de redirecionamento do `reqwest`.** Se o CDX responder com um redirecionamento,
   o código o segue sem conferir o destino.

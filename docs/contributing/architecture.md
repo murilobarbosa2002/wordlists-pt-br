@@ -16,16 +16,19 @@ combine    combined/directories.txt  content/directories.txt, o raft e a lista d
 ```
 
 `verify` e `diff` leem as listas e não escrevem nada. As regras da coleta, da normalização e do ranking vêm de
-`config/`. `frameworks/` fica fora da linha: os arquivos são escritos à mão e usados como estão, e só `verify`, `diff` e
-os testes os leem.
+`config/`. Duas coisas ficam fora da linha:
+
+- `frameworks/`: os arquivos são escritos à mão e usados como estão, e só `verify`, `diff` e os testes os leem;
+- `target`: lê as URLs de um teste e grava a lista do alvo fora do repositório
+  ([ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md)).
 
 ## Camadas
 
 | Camada | Guarda | Pode usar |
 | --- | --- | --- |
-| Núcleo puro | `pii`, `url_terms`, `normalize`, `rank`, `generate` e a função `combine` | A biblioteca padrão, as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) e os tipos dos formatos (`Rules`, `Stoplist`, `Record`), nunca a leitura deles |
+| Núcleo puro | `pii`, `url_terms`, `normalize`, `rank`, `generate`, `target` e a função `combine` | A biblioteca padrão, as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) e os tipos dos formatos (`Rules`, `Stoplist`, `Record`), nunca a leitura deles |
 | Formatos | `config` (TOML e stoplist, com a leitura dos arquivos) e `record` (uma linha do TSV intermediário) | O núcleo |
-| Efeitos | `collect` (rede), `verify`, `diff` e o resto de `combine` (disco), e a leitura e a escrita de arquivos que ainda estão no `main.rs` | O núcleo e os formatos |
+| Efeitos | `collect` (rede), `verify`, `diff`, `target_files` e o resto de `combine` (disco), e a leitura e a escrita de arquivos que ainda estão no `main.rs` | O núcleo e os formatos |
 | Ponto de entrada | `main.rs`: lê os argumentos, chama e responde | Tudo |
 
 A direção é uma só: o núcleo nunca usa um efeito, e um efeito nunca usa o ponto de entrada. O compilador não impede um

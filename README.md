@@ -62,13 +62,41 @@ awk '!visto[$0]++' content/directories.txt minha-lista.txt > juntas.txt
 
 No Burp Intruder, carregue o arquivo como lista de payloads simples.
 
+### Uma lista sob medida para o alvo
+
+O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir das URLs que você já tem do teste (do Burp, com "Copy URLs", do `katana` ou do `gau`), uma por linha. Ele não usa a rede e aceita qualquer domínio. Ainda não há binário pronto: instale com `cargo install --locked --path crates/wlbr`, na pasta deste repositório.
+
+```bash
+# Na pasta do teste, fora deste repositório
+wlbr target --urls urls.txt --output alvo.txt
+
+ffuf -w alvo.txt -u https://alvo.exemplo/FUZZ
+ffuf -w alvo-parameters.txt -u "https://alvo.exemplo/pagina?FUZZ=1" -ac
+
+# As URLs também podem vir direto de outro comando
+gau alvo.exemplo | wlbr target --output alvo-2.txt
+```
+
+- **A ordem:** primeiro os nomes que aparecem em mais páginas do alvo, como estão lá. Depois as variações: plural em português, hífen e sublinhado, minúsculas, sem acento e, nas páginas como `login.php`, sem a extensão. Um parâmetro como `id_cliente` ganha `idCliente` e `idcliente`, sem plural.
+- **O que sai:** números de identificação, datas, hashes, imagens, áudio, vídeo, fontes, folhas de estilo e nomes com espaço, com símbolos como `!` ou com mais de cinco palavras. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado.
+- **O que pode passar:** o nome de uma pessoa, como `/maria-silva`, um número de até três dígitos ou com cara de ano, e um token sem 32 caracteres seguidos. Leia a lista antes de entregá-la a alguém.
+- **Dado pessoal na URL:** o comando diz em que linhas do seu arquivo há documento, e-mail, conta ou senha (as 100 primeiras) e, à parte, token longo ou telefone (as 10 primeiras). Confira-as, porque isso pode ser um achado do teste.
+- **Outros sites:** o histórico do Burp traz URLs de terceiros, e os nomes delas também entram. Filtre o arquivo pelo domínio do alvo antes.
+- **Onde grava:** só em arquivos novos, e nunca dentro deste repositório, que é público. A lista tem nomes do alvo: guarde-a com os dados do teste.
+
+O cuidado com `excluir`, `delete` e `logout` vale ainda mais aqui, porque são ações que existem no alvo. Para continuar com a lista geral, junte as duas como acima, com a do alvo na frente. O ganho sobre a lista geral ainda não foi medido.
+
 ## O CLI `wlbr`
 
-As listas são geradas pelo `wlbr`, escrito em Rust. O CI testa em Linux e Windows. O macOS não é testado no CI, embora o código seja Rust puro e deva compilar lá.
+Para usar as listas prontas, você não precisa do `wlbr`. Ele serve para montar a [lista do alvo](#uma-lista-sob-medida-para-o-alvo) e para gerar e conferir as listas deste repositório. É escrito em Rust, e o CI testa em Linux e Windows. O macOS não é testado no CI, embora o código seja Rust puro e deva compilar lá.
 
 ```bash
 cargo build --release -p wlbr      # binário em target/release/wlbr
+```
 
+Os outros comandos só interessam a quem mantém as listas, e rodam na pasta do repositório:
+
+```bash
 wlbr collect      # URLs arquivadas -> só nomes de caminho e de parâmetro (data/raw/)
 wlbr normalize    # regras de corte e stoplist
 wlbr rank         # frequência por domínio e ocorrência -> ranking/ranking.tsv
@@ -78,7 +106,7 @@ wlbr combine      # content/ + raft + SecLists -> combined/directories.txt (GPL-
 wlbr diff --seclists <pasta> --list <arquivo>   # sobreposição com o SecLists
 ```
 
-O `collect` descarta, em memória, qualquer URL com cara de dado pessoal (CPF e CNPJ válidos, e-mail, telefone, token longo) antes de gravar, e nunca guarda URL completa nem valor de parâmetro. Veja [`docs/legal.md`](docs/legal.md). O subcomando `benchmark` ainda não está implementado.
+As regras da coleta estão em [`docs/legal.md`](docs/legal.md). O subcomando `benchmark` ainda não está implementado.
 
 ## Resultados
 

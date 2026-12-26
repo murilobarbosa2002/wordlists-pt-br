@@ -62,27 +62,36 @@ fn looks_like_brazilian_phone(digits: &str) -> bool {
 }
 
 #[must_use]
+pub fn contains_document_or_email(text: &str) -> bool {
+    is_true_raw_or_decoded(text, |candidate| {
+        EMAIL.is_match(candidate)
+            || has_number(candidate, |digits| {
+                is_valid_cpf(digits) || is_valid_cnpj(digits)
+            })
+    })
+}
+
+#[must_use]
 pub fn contains_personal_data(text: &str) -> bool {
-    let decoded = percent_decode_str(text).decode_utf8_lossy();
-    for candidate in [text, decoded.as_ref()] {
-        if EMAIL.is_match(candidate) || LONG_TOKEN.is_match(candidate) {
-            return true;
-        }
-        for number in NUMBER.find_iter(candidate) {
-            let digits: String = number
-                .as_str()
-                .chars()
-                .filter(char::is_ascii_digit)
-                .collect();
-            if is_valid_cpf(&digits)
-                || is_valid_cnpj(&digits)
-                || looks_like_brazilian_phone(&digits)
-            {
-                return true;
-            }
-        }
-    }
-    false
+    contains_document_or_email(text)
+        || is_true_raw_or_decoded(text, |candidate| {
+            LONG_TOKEN.is_match(candidate) || has_number(candidate, looks_like_brazilian_phone)
+        })
+}
+
+fn is_true_raw_or_decoded(text: &str, matches: impl Fn(&str) -> bool) -> bool {
+    matches(text) || matches(&percent_decode_str(text).decode_utf8_lossy())
+}
+
+fn has_number(text: &str, matches: impl Fn(&str) -> bool) -> bool {
+    NUMBER.find_iter(text).any(|number| {
+        let digits: String = number
+            .as_str()
+            .chars()
+            .filter(char::is_ascii_digit)
+            .collect();
+        matches(&digits)
+    })
 }
 
 #[must_use]
