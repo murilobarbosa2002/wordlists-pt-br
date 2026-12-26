@@ -5,10 +5,10 @@ use percent_encoding::{CONTROLS, percent_decode_str, utf8_percent_encode};
 use regex::Regex;
 use url::{Position, Url};
 
-use crate::generate::variations;
 use crate::pii::{contains_document_or_email, is_personal_data_in_curated_list};
 use crate::terms::TermKind;
 use crate::url_terms::{has_scheme, names_in, parse_url};
+use crate::variations::variations;
 
 const MAX_LENGTH: usize = 100;
 const MAX_WORDS: usize = 5;
