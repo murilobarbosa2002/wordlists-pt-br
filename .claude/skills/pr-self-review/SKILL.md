@@ -14,9 +14,10 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
 3. **Regras e programa** (`docs/contributing/architecture.md`). A regra está numa função pura, na biblioteca, e o disco e
    as mensagens, em `src/bin/wlbr`? O `main.rs` só despacha? O filtro de dados pessoais vem antes de qualquer escrita?
 4. **Estilo** (`docs/contributing/code-style.md`). Nomes por extenso e em inglês, nenhum comentário, nenhum `unwrap`
-   fora de teste, nenhum `unsafe`, estados como `enum`, nenhum `#[allow]` sem `reason`.
-5. **Onde roda.** Windows e Linux: caminhos com `Path` e `PathBuf`, nunca com `/` ou `\` escritos à mão; quebra de
-   linha LF; nada que dependa do fuso horário ou da ordem de uma pasta.
+   fora de teste, nenhum `unsafe`, nenhum `#[allow]` sem `reason`. Estados como `enum`, e todo limite, caminho, marca ou
+   frase repetida com nome e num lugar só, menos nos testes, que os escrevem por extenso.
+5. **Onde roda.** Windows e Linux: caminhos com `Path` e `PathBuf`, nunca com `\` escrito à mão, e com `/` só num
+   caminho fixo do repositório; quebra de linha LF; nada que dependa do fuso horário ou da ordem de uma pasta.
 6. **Segurança** (`docs/contributing/security.md`). Uma URL ou um arquivo de fora é dado: não escolhe comando nem
    caminho. Nenhum comando montado com um valor dentro. O `wlbr` não usa a rede.
 7. **Testes** (`docs/contributing/testing.md`). Cada um falha sem a mudança, e você o viu falhar. Nenhum faz rede real.

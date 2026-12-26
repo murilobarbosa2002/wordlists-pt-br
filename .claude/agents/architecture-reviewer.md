@@ -37,6 +37,10 @@ Procure:
   de uma lista ou o valor que um teste espera.
 - **Tipo fraco:** um `true` solto na chamada, dois `bool` que se excluem, um estado em texto, um `_ =>` que engole uma
   variante nova.
+- **Valor solto:** um limite, um caminho, uma marca ou uma frase repetida sem nome; o mesmo valor em dois arquivos sem
+  nada que os ligue; dois valores iguais por acaso juntos numa constante; um `enum` que ninguém compara; um arquivo só de
+  constantes; um teste que importa a constante que devia conferir. As exceções estão em "Literais", de `code-style.md`:
+  um `0` ou um `1` que conta e o que a linha já explica não são achado, mas `ExitCode::from(1)` é.
 - **Cerimônia:** `trait` com uma implementação só, camada que apenas repassa, tipo sem regra a garantir, opção que
   ninguém pediu. O excesso é um achado tanto quanto a falta.
 - **Teste que não prova:** passa sem a mudança, ou só repete a estrutura do código por dentro.

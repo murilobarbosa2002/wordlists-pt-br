@@ -9,7 +9,7 @@ para quem chega, e o registro de cada mudança fica em [`docs/releases`](../rele
 | [Issues, branches e pull requests](issues-branches-and-pull-requests.md) | O caminho de uma mudança, os nomes, as exceções e o que confere cada regra |
 | [Commits](commits.md) | Cabeçalho, corpo, tipos e o que recusa uma mensagem |
 | [Arquitetura](architecture.md) | Que arquivo abrir para cada mudança, o que é regra e o que é programa, onde entra o código novo |
-| [Estilo de código](code-style.md) | Nomes, literais, tipos, funções, erros e a regra de não ter comentários |
+| [Estilo de código](code-style.md) | Nomes, quando usar `enum` ou constante, tipos, funções, erros e a regra de não ter comentários |
 | [Princípios de desenho](design-principles.md) | Regra da dependência, núcleo puro, SOLID e código limpo, com exemplos daqui e quando não aplicar |
 | [Design patterns](design-patterns.md) | Padrões por problema, os clássicos e o que viram em Rust, e quando não usar |
 | [Testes](testing.md) | O que testar, em que nível, como saber se um teste vale a pena e como refatorar com segurança |

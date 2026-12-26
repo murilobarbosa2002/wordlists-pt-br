@@ -29,7 +29,7 @@ Em português. Quem muda uma convenção atualiza a página no mesmo trabalho, e
 | [`contributing/issues-branches-and-pull-requests.md`](contributing/issues-branches-and-pull-requests.md) | **Fluxo.** Issue, branch e pull request, as exceções e o que confere cada regra |
 | [`contributing/commits.md`](contributing/commits.md) | **Commits.** Cabeçalho, corpo, tipos e o que recusa uma mensagem |
 | [`contributing/architecture.md`](contributing/architecture.md) | **Arquitetura.** Que arquivo abrir para cada mudança, núcleo puro e efeitos, fluxo de dados |
-| [`contributing/code-style.md`](contributing/code-style.md) | **Estilo de código.** Nomes, literais, tipos, funções, erros, sem comentários |
+| [`contributing/code-style.md`](contributing/code-style.md) | **Estilo de código.** Nomes, quando usar `enum` ou constante, tipos, funções, erros, sem comentários |
 | [`contributing/design-principles.md`](contributing/design-principles.md) | **Princípios.** Regra da dependência, núcleo puro, SOLID, código limpo e quando não aplicar |
 | [`contributing/design-patterns.md`](contributing/design-patterns.md) | **Padrões** por problema, os clássicos e o que viram em Rust, e quando não usar |
 | [`contributing/testing.md`](contributing/testing.md) | **Testes.** O que testar, em que nível, como saber se um teste vale a pena e como refatorar |

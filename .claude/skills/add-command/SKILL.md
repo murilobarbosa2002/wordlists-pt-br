@@ -23,6 +23,9 @@ Leia antes `docs/contributing/architecture.md`, `docs/contributing/security.md` 
    Nada solto em `src/bin/`: ali cada arquivo vira outro binário. Ler uma pasta de listas, comparar, gravar e apagar uma
    lista já têm função, em `src/bin/wlbr/text_files.rs`. O `clippy` recusa disco e tela na biblioteca.
 
+   Um limite, um caminho ou uma marca nova ganha nome, e um valor pelo qual o código decide é um `enum`: veja
+   "Literais", em `docs/contributing/code-style.md`.
+
 3. **Escreva de dentro para fora:** a regra com o teste no mesmo arquivo, a leitura e a gravação, a variante em
    `Command` e o braço em `run`, que o compilador cobra. Por fim, o teste do comando inteiro.
 4. **Siga a forma de `create_target_lists`:** confere o que pode impedir a gravação, lê, chama a função pura
