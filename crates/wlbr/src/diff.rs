@@ -1,28 +1,4 @@
 use std::collections::HashSet;
-use std::path::Path;
-
-use anyhow::{Context, Result};
-
-pub fn read_terms_in_folder(root: &Path) -> Result<HashSet<String>> {
-    let mut terms = HashSet::new();
-    let mut pending = vec![root.to_path_buf()];
-    while let Some(folder) = pending.pop() {
-        let describe = || format!("lendo {}", folder.display());
-        for entry in std::fs::read_dir(&folder).with_context(describe)? {
-            let path = entry.with_context(describe)?.path();
-            let details =
-                std::fs::metadata(&path).with_context(|| format!("lendo {}", path.display()))?;
-            if details.is_dir() {
-                pending.push(path);
-            } else if path.extension().is_some_and(|extension| extension == "txt") {
-                let bytes =
-                    std::fs::read(&path).with_context(|| format!("lendo {}", path.display()))?;
-                terms.extend(seclists_terms(&String::from_utf8_lossy(&bytes)));
-            }
-        }
-    }
-    Ok(terms)
-}
 
 pub fn seclists_terms(text: &str) -> impl Iterator<Item = String> {
     text.lines()
