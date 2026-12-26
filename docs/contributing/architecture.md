@@ -23,32 +23,34 @@ A lista de um alvo sai das URLs de quem testa. O `target` as lê e grava a lista
 ## Quero mudar isto, abro aquilo
 
 Os arquivos são os de hoje, em `crates/wlbr/src`. Os de `bin/wlbr/` são o programa, e um comando tem o mesmo nome da
-regra dele: `bin/wlbr/generate.rs` e `generate.rs`. O teste de uma regra está no mesmo arquivo que ela. O programa e
-`target_files.rs` são testados pelo comando inteiro, em `crates/wlbr/tests`.
+regra dele: `bin/wlbr/generate.rs` e `generate.rs`. O teste de uma regra está no mesmo arquivo que ela. O programa é
+testado pelo comando inteiro, em `crates/wlbr/tests`.
 
 | Quero mudar | Abro |
 | --- | --- |
 | O que conta como dado pessoal | `pii.rs`: `contains_personal_data`, e `is_personal_data_in_curated_list`, a versão com folga para nomes compridos. A lista combinada usa a primeira. O `verify` e o `target`, a segunda. O aviso de documento ou e-mail do `target` usa também `contains_document_or_email` |
 | O plural e as palavras que não têm plural | `variations.rs`: `pluralize` |
 | As variações (hífen, sublinhado, `camelCase`, acento) | `variations.rs`: `variations`. Vale também para a lista do alvo |
-| O que conta como termo em `sectors/`, `seeds/` e no `--list` do `diff` | `terms.rs`: `parse_terms`. O `combine` e a leitura do SecLists, em `read_terms_in_folder`, têm cada um a sua regra |
+| O que conta como termo em `sectors/`, `seeds/` e no `--list` do `diff` | `terms.rs`: `parse_terms`. O `combine` e o `seclists_terms`, de `diff.rs`, têm cada um a sua regra |
 | A quebra de linha de uma lista gravada | `terms.rs`: `to_file_content` |
 | As diretivas `#! no-plural` e `#! literal` | `generate.rs`: `parse_handwritten` |
 | A ordem das listas geradas | `generate.rs`: `build_list` |
 | Os cortes `-top1k` e `-top10k` | `generate.rs`: `versions_by_suffix`, e os dois limites no começo do arquivo |
 | Que pasta gera que lista | `bin/wlbr/generate.rs`: `build_generated_files` |
-| As fontes da lista combinada e o que ela descarta | `combine.rs`: `SOURCES_IN_ORDER` e `combine` |
-| O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, e `find_problems_in_folders`, para a pasta que falta ou não tem lista |
+| As fontes da lista combinada | `bin/wlbr/combine.rs`: `SOURCES_IN_ORDER` |
+| O que a lista combinada descarta | `combine.rs`: `combine` |
+| O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, e `bin/wlbr/verify.rs`: `find_problems_in_folders`, para a pasta sem nenhuma lista |
+| Que arquivos de uma pasta são lidos | `bin/wlbr/text_files.rs`: `text_files_in`, para o `generate`, e `visit_text_files`, para o `verify` e o `diff` |
 | As pastas que o `verify` confere | `bin/wlbr/verify.rs`: `run_verify` |
-| Quando um termo conta como já presente no SecLists | `diff.rs`: `compare` e `read_terms_in_folder`. As duas normalizam o termo e têm de mudar juntas |
+| Quando um termo conta como já presente no SecLists | `diff.rs`: `as_compared`, usada por `compare` e por `seclists_terms` |
 | Que nome entra na lista do alvo | `target.rs`: `clean_name` e os limites no começo do arquivo |
 | A ordem da lista do alvo e as variações dela | `target.rs`: `to_list` e `derived_names` |
 | Que linha de texto é lida como URL | `target.rs`: `find_url`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
-| Que URL o `target` manda conferir | `target.rs`: `find_sensitive_data`. O texto do aviso está em `target_files.rs`: `describe` |
-| Onde o `target` pode ler e gravar | `target_files.rs`: `choose_files` e `read_urls` |
+| Que URL o `target` manda conferir | `target.rs`: `find_sensitive_data`. O texto do aviso está em `bin/wlbr/target.rs`: `describe` |
+| Onde o `target` pode ler e gravar | `bin/wlbr/target.rs`: `choose_files` e `read_urls` |
 | A codificação do arquivo de URLs | `text_decoding.rs`: `decode_file` |
 | Um argumento ou um texto de ajuda | `bin/wlbr/cli.rs`: `Cli` e `Command` |
-| A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O código do `diff` e o `1` de todo erro estão em `bin/wlbr/main.rs`. A mensagem de um erro de leitura ou de gravação está na função que lê ou grava |
+| A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O código do `diff` e o `1` de todo erro estão em `bin/wlbr/main.rs`. A mensagem de um erro de leitura ou de gravação está em `bin/wlbr/text_files.rs`. O `target` usa dali só a de um arquivo que não abre, e as outras estão nas funções dele |
 
 Uma mudança no plural, nas variações, nas diretivas, na ordem, nas fontes ou no filtro de dado pessoal pode mudar uma
 lista gerada. Refaça-as como em [listas](lists.md#o-que-é-escrito-à-mão-e-o-que-é-gerado). O plural e as variações mudam
@@ -58,43 +60,44 @@ também a lista do alvo.
 
 A direção é uma só: o programa usa as regras, e uma regra não usa o programa, o disco nem a tela. O porquê, as travas e
 a ordem da mudança estão no [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md).
-O programa já tem a pasta dele, e a biblioteca ainda guarda parte do disco.
 
 ### Hoje
 
 | Camada | Guarda | Pode usar |
 | --- | --- | --- |
-| Núcleo puro | `pii`, `terms`, `variations`, `text_decoding`, `url_terms`, `generate`, `target` e as funções `combine`, `find_problems` e `compare` | A biblioteca padrão, sem disco, tela, ambiente nem relógio, e as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) |
-| Efeitos | O resto de `combine`, `verify`, `diff` e `target_files`, que lê e grava arquivos | O núcleo e `anyhow` |
-| Programa | `bin/wlbr/`: `main.rs` (o despacho e o `target`), `cli.rs` (os argumentos) e um arquivo para cada um dos outros comandos, com as mensagens e, menos no `diff`, o código de saída. O do `generate` lê e grava as listas, e o do `diff` lê o `--list` | Tudo |
+| Regras | A biblioteca, em `src/`: a regra de cada comando (`generate`, `combine`, `verify`, `diff` e `target`) e o que mais de um módulo usa | A biblioteca padrão, sem disco, tela, rede, ambiente nem relógio, e as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) |
+| Programa | `bin/wlbr/`: `main.rs` (o despacho), `cli.rs` (os argumentos), um arquivo para cada comando, com o que ele lê, grava e diz, e `text_files.rs` (ler as pastas de listas, comparar e gravar uma lista) | Tudo |
 
-A biblioteca não consegue importar o programa, porque os dois são crates diferentes. Entre os módulos da biblioteca, o
-compilador não impede nada. Quem revisa procura, num módulo puro ou numa função pura de um módulo de efeito: um `use` de
-um módulo de efeito, `std::fs`, `println!` e `Path::exists`, que lê o disco sem citar `std::fs`.
+A biblioteca não consegue importar o programa, porque os dois são crates diferentes. E o `clippy` recusa o disco, a
+tela, a rede, o ambiente e o relógio dentro dela:
 
-A regra de um comando também não usa a de outro. O que mais de um módulo usa fica num módulo próprio: `pii`, `terms`,
-`variations` e `text_decoding`.
+- O `lib.rs` liga cinco lints com `forbid`, e nenhum `#[allow]` da biblioteca os desliga. Dois leem a lista do
+  `clippy.toml`, e três recusam `println!`, `eprintln!`, `dbg!` e parecidos.
+- Quem recusa é o `just lint`, o hook de commit e o CI. O `cargo build` aceita.
+- A lista é função por função: uma função nova da biblioteca padrão ou de uma crate passa até entrar nela. **Ao
+  acrescentar uma linha,** use o que ela proíbe num arquivo da biblioteca e veja o `just lint` recusar. Um caminho escrito
+  errado só gera um aviso, e o lint continua verde.
+- Um `println!` dentro de uma `macro_rules!` da própria biblioteca também passa. Ela não tem nenhuma hoje.
+
+A regra de um comando também não usa a de outro, e isso só a revisão confere. O que mais de um módulo usa fica num módulo
+próprio: `pii`, `terms`, `variations` e `text_decoding`.
 
 ### Para onde vai
 
-O número é o do passo no ADR-0019. O pull request que faz o passo corrige esta tabela, a de cima e a de
+Do ADR-0019 falta o passo 5, que troca os `bool` por tipos ([newtype](design-patterns.md#newtype)). A divisão do
+`target.rs` ainda não tem passo marcado: ele e o `url_terms.rs` viram `target.rs` e a pasta `target/`, com `urls.rs`,
+`names.rs` e `sensitive_data.rs`. O pull request que mover algo corrige a tabela de
 ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
 
-| Passo | Sai de | Vai para |
-| --- | --- | --- |
-| 4 | `combine.rs` (`COMBINED_LIST`, `SOURCES_IN_ORDER`, `render`, `write_combined`, `is_in_sync`) e `target_files.rs` | `bin/wlbr/combine.rs` e `bin/wlbr/target.rs` |
-| 4 | `verify.rs` (`find_problems_in_folders`) e `diff.rs` (`read_terms_in_folder`) | `bin/wlbr/verify.rs` e `bin/wlbr/diff.rs`, com a leitura das pastas, comum aos dois, em `bin/wlbr/text_files.rs`. A parte de `read_terms_in_folder` que normaliza o termo é regra e fica em `diff.rs`, na biblioteca |
-| Sem passo marcado | `target.rs` e `url_terms.rs` | `target.rs` e a pasta `target/` (`urls.rs`, `names.rs` e `sensitive_data.rs`) |
-
-Até lá, código novo já segue ["onde fica uma regra"](#onde-fica-uma-regra). A regra nasce pura na biblioteca, mesmo que
-só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em `bin/wlbr/`.
+A regra nasce na biblioteca, mesmo que só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em
+`bin/wlbr/`.
 
 ## Onde fica uma regra
 
 1. **Uma decisão sem entrada nem saída** (este texto é dado pessoal, este termo passa nas regras de corte, esta lista
-   está bem formada) é uma função pura no núcleo. Exemplos: `contains_personal_data`, `pluralize`.
-2. **Um efeito** (disco) é um módulo que chama essa função. Ele recebe como argumento aquilo de que depende, como a
-   pasta raiz, para um teste trocar por uma pasta temporária.
+   está bem formada) é uma função pura, na biblioteca. Exemplos: `contains_personal_data`, `pluralize`.
+2. **Um efeito** (disco, tela) fica no programa, no arquivo do comando, e chama essa função. Ele recebe como argumento
+   aquilo de que depende, como a pasta raiz, para um teste trocar por uma pasta temporária.
 3. **Um ponto de entrada** valida os argumentos, chama e responde. Uma regra de negócio ali teria de ser escrita de
    novo para o próximo comando.
 
@@ -121,7 +124,7 @@ recusa `include_str!` e parecidos.
 ## Arquivos grandes
 
 O maior arquivo é o `target.rs`, com a leitura da linha, a limpeza dos nomes e o aviso de dado sensível. O destino dele é
-a pasta `target/`, na [tabela acima](#para-onde-vai).
+a pasta `target/`, como está [acima](#para-onde-vai).
 
 - Comportamento novo nasce no seu próprio módulo, e quem já existe recebe a chamada.
 - O `main.rs` só despacha: um comando novo ganha o arquivo dele.
@@ -131,5 +134,5 @@ a pasta `target/`, na [tabela acima](#para-onde-vai).
 
 ## Módulo novo
 
-Um módulo novo tem um motivo para mudar, descrito pelo nome. Se o nome precisa de "e", são dois. O núcleo continua
-sem entrada nem saída: se o módulo novo precisa de disco, a parte de efeito fica em outro módulo.
+Um módulo novo tem um motivo para mudar, descrito pelo nome. Se o nome precisa de "e", são dois. A biblioteca continua
+sem entrada nem saída: se a regra nova precisa de um arquivo, quem o lê é o programa, em `bin/wlbr/`.

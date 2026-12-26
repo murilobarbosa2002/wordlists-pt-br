@@ -49,7 +49,7 @@ função que devolve um tipo guarda a prova
 
 - **Converta uma vez, na entrada.** `parse_url`, em `url_terms.rs`, devolve `Option<Url>`. Depois dela, `names_in`,
   `page_key` e `find_sensitive_data` recebem `&Url` e nenhuma confere o endereço de novo.
-- **Confira tudo antes de agir.** `create_target_lists`, em `target_files.rs`, recusa o destino ruim e a entrada sem
+- **Confira tudo antes de agir.** `create_target_lists`, em `bin/wlbr/target.rs`, recusa o destino ruim e a entrada sem
   nomes antes de gravar o primeiro arquivo.
 - **Não dê um tipo a um palpite.** `contains_personal_data` continua devolvendo `bool`. O filtro
   [erra](security.md#pontos-fracos-conhecidos), e um tipo "texto limpo" prometeria uma certeza que ele não tem.
@@ -71,7 +71,7 @@ passo do [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives
 
 | Hoje | O que passa sem aviso | O tipo que resolve |
 | --- | --- | --- |
-| `compare`, em `diff.rs`, recebe um `HashSet<String>` | Um conjunto com maiúsculas ou com `/` no começo, e a contagem sai errada. A regra está escrita ali e em `read_terms_in_folder` | Um newtype do conjunto inteiro, criado por uma função que normaliza cada termo |
+| `compare`, em `diff.rs`, recebe um `HashSet<String>` | Um conjunto que não veio de `seclists_terms`, com maiúsculas ou com `/` no começo, e a contagem sai errada | Um newtype do conjunto inteiro, criado por uma função que normaliza cada termo |
 | `HandwrittenTerm`, em `generate.rs`, tem `has_plural` e `is_literal` | Quatro combinações para três casos: num termo literal, `has_plural` não muda nada | Um `enum` com os três casos. Com as duas diretivas no mesmo arquivo, vale a `literal`, como hoje |
 | `derived_names`, em `target.rs`, chama `variations(name, kind, true)` | O `true` solto não diz o que liga | Um `enum` que diga só se há plural. O caso literal nunca chega a `variations`, porque `build_list` o filtra antes |
 
@@ -102,10 +102,8 @@ Estes três não entram hoje:
 | Template Method | [Rust não tem herança de `struct`](https://doc.rust-lang.org/book/ch18-01-what-is-oo.html) | Uma função para a parte comum, que recebe pronto o que varia. Não uma `trait` com método padrão só para dividir código |
 
 `run_generate` e `run_combine`, em `bin/wlbr/`, parecem pedir um Template Method, porque os dois geram, comparam ou gravam
-e avisam. O que têm em comum cabe em duas funções: comparar uma lista com o texto esperado e gravá-la, com a pasta dela.
-Hoje cada comando faz isso por sua conta, porque a parte do `combine` ainda mora na biblioteca. No passo 4 do
-[ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md) ela passa para o programa, e
-os dois podem usar as mesmas.
+e avisam. O que têm em comum coube em duas funções de `text_files.rs`: `is_in_sync` compara uma lista com o texto
+esperado, e `write_list` a grava, com a pasta dela. O resto é de cada um.
 
 ## Quando não usar
 

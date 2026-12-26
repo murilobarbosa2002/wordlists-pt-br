@@ -20,8 +20,8 @@ Leia antes `docs/contributing/architecture.md`, `docs/contributing/security.md` 
    | Argumentos e ajuda | `Command`, em `src/bin/wlbr/cli.rs` |
    | Ler, gravar, mensagens e código de saída | `src/bin/wlbr/X.rs`, com `mod X` em `main.rs` |
 
-   Nada solto em `src/bin/`: ali cada arquivo vira outro binário. O `target` ainda guarda o disco na biblioteca, em
-   `src/target_files.rs`, até o passo 4 do ADR-0019: não copie o lugar.
+   Nada solto em `src/bin/`: ali cada arquivo vira outro binário. Ler uma pasta de listas, comparar e gravar uma lista já
+   têm função, em `src/bin/wlbr/text_files.rs`. O `clippy` recusa disco e tela na biblioteca.
 
 3. **Escreva de dentro para fora:** a regra com o teste no mesmo arquivo, a leitura e a gravação, a variante em
    `Command` e o braço em `run`, que o compilador cobra. Por fim, o teste do comando inteiro.
