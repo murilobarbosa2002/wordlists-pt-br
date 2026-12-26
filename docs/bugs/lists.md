@@ -178,3 +178,39 @@ ausente ou com outro conteúdo está fora de sincronia. Outro erro de leitura in
 `generate_names_the_list_or_the_folder_it_could_not_write` e `verify_names_the_list_it_could_not_read`, em
 `crates/wlbr/tests/cli.rs`. Os três últimos falham sem o conserto, e o primeiro garante que uma lista ausente continua
 fora de sincronia. O erro ao listar uma pasta que abriu não tem teste.
+
+## O `combine` e o `diff` não diziam qual arquivo falhou
+
+- **Data:** 2026-12-26
+- **Severidade:** média
+- **Commit:** `8e86416d`
+
+### O que aconteceu
+
+Se o `combine` não conseguia criar a pasta `combined`, ou se o `diff` não conseguia ler um arquivo do SecLists, a
+mensagem era só o erro do sistema. Sem acesso à pasta `combined`, o `combine --check` respondia "fora de sincronia (rode
+`wlbr combine`)", e gerar a lista de novo não resolve isso.
+
+### Causa raiz
+
+A do [caso anterior](#o-verify-e-o-generate-não-diziam-qual-arquivo-falhou): um `?` sem contexto. No `combine --check`, a
+pergunta era feita com `Path::exists`, que responde "não" também quando não consegue descobrir.
+
+### Como foi encontrado
+
+Ao consertar o caso anterior, procurando o mesmo defeito nos outros comandos.
+
+### Impacto
+
+Nenhum conhecido. Os comandos já saíam com erro, então nada passava sem ser conferido.
+
+### Correção
+
+As mensagens dizem o que o comando fazia, com que arquivo ou pasta, e o motivo. O `combine --check` compara os bytes da
+lista, como o `generate --check`, e só uma lista ausente ou com outro conteúdo está fora de sincronia.
+
+### Verificação
+
+`combine_names_the_list_or_the_folder_it_could_not_write`, `combine_check_names_the_list_it_could_not_reach`,
+`combine_check_calls_a_missing_or_different_list_outdated` e `diff_names_the_seclists_file_it_could_not_read`, em
+`crates/wlbr/tests/cli.rs`. Os quatro falham sem o conserto. O erro ao listar uma pasta que abriu não tem teste.
