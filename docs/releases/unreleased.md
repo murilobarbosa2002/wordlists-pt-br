@@ -167,11 +167,14 @@ inclusive com uma worktree.
 
 Pagina o CDX do Wayback Machine, espera entre as requisições, espera mais ao receber `429` ou `503` (respeitando
 `Retry-After`) e desiste depois de um número de tentativas, em vez de pressionar o servidor. Só aceita domínios `.br` com
-letras, números, ponto e hífen, e identifica o projeto no `User-Agent` sem dado pessoal.
+letras, números, ponto e hífen, e identifica o projeto no `User-Agent` sem dado pessoal. O nome do setor vira o nome do
+arquivo em `data/raw/`, e por isso só aceita letras sem acento, números e hífen.
 
-**Por quê.** Os termos do Internet Archive proíbem interferir nos servidores deles.
+**Por quê.** Os termos do Internet Archive proíbem interferir nos servidores deles. E um nome de setor com `../` faria a
+coleta escrever fora da pasta dela.
 
-**Onde está.** `crates/wlbr/src/collect.rs` e `config/collection.toml` (`pause_ms`, `max_pages`, `max_attempts`).
+**Onde está.** `crates/wlbr/src/collect.rs`, `crates/wlbr/src/config.rs` (`SectorName`) e `config/collection.toml`
+(`pause_ms`, `max_pages`, `max_attempts`).
 
 **Limites.** O cliente HTTP usa a política padrão de redirecionamento do `reqwest`, e o código não confere se o destino
 continua em `.br`. A documentação da API CDX é de 2013 e não cita limite de requisições.
@@ -286,9 +289,9 @@ antiga sem apagá-la.
 
 ### Os bugs corrigidos ficam registrados com a causa raiz
 
-`docs/bugs/` tem um índice e um arquivo por categoria (CI e GitHub, hooks e testes, listas e fluxo de trabalho). Traz
-os bugs e as falhas já corrigidos, cada um com o que aconteceu, a causa raiz, como foi achado, o impacto, a correção e
-como saber que não voltou.
+`docs/bugs/` tem um índice e um arquivo por categoria (CI e GitHub, coleta, hooks e testes, listas e fluxo de
+trabalho). Traz os bugs e as falhas já corrigidos, cada um com o que aconteceu, a causa raiz, como foi achado, o impacto,
+a correção e como saber que não voltou.
 
 **Por quê.** Isso só aparecia, em parte, nas mensagens de commit, e dois erros tinham causas que quem escreve o próximo
 hook ou o próximo teste não descobre lendo o código.
