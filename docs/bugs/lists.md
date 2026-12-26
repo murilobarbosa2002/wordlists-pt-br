@@ -106,3 +106,38 @@ de quatro ou mais palavras. O filtro da coleta e o da lista combinada não mudar
 `curated_list_accepts_long_names_made_of_words` e `curated_list_still_rejects_tokens_and_identifiers`, em
 `crates/wlbr/src/pii.rs`. O primeiro falha sem a regra, e o segundo garante que tokens, CPF e e-mail continuam
 recusados.
+
+## A conferência das listas passava sem conferir quando faltava uma pasta
+
+- **Data:** 2026-12-26
+- **Severidade:** alta
+- **Commit:** `a9e77ed4`
+
+### O que aconteceu
+
+Sem as pastas `sectors/` e `seeds/`, `wlbr generate --check` respondia "listas geradas em sincronia", e `wlbr verify`,
+"listas ok". Os dois saíam com sucesso sem ter conferido nada.
+
+### Causa raiz
+
+As duas leituras tratavam uma pasta ausente como uma pasta sem listas. O `generate` também pulava uma lista sem termos e
+ignorava um erro ao listar a pasta. O `verify` conferia ainda `api/` e `subdomains/`, que não existem, e por isso não podia
+falhar com uma pasta ausente.
+
+### Como foi encontrado
+
+Ao planejar a mudança das pastas do projeto: uma pasta renomeada deixaria o CI verde sem conferir as listas.
+
+### Impacto
+
+Nenhum conhecido, porque as pastas sempre existiram.
+
+### Correção
+
+Uma pasta que falta, que não abre ou que não tem termos é um erro nos dois comandos, e a mensagem diz qual é. O `verify`
+deixou de citar as pastas que não existem.
+
+### Verificação
+
+`a_missing_or_empty_source_folder_stops_generate_before_it_writes` e `a_missing_or_empty_list_folder_fails_verify`, em
+`crates/wlbr/tests/cli.rs`. Os dois falham sem o conserto. O erro ao listar uma pasta que abriu não tem teste.
