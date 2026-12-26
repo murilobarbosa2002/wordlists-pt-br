@@ -19,6 +19,7 @@ missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 disallowed_methods = "allow"
 disallowed_types = "allow"
+wildcard_enum_match_arm = "warn"
 
 [profile.release]
 lto = true
