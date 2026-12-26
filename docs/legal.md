@@ -11,6 +11,10 @@ As listas deste projeto foram escritas sem coleta ([ADR-0016](adr/0016-lists-are
 - As URLs vêm de arquivos públicos (hoje, só o Wayback Machine; o Common Crawl não está implementado). Nenhuma requisição é feita aos sites.
 - Só segmentos de caminho e nomes de parâmetro são mantidos, e só em forma agregada, contados por frequência. Nenhuma URL completa e nenhum valor de parâmetro é publicado.
 
+## A lista do alvo de um teste
+
+O `wlbr target` não consulta nenhum serviço: ele lê as URLs que quem testa já tem e grava a lista na máquina dessa pessoa ([ADR-0017](adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md)). A autorização para o teste, a origem das URLs e a guarda da lista são de quem o roda. Se as URLs vieram do Wayback Machine por outra ferramenta, os termos dele, resumidos abaixo, valem para esse uso.
+
 ## Dados pessoais
 
 - O filtro roda no `wlbr collect`, antes de qualquer escrita em disco. A URL inteira é descartada se o caminho ou a query tiver CPF (com dígito verificador válido), CNPJ, e-mail, telefone ou token longo. O `wlbr normalize` repete o filtro em cada termo.

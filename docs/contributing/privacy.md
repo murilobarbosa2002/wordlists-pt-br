@@ -19,6 +19,10 @@ o que fazer se vazar.
   em grupos do mesmo tamanho continua recusada.
 - **As listas de terceiros** não passam pelo `verify`, porque ficam sem alteração. O `wlbr combine` tira delas o que
   tem cara de dado pessoal antes de escrever a combinada.
+- **O `wlbr target` tira só o pedaço da URL** com cara de dado pessoal, de token longo ou de número de identificação, e
+  aproveita os nomes em volta. Ele usa a mesma folga do `verify` para nomes compridos e recusa também uma conta sem
+  domínio público, como `usuario@intranet`. Passam um número de até três dígitos ou com cara de ano (de 1900 a 2099) e um
+  token sem 32 caracteres seguidos.
 - O filtro é uma heurística e tem um ponto cego conhecido: o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).
 
@@ -30,6 +34,9 @@ Não existe filtro automático que reconheça o nome de um cliente. A proteção
   exemplo, nem em issue, pull request, commit, log ou mensagem de erro. Isso inclui nome, domínio, IP, rota e termo que
   só existe por causa de um cliente. O vocabulário vem de fonte pública ou do que se escreve aqui. **Não se abrem
   pastas de pentest para tirar termos.**
+- **A lista do alvo:** o `wlbr target` monta uma lista com nomes do cliente e recusa gravá-la dentro do repositório ou de
+  uma cópia dele. Ela fica com os dados do teste, e nada dela vira termo das listas públicas
+  ([ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md)).
 - **O hook** `scripts/hooks/block_client_terms.py` recusa um commit cujo stage ou mensagem cite um nome de uma lista
   local.
 
