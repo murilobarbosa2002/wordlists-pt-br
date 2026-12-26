@@ -8,6 +8,7 @@ pasta são em inglês; o texto da documentação é em português.**
 ## Por onde começar
 
 - Para montar a máquina e rodar o projeto: [setup](contributing/setup.md).
+- Antes de abrir uma issue ou um pull request: [o fluxo](contributing/issues-branches-and-pull-requests.md).
 - Antes de mudar código: a página da área em [convenções](contributing/README.md).
 - Antes de mexer em listas ou na coleta: [listas](contributing/lists.md) e [privacidade](contributing/privacy.md).
 - Para entender o CI e o que bloqueia um PR: [CI](contributing/ci.md).
@@ -25,6 +26,8 @@ Em português. Quem muda uma convenção atualiza a página no mesmo trabalho, e
 | --- | --- |
 | [`contributing/README.md`](contributing/README.md) | Índice da pasta |
 | [`contributing/setup.md`](contributing/setup.md) | **Montar a máquina.** O que instalar, como rodar e o que não rodar |
+| [`contributing/issues-branches-and-pull-requests.md`](contributing/issues-branches-and-pull-requests.md) | **Fluxo.** Issue, branch e pull request, as exceções e o que confere cada regra |
+| [`contributing/commits.md`](contributing/commits.md) | **Commits.** Cabeçalho, corpo, tipos e o que recusa uma mensagem |
 | [`contributing/architecture.md`](contributing/architecture.md) | **Arquitetura.** Núcleo puro e efeitos, fluxo de dados, onde fica cada coisa |
 | [`contributing/code-style.md`](contributing/code-style.md) | **Estilo de código.** Nomes, literais, tipos, funções, erros, sem comentários |
 | [`contributing/design-patterns.md`](contributing/design-patterns.md) | **Padrões** que o código já usa, por problema, e quando não usar |

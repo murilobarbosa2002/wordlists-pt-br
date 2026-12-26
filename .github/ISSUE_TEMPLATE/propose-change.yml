@@ -1,10 +1,16 @@
 name: Propor uma mudança
 description: Propor uma melhoria no CLI, nas listas, na documentação ou no fluxo
+title: "feat: "
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
-      value: Falha de segurança não vai aqui. Veja o SECURITY.md. Não inclua dados pessoais, dados vazados, URLs completas de sistemas reais nem nomes de clientes.
+      value: |
+        Falha de segurança não vai aqui. Veja o SECURITY.md.
+
+        Não inclua dados pessoais, dados vazados, URLs completas de sistemas reais nem nomes de clientes.
+
+        O título é `tipo(escopo): descrição`, em português, e o escopo é opcional. Troque `feat` se a mudança for de outro tipo: `docs`, `refactor`, `test`, `perf`, `build`, `ci` ou `chore`.
   - type: textarea
     id: problem
     attributes:

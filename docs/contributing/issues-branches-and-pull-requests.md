@@ -1,0 +1,86 @@
+# Issues, branches e pull requests
+
+Toda mudança começa numa issue, ganha uma branch com o número dela e entra na `main` por um pull request que a fecha. O
+porquê está no [ADR-0004](../adr/0004-every-change-starts-as-an-issue-and-reaches-main-through-a-pull-request.md).
+
+## O caminho de uma mudança
+
+1. **Abra a issue** com o modelo que couber e o título no padrão. Antes de uma mudança grande, espere a resposta.
+2. **Crie a branch da issue** a partir da `main` atualizada, numa pasta própria:
+   [uma worktree por issue](setup.md#uma-worktree-por-issue).
+3. **Faça os commits** como diz a página de [commits](commits.md), com os testes e a entrada em
+   [`unreleased.md`](../releases/README.md#registrar-uma-mudança).
+4. **Rode `just check`** e revise o diff.
+5. **Envie a branch:** `git push -u origin fix/42-plural-errado`.
+6. **Abra o pull request** com `gh pr create`. A primeira linha do texto é `Closes #42`.
+7. **Com o CI verde, faça o merge** com "Create a merge commit", o único tipo habilitado. O GitHub fecha a issue. Um pull
+   request de listas espera antes o ok de quem mantém ([listas](lists.md#revisão)).
+
+## A issue
+
+- **Uma issue, um assunto.** Um problema achado no meio de outra tarefa vira outra issue.
+- **O título tem a forma do cabeçalho de um commit:** `tipo(escopo): descrição`, em português, como
+  `fix(listas): o plural de cupom sai errado`. Os tipos estão em [commits](commits.md). O escopo é opcional, com letras
+  minúsculas sem acento, números e hífens. O limite é de 110 caracteres, e não de 72, porque o título não vira commit.
+- **O texto diz o problema e o que se espera.** Nada de dado pessoal, nome de cliente ou endereço de sistema real, nem
+  num comando colado ([privacidade](privacy.md)).
+- **Uma falha de segurança não vira issue:** veja o [`SECURITY.md`](../../SECURITY.md).
+
+## A branch
+
+`tipo/N-descricao`: o tipo, o número da issue e a descrição em português, em minúsculas, sem acento e com hífens, como
+`docs/63-guia-de-setup`.
+
+- Escolha o nome antes do primeiro envio. Renomear a branch de um pull request aberto
+  [fecha o pull request](../bugs/ci-and-github.md#renomear-a-branch-de-um-pr-aberto-fechou-o-pr).
+- **O que já foi enviado não se reescreve:** nada de `rebase`, `commit --amend` ou `push --force`. Para trazer a `main`,
+  faça o merge dela na branch: `git fetch origin` e `git merge origin/main`.
+
+## O pull request
+
+- **O título** segue o mesmo padrão da issue, com até 110 caracteres.
+- **O texto começa por `Closes #N`,** com o número da issue da branch. `Closes` fica em inglês porque é a palavra que o
+  GitHub entende para fechar a issue. O resto segue o modelo.
+- **Sem assinatura de IA,** como nos commits.
+
+## O que confere cada regra
+
+| Regra | Na sua máquina | No GitHub |
+| --- | --- | --- |
+| Nenhum commit direto na `main` | Hook de commit | A proteção da `main` recusa o envio dele |
+| Nenhum envio para a `main` | Hook de push | A proteção da `main` recusa |
+| Nome da branch | Hook de push | Check `flow` |
+| Mensagem de commit | Hook de mensagem | Check `commits` |
+| Título, `Closes #N` e assinatura de IA no pull request | Nada | Check `flow` |
+| A issue existe, está aberta, é a da branch e tem o título no padrão | Nada | Check `flow` |
+
+As regras do `flow` e do hook de push estão em `scripts/hooks/check_flow.py`. O `flow` roda de novo quando o título ou o
+texto do pull request muda, mas **não quando a issue muda:** depois de corrigir o título dela ou de reabri-la, rode o job
+de novo. Se ele não consegue ler a issue, falha e pede o mesmo.
+
+**O que nada confere,** e quem revisa olha:
+
+- o idioma, se a issue tem um assunto só e se o texto explica a mudança;
+- um segundo `Closes #M` no texto;
+- uma atribuição de IA que não seja `Co-Authored-By` nem as marcas do Claude;
+- **uma mudança no próprio check.** O pull request roda a versão dele do workflow e do script, então um que mexe em
+  `.github/` ou em `scripts/hooks/` pode se aprovar sozinho. Vale para todos os checks.
+
+**O hook de push tem dois pontos cegos,** que são do `pre-commit`: ele não roda quando a branch não tem commit novo e,
+num envio de várias branches, só vê a primeira. O `flow` pega o nome errado quando o pull request é aberto.
+
+## Exceções
+
+- **Os pull requests do Dependabot** não têm issue, e o `flow` passa sem conferir nada, mesmo se outra pessoa enviar um
+  commit para a branch dele. Ele os reconhece pelo autor, e não pelo nome da branch, que qualquer um pode escolher.
+- **Num pull request vindo de um fork,** o nome da branch errado é só um aviso, porque trocá-lo fecharia o pull request.
+  O título, o `Closes #N` e a issue continuam obrigatórios. Se o erro está no título de uma issue que não é sua, peça a
+  quem mantém para corrigi-lo.
+- **O botão "Revert" do GitHub** cria uma branch fora do padrão, e o `flow` a recusa. Para desfazer algo, abra uma issue
+  e use `git revert` na branch dela.
+
+## Depois do merge
+
+Remova a pasta e a branch local, como em [montar a máquina](setup.md#uma-worktree-por-issue). A branch do GitHub se apaga
+pelo botão do pull request. `git push origin --delete` falha neste repositório: o `pre-commit` não reconhece o hash zero
+do formato SHA-256, que é como o `git` indica uma branch apagada.

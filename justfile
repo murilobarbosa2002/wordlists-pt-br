@@ -37,8 +37,9 @@ release version:
 # Tudo o que o CI exige no código, nas listas e no changelog.
 check: lint test lists changelog-check
 
-# Hooks do pre-commit em todos os arquivos (precisa do pre-commit instalado).
-hooks:
+# Hooks do pre-commit em todos os arquivos (precisa do pre-commit instalado). Sem o que recusa commit na main, que
+# falharia para quem só confere os arquivos com a main aberta.
+hooks $SKIP="no-commit-to-branch":
     pre-commit run --all-files
 
 # Auditoria de dependências (precisa de cargo-deny e cargo-audit instalados).

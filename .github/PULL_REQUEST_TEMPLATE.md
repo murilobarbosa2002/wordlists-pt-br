@@ -1,3 +1,7 @@
+Closes #
+
+<!-- Escreva o número da issue na linha de cima, que tem de continuar a primeira. O título é tipo(escopo): descrição. -->
+
 ## O que muda
 
 <!-- Descreva a mudança e o motivo. -->

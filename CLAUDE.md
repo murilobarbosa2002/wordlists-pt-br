@@ -77,7 +77,7 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md) e [montar a máquina](./docs/contributing/setup.md) |
 | Um conserto de bug, um hook, um teste que roda `git` ou qualquer trabalho que não seja trivial | O [registro de bugs](./docs/bugs/README.md) e a entrada do assunto |
 | Uma regra, o fluxo, uma licença ou uma escolha que parece estranha | O [índice das decisões](./docs/adr/README.md) e o ADR do assunto |
-| Abrir issue, branch, commit ou pull request | [`CONTRIBUTING.md`](./CONTRIBUTING.md) e as regras de comportamento acima |
+| Abrir issue, branch, commit ou pull request | [Issues, branches e pull requests](./docs/contributing/issues-branches-and-pull-requests.md), [commits](./docs/contributing/commits.md) e as regras de comportamento acima |
 
 Antes de um trabalho que não seja trivial, olhe também o mapa em [`docs/README.md`](./docs/README.md), para saber se há
 uma página sobre o assunto.

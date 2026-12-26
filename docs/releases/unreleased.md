@@ -202,7 +202,7 @@ procura segredos nos commits de cada pull request, e o Dependabot abre PRs seman
 
 ### A `main` só recebe pull requests
 
-A `main` exige pull request e sete checks verdes, vale também para o dono, só aceita merge commit e proíbe force push e
+A `main` exige pull request e oito checks verdes, vale também para o dono, só aceita merge commit e proíbe force push e
 exclusão. Nenhum workflow escreve nela.
 
 **Limites.** É uma configuração do GitHub, não um arquivo do repositório: se for desligada, nada no código a restaura.
@@ -210,12 +210,34 @@ exclusão. Nenhum workflow escreve nela.
 ### Hooks de commit e de mensagem
 
 O `pre-commit` roda formatação, `clippy`, testes, `gitleaks` e os hooks do projeto em todo commit. A mensagem de commit
-é recusada se não segue o commitizen, se não tem um corpo explicativo, se passa de 72 caracteres no cabeçalho ou se traz
+é recusada se não segue o commitizen, se o corpo tem menos de 100 caracteres, se o cabeçalho passa de 72 ou se traz
 `Co-Authored-By` ou atribuição a ferramenta de IA. O CI repete a checagem das mensagens em cada pull request.
 
 **Onde está.** `.pre-commit-config.yaml` e `scripts/hooks/`.
 
 **Limites.** São locais e contornáveis. O CI só pega uma mensagem fora do padrão em pull request.
+
+### O fluxo de issue, branch e pull request é conferido sozinho
+
+Um hook recusa o commit direto na `main`, outro recusa o envio para ela ou de uma branch fora de `tipo/N-descricao`, e o
+check `flow` confere cada pull request: o título, o `Closes #N` no começo do texto, a assinatura de IA, a branch e a
+issue, que precisa existir, estar aberta e ter o título no padrão.
+
+**Por quê.** Isso dependia de quem revisa lembrar de cada regra.
+
+**Como funciona.** `check_flow.py` tem as regras do hook de push e do `flow`. O `flow` lê a issue pela API do GitHub e
+falha se não conseguir. O título e o texto do pull request vêm do arquivo do evento, e não de variáveis de ambiente, que
+o GitHub imprime no log público. Os pull requests do Dependabot passam sem conferência, e num fork o nome da branch só
+gera um aviso.
+
+**Onde está.** `scripts/hooks/check_flow.py`, `.github/workflows/flow.yml`, `.pre-commit-config.yaml` e
+`docs/contributing/issues-branches-and-pull-requests.md`.
+
+**Limites.** Nada confere o idioma. Um pull request que altera o próprio check roda a versão alterada, e só a revisão
+pega. O hook de push não roda quando a branch não tem commit novo e só vê a primeira branch de um envio. O caso do fork e
+o do Dependabot só foram testados com dados simulados.
+
+**Testes.** `scripts/hooks/test_check_flow.py`, com um servidor local no lugar da API do GitHub.
 
 ## Testes
 
@@ -235,8 +257,9 @@ detectado), o CLI inteiro com `assert_cmd` contra uma pasta temporária, e a col
 `docs/legal.md` registra a base legal da coleta (LGPD, Common Crawl, Internet Archive), `docs/sources.md`, cada fonte
 consultada com a data, e `docs/framework-sources.md`, as fontes das listas por tecnologia.
 
-**Como funciona.** São três modelos de issue: reportar um problema, sugerir termos e propor uma mudança. A issue em
-branco fica desligada, e a falha de segurança tem um link direto para o relatório privado do repositório.
+**Como funciona.** São três modelos de issue: reportar um problema, sugerir termos e propor uma mudança. Cada um já
+começa o título pelo tipo e avisa para não incluir dado pessoal nem nome de cliente. A issue em branco fica desligada, e
+a falha de segurança tem um link direto para o relatório privado do repositório.
 
 **Limites.** A redação vigente da LGPD ainda precisa ser conferida na versão compilada, e a consulta a um advogado
 sobre as listas agregadas não foi feita. Nenhuma ferramenta confere se as etiquetas, as listas e o link dos modelos de
@@ -278,8 +301,8 @@ encontrada, e as falhas de processo dependem só de atenção para não voltar.
 
 ### Convenções de código por área e o mapa da documentação
 
-`docs/contributing/` tem uma página por área: montar a máquina, arquitetura, estilo de código, design patterns, testes,
-segurança, listas, privacidade e CI. `docs/README.md` é o mapa de toda a documentação.
+`docs/contributing/` tem uma página por área: montar a máquina, fluxo de issue e pull request, commits, arquitetura,
+estilo de código, design patterns, testes, segurança, listas, privacidade e CI. `docs/README.md` é o mapa de toda a documentação.
 
 **Por quê.** As convenções não estavam escritas em lugar nenhum, e as regras das listas estavam espalhadas em mais de um
 arquivo, com risco de um contradizer o outro.

@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-23)
+Aceito (2026-12-23). Emendado (2026-12-25): o check `flow` e os hooks passam a conferir o fluxo, e o nome da branch de
+um fork é só um aviso. A decisão é a mesma.
 
 ## Contexto
 
@@ -19,14 +20,16 @@ Mais de uma pessoa ou agente pode trabalhar na mesma máquina. Trocar de branch 
 - **Ela entra na `main` só por um pull request,** cujo texto começa por `Closes #N`. Uma issue, um assunto, um PR.
 - **O que já foi enviado não se reescreve:** nada de rebase, amend ou force push. Para trazer a `main`, faz-se o merge
   dela na branch.
-- **Exceção:** os PRs do Dependabot não têm issue.
+- **Exceções:** os PRs do Dependabot não têm issue. Num PR vindo de um fork, o nome da branch fora do padrão só gera um
+  aviso, porque trocá-lo fecharia o PR.
 
 ## Consequências
 
 - Uma correção de uma linha custa uma issue, uma branch e um PR.
 - O histórico guarda o motivo de cada mudança, ligado ao commit que a fez.
-- A proteção da `main` ([ADR-0011](0011-main-is-protected-and-only-accepts-merge-commits.md)) obriga o PR. O resto (a
-  issue, o nome da branch e o `Closes #N`) depende de revisão até a issue #11 criar uma verificação automática.
+- A proteção da `main` ([ADR-0011](0011-main-is-protected-and-only-accepts-merge-commits.md)) obriga o PR, e o check
+  `flow` confere o título, o `Closes #N`, a issue e o nome da branch (`scripts/hooks/check_flow.py`).
+- O botão "Revert" do GitHub cria uma branch fora do padrão, que o `flow` recusa. Desfazer algo também começa numa issue.
 
 ## Rever quando
 

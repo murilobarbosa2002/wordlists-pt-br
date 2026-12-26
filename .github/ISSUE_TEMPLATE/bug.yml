@@ -1,10 +1,16 @@
 name: Reportar problema
 description: Erro em script, lista ou documentação
+title: "fix: "
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Falha de segurança não vai aqui. Veja o SECURITY.md.
+      value: |
+        Falha de segurança não vai aqui. Veja o SECURITY.md.
+
+        Não inclua dados pessoais, dados vazados, URLs completas de sistemas reais nem nomes de clientes, nem nos comandos que você colar.
+
+        O título é `fix(escopo): o que está errado`, em português. O escopo é opcional: `fix(listas): o plural de cupom sai errado`.
   - type: textarea
     id: description
     attributes:

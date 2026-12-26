@@ -1,6 +1,9 @@
 from check_commit import find_problems
 
-BODY = "Explica o que mudou e por que essa mudança foi necessária para o projeto."
+BODY = (
+    "Explica o que mudou, por que a mudança foi necessária para o projeto e o que "
+    "ficou de fora dela, para quem ler o histórico depois."
+)
 
 
 def build_message(header: str, body: str = BODY, footer: str = "") -> str:
@@ -20,6 +23,11 @@ def test_body_is_required():
 def test_refuses_a_short_body():
     problems = find_problems(build_message("fix: corrige", body="curto"))
     assert any("corpo" in problem for problem in problems)
+
+
+def test_the_shortest_accepted_body_has_one_hundred_characters():
+    assert find_problems(build_message("fix: corrige", body="a" * 100)) == []
+    assert any("corpo" in problem for problem in find_problems(build_message("fix: corrige", body="a" * 99)))
 
 
 def test_requires_a_blank_line_before_the_body():

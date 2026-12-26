@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 MAX_HEADER_LENGTH = 72
-MIN_BODY_LENGTH = 30
+MIN_BODY_LENGTH = 100
 
 FORBIDDEN_PATTERNS = [
     (re.compile(r"^\s*co-authored-by\s*:", re.IGNORECASE | re.MULTILINE), "linha Co-Authored-By"),
@@ -18,6 +18,13 @@ FORBIDDEN_PATTERNS = [
 def strip_git_comments(message: str) -> str:
     lines = [line for line in message.splitlines() if not line.startswith("#")]
     return "\n".join(lines).strip()
+
+
+def find_ai_attribution(text: str) -> str | None:
+    for pattern, description in FORBIDDEN_PATTERNS:
+        if pattern.search(text):
+            return description
+    return None
 
 
 def find_problems(message: str) -> list[str]:
@@ -44,10 +51,9 @@ def find_problems(message: str) -> list[str]:
     elif text.split("\n")[1:2] != [""]:
         problems.append("deixe uma linha em branco entre o cabeçalho e o corpo")
 
-    for pattern, description in FORBIDDEN_PATTERNS:
-        if pattern.search(text):
-            problems.append(f"não é permitido: {description}")
-            break
+    attribution = find_ai_attribution(text)
+    if attribution:
+        problems.append(f"não é permitido: {attribution}")
 
     return problems
 

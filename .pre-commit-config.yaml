@@ -17,7 +17,9 @@ repos:
       - id: check-added-large-files
         args: [--maxkb=2048]
       - id: no-commit-to-branch
-        args: [--branch, gh-pages]
+        name: recusar commit direto na main
+        args: [--branch, main]
+        stages: [pre-commit]
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.22.1
@@ -57,6 +59,14 @@ repos:
         name: listas verificadas e em sincronia com wlbr generate
         language: system
         entry: bash -c 'cargo run --quiet -p wlbr -- verify && cargo run --quiet -p wlbr -- generate --check && cargo run --quiet -p wlbr -- combine --check'
+        stages: [pre-push]
+        always_run: true
+        pass_filenames: false
+
+      - id: check-pushed-branch
+        name: recusar envio para a main ou de branch fora de tipo/N-descricao
+        language: python
+        entry: python scripts/hooks/check_flow.py --push
         stages: [pre-push]
         always_run: true
         pass_filenames: false

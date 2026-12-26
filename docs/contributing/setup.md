@@ -26,7 +26,8 @@ just check           # formatação, clippy, testes, listas e changelog
 ```
 
 Se o `pre-commit` não estiver no `PATH`, o que é comum no Windows com `--user`, rode `python -m pre_commit install`. O
-mesmo vale para `just hooks`: o equivalente é `python -m pre_commit run --all-files`.
+mesmo vale para `just hooks`: o equivalente é `python -m pre_commit run --all-files`, que na `main` acusa o hook que
+recusa commit nela.
 
 `just check` é o que o CI roda. Se ele passa na sua máquina, o job `quality` passa no CI.
 
