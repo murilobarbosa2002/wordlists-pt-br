@@ -1,26 +1,34 @@
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use assert_cmd::cargo_bin_cmd;
 use predicates::prelude::*;
 use predicates::str::StartsWithPredicate;
 use tempfile::TempDir;
 
-const SOURCE_FOLDERS: [&str; 2] = ["sectors", "seeds"];
+const SOURCE_FOLDERS: [&str; 2] = ["vocabulary/sectors", "vocabulary/seeds"];
 const LIST_FOLDERS: [&str; 6] = [
-    "sectors",
-    "seeds",
-    "content",
-    "parameters",
-    "frameworks",
-    "combined",
+    "vocabulary/sectors",
+    "vocabulary/seeds",
+    "lists/content",
+    "lists/parameters",
+    "lists/frameworks",
+    "lists/combined",
 ];
+
+fn native(path: &str) -> PathBuf {
+    Path::new(path).components().collect()
+}
 
 fn root_with_a_list_in_every_folder() -> TempDir {
     let root = tempfile::tempdir().unwrap();
     for folder in LIST_FOLDERS {
-        fs::create_dir(root.path().join(folder)).unwrap();
-        fs::write(root.path().join(folder).join("list.txt"), "boleto\n").unwrap();
+        fs::create_dir_all(root.path().join(native(folder))).unwrap();
+        fs::write(
+            root.path().join(native(folder)).join("list.txt"),
+            "boleto\n",
+        )
+        .unwrap();
     }
     root
 }
@@ -29,27 +37,22 @@ fn root_with_a_list_in_every_folder() -> TempDir {
 fn a_missing_or_empty_source_folder_stops_generate_before_it_writes() {
     for folder in SOURCE_FOLDERS {
         let root = root_with_a_list_in_every_folder();
-        let source = root.path().join(folder);
+        let source = root.path().join(native(folder));
         fs::remove_file(source.join("list.txt")).unwrap();
-        for _ in ["empty", "missing"] {
-            for arguments in [vec!["generate"], vec!["generate", "--check"]] {
-                cargo_bin_cmd!("wlbr")
-                    .arg("--root")
-                    .arg(root.path())
-                    .args(arguments)
-                    .assert()
-                    .code(1)
-                    .stderr(predicate::str::contains(folder));
-            }
-            if source.exists() {
-                fs::remove_dir(&source).unwrap();
-            }
+        let commands = [vec!["generate"], vec!["generate", "--check"]];
+        for arguments in &commands {
+            run_in(root.path(), arguments).code(1).stderr(format!(
+                "erro: nenhum termo em {folder}/; confira a opção --root\n"
+            ));
         }
-        run_in(root.path(), &["generate"])
-            .code(1)
-            .stderr(error_about_folder(&source));
-        assert!(!root.path().join("content/directories.txt").exists());
-        assert!(!root.path().join("parameters/parameters.txt").exists());
+        fs::remove_dir(&source).unwrap();
+        for arguments in &commands {
+            run_in(root.path(), arguments)
+                .code(1)
+                .stderr(error_about_folder(&source));
+        }
+        assert!(!root.path().join("lists/content/directories.txt").exists());
+        assert!(!root.path().join("lists/parameters/parameters.txt").exists());
     }
 }
 
@@ -57,7 +60,7 @@ fn a_missing_or_empty_source_folder_stops_generate_before_it_writes() {
 fn a_missing_or_empty_list_folder_fails_verify() {
     for folder in LIST_FOLDERS {
         let root = root_with_a_list_in_every_folder();
-        let list_folder = root.path().join(folder);
+        let list_folder = root.path().join(native(folder));
         let verify = || {
             cargo_bin_cmd!("wlbr")
                 .arg("--root")
@@ -67,7 +70,9 @@ fn a_missing_or_empty_list_folder_fails_verify() {
         };
         verify().success();
         fs::remove_file(list_folder.join("list.txt")).unwrap();
-        verify().code(1).stderr(predicate::str::contains(folder));
+        verify()
+            .code(1)
+            .stderr(predicate::str::contains(list_folder.to_str().unwrap()));
         fs::remove_dir(&list_folder).unwrap();
         verify().code(1).stderr(error_about_folder(&list_folder));
     }
@@ -77,14 +82,18 @@ fn a_missing_or_empty_list_folder_fails_verify() {
 fn generate_writes_the_lists_and_checks_sync() {
     let root = tempfile::tempdir().unwrap();
     for folder in SOURCE_FOLDERS {
-        fs::create_dir(root.path().join(folder)).unwrap();
+        fs::create_dir_all(root.path().join(native(folder))).unwrap();
     }
     fs::write(
-        root.path().join("sectors/finance.txt"),
+        root.path().join("vocabulary/sectors/finance.txt"),
         "# termos\nboleto\nnota-fiscal\npix\n",
     )
     .unwrap();
-    fs::write(root.path().join("seeds/common.txt"), "id_cliente\n").unwrap();
+    fs::write(
+        root.path().join("vocabulary/seeds/common.txt"),
+        "id_cliente\n",
+    )
+    .unwrap();
 
     cargo_bin_cmd!("wlbr")
         .args(["--root"])
@@ -93,11 +102,14 @@ fn generate_writes_the_lists_and_checks_sync() {
         .assert()
         .success();
 
-    let list = fs::read_to_string(root.path().join("content/directories.txt")).unwrap();
+    let list = fs::read_to_string(root.path().join("lists/content/directories.txt")).unwrap();
     assert!(list.starts_with("boleto\nnota-fiscal\npix"));
     assert!(list.contains("nota_fiscal"));
     assert!(
-        !root.path().join("content/directories-top1k.txt").exists(),
+        !root
+            .path()
+            .join("lists/content/directories-top1k.txt")
+            .exists(),
         "lista pequena não precisa de top1k"
     );
 
@@ -108,7 +120,11 @@ fn generate_writes_the_lists_and_checks_sync() {
         .assert()
         .success();
 
-    fs::write(root.path().join("content/directories.txt"), "editado-a-mao").unwrap();
+    fs::write(
+        root.path().join("lists/content/directories.txt"),
+        "editado-a-mao",
+    )
+    .unwrap();
     cargo_bin_cmd!("wlbr")
         .arg("--root")
         .arg(root.path())
@@ -117,7 +133,7 @@ fn generate_writes_the_lists_and_checks_sync() {
         .code(1)
         .stderr(format!(
             "fora de sincronia (rode `wlbr generate`): {}\n",
-            Path::new("content").join("directories.txt").display()
+            native("lists/content").join("directories.txt").display()
         ));
 }
 
@@ -164,8 +180,8 @@ fn while_unreadable(file: &Path, check: impl FnOnce()) {
 fn link_folder(link: &Path, target: &Path) {
     let output = std::process::Command::new("cmd")
         .args(["/C", "mklink", "/J"])
-        .arg(link)
-        .arg(target)
+        .arg(link.components().collect::<PathBuf>())
+        .arg(target.components().collect::<PathBuf>())
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -187,7 +203,7 @@ fn remove_link(link: &Path) {
 #[test]
 fn generate_check_calls_a_missing_or_different_list_outdated() {
     let root = root_with_a_list_in_every_folder();
-    let relative = Path::new("content").join("directories.txt");
+    let relative = native("lists/content").join("directories.txt");
     let list = root.path().join(&relative);
     let outdated = format!(
         "fora de sincronia (rode `wlbr generate`): {}\n",
@@ -208,7 +224,10 @@ fn generate_check_calls_a_missing_or_different_list_outdated() {
 #[test]
 fn generate_check_names_the_list_it_could_not_read() {
     let root = root_with_a_list_in_every_folder();
-    let list = root.path().join("content").join("directories.txt");
+    let list = root
+        .path()
+        .join(native("lists/content"))
+        .join("directories.txt");
     run_in(root.path(), &["generate"]).success();
     fs::remove_file(&list).unwrap();
     fs::create_dir(&list).unwrap();
@@ -221,7 +240,7 @@ fn generate_check_names_the_list_it_could_not_read() {
 fn generate_refuses_a_subfolder_in_the_sources() {
     for folder in SOURCE_FOLDERS {
         let root = root_with_a_list_in_every_folder();
-        let source = root.path().join(folder);
+        let source = root.path().join(native(folder));
         let subfolder = source.join("br");
         fs::create_dir(&subfolder).unwrap();
         fs::write(subfolder.join("list.txt"), "pix\n").unwrap();
@@ -232,14 +251,14 @@ fn generate_refuses_a_subfolder_in_the_sources() {
                 source.display()
             ));
         }
-        assert!(!root.path().join("content/directories.txt").exists());
+        assert!(!root.path().join("lists/content/directories.txt").exists());
     }
 }
 
 #[test]
 fn generate_names_the_link_it_could_not_follow() {
     let root = root_with_a_list_in_every_folder();
-    let link = root.path().join("sectors").join("br");
+    let link = root.path().join(native("vocabulary/sectors")).join("br");
     link_folder(&link, &root.path().join("missing"));
     run_in(root.path(), &["generate"])
         .code(1)
@@ -249,46 +268,52 @@ fn generate_names_the_link_it_could_not_follow() {
 #[test]
 fn a_list_with_an_uppercase_extension_is_read() {
     let root = root_with_a_list_in_every_folder();
-    let list = root.path().join("sectors").join("HEALTH.TXT");
+    let list = root
+        .path()
+        .join(native("vocabulary/sectors"))
+        .join("HEALTH.TXT");
     fs::write(&list, "paciente\npaciente\n").unwrap();
     run_in(root.path(), &["verify"]).code(1).stderr(format!(
         "{}: linha 2: duplicada\n1 problema(s) encontrado(s)\n",
         list.display()
     ));
     run_in(root.path(), &["generate"]).success();
-    let generated = fs::read_to_string(root.path().join("content/directories.txt")).unwrap();
+    let generated = fs::read_to_string(root.path().join("lists/content/directories.txt")).unwrap();
     assert!(generated.starts_with("paciente\n"), "{generated}");
     cargo_bin_cmd!("wlbr")
         .current_dir(root.path())
         .args([
             "diff",
             "--seclists",
-            "sectors",
+            "vocabulary/sectors",
             "--list",
-            "sectors/HEALTH.TXT",
+            "vocabulary/sectors/HEALTH.TXT",
         ])
         .assert()
         .success()
         .stdout(predicate::str::ends_with(
-            "| `sectors/HEALTH.TXT` | 2 | 2 | 0 | 100.0% |\n",
+            "| `vocabulary/sectors/HEALTH.TXT` | 2 | 2 | 0 | 100.0% |\n",
         ));
 }
 
 #[test]
 fn generate_names_the_source_it_could_not_read() {
     let root = root_with_a_list_in_every_folder();
-    let source = root.path().join("sectors").join("list.txt");
+    let source = root
+        .path()
+        .join(native("vocabulary/sectors"))
+        .join("list.txt");
     fs::write(&source, b"relat\xf3rio\n").unwrap();
     run_in(root.path(), &["generate"])
         .code(1)
         .stderr(error_about("lendo", &source));
-    assert!(!root.path().join("content/directories.txt").exists());
+    assert!(!root.path().join("lists/content/directories.txt").exists());
 }
 
 #[test]
 fn generate_names_the_list_or_the_folder_it_could_not_write() {
     let root = root_with_a_list_in_every_folder();
-    let folder = root.path().join("content");
+    let folder = root.path().join(native("lists/content"));
     let list = folder.join("directories.txt");
     fs::create_dir(&list).unwrap();
     run_in(root.path(), &["generate"])
@@ -305,7 +330,7 @@ fn generate_names_the_list_or_the_folder_it_could_not_write() {
 #[test]
 fn verify_names_the_list_it_could_not_read() {
     let root = root_with_a_list_in_every_folder();
-    let list = root.path().join("content").join("list.txt");
+    let list = root.path().join(native("lists/content")).join("list.txt");
     while_unreadable(&list, || {
         run_in(root.path(), &["verify"])
             .code(1)
@@ -317,7 +342,7 @@ fn verify_names_the_list_it_could_not_read() {
 fn verify_reports_duplicates_and_personal_data() {
     let root = root_with_a_list_in_every_folder();
     fs::write(
-        root.path().join("sectors/health.txt"),
+        root.path().join("vocabulary/sectors/health.txt"),
         "paciente\npaciente\n529.982.247-25\n",
     )
     .unwrap();
@@ -337,7 +362,7 @@ fn verify_reports_duplicates_and_personal_data() {
 fn root_with_three_lists() -> TempDir {
     let root = tempfile::tempdir().unwrap();
     for (path, content) in [
-        ("content/directories.txt", "login\npainel\n"),
+        ("lists/content/directories.txt", "login\npainel\n"),
         (
             "third-party/raft/raft-medium-directories.txt",
             "images\nlogin\nAdmin\n",
@@ -363,7 +388,7 @@ fn combine_writes_the_three_lists_in_order_and_checks_sync() {
     };
     run(&["combine", "--check"]).failure();
     run(&["combine"]).success();
-    let combined = root.path().join("combined/directories.txt");
+    let combined = root.path().join("lists/combined/directories.txt");
     assert_eq!(
         fs::read_to_string(&combined).unwrap(),
         "login\npainel\nimages\nAdmin\nportal\n"
@@ -372,7 +397,7 @@ fn combine_writes_the_three_lists_in_order_and_checks_sync() {
     fs::write(&combined, "login\n").unwrap();
     run(&["combine", "--check"])
         .code(1)
-        .stderr("fora de sincronia (rode `wlbr combine`): combined/directories.txt\n");
+        .stderr("fora de sincronia (rode `wlbr combine`): lists/combined/directories.txt\n");
 }
 
 #[test]
@@ -391,8 +416,8 @@ fn combine_names_the_missing_list() {
 #[test]
 fn combine_names_the_list_or_the_folder_it_could_not_write() {
     let root = root_with_three_lists();
-    let folder = root.path().join("combined");
-    let list = root.path().join("combined/directories.txt");
+    let folder = root.path().join("lists/combined");
+    let list = root.path().join("lists/combined/directories.txt");
     fs::create_dir_all(&list).unwrap();
     run_in(root.path(), &["combine"])
         .code(1)
@@ -408,7 +433,7 @@ fn combine_names_the_list_or_the_folder_it_could_not_write() {
 #[test]
 fn combine_check_calls_a_missing_or_different_list_outdated() {
     let root = root_with_three_lists();
-    let list = root.path().join("combined/directories.txt");
+    let list = root.path().join("lists/combined/directories.txt");
     for content in [None, Some("editado\n".as_bytes()), Some(&[0xff, b'\n'])] {
         run_in(root.path(), &["combine"]).success();
         match content {
@@ -417,14 +442,14 @@ fn combine_check_calls_a_missing_or_different_list_outdated() {
         }
         run_in(root.path(), &["combine", "--check"])
             .code(1)
-            .stderr("fora de sincronia (rode `wlbr combine`): combined/directories.txt\n");
+            .stderr("fora de sincronia (rode `wlbr combine`): lists/combined/directories.txt\n");
     }
 }
 
 #[test]
 fn combine_check_names_the_list_it_could_not_read() {
     let root = root_with_three_lists();
-    let list = root.path().join("combined/directories.txt");
+    let list = root.path().join("lists/combined/directories.txt");
     fs::create_dir_all(&list).unwrap();
     run_in(root.path(), &["combine", "--check"])
         .code(1)
@@ -434,13 +459,13 @@ fn combine_check_names_the_list_it_could_not_read() {
 #[test]
 fn combine_check_names_the_list_it_could_not_reach() {
     let root = root_with_three_lists();
-    let folder = root.path().join("combined");
+    let folder = root.path().join("lists/combined");
     link_folder(&folder, &folder);
     run_in(root.path(), &["combine", "--check"])
         .code(1)
         .stderr(error_about(
             "lendo",
-            &root.path().join("combined/directories.txt"),
+            &root.path().join("lists/combined/directories.txt"),
         ));
 }
 
@@ -470,7 +495,7 @@ fn diff_names_the_seclists_file_it_could_not_read() {
 #[test]
 fn verify_and_diff_name_the_link_they_could_not_follow() {
     let root = root_with_a_list_in_every_folder();
-    let folder = root.path().join("frameworks");
+    let folder = root.path().join(native("lists/frameworks"));
     let subfolder = folder.join("br");
     let list = folder.join("list.txt");
     for target in [subfolder.clone(), folder.join("missing")] {
@@ -493,15 +518,18 @@ fn verify_and_diff_name_the_link_they_could_not_follow() {
 }
 
 fn written_line(folder: &str, name: &str, lines: usize) -> String {
-    let path = Path::new(folder).join(format!("{name}.txt"));
+    let path = native(folder).join(format!("{name}.txt"));
     format!("escrito {} ({lines} linhas)\n", path.display())
 }
 
 fn write_sources(root: &Path, terms: usize) -> Vec<String> {
     let lines: Vec<String> = (0..terms).map(|number| format!("termo-{number}")).collect();
     for (folder, content) in [
-        ("sectors", format!("#! literal\n{}\n", lines.join("\n"))),
-        ("seeds", "id\n".to_owned()),
+        (
+            "vocabulary/sectors",
+            format!("#! literal\n{}\n", lines.join("\n")),
+        ),
+        ("vocabulary/seeds", "id\n".to_owned()),
     ] {
         fs::create_dir_all(root.join(folder)).unwrap();
         fs::write(root.join(folder).join("list.txt"), content).unwrap();
@@ -512,11 +540,11 @@ fn write_sources(root: &Path, terms: usize) -> Vec<String> {
 #[test]
 fn a_cut_that_the_list_no_longer_reaches_is_outdated_and_removed() {
     let root = tempfile::tempdir().unwrap();
-    let list = Path::new("content").join("directories.txt");
+    let list = native("lists/content").join("directories.txt");
     write_sources(root.path(), 10_001);
     run_in(root.path(), &["generate"]).success();
     for (terms, unused) in [(10_000, "directories-top10k"), (1_000, "directories-top1k")] {
-        let unused = Path::new("content").join(format!("{unused}.txt"));
+        let unused = native("lists/content").join(format!("{unused}.txt"));
         write_sources(root.path(), terms);
         run_in(root.path(), &["generate", "--check"])
             .code(1)
@@ -540,7 +568,7 @@ fn a_cut_that_the_list_no_longer_reaches_is_outdated_and_removed() {
 #[test]
 fn generate_removes_nothing_but_its_own_cuts() {
     let root = root_with_a_list_in_every_folder();
-    let content = root.path().join("content");
+    let content = root.path().join(native("lists/content"));
     for name in [
         "directories-top1k.txt",
         "directories-top100.txt",
@@ -548,7 +576,7 @@ fn generate_removes_nothing_but_its_own_cuts() {
     ] {
         fs::write(content.join(name), "boleto\n").unwrap();
     }
-    let parameters_cut = root.path().join("parameters/parameters-top10k.txt");
+    let parameters_cut = root.path().join("lists/parameters/parameters-top10k.txt");
     fs::write(&parameters_cut, "id\n").unwrap();
     run_in(root.path(), &["generate"]).success();
     let mut left: Vec<String> = fs::read_dir(&content)
@@ -566,13 +594,16 @@ fn generate_removes_nothing_but_its_own_cuts() {
         ]
     );
     assert!(!parameters_cut.exists());
-    assert!(root.path().join("parameters/list.txt").exists());
+    assert!(root.path().join("lists/parameters/list.txt").exists());
 }
 
 #[test]
 fn generate_names_the_cut_it_could_not_remove() {
     let root = root_with_a_list_in_every_folder();
-    let cut = root.path().join("content").join("directories-top1k.txt");
+    let cut = root
+        .path()
+        .join(native("lists/content"))
+        .join("directories-top1k.txt");
     fs::create_dir(&cut).unwrap();
     run_in(root.path(), &["generate"])
         .code(1)
@@ -608,9 +639,9 @@ fn generate_writes_a_cut_only_when_the_list_passes_its_limit() {
         let lines = write_sources(root.path(), terms);
         let mut messages: String = written
             .iter()
-            .map(|(name, count)| written_line("content", name, *count))
+            .map(|(name, count)| written_line("lists/content", name, *count))
             .collect();
-        messages.push_str(&written_line("parameters", "parameters", 1));
+        messages.push_str(&written_line("lists/parameters", "parameters", 1));
 
         cargo_bin_cmd!("wlbr")
             .arg("--root")
@@ -622,11 +653,16 @@ fn generate_writes_a_cut_only_when_the_list_passes_its_limit() {
             .stderr(messages);
 
         assert_eq!(
-            fs::read_dir(root.path().join("content")).unwrap().count(),
+            fs::read_dir(root.path().join(native("lists/content")))
+                .unwrap()
+                .count(),
             written.len()
         );
         for (name, count) in written {
-            let list = root.path().join("content").join(format!("{name}.txt"));
+            let list = root
+                .path()
+                .join(native("lists/content"))
+                .join(format!("{name}.txt"));
             let expected = format!("{}\n", lines[..*count].join("\n"));
             assert_eq!(fs::read_to_string(list).unwrap(), expected, "{name}");
         }
@@ -637,8 +673,12 @@ fn generate_writes_a_cut_only_when_the_list_passes_its_limit() {
 fn every_check_says_that_it_passed() {
     let root = root_with_three_lists();
     for folder in LIST_FOLDERS {
-        fs::create_dir_all(root.path().join(folder)).unwrap();
-        fs::write(root.path().join(folder).join("list.txt"), "boleto\n").unwrap();
+        fs::create_dir_all(root.path().join(native(folder))).unwrap();
+        fs::write(
+            root.path().join(native(folder)).join("list.txt"),
+            "boleto\n",
+        )
+        .unwrap();
     }
     let run = |arguments: &[&str]| {
         cargo_bin_cmd!("wlbr")
@@ -651,7 +691,7 @@ fn every_check_says_that_it_passed() {
     };
     run(&["generate"]);
     run(&["generate", "--check"]).stderr("listas geradas em sincronia\n");
-    run(&["combine"]).stderr("escrito combined/directories.txt (7 linhas)\n");
+    run(&["combine"]).stderr("escrito lists/combined/directories.txt (7 linhas)\n");
     run(&["combine", "--check"]).stderr("lista combinada em sincronia\n");
     run(&["verify"]).stderr("listas ok\n");
 }

@@ -2,20 +2,20 @@
 
 Um arquivo por stack, produto ou plataforma, para quando você já sabe o que o alvo usa. Cada um traz os caminhos reais do produto (painéis, API, documentação, instaladores, arquivos de configuração e de log), dos mais prováveis para os menos. Os sistemas e as integrações do Brasil ficam em `br/`.
 
-Todos são [MIT](../LICENSE), escritos a partir de documentação oficial e de código público, mais uns poucos termos de conhecimento geral. As fontes de cada arquivo estão em [docs/framework-sources.md](../docs/framework-sources.md).
+Todos são [MIT](../../LICENSE), escritos a partir de documentação oficial e de código público, mais uns poucos termos de conhecimento geral. As fontes de cada arquivo estão em [docs/framework-sources.md](../../docs/framework-sources.md).
 
 ## Como usar
 
 ```bash
 # Uma tecnologia
-ffuf -w frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
+ffuf -w lists/frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
 
 # Várias de uma vez, sem repetir termos
-awk '!visto[$0]++' frameworks/spring-boot.txt frameworks/api-docs.txt frameworks/exposed-*.txt > alvo.txt
+awk '!visto[$0]++' lists/frameworks/spring-boot.txt lists/frameworks/api-docs.txt lists/frameworks/exposed-*.txt > alvo.txt
 ffuf -w alvo.txt -u https://alvo.exemplo/FUZZ
 ```
 
-Não sabe qual é a tecnologia? Comece por `content/directories-top1k.txt`: ela traz um ou dois caminhos das stacks mais comuns, e a resposta indica qual arquivo usar em seguida.
+Não sabe qual é a tecnologia? Comece por `lists/content/directories-top1k.txt`: ela traz um ou dois caminhos das stacks mais comuns, e a resposta indica qual arquivo usar em seguida.
 
 ## Cuidados
 

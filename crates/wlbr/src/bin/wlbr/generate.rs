@@ -10,6 +10,7 @@ use wlbr::terms::{TermKind, to_file_content};
 
 use crate::repository::{
     CONTENT, DIRECTORIES_NAME, LIST_EXTENSION, PARAMETERS, PARAMETERS_NAME, SECTORS, SEEDS,
+    folder_path,
 };
 use crate::text_files::{
     ROOT_HINT, describe_outdated, describe_reading, describe_written, exists, is_in_sync,
@@ -39,13 +40,13 @@ fn build_generated_lists(root: &Path) -> Result<GeneratedLists> {
     let mut files = Vec::new();
     let mut unused = Vec::new();
     for (kind, source_folder, folder, name) in list_sources {
-        let sources = text_files_in(&root.join(source_folder))?;
+        let sources = text_files_in(&root.join(folder_path(source_folder)))?;
         let list = build_list(&read_handwritten_files(&sources)?, kind);
         if list.is_empty() {
             bail!("nenhum termo em {source_folder}/; {ROOT_HINT}");
         }
         let path_of =
-            |suffix: &str| PathBuf::from(folder).join(format!("{name}{suffix}.{LIST_EXTENSION}"));
+            |suffix: &str| folder_path(folder).join(format!("{name}{suffix}.{LIST_EXTENSION}"));
         for (suffix, terms) in versions_by_suffix(&list) {
             files.push((path_of(suffix), to_file_content(terms)));
         }

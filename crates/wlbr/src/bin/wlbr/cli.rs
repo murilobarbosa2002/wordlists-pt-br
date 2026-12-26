@@ -22,7 +22,9 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Command {
-    #[command(about = "Gera as listas finais a partir de `sectors/` e `seeds/`")]
+    #[command(
+        about = "Gera as listas finais a partir de `vocabulary/sectors/` e `vocabulary/seeds/`"
+    )]
     Generate {
         #[arg(
             long,
@@ -35,7 +37,7 @@ pub enum Command {
     )]
     Verify,
     #[command(
-        about = "Junta a lista própria, o raft e o SecLists em combined/directories.txt (GPL-3.0 ou posterior)"
+        about = "Junta a lista própria, o raft e o SecLists em lists/combined/directories.txt (GPL-3.0 ou posterior)"
     )]
     Combine {
         #[arg(

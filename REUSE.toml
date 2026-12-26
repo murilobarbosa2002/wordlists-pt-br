@@ -19,7 +19,7 @@ SPDX-FileCopyrightText = "2018 Daniel Miessler"
 SPDX-License-Identifier = "MIT"
 
 [[annotations]]
-path = "combined/*.txt"
+path = "lists/combined/*.txt"
 precedence = "override"
 SPDX-FileCopyrightText = [
   "2011-2013 RAFT Team",

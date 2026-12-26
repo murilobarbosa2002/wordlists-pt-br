@@ -19,7 +19,7 @@ fn names_in(folder: &Path, prefix: &str) -> BTreeSet<String> {
 }
 
 fn framework_lists() -> BTreeSet<String> {
-    let folder = repository_root().join("frameworks");
+    let folder = repository_root().join("lists/frameworks");
     let mut names = names_in(&folder, "");
     names.extend(names_in(&folder.join("br"), "br/"));
     names
@@ -43,7 +43,7 @@ fn assert_lists_each_file_once(document: &str, start: &str, end: &str) {
 
 #[test]
 fn index_links_every_list_exactly_once() {
-    assert_lists_each_file_once("frameworks/README.md", "[`", "`](");
+    assert_lists_each_file_once("lists/frameworks/README.md", "[`", "`](");
 }
 
 #[test]
@@ -54,7 +54,7 @@ fn every_list_declares_its_sources() {
 #[test]
 fn every_term_can_be_appended_to_a_url() {
     for name in framework_lists() {
-        let path = repository_root().join(format!("frameworks/{name}.txt"));
+        let path = repository_root().join(format!("lists/frameworks/{name}.txt"));
         for term in fs::read_to_string(&path).unwrap().lines() {
             assert!(!term.starts_with(['/', '#']), "{name}: {term}");
             assert!(!term.ends_with('/'), "{name}: {term}");

@@ -9,16 +9,16 @@ para cá.
 
 | Caminho | Quem escreve | O que é |
 | --- | --- | --- |
-| `sectors/*.txt` | Uma pessoa | **Fonte da verdade** dos caminhos: o núcleo, as ações, os caminhos que revelam a tecnologia e os setores |
-| `seeds/*.txt` | Uma pessoa | **Fonte da verdade** dos parâmetros: os comuns (`common-params.txt`) e os de produtos (`product-params.txt`) |
-| `frameworks/**/*.txt` | Uma pessoa | Os caminhos de um framework, produto ou plataforma, um arquivo para cada. Os do Brasil ficam em `br/` |
-| `content/directories.txt` | `wlbr generate` | Caminhos: termos manuais primeiro, depois as variações |
-| `parameters/parameters.txt` | `wlbr generate` | Parâmetros, na mesma ordem |
+| `vocabulary/sectors/*.txt` | Uma pessoa | **Fonte da verdade** dos caminhos: o núcleo, as ações, os caminhos que revelam a tecnologia e os setores |
+| `vocabulary/seeds/*.txt` | Uma pessoa | **Fonte da verdade** dos parâmetros: os comuns (`common-params.txt`) e os de produtos (`product-params.txt`) |
+| `lists/frameworks/**/*.txt` | Uma pessoa | Os caminhos de um framework, produto ou plataforma, um arquivo para cada. Os do Brasil ficam em `br/` |
+| `lists/content/directories.txt` | `wlbr generate` | Caminhos: termos manuais primeiro, depois as variações |
+| `lists/parameters/parameters.txt` | `wlbr generate` | Parâmetros, na mesma ordem |
 | `third-party/**/*.txt` | Outros projetos | O `raft` e a lista em português do SecLists, sem alteração, cada uma com a sua licença |
-| `combined/directories.txt` | `wlbr combine` | `content/directories.txt`, o `raft` e a do SecLists, nessa ordem e sem repetições |
+| `lists/combined/directories.txt` | `wlbr combine` | `lists/content/directories.txt`, o `raft` e a do SecLists, nessa ordem e sem repetições |
 
 **Nunca edite um arquivo gerado à mão.** Edite a fonte e rode os dois comandos nesta ordem, porque a combinada começa
-por `content/directories.txt`:
+por `lists/content/directories.txt`:
 
 ```bash
 cargo run -p wlbr -- generate
@@ -45,7 +45,7 @@ Vale para todas as listas escritas à mão:
 - A ordem importa: a lista é lida de cima para baixo, e o que está no topo é o que acha mais coisa nas primeiras
   requisições. Nenhuma lista fica em ordem alfabética.
 
-### Em `sectors/` e `seeds/`
+### Em `vocabulary/sectors/` e `vocabulary/seeds/`
 
 - Em minúsculas e sem acento, salvo nomes de parâmetro em `camelCase` e caminhos exatos de um produto.
 - **As variações são geradas.** Uma pessoa escreve `nota-fiscal`, e o `generate` acrescenta `nota_fiscal`, `notafiscal`
@@ -61,13 +61,14 @@ Vale para todas as listas escritas à mão:
 | `#! literal` | Desliga todas as variações e mantém as maiúsculas, para caminhos e parâmetros exatos | `02-stack-markers.txt`, `product-params.txt` |
 
 - Um termo repetido em dois arquivos segue o menos restrito: se um deles não tem a diretiva, as variações aparecem.
-- As listas de `sectors/` e `seeds/` ficam todas no primeiro nível: o `generate` recusa uma subpasta.
+- As listas de `vocabulary/sectors/` e `vocabulary/seeds/` ficam todas no primeiro nível: o `generate` recusa uma
+  subpasta.
 - Os arquivos entram em ordem alfabética, e por isso o núcleo, as ações e os caminhos que revelam a tecnologia têm um
   número no nome (`00-core.txt`, `01-actions.txt`, `02-stack-markers.txt`). Um setor novo não leva número.
 - `00-core.txt` começa pelos termos mais usados em projetos brasileiros públicos, do mais comum para o menos. Um termo
   novo entra na altura que combina com o uso dele, não no fim.
 
-### Em `frameworks/`
+### Em `lists/frameworks/`
 
 - Os arquivos são usados como estão: o `generate` não os lê, e eles não têm comentários nem diretivas.
 - O termo é o caminho exato do produto, com as maiúsculas e os sinais dele, sem barra nas pontas, sem espaço e sem
@@ -94,20 +95,20 @@ Um termo em inglês entra quando é padrão em sistemas brasileiros. O lugar del
 
 | O termo | Vai em |
 | --- | --- |
-| Geral: `login`, `admin`, `dashboard` | `sectors/00-core.txt` |
+| Geral: `login`, `admin`, `dashboard` | `vocabulary/sectors/00-core.txt` |
 | De um setor: `checkout`, `cashback` | O arquivo do setor |
-| Um caminho que revela a tecnologia: `_next/static` | `sectors/02-stack-markers.txt`, poucos por stack |
-| Um nome comum de parâmetro: `token`, `redirect` | `seeds/common-params.txt` |
-| O parâmetro de um produto: `preference_id`, `wc-api` | `seeds/product-params.txt` |
+| Um caminho que revela a tecnologia: `_next/static` | `vocabulary/sectors/02-stack-markers.txt`, poucos por stack |
+| Um nome comum de parâmetro: `token`, `redirect` | `vocabulary/seeds/common-params.txt` |
+| O parâmetro de um produto: `preference_id`, `wc-api` | `vocabulary/seeds/product-params.txt` |
 
-### Em `frameworks/`
+### Em `lists/frameworks/`
 
 Entra o caminho que a instalação padrão do produto responde, ou que é comum em quem o usa, com uma fonte pública: a
 documentação oficial ou código aberto. Cada arquivo precisa servir sozinho, então **o caminho entra mesmo que o SecLists
 já o tenha**. A sobreposição é só uma métrica: rode o comando abaixo e cite o resultado no PR.
 
 ```bash
-wlbr diff --seclists <pasta-do-seclists> --list frameworks/<arquivo>.txt
+wlbr diff --seclists <pasta-do-seclists> --list lists/frameworks/<arquivo>.txt
 ```
 
 Ficam de fora:
@@ -116,15 +117,15 @@ Ficam de fora:
 - rotas que só existem no servidor do fornecedor;
 - rotas que entregam dados pessoais sem login ou que desligam algo de terceiros com uma simples visita.
 
-Um arquivo novo entra também no índice ([`frameworks/README.md`](../../frameworks/README.md)) e na página de fontes
-([`framework-sources.md`](../framework-sources.md)). Um teste confere os dois.
+Um arquivo novo entra também no índice ([`lists/frameworks/README.md`](../../lists/frameworks/README.md)) e na página de
+fontes ([`framework-sources.md`](../framework-sources.md)). Um teste confere os dois.
 
 ## Fontes
 
 Toda fonte usada, e a data em que foi consultada, vai em [`sources.md`](../sources.md), ou em
-[`framework-sources.md`](../framework-sources.md) se for de `frameworks/`. Ali, cite quem faz o produto, e não quem o
-usa. Os caminhos marcados como "conhecimento geral" naquela página são da primeira versão: um caminho novo de
-`frameworks/` precisa de fonte pública.
+[`framework-sources.md`](../framework-sources.md) se for de `lists/frameworks/`. Ali, cite quem faz o produto, e não
+quem o usa. Os caminhos marcados como "conhecimento geral" naquela página são da primeira versão: um caminho novo de
+`lists/frameworks/` precisa de fonte pública.
 
 De código aberto se extraem só nomes de rota e de parâmetro, nunca trechos de código, e nada é copiado de um repositório
 sem licença. Um projeto cuja licença não foi verificada só serve para medir, ordenar e apontar palavras genéricas e
@@ -133,12 +134,13 @@ nomes públicos, e a linha da fonte diz isso. Nenhum termo vem da coleta de site
 
 ## Licenças
 
-`sectors/`, `seeds/`, `frameworks/`, `content/` e `parameters/` são MIT. O `raft` é GPL-3.0 ou posterior, e por isso a
-combinada também é. O `REUSE.toml` declara a licença de cada arquivo. O motivo está no
-[ADR-0013](../adr/0013-own-lists-complement-raft-and-seclists-under-separate-licenses.md).
+`vocabulary/sectors/`, `vocabulary/seeds/`, `lists/frameworks/`, `lists/content/` e `lists/parameters/` são MIT. O
+`raft` é GPL-3.0 ou posterior, e por isso a combinada também é. O `REUSE.toml` declara a licença de cada arquivo. O
+motivo está no [ADR-0013](../adr/0013-own-lists-complement-raft-and-seclists-under-separate-licenses.md).
 
-- **Nenhuma linha é copiada para as listas MIT** a partir de `third-party/`, de `combined/` ou de outra lista pronta. Um
-  termo comum, como `login`, pode existir nas duas: o que não pode é usar essas listas como fonte para tirar termos.
+- **Nenhuma linha é copiada para as listas MIT** a partir de `third-party/`, de `lists/combined/` ou de outra lista
+  pronta. Um termo comum, como `login`, pode existir nas duas: o que não pode é usar essas listas como fonte para tirar
+  termos.
 - **Um arquivo de `third-party/` não é editado.** Uma versão nova entra inteira, com a origem, a licença e o hash
   atualizados (`third-party/SHA256SUMS`), e um teste falha se ele mudar sem isso. A única exceção é retirar um dado
   pessoal, como descrito no [`SECURITY.md`](../../SECURITY.md).

@@ -13,7 +13,7 @@ body:
     id: list
     attributes:
       label: Lista
-      options: [sectors, parameters, frameworks]
+      options: [vocabulary/sectors, vocabulary/seeds, lists/frameworks]
     validations:
       required: true
   - type: textarea

@@ -2,7 +2,10 @@
 
 ## Status
 
-Aceito (2026-12-23)
+Aceito (2026-12-23). Emendado (2026-12-26): a lista combinada, citada aqui em `combined/`, fica em
+`lists/combined/`, e a própria, em `lists/content/`
+([ADR-0020](0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md)).
+A decisão é a mesma.
 
 ## Contexto
 

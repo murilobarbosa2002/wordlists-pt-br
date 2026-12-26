@@ -48,8 +48,8 @@ risco principal é um dado de cliente ou de um teste real chegar a ele.
   por causa de um cliente. Não abra pastas de pentest ou de clientes para tirar termos: o vocabulário vem de fonte
   pública ou do que o mantenedor escrever aqui. Se um dado desses aparecer, pare, não faça commit e avise.
 - **O `wlbr` não usa a rede,** e os testes também não. Um comando que precise dela exige um ADR novo.
-- **As listas do repositório passam pela revisão do mantenedor antes do merge.** Termo novo em `sectors/` ou `seeds/` é
-  conteúdo público: um PR de listas não é mergeado sem o ok dele.
+- **As listas do repositório passam pela revisão do mantenedor antes do merge.** Termo novo em `vocabulary/sectors/` ou
+  `vocabulary/seeds/` é conteúdo público: um PR de listas não é mergeado sem o ok dele.
 - **Nada que fica no repositório narra a conversa:** nem commit, nem pull request, nem ADR, nem documentação. Escreva o
   problema e a decisão nos termos do projeto, para quem nunca viu a conversa, e não quem pediu o quê.
 - **Idiomas:** nomes de arquivo, pasta, função e variável são em inglês, e o código **não tem comentários**. São em
@@ -72,7 +72,7 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | Código Rust (`crates/wlbr`) | [arquitetura](./docs/contributing/architecture.md), [princípios](./docs/contributing/design-principles.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
 | Mover, dividir ou renomear código do `wlbr`, ou criar um comando | O [ADR-0019](./docs/adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md), que diz para onde cada parte vai e em que ordem, e a skill `refactor` ou `add-command` |
 | Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md) e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
-| Listas | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `frameworks/`) |
+| Listas | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `lists/frameworks/`) |
 | A lista do alvo (`wlbr target`) | [privacidade](./docs/contributing/privacy.md), [segurança](./docs/contributing/security.md) e o [ADR-0017](./docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) |
 | CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md) e [montar a máquina](./docs/contributing/setup.md) |
 | Um conserto de bug, um hook, um teste que roda `git` ou qualquer trabalho que não seja trivial | O [registro de bugs](./docs/bugs/README.md) e a entrada do assunto |
@@ -114,7 +114,7 @@ uma página sobre o assunto.
 - O que mudou: [`docs/releases/`](./docs/releases/README.md), com `unreleased.md` e uma página por versão.
   `CHANGELOG.md` é só a tabela de índice, gerada por `just changelog-index`: nunca o edite à mão.
 - Os aspectos legais (LGPD, licenças das listas, termos do Wayback Machine) e as fontes consultadas:
-  [`docs/legal.md`](./docs/legal.md), [`docs/sources.md`](./docs/sources.md) e, para `frameworks/`,
+  [`docs/legal.md`](./docs/legal.md), [`docs/sources.md`](./docs/sources.md) e, para `lists/frameworks/`,
   [`docs/framework-sources.md`](./docs/framework-sources.md).
 - O CLI: `crates/wlbr`. Os mesmos comandos do CI rodam local com o `justfile`: `just check`.
 - Os hooks de commit e de mensagem: `.pre-commit-config.yaml` e `scripts/hooks/`.

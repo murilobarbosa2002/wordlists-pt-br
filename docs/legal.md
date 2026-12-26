@@ -28,7 +28,7 @@ Fonte: texto da lei no site do Planalto, lido em 2026-12-23. Conclusões abaixo 
 
 Consequências para o projeto:
 
-1. Nas listas deste projeto (`sectors/`, `seeds/`, `content/`, `parameters/` e `frameworks/`), o que se publica é vocabulário (segmentos de caminho, nomes de parâmetro e caminhos completos de produtos) e não permite identificar uma pessoa. Os termos de `sectors/` e `seeds/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e os de `frameworks/` são caminhos completos de produtos, às vezes com um valor fixo do próprio produto, como `?servico=sei`.
+1. Nas listas deste projeto (`vocabulary/sectors/`, `vocabulary/seeds/`, `lists/content/`, `lists/parameters/` e `lists/frameworks/`), o que se publica é vocabulário (segmentos de caminho, nomes de parâmetro e caminhos completos de produtos) e não permite identificar uma pessoa. Os termos de `vocabulary/sectors/` e `vocabulary/seeds/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e os de `lists/frameworks/` são caminhos completos de produtos, às vezes com um valor fixo do próprio produto, como `?servico=sei`.
 2. Quem usa o `wlbr target` trata as URLs do teste na própria máquina, e responde por elas. O comando tira da lista o que reconhece como dado pessoal, mas não reconhece o nome de uma pessoa num caminho.
 
 Pendência: o texto da lei tem versões empilhadas em alguns artigos (por exemplo o art. 4º, que não é usado aqui). Antes da `v0.1.0`, conferir a redação vigente na versão compilada (`L13709compilado.htm`) e, se houver dúvida real sobre as listas, consultar um advogado.
@@ -61,11 +61,11 @@ Os termos não dizem o que conta como pesquisa, então o uso num teste contratad
 
 ## Licenças das fontes
 
-Cada repositório de código aberto usado como referência e sua licença ficam em [`sources.md`](sources.md). Só nomes são extraídos, nunca trechos de código. Projetos públicos usados em conjunto para medir, ordenar e apontar palavras genéricas e nomes públicos de caminho e de parâmetro são descritos em conjunto, sem verificação de licença um a um. As fontes de `frameworks/` ficam em [`framework-sources.md`](framework-sources.md), também sem essa verificação.
+Cada repositório de código aberto usado como referência e sua licença ficam em [`sources.md`](sources.md). Só nomes são extraídos, nunca trechos de código. Projetos públicos usados em conjunto para medir, ordenar e apontar palavras genéricas e nomes públicos de caminho e de parâmetro são descritos em conjunto, sem verificação de licença um a um. As fontes de `lists/frameworks/` ficam em [`framework-sources.md`](framework-sources.md), também sem essa verificação.
 
 ## Listas de terceiros
 
-O repositório distribui duas listas que não são dele, em `third-party/`, e uma lista combinada, em `combined/`.
+O repositório distribui duas listas que não são dele, em `third-party/`, e uma lista combinada, em `lists/combined/`.
 
 - **`raft-medium-directories.txt`** vem do projeto RAFT, que declara a GPL-3.0 ou posterior. O SecLists a redistribui como MIT, mas não foi encontrada uma autorização dos autores para isso, então o projeto segue a licença de origem.
 - **`common_pt-br.txt`** vem do SecLists, sob MIT. A `common.txt` que ela traduz é muito parecida com a do DIRB, que o Debian declara como GPL-2.0 ou posterior. Por isso a origem exata fica em aberto, e a lista só é usada separada ou dentro da combinada, que é GPL-3.0 ou posterior.

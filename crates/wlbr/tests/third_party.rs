@@ -38,6 +38,30 @@ fn third_party_lists() -> BTreeSet<String> {
     lists
 }
 
+fn matches_pattern(pattern: &str, file: &str) -> bool {
+    let expression = regex::escape(pattern)
+        .replace(r"\*\*", ".*")
+        .replace(r"\*", "[^/]*");
+    regex::Regex::new(&format!("^{expression}$"))
+        .unwrap()
+        .is_match(file)
+}
+
+fn license_of(file: &str) -> String {
+    assert!(repository_root().join(file).is_file(), "{file} não existe");
+    let content = fs::read_to_string(repository_root().join("REUSE.toml")).unwrap();
+    let declaration: toml::Table = content.parse().unwrap();
+    declaration["annotations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .rfind(|annotation| matches_pattern(annotation["path"].as_str().unwrap(), file))
+        .unwrap()["SPDX-License-Identifier"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
 fn declared_license(path: &str) -> String {
     let content = fs::read_to_string(repository_root().join("REUSE.toml")).unwrap();
     let declaration: toml::Table = content.parse().unwrap();
@@ -108,9 +132,24 @@ fn every_borrowed_list_declares_its_own_license() {
         "GPL-3.0-or-later"
     );
     assert_eq!(
-        declared_license("combined/*.txt"),
+        declared_license("lists/combined/*.txt"),
         "GPL-3.0-or-later AND MIT"
     );
+}
+
+#[test]
+fn the_combined_list_is_gpl_and_the_own_lists_are_mit() {
+    assert_eq!(
+        license_of("lists/combined/directories.txt"),
+        "GPL-3.0-or-later AND MIT"
+    );
+    for list in [
+        "lists/content/directories.txt",
+        "lists/parameters/parameters.txt",
+        "lists/frameworks/laravel.txt",
+    ] {
+        assert_eq!(license_of(list), "MIT", "{list}");
+    }
 }
 
 #[test]

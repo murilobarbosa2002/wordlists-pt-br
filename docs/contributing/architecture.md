@@ -10,12 +10,12 @@ O `wlbr` tem dois caminhos, e nenhum usa a rede ([ADR-0018](../adr/0018-wlbr-doe
 As listas públicas saem do que está no repositório. Cada comando lê e escreve arquivos, e um não conhece o outro:
 
 ```text
-generate   content/ e parameters/    as listas finais, a partir de sectors/ e seeds/
-combine    combined/directories.txt  content/directories.txt, o raft e a lista do SecLists, sem repetir
+generate   lists/content/ e lists/parameters/   as listas finais, a partir de vocabulary/
+combine    lists/combined/directories.txt       lists/content/directories.txt, o raft e a do SecLists, sem repetir
 ```
 
-`verify` e `diff` leem as listas e não escrevem nada. `frameworks/` fica fora dessa linha: os arquivos são escritos à
-mão e usados como estão, e só `verify`, `diff` e os testes os leem.
+`verify` e `diff` leem as listas e não escrevem nada. `lists/frameworks/` fica fora dessa linha: os arquivos são
+escritos à mão e usados como estão, e só `verify`, `diff` e os testes os leem.
 
 A lista de um alvo sai das URLs de quem testa. O `target` as lê e grava a lista fora do repositório
 ([ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md)).
@@ -31,7 +31,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | O que conta como dado pessoal | `pii.rs`: `contains_personal_data`, e `is_personal_data_in_curated_list`, a versão com folga para nomes compridos. A lista combinada usa a primeira. O `verify` e o `target`, a segunda. O aviso de documento ou e-mail do `target` usa também `contains_document_or_email` |
 | O plural e as palavras que não têm plural | `variations.rs`: `pluralize` |
 | As variações (hífen, sublinhado, `camelCase`, acento) | `variations.rs`: `variations`. Vale também para a lista do alvo |
-| O que conta como termo em `sectors/`, `seeds/` e no `--list` do `diff` | `terms.rs`: `parse_terms`. O `combine` e o `seclists_terms`, de `diff.rs`, têm cada um a sua regra |
+| O que conta como termo em `vocabulary/sectors/`, `vocabulary/seeds/` e no `--list` do `diff` | `terms.rs`: `parse_terms`. O `combine` e o `seclists_terms`, de `diff.rs`, têm cada um a sua regra |
 | A quebra de linha de uma lista gravada | `terms.rs`: `to_file_content` |
 | As diretivas `#! no-plural` e `#! literal` | `generate.rs`: `parse_handwritten` |
 | A ordem das listas geradas | `generate.rs`: `build_list` |
@@ -111,9 +111,9 @@ formato de uma linha de lista é conferido pelo `verify`.
 
 | O quê | Onde | No Git? |
 | --- | --- | --- |
-| Termos escritos à mão | `sectors/`, `seeds/` e `frameworks/` | Sim. É a fonte da verdade |
+| Termos escritos à mão | `vocabulary/sectors/`, `vocabulary/seeds/` e `lists/frameworks/` | Sim. É a fonte da verdade |
 | Listas de outros projetos | `third-party/`, com o hash em `SHA256SUMS` | Sim, sem alteração. Um teste compara o hash |
-| As listas finais | `content/`, `parameters/` e `combined/` | Sim, mas **geradas**: ninguém as edita |
+| As listas finais | `lists/content/`, `lists/parameters/` e `lists/combined/` | Sim, mas **geradas**: ninguém as edita |
 | O que mudou | `docs/releases/` | Sim. O `CHANGELOG.md` é gerado a partir dela |
 
 O que pode ser calculado a partir de outra coisa não é guardado à mão. As listas finais são derivadas, e o CI falha se
