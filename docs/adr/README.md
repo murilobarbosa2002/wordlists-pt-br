@@ -21,7 +21,7 @@ assunto antes de propor uma mudança que vá contra ele.
 | [0006](0006-every-fixed-bug-is-recorded-with-its-root-cause.md) | Todo bug corrigido é registrado com a causa raiz, em docs/bugs | Emendado (2026-12-25) | 2026-12-23 |
 | [0007](0007-there-is-one-technical-changelog-and-its-index-is-generated.md) | Há um só histórico, o técnico, e o índice é gerado | Aceito | 2026-12-23 |
 | [0008](0008-the-cli-is-in-rust-and-repository-tools-are-in-python.md) | O CLI é em Rust, e as ferramentas do repositório, em Python | Aceito | 2026-12-23 |
-| [0009](0009-the-repository-uses-sha-256-objects.md) | O repositório usa o formato de objetos SHA-256 | Aceito | 2026-12-23 |
+| [0009](0009-the-repository-uses-sha-256-objects.md) | O repositório usa o formato de objetos SHA-256 | Emendado (2026-12-25) | 2026-12-23 |
 | [0010](0010-macos-stays-out-of-ci.md) | O macOS fica fora do CI | Aceito | 2026-12-23 |
 | [0011](0011-main-is-protected-and-only-accepts-merge-commits.md) | A main é protegida e só aceita merge commit | Emendado (2026-12-25) | 2026-12-23 |
 | [0012](0012-client-and-real-test-data-never-enter-the-repository.md) | Dados de clientes e de testes reais nunca entram no repositório | Aceito | 2026-12-23 |

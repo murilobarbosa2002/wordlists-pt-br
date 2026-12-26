@@ -81,6 +81,21 @@ num envio de várias branches, só vê a primeira. O `flow` pega o nome errado q
 
 ## Depois do merge
 
-Remova a pasta e a branch local, como em [montar a máquina](setup.md#uma-worktree-por-issue). A branch do GitHub se apaga
-pelo botão do pull request. `git push origin --delete` falha neste repositório: o `pre-commit` não reconhece o hash zero
-do formato SHA-256, que é como o `git` indica uma branch apagada.
+O GitHub apaga sozinho a branch do pull request, se ela está neste repositório. A de um fork é apagada por quem cuida
+dele. Falta remover a pasta e a branch local, como em [montar a máquina](setup.md#uma-worktree-por-issue).
+
+**Para apagar do GitHub uma branch que não foi mergeada,** use a página de branches do repositório ou este comando:
+
+```bash
+gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/fix/42-plural-errado"
+```
+
+O `gh` preenche `{owner}` e `{repo}` com o repositório da pasta em que você está. O comando não pede confirmação, e
+apagar a branch de um pull request aberto o fecha: confira o nome antes.
+
+**Com os hooks instalados, `git push origin --delete` falha** com `CalledProcessError` e `Invalid revision range`. O
+`git` indica uma branch apagada com um hash só de zeros, e o `pre-commit` só reconhece o de 40 dígitos, e não o de 64 do
+formato SHA-256 ([relato no `pre-commit`](https://github.com/pre-commit/pre-commit/issues/3664),
+[ADR-0009](../adr/0009-the-repository-uses-sha-256-objects.md)). Pelo mesmo motivo, o primeiro envio de uma branch
+mostra `fatal: Not a valid object name 000…`. Nesse caso é só um aviso, que não muda o que os hooks fazem nem impede o
+envio.

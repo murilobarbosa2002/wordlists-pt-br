@@ -215,7 +215,9 @@ O `pre-commit` roda formatação, `clippy`, testes, `gitleaks` e os hooks do pro
 
 **Onde está.** `.pre-commit-config.yaml` e `scripts/hooks/`.
 
-**Limites.** São locais e contornáveis. O CI só pega uma mensagem fora do padrão em pull request.
+**Limites.** São locais e contornáveis. O CI só pega uma mensagem fora do padrão em pull request. Apagar uma branch do
+GitHub com `git push --delete` falha, porque o `pre-commit` não reconhece o hash zero de um repositório SHA-256: a página
+do fluxo traz o comando que funciona.
 
 ### O fluxo de issue, branch e pull request é conferido sozinho
 
