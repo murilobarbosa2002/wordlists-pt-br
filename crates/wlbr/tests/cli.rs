@@ -149,6 +149,22 @@ fn while_unreadable(file: &Path, check: impl FnOnce()) {
     check();
 }
 
+#[cfg(windows)]
+fn link_to_itself(folder: &Path) {
+    let output = std::process::Command::new("cmd")
+        .args(["/C", "mklink", "/J"])
+        .arg(folder)
+        .arg(folder)
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+}
+
+#[cfg(unix)]
+fn link_to_itself(folder: &Path) {
+    std::os::unix::fs::symlink(folder, folder).unwrap();
+}
+
 #[test]
 fn generate_check_calls_a_missing_or_different_list_outdated() {
     let root = root_with_a_list_in_every_folder();
@@ -283,6 +299,84 @@ fn combine_names_the_missing_list() {
         .assert()
         .failure()
         .stderr(predicate::str::contains("common_pt-br.txt"));
+}
+
+#[test]
+fn combine_names_the_list_or_the_folder_it_could_not_write() {
+    let root = root_with_three_lists();
+    let folder = root.path().join("combined");
+    let list = root.path().join("combined/directories.txt");
+    fs::create_dir_all(&list).unwrap();
+    run_in(root.path(), &["combine"])
+        .code(1)
+        .stderr(error_about("escrevendo", &list));
+
+    fs::remove_dir_all(&folder).unwrap();
+    fs::write(&folder, "").unwrap();
+    run_in(root.path(), &["combine"])
+        .code(1)
+        .stderr(error_about("criando a pasta", &folder));
+}
+
+#[test]
+fn combine_check_calls_a_missing_or_different_list_outdated() {
+    let root = root_with_three_lists();
+    let list = root.path().join("combined/directories.txt");
+    for content in [None, Some("editado\n".as_bytes()), Some(&[0xff, b'\n'])] {
+        run_in(root.path(), &["combine"]).success();
+        match content {
+            None => fs::remove_file(&list).unwrap(),
+            Some(bytes) => fs::write(&list, bytes).unwrap(),
+        }
+        run_in(root.path(), &["combine", "--check"])
+            .code(1)
+            .stderr("fora de sincronia (rode `wlbr combine`): combined/directories.txt\n");
+    }
+}
+
+#[test]
+fn combine_check_names_the_list_it_could_not_read() {
+    let root = root_with_three_lists();
+    let list = root.path().join("combined/directories.txt");
+    fs::create_dir_all(&list).unwrap();
+    run_in(root.path(), &["combine", "--check"])
+        .code(1)
+        .stderr(error_about("lendo", &list));
+}
+
+#[test]
+fn combine_check_names_the_list_it_could_not_reach() {
+    let root = root_with_three_lists();
+    link_to_itself(&root.path().join("combined"));
+    run_in(root.path(), &["combine", "--check"])
+        .code(1)
+        .stderr(error_about(
+            "lendo",
+            &root.path().join("combined/directories.txt"),
+        ));
+}
+
+#[test]
+fn diff_names_the_seclists_file_it_could_not_read() {
+    let folder = tempfile::tempdir().unwrap();
+    let seclists = folder.path().join("seclists");
+    let file = seclists.join("common.txt");
+    let list = folder.path().join("list.txt");
+    fs::create_dir(&seclists).unwrap();
+    fs::write(&file, "admin\n").unwrap();
+    fs::write(&list, "admin\n").unwrap();
+    while_unreadable(&file, || {
+        cargo_bin_cmd!("wlbr")
+            .arg("diff")
+            .arg("--seclists")
+            .arg(&seclists)
+            .arg("--list")
+            .arg(&list)
+            .assert()
+            .code(1)
+            .stdout("")
+            .stderr(error_about("lendo", &file));
+    });
 }
 
 fn written_line(folder: &str, name: &str, lines: usize) -> String {

@@ -64,7 +64,8 @@ O `rustfmt` e o `clippy` (nível `pedantic`, sem avisos) cuidam da forma. Esta p
   quem usa lê só "Acesso negado" ([já aconteceu](../bugs/lists.md#o-verify-e-o-generate-não-diziam-qual-arquivo-falhou)).
 - Nunca ignore um `Result` em silêncio: nem `let _ =`, nem `.ok()` para esconder uma falha. Se ignorar é certo, o
   nome da função ou do teste diz por quê.
-- "Não consegui descobrir" não é "não existe": uma leitura que falhou não vira uma lista vazia.
+- "Não consegui descobrir" não é "não existe": uma leitura que falhou não vira uma lista vazia. `Path::exists` e
+  `Path::is_dir` respondem "não" nos dois casos. Use `try_exists` ou `fs::metadata`, que devolvem o erro.
 - A mensagem que uma pessoa lê diz o que aconteceu e o que fazer, em português. O detalhe técnico vem do contexto do
   erro, sem dado pessoal nem segredo.
 - Em stdout vai só o resultado que alguém redireciona, como a tabela do `diff`. O resto vai para stderr.

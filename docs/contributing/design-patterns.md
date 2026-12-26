@@ -102,9 +102,10 @@ Estes três não entram hoje:
 | Template Method | [Rust não tem herança de `struct`](https://doc.rust-lang.org/book/ch18-01-what-is-oo.html) | Uma função para a parte comum, que recebe pronto o que varia. Não uma `trait` com método padrão só para dividir código |
 
 `run_generate` e `run_combine`, em `bin/wlbr/`, parecem pedir um Template Method, porque os dois geram, comparam ou gravam
-e avisam. Mas o `--check` deles difere em dois casos. Se a lista não é UTF-8, o primeiro diz "fora de sincronia" e o
-segundo mostra um erro de leitura. Se falta permissão para chegar a ela, é o contrário. Juntá-los muda um dos dois, e isso
-pede uma issue própria.
+e avisam. O que têm em comum cabe em duas funções: comparar uma lista com o texto esperado e gravá-la, com a pasta dela.
+Hoje cada comando faz isso por sua conta, porque a parte do `combine` ainda mora na biblioteca. No passo 4 do
+[ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md) ela passa para o programa, e
+os dois podem usar as mesmas.
 
 ## Quando não usar
 

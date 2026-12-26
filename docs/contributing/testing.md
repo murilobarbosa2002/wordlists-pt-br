@@ -46,7 +46,9 @@ principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um
 - Não dependa do fuso horário, do idioma do sistema nem da ordem dos arquivos numa pasta.
 - Para simular um arquivo que não abre, ponha uma pasta no lugar dele: a leitura e a gravação falham no Windows e no
   Linux. O `verify` e o `diff` entrariam nessa pasta, e para eles há `while_unreadable`, em `tests/cli.rs`. No Linux ela
-  usa um link quebrado, que o `generate --check` veria como lista ausente.
+  usa um link quebrado, que os dois `--check` veriam como lista ausente.
+- Para simular um caminho a que o sistema não chega, use `link_to_itself`, no mesmo arquivo. É o caso em que
+  `Path::exists` e `Path::is_dir` respondem "não" sem ter descoberto, e uma pasta no lugar do arquivo não o mostra.
 - Um teste que só faz sentido num sistema é pulado nos outros pelo nome (`#[cfg(windows)]` ou `#[ignore = "motivo"]`),
   nunca com um `return` antecipado, que conta como sucesso.
 
