@@ -1,3 +1,5 @@
+const COMMENT_MARK: char = '#';
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TermKind {
     Path,
@@ -8,7 +10,7 @@ pub enum TermKind {
 pub fn parse_terms(text: &str) -> Vec<String> {
     text.lines()
         .map(str::trim)
-        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .filter(|line| !line.is_empty() && !line.starts_with(COMMENT_MARK))
         .map(str::to_owned)
         .collect()
 }

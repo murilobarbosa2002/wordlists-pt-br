@@ -192,8 +192,8 @@ worktree, ele procurava no lugar errado e passava sem checar nada. Sem a lista, 
 `verify` aceita um nome comprido feito de quatro ou mais palavras, que poderia ser um token. Os hooks são locais e dá para
 contorná-los. A lista de clientes só existe na máquina de quem a criou.
 
-**Testes.** Propriedades (todo CPF e CNPJ válido é detectado) e testes dos hooks que montam repositórios temporários,
-inclusive com uma worktree.
+**Testes.** Propriedades (todo CPF e CNPJ válido é detectado, e um com o último dígito trocado é recusado) e testes dos
+hooks que montam repositórios temporários, inclusive com uma worktree.
 
 **Para quem usa:** as listas publicadas são conferidas contra documentos, e-mails, telefones e tokens longos.
 

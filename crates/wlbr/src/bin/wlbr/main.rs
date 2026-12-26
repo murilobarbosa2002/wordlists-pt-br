@@ -2,6 +2,7 @@ mod cli;
 mod combine;
 mod diff;
 mod generate;
+mod repository;
 mod target;
 mod text_files;
 mod verify;
@@ -24,7 +25,7 @@ fn main() -> ExitCode {
         Ok(code) => code,
         Err(error) => {
             eprintln!("erro: {error:#}");
-            ExitCode::from(1)
+            ExitCode::FAILURE
         }
     }
 }

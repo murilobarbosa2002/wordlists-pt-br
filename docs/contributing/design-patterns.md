@@ -104,8 +104,8 @@ Estes três não entram hoje:
 | Template Method | [Rust não tem herança de `struct`](https://doc.rust-lang.org/book/ch18-01-what-is-oo.html) | Uma função para a parte comum, que recebe pronto o que varia. Não uma `trait` com método padrão só para dividir código |
 
 `run_generate` e `run_combine`, em `bin/wlbr/`, parecem pedir um Template Method, porque os dois geram, comparam ou gravam
-e avisam. O que têm em comum coube em duas funções de `text_files.rs`: `is_in_sync` compara uma lista com o texto
-esperado, e `write_list` a grava, com a pasta dela. O resto é de cada um.
+e avisam. O que têm em comum coube em `text_files.rs`: `is_in_sync` compara uma lista com o texto esperado, `write_list` a
+grava, com a pasta dela, e as mensagens iguais saem de `describe_written` e `describe_outdated`. O resto é de cada um.
 
 ## Quando não usar
 

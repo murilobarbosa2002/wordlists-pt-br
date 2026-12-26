@@ -5,7 +5,7 @@ use percent_encoding::{CONTROLS, percent_decode_str, utf8_percent_encode};
 use regex::Regex;
 use url::{Position, Url};
 
-use crate::pii::{contains_document_or_email, is_personal_data_in_curated_list};
+use crate::pii::{SHORTEST_TOKEN, contains_document_or_email, is_personal_data_in_curated_list};
 use crate::terms::TermKind;
 use crate::url_terms::{has_scheme, names_in, parse_url};
 use crate::variations::{Plural, variations};
@@ -15,7 +15,7 @@ const MAX_WORDS: usize = 5;
 const MAX_DIGITS: usize = 4;
 const LONGEST_NUMBER: usize = 3;
 const SHORTEST_HASH: usize = 8;
-const SHORTEST_TOKEN: usize = 32;
+const PLACEHOLDER_HOST: &str = "host.invalid";
 const SYMBOLS_IN_A_PATH: &str = "-_.~+:$";
 const SYMBOLS_IN_A_PARAMETER: &str = "-_.[]:$";
 const PAGE_EXTENSIONS: [&str; 19] = [
@@ -112,7 +112,10 @@ fn find_url(line: &str) -> Option<Url> {
     if has_scheme(text) || text.starts_with("//") || first_part.contains(['.', ':']) {
         parse_url(text)
     } else {
-        parse_url(&format!("host.invalid/{}", text.trim_start_matches('/')))
+        parse_url(&format!(
+            "{PLACEHOLDER_HOST}/{}",
+            text.trim_start_matches('/')
+        ))
     }
 }
 
@@ -489,6 +492,17 @@ mod tests {
             assert_eq!(lists.lines_with_personal_data, [1], "{url}");
             assert!(lists.lines_with_token_or_phone.is_empty(), "{url}");
         }
+    }
+
+    #[test]
+    fn a_word_as_long_as_a_token_keeps_the_name_out() {
+        let has_the_name = |length: usize| {
+            let name = format!("um-dois-tres-{}", "k".repeat(length));
+            let lists = build_target_lists(&format!("https://exemplo.com.br/{name}\n"));
+            lists.paths.contains(&name)
+        };
+        assert!(has_the_name(31));
+        assert!(!has_the_name(32));
     }
 
     #[test]

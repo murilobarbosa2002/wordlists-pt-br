@@ -3,62 +3,68 @@ use std::sync::LazyLock;
 use percent_encoding::percent_decode_str;
 use regex::{Captures, Regex};
 
+const CPF_WEIGHTS: [u32; 10] = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+const CNPJ_WEIGHTS: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+const CHECK_DIGITS: usize = 2;
+const CHECK_DIGIT_DIVISOR: u32 = 11;
+const LARGEST_DIGIT: u32 = 9;
+const COUNTRY_CODE: &str = "55";
+const AREA_CODE_LENGTH: usize = 2;
+const LANDLINE_WITH_AREA_CODE_LENGTH: usize = 10;
+const MOBILE_WITH_AREA_CODE_LENGTH: usize = 11;
+const MOBILE_PREFIX: char = '9';
+pub const SHORTEST_TOKEN: usize = 32;
+
 static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}").unwrap()
 });
 static NUMBER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[0-9][0-9.\-/() ]*[0-9]|[0-9]").unwrap());
-static LONG_TOKEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[A-Za-z0-9_\-]{32,}").unwrap());
+static LONG_TOKEN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"[A-Za-z0-9_\-]{{{SHORTEST_TOKEN},}}")).unwrap());
 
-#[allow(clippy::cast_possible_truncation, reason = "n é no máximo 10")]
 #[must_use]
 pub fn is_valid_cpf(text: &str) -> bool {
-    let digits: Vec<u32> = text.chars().filter_map(|c| c.to_digit(10)).collect();
-    if digits.len() != 11 || digits.iter().all(|&digit| digit == digits[0]) {
-        return false;
-    }
-    let check_digit = |n: usize| {
-        let sum: u32 = digits[..n]
-            .iter()
-            .zip((2..=n as u32 + 1).rev())
-            .map(|(digit, weight)| digit * weight)
-            .sum();
-        let remainder = (sum * 10) % 11;
-        if remainder == 10 { 0 } else { remainder }
-    };
-    check_digit(9) == digits[9] && check_digit(10) == digits[10]
+    has_valid_check_digits(text, &CPF_WEIGHTS)
 }
 
 #[must_use]
 pub fn is_valid_cnpj(text: &str) -> bool {
+    has_valid_check_digits(text, &CNPJ_WEIGHTS)
+}
+
+fn has_valid_check_digits(text: &str, weights: &[u32]) -> bool {
     let digits: Vec<u32> = text.chars().filter_map(|c| c.to_digit(10)).collect();
-    if digits.len() != 14 || digits.iter().all(|&digit| digit == digits[0]) {
+    let length = weights.len() + 1;
+    if digits.len() != length || digits.iter().all(|&digit| digit == digits[0]) {
         return false;
     }
-    let check_digit = |n: usize| {
-        const WEIGHTS: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-        let sum: u32 = digits[..n]
+    (length - CHECK_DIGITS..length).all(|position| {
+        let sum: u32 = digits[..position]
             .iter()
-            .zip(&WEIGHTS[13 - n..])
+            .zip(&weights[weights.len() - position..])
             .map(|(digit, weight)| digit * weight)
             .sum();
-        let remainder = sum % 11;
-        if remainder < 2 { 0 } else { 11 - remainder }
-    };
-    check_digit(12) == digits[12] && check_digit(13) == digits[13]
+        let result = CHECK_DIGIT_DIVISOR - sum % CHECK_DIGIT_DIVISOR;
+        digits[position] == if result > LARGEST_DIGIT { 0 } else { result }
+    })
 }
 
 fn looks_like_brazilian_phone(digits: &str) -> bool {
-    let without_country_code = match digits.len() {
-        12 | 13 if digits.starts_with("55") => &digits[2..],
-        10 | 11 => digits,
-        _ => return false,
+    let without_country_code = digits
+        .strip_prefix(COUNTRY_CODE)
+        .filter(|rest| rest.len() >= LANDLINE_WITH_AREA_CODE_LENGTH)
+        .unwrap_or(digits);
+    let Some((area_code, number)) = without_country_code.split_at_checked(AREA_CODE_LENGTH) else {
+        return false;
     };
-    let has_valid_area_code = without_country_code[..2]
-        .parse::<u8>()
-        .is_ok_and(|area_code| (11..=99).contains(&area_code) && area_code % 10 != 0);
-    let is_landline = without_country_code.len() == 10;
-    has_valid_area_code && (is_landline || without_country_code.as_bytes()[2] == b'9')
+    let has_valid_area_code = !area_code.contains('0');
+    let is_landline_or_mobile = match without_country_code.len() {
+        LANDLINE_WITH_AREA_CODE_LENGTH => true,
+        MOBILE_WITH_AREA_CODE_LENGTH => number.starts_with(MOBILE_PREFIX),
+        _ => false,
+    };
+    has_valid_area_code && is_landline_or_mobile
 }
 
 #[must_use]
@@ -167,11 +173,22 @@ mod tests {
         digits.iter().map(ToString::to_string).collect()
     }
 
+    fn is_one_digit_repeated(number: &str) -> bool {
+        number.chars().all(|digit| number.starts_with(digit))
+    }
+
+    fn with_another_last_digit(number: &str) -> String {
+        let (start, last) = number.split_at(number.len() - 1);
+        let last: u32 = last.parse().unwrap();
+        format!("{start}{}", (last + 1) % 10)
+    }
+
     #[test]
     fn validates_a_known_cpf() {
         assert!(is_valid_cpf("52998224725"));
         assert!(is_valid_cpf("529.982.247-25"));
         assert!(!is_valid_cpf("52998224724"));
+        assert!(!is_valid_cpf("52998224733"));
         assert!(!is_valid_cpf("11111111111"));
     }
 
@@ -179,6 +196,7 @@ mod tests {
     fn validates_a_known_cnpj() {
         assert!(is_valid_cnpj("11222333000181"));
         assert!(!is_valid_cnpj("11222333000182"));
+        assert!(!is_valid_cnpj("11222333000190"));
         assert!(!is_valid_cnpj("00000000000000"));
     }
 
@@ -201,6 +219,43 @@ mod tests {
     fn detects_phone_numbers() {
         assert!(contains_personal_data("/fale?tel=(11) 91234-5678"));
         assert!(contains_personal_data("/fale?tel=5511912345678"));
+    }
+
+    #[test]
+    fn a_phone_has_an_area_code_and_a_mobile_starts_with_nine() {
+        for phone in [
+            "1132345678",
+            "11912345678",
+            "551132345678",
+            "5511912345678",
+            "5532345678",
+            "55912345678",
+        ] {
+            assert!(looks_like_brazilian_phone(phone), "{phone}");
+        }
+        for number in [
+            "",
+            "5",
+            "55",
+            "912345678",
+            "1012345678",
+            "0112345678",
+            "2012345678",
+            "11812345678",
+            "551012345678",
+            "5511812345678",
+            "441132345678",
+            "4411912345678",
+            "55119123456789",
+        ] {
+            assert!(!looks_like_brazilian_phone(number), "{number}");
+        }
+    }
+
+    #[test]
+    fn a_token_is_long_from_32_characters_on() {
+        assert!(!contains_personal_data(&"k".repeat(31)));
+        assert!(contains_personal_data(&"k".repeat(32)));
     }
 
     #[test]
@@ -255,7 +310,10 @@ mod tests {
         #[test]
         fn every_valid_cpf_is_detected(base in proptest::array::uniform9(0u32..10)) {
             let cpf = make_cpf(base);
-            if is_valid_cpf(&cpf) {
+            let is_valid = !is_one_digit_repeated(&cpf);
+            proptest::prop_assert_eq!(is_valid_cpf(&cpf), is_valid);
+            proptest::prop_assert!(!is_valid_cpf(&with_another_last_digit(&cpf)));
+            if is_valid {
                 let url = format!("/cliente/{cpf}");
                 proptest::prop_assert!(contains_personal_data(&url));
             }
@@ -264,7 +322,10 @@ mod tests {
         #[test]
         fn every_valid_cnpj_is_detected(base in proptest::array::uniform12(0u32..10)) {
             let cnpj = make_cnpj(base);
-            if is_valid_cnpj(&cnpj) {
+            let is_valid = !is_one_digit_repeated(&cnpj);
+            proptest::prop_assert_eq!(is_valid_cnpj(&cnpj), is_valid);
+            proptest::prop_assert!(!is_valid_cnpj(&with_another_last_digit(&cnpj)));
+            if is_valid {
                 let url = format!("/empresa/{cnpj}");
                 proptest::prop_assert!(contains_personal_data(&url));
             }

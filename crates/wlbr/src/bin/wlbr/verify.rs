@@ -4,7 +4,10 @@ use std::process::ExitCode;
 use anyhow::{Result, bail};
 use wlbr::verify::find_problems;
 
-use crate::text_files::{describe_list_folder, visit_text_files};
+use crate::repository::LIST_FOLDERS;
+use crate::text_files::{
+    ROOT_HINT, describe_folder_without_lists, describe_list_folder, visit_text_files,
+};
 
 fn find_problems_in_folders(folders: &[PathBuf]) -> Result<Vec<(String, String)>> {
     let mut found = Vec::new();
@@ -15,10 +18,7 @@ fn find_problems_in_folders(folders: &[PathBuf]) -> Result<Vec<(String, String)>
             }
         })?;
         if lists == 0 {
-            bail!(
-                "nenhuma lista em {}; confira a opção --root",
-                folder.display()
-            );
+            bail!(describe_folder_without_lists(folder, ROOT_HINT));
         }
     }
     found.sort();
@@ -26,15 +26,7 @@ fn find_problems_in_folders(folders: &[PathBuf]) -> Result<Vec<(String, String)>
 }
 
 pub fn run_verify(root: &Path) -> Result<ExitCode> {
-    let folders = [
-        "sectors",
-        "seeds",
-        "content",
-        "parameters",
-        "frameworks",
-        "combined",
-    ]
-    .map(|folder| root.join(folder));
+    let folders = LIST_FOLDERS.map(|folder| root.join(folder));
     let problems = find_problems_in_folders(&folders)?;
     if problems.is_empty() {
         eprintln!("listas ok");
@@ -44,5 +36,5 @@ pub fn run_verify(root: &Path) -> Result<ExitCode> {
         eprintln!("{file}: {problem}");
     }
     eprintln!("{} problema(s) encontrado(s)", problems.len());
-    Ok(ExitCode::from(1))
+    Ok(ExitCode::FAILURE)
 }

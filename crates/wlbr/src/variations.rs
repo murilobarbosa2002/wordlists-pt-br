@@ -3,6 +3,8 @@ use unicode_normalization::char::is_combining_mark;
 
 use crate::terms::TermKind;
 
+const SHORTEST_WORD_WITH_PLURAL: usize = 4;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Plural {
     Add,
@@ -67,7 +69,9 @@ fn pluralize(word: &str) -> Option<String> {
     if WORDS_WITHOUT_PLURAL.contains(&word) {
         return None;
     }
-    if word.chars().count() <= 3 || !word.chars().all(|c| c.is_ascii_lowercase()) {
+    if word.chars().count() < SHORTEST_WORD_WITH_PLURAL
+        || !word.chars().all(|c| c.is_ascii_lowercase())
+    {
         return None;
     }
     if word.ends_with('s') {
@@ -76,12 +80,11 @@ fn pluralize(word: &str) -> Option<String> {
     if WORDS_IN_AO_THAT_TAKE_S.contains(&word) {
         return Some(format!("{word}s"));
     }
-    let stem_without = |n: usize| &word[..word.len() - n];
-    if word.ends_with("ao") {
-        return Some(format!("{}oes", stem_without(2)));
+    if let Some(stem) = word.strip_suffix("ao") {
+        return Some(format!("{stem}oes"));
     }
-    if word.ends_with('m') {
-        return Some(format!("{}ns", stem_without(1)));
+    if let Some(stem) = word.strip_suffix('m') {
+        return Some(format!("{stem}ns"));
     }
     if word.ends_with("or") || word.ends_with('z') {
         return Some(format!("{word}es"));
@@ -93,7 +96,7 @@ fn pluralize(word: &str) -> Option<String> {
         .iter()
         .any(|ending| word.ends_with(ending))
     {
-        return Some(format!("{}is", stem_without(1)));
+        return word.strip_suffix('l').map(|stem| format!("{stem}is"));
     }
     None
 }
@@ -132,6 +135,12 @@ mod tests {
     fn english_words_and_acronyms_have_no_plural() {
         assert_eq!(pluralize("banner"), None);
         assert_eq!(pluralize("enem"), None);
+    }
+
+    #[test]
+    fn a_word_needs_four_letters_to_get_a_plural() {
+        assert_eq!(pluralize("rua"), None);
+        assert_eq!(pluralize("nota").as_deref(), Some("notas"));
     }
 
     #[test]

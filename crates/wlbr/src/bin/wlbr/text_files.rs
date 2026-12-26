@@ -1,8 +1,13 @@
+use std::fmt::Display;
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
+
+use crate::repository::LIST_EXTENSION;
+
+pub const ROOT_HINT: &str = "confira a opção --root";
 
 pub fn text_files_in(folder: &Path) -> Result<Vec<PathBuf>> {
     let describe = || describe_list_folder(folder);
@@ -62,7 +67,7 @@ pub fn write_list(list: &Path, content: &str) -> Result<()> {
         fs::create_dir_all(folder)
             .with_context(|| format!("criando a pasta {}", folder.display()))?;
     }
-    fs::write(list, content).with_context(|| format!("escrevendo {}", list.display()))
+    fs::write(list, content).with_context(|| describe_writing(list))
 }
 
 pub fn remove_list(list: &Path) -> Result<()> {
@@ -73,22 +78,43 @@ pub fn exists(path: &Path) -> Result<bool> {
     match path.symlink_metadata() {
         Ok(_) => Ok(true),
         Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
-        Err(error) => Err(error).with_context(|| format!("procurando {}", path.display())),
+        Err(error) => Err(error).with_context(|| describe_searching(path)),
     }
 }
 
 pub fn describe_list_folder(folder: &Path) -> String {
-    format!(
-        "abrindo a pasta {}; confira a opção --root",
-        folder.display()
-    )
+    format!("{}; {ROOT_HINT}", describe_opening(folder))
+}
+
+pub fn describe_folder_without_lists(folder: &Path, hint: &str) -> String {
+    format!("nenhuma lista em {}; {hint}", folder.display())
+}
+
+pub fn describe_opening(folder: &Path) -> String {
+    format!("abrindo a pasta {}", folder.display())
+}
+
+pub fn describe_searching(path: &Path) -> String {
+    format!("procurando {}", path.display())
+}
+
+pub fn describe_writing(path: &Path) -> String {
+    format!("escrevendo {}", path.display())
+}
+
+pub fn describe_written(list: impl Display, lines: usize) -> String {
+    format!("escrito {list} ({lines} linhas)")
 }
 
 pub fn describe_reading(path: &Path) -> String {
     format!("lendo {}", path.display())
 }
 
+pub fn describe_outdated(lists: &str, command: &str) -> String {
+    format!("fora de sincronia (rode `wlbr {command}`): {lists}")
+}
+
 fn is_text_file(path: &Path) -> bool {
     path.extension()
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("txt"))
+        .is_some_and(|extension| extension.eq_ignore_ascii_case(LIST_EXTENSION))
 }

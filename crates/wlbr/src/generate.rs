@@ -3,6 +3,8 @@ use std::collections::HashSet;
 use crate::terms::{TermKind, parse_terms};
 use crate::variations::{Plural, variations};
 
+const LITERAL_DIRECTIVE: &str = "#! literal";
+const NO_PLURAL_DIRECTIVE: &str = "#! no-plural";
 const CUTS: [(&str, usize); 2] = [("-top10k", 10_000), ("-top1k", 1_000)];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,9 +22,9 @@ pub struct HandwrittenTerm {
 #[must_use]
 pub fn parse_handwritten(text: &str) -> Vec<HandwrittenTerm> {
     let has_directive = |directive: &str| text.lines().any(|line| line.trim() == directive);
-    let expansion = if has_directive("#! literal") {
+    let expansion = if has_directive(LITERAL_DIRECTIVE) {
         Expansion::Literal
-    } else if has_directive("#! no-plural") {
+    } else if has_directive(NO_PLURAL_DIRECTIVE) {
         Expansion::Variations(Plural::Skip)
     } else {
         Expansion::Variations(Plural::Add)
@@ -191,7 +193,7 @@ mod tests {
         ] {
             assert_eq!(unused_cuts(&list[..terms]), unused);
             let written = versions_by_suffix(&list[..terms]).len() - 1;
-            assert_eq!(written + unused.len(), CUTS.len());
+            assert_eq!(written + unused.len(), 2);
         }
     }
 

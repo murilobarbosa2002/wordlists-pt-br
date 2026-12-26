@@ -7,9 +7,13 @@ use wlbr::target::{TargetLists, build_target_lists};
 use wlbr::terms::to_file_content;
 use wlbr::text_decoding::decode_file;
 
-use crate::text_files::{describe_reading, exists};
+use crate::text_files::{
+    describe_opening, describe_reading, describe_searching, describe_writing, describe_written,
+    exists,
+};
 
 const REPOSITORY_MARK: [&str; 3] = ["crates", "wlbr", "Cargo.toml"];
+const PARAMETERS_SUFFIX: &str = "-parameters";
 const MOST_PERSONAL_DATA_LINES: usize = 100;
 const MOST_TOKEN_LINES: usize = 10;
 
@@ -45,11 +49,7 @@ fn describe(files: &TargetFiles, lists: &TargetLists) -> String {
         (&files.parameters, &lists.parameters),
     ] {
         if !terms.is_empty() {
-            report.push(format!(
-                "escrito {} ({} linhas)",
-                path.display(),
-                terms.len()
-            ));
+            report.push(describe_written(path.display(), terms.len()));
         }
     }
     report.push(format!(
@@ -90,7 +90,7 @@ fn choose_files(output: &Path) -> Result<TargetFiles> {
     };
     let real_folder = folder
         .canonicalize()
-        .with_context(|| format!("abrindo a pasta {}", folder.display()))?;
+        .with_context(|| describe_opening(folder))?;
     if is_inside_the_repository(&real_folder)? {
         bail!(
             "a lista tem nomes do alvo e não pode ficar dentro do repositório das listas, que é \
@@ -98,7 +98,7 @@ fn choose_files(output: &Path) -> Result<TargetFiles> {
         );
     }
     let mut parameters_name = stem.to_owned();
-    parameters_name.push("-parameters");
+    parameters_name.push(PARAMETERS_SUFFIX);
     if let Some(extension) = output.extension() {
         parameters_name.push(".");
         parameters_name.push(extension);
@@ -118,7 +118,7 @@ fn is_inside_the_repository(folder: &Path) -> Result<bool> {
         let marked_file = ancestor.join(&mark);
         if marked_file
             .try_exists()
-            .with_context(|| format!("procurando {}", marked_file.display()))?
+            .with_context(|| describe_searching(&marked_file))?
         {
             return Ok(true);
         }
@@ -168,5 +168,5 @@ fn write_new_file(path: &Path, terms: &[String]) -> Result<()> {
         .create_new(true)
         .open(path)
         .and_then(|mut file| file.write_all(to_file_content(terms).as_bytes()))
-        .with_context(|| format!("escrevendo {}", path.display()))
+        .with_context(|| describe_writing(path))
 }

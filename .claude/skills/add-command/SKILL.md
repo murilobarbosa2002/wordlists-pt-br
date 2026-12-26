@@ -38,7 +38,7 @@ Leia antes `docs/contributing/architecture.md`, `docs/contributing/security.md` 
    - A ajuda vai em `#[command(about = "...")]` e `#[arg(help = "...")]`, em português.
    - Um comando que escreve um arquivo versionado ganha `--check`, uma linha em `just lists` e a mesma chamada no hook
      `lists-in-sync`, do `.pre-commit-config.yaml`, que repete os comandos. Uma pasta nova de listas entra em
-     `run_verify` e no modelo de issue citado em `docs/contributing/lists.md`.
+     `LIST_FOLDERS`, de `repository.rs`, e no modelo de issue citado em `docs/contributing/lists.md`.
 6. **Teste o comando inteiro** em `crates/wlbr/tests`, com `cargo_bin_cmd!`, numa pasta temporária e com dados
    inventados: o que ele grava, a mensagem, o código de saída, cada recusa sem deixar arquivo para trás e duas
    execuções seguidas. Tire o filtro ou a recusa e veja o teste falhar.

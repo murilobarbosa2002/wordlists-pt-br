@@ -37,12 +37,14 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | A ordem das listas geradas | `generate.rs`: `build_list` |
 | Os cortes `-top1k` e `-top10k` | `generate.rs`: `CUTS`, com os limites, `versions_by_suffix`, para os que a lista alcança, e `unused_cuts`, para os que o `generate` apaga |
 | Que pasta gera que lista | `bin/wlbr/generate.rs`: `build_generated_lists` |
-| As fontes da lista combinada | `bin/wlbr/combine.rs`: `SOURCES_IN_ORDER` |
+| O nome ou o lugar de uma pasta de listas | `bin/wlbr/repository.rs`. O texto de ajuda, em `cli.rs`, repete alguns |
+| As fontes da lista combinada | `bin/wlbr/combine.rs`: `build_combined_list` |
 | O que a lista combinada descarta | `combine.rs`: `combine` |
-| O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, e `bin/wlbr/verify.rs`: `find_problems_in_folders`, para a pasta sem nenhuma lista |
+| O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, e `bin/wlbr/text_files.rs`: `describe_folder_without_lists`, para a pasta sem nenhuma lista |
 | Que arquivos de uma pasta são lidos | `bin/wlbr/text_files.rs`: `text_files_in`, para o `generate`, e `visit_text_files`, para o `verify` e o `diff` |
-| As pastas que o `verify` confere | `bin/wlbr/verify.rs`: `run_verify` |
+| As pastas que o `verify` confere | `bin/wlbr/repository.rs`: `LIST_FOLDERS` |
 | Quando um termo conta como já presente no SecLists | `diff.rs`: `as_compared`, usada por `compare` e por `seclists_terms` |
+| A partir de que tamanho um texto é um token | `pii.rs`: `SHORTEST_TOKEN`. Vale também para a lista do alvo |
 | Que nome entra na lista do alvo | `target.rs`: `clean_name` e os limites no começo do arquivo |
 | A ordem da lista do alvo e as variações dela | `target.rs`: `to_list` e `derived_names` |
 | Que linha de texto é lida como URL | `target.rs`: `find_url`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
@@ -50,7 +52,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | Onde o `target` pode ler e gravar | `bin/wlbr/target.rs`: `choose_files` e `read_urls` |
 | A codificação do arquivo de URLs | `text_decoding.rs`: `decode_file` |
 | Um argumento ou um texto de ajuda | `bin/wlbr/cli.rs`: `Cli` e `Command` |
-| A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O código do `diff` e o `1` de todo erro estão em `bin/wlbr/main.rs`. A mensagem de um erro de leitura ou de gravação está em `bin/wlbr/text_files.rs`. O `target` usa dali só a de um arquivo que não abre e a de um que não se consegue procurar, e as outras estão nas funções dele |
+| A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O código do `diff` e o `1` de todo erro estão em `bin/wlbr/main.rs`. As mensagens que mais de um comando diz, como a de um erro de leitura ou de gravação, estão em `bin/wlbr/text_files.rs` |
 
 Uma mudança no plural, nas variações, nas diretivas, na ordem, nas fontes ou no filtro de dado pessoal pode mudar uma
 lista gerada. Refaça-as como em [listas](lists.md#o-que-é-escrito-à-mão-e-o-que-é-gerado). O plural e as variações mudam
@@ -66,7 +68,7 @@ a ordem da mudança estão no [ADR-0019](../adr/0019-the-library-only-has-rules-
 | Camada | Guarda | Pode usar |
 | --- | --- | --- |
 | Regras | A biblioteca, em `src/`: a regra de cada comando (`generate`, `combine`, `verify`, `diff` e `target`) e o que mais de um módulo usa | A biblioteca padrão, sem disco, tela, rede, ambiente nem relógio, e as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) |
-| Programa | `bin/wlbr/`: `main.rs` (o despacho), `cli.rs` (os argumentos), um arquivo para cada comando, com o que ele lê, grava e diz, e `text_files.rs` (ler as pastas de listas, comparar, gravar e apagar uma lista) | Tudo |
+| Programa | `bin/wlbr/`: `main.rs` (o despacho), `cli.rs` (os argumentos), um arquivo para cada comando, com o que ele lê, grava e diz, `repository.rs` (onde cada lista fica) e `text_files.rs` (ler as pastas de listas, comparar, gravar e apagar uma lista) | Tudo |
 
 A biblioteca não consegue importar o programa, porque os dois são crates diferentes. E o `clippy` recusa o disco, a
 tela, a rede, o ambiente e o relógio dentro dela:

@@ -1,9 +1,11 @@
 use std::collections::HashSet;
 
+const SECLISTS_COMMENT_MARK: char = '#';
+
 pub fn seclists_terms(text: &str) -> impl Iterator<Item = String> {
     text.lines()
         .map(|line| as_compared(line.trim()))
-        .filter(|term| !term.is_empty() && !term.starts_with('#'))
+        .filter(|term| !term.is_empty() && !term.starts_with(SECLISTS_COMMENT_MARK))
 }
 
 fn as_compared(term: &str) -> String {

@@ -6,17 +6,22 @@ use anyhow::{Context, Result};
 use wlbr::combine::combine;
 use wlbr::terms::to_file_content;
 
-use crate::text_files::{describe_reading, is_in_sync, write_list};
+use crate::repository::{COMBINED, CONTENT, DIRECTORIES_NAME, LIST_EXTENSION};
+use crate::text_files::{
+    describe_outdated, describe_reading, describe_written, is_in_sync, write_list,
+};
 
-const COMBINED_LIST: &str = "combined/directories.txt";
-const SOURCES_IN_ORDER: [&str; 3] = [
-    "content/directories.txt",
-    "third-party/raft/raft-medium-directories.txt",
-    "third-party/seclists/common_pt-br.txt",
-];
+const RAFT_LIST: &str = "third-party/raft/raft-medium-directories.txt";
+const SECLISTS_LIST: &str = "third-party/seclists/common_pt-br.txt";
+
+fn directories_list_in(folder: &str) -> String {
+    format!("{folder}/{DIRECTORIES_NAME}.{LIST_EXTENSION}")
+}
 
 fn build_combined_list(root: &Path) -> Result<String> {
-    let sources = SOURCES_IN_ORDER
+    let own_list = directories_list_in(CONTENT);
+    let sources_in_order = [own_list.as_str(), RAFT_LIST, SECLISTS_LIST];
+    let sources = sources_in_order
         .iter()
         .map(|source| {
             let path = root.join(source);
@@ -28,12 +33,13 @@ fn build_combined_list(root: &Path) -> Result<String> {
 
 pub fn run_combine(root: &Path, check: bool) -> Result<ExitCode> {
     let content = build_combined_list(root)?;
-    let list = root.join(COMBINED_LIST);
+    let combined_list = directories_list_in(COMBINED);
+    let list = root.join(&combined_list);
     if !check {
         write_list(&list, &content)?;
         eprintln!(
-            "escrito {COMBINED_LIST} ({} linhas)",
-            content.lines().count()
+            "{}",
+            describe_written(&combined_list, content.lines().count())
         );
         return Ok(ExitCode::SUCCESS);
     }
@@ -41,6 +47,6 @@ pub fn run_combine(root: &Path, check: bool) -> Result<ExitCode> {
         eprintln!("lista combinada em sincronia");
         return Ok(ExitCode::SUCCESS);
     }
-    eprintln!("fora de sincronia (rode `wlbr combine`): {COMBINED_LIST}");
-    Ok(ExitCode::from(1))
+    eprintln!("{}", describe_outdated(&combined_list, "combine"));
+    Ok(ExitCode::FAILURE)
 }
