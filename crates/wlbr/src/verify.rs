@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 
 use crate::pii::is_personal_data_in_curated_list;
 
@@ -40,24 +40,32 @@ pub fn find_problems(bytes: &[u8]) -> Vec<String> {
 pub fn find_problems_in_folders(roots: &[&Path]) -> Result<Vec<(String, String)>> {
     let mut found = Vec::new();
     for root in roots {
-        if !root.exists() {
-            continue;
-        }
+        let mut has_a_list = false;
         let mut pending = vec![root.to_path_buf()];
         while let Some(folder) = pending.pop() {
-            for entry in
-                std::fs::read_dir(&folder).with_context(|| format!("lendo {}", folder.display()))?
-            {
+            for entry in std::fs::read_dir(&folder).with_context(|| {
+                format!(
+                    "abrindo a pasta {}; confira a opção --root",
+                    folder.display()
+                )
+            })? {
                 let path = entry?.path();
                 if path.is_dir() {
                     pending.push(path);
                 } else if path.extension().is_some_and(|extension| extension == "txt") {
+                    has_a_list = true;
                     let bytes = std::fs::read(&path)?;
                     for problem in find_problems(&bytes) {
                         found.push((path.display().to_string(), problem));
                     }
                 }
             }
+        }
+        if !has_a_list {
+            bail!(
+                "nenhuma lista em {}; confira a opção --root",
+                root.display()
+            );
         }
     }
     found.sort();

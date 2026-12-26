@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 use wlbr::combine::{COMBINED_LIST, is_in_sync, write_combined};
 use wlbr::diff::{compare, read_terms_in_folder};
@@ -115,37 +115,34 @@ fn read_handwritten_files(files: &[PathBuf]) -> Result<Vec<HandwrittenTerm>> {
 }
 
 fn text_files_in(folder: &Path) -> Result<Vec<PathBuf>> {
-    if !folder.exists() {
-        return Ok(Vec::new());
+    let describe = || {
+        format!(
+            "abrindo a pasta {}; confira a opção --root",
+            folder.display()
+        )
+    };
+    let mut files = Vec::new();
+    for entry in fs::read_dir(folder).with_context(describe)? {
+        let path = entry.with_context(describe)?.path();
+        if path.extension().is_some_and(|extension| extension == "txt") {
+            files.push(path);
+        }
     }
-    let mut files: Vec<_> = fs::read_dir(folder)?
-        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-        .filter(|path| path.extension().is_some_and(|extension| extension == "txt"))
-        .collect();
     files.sort();
     Ok(files)
 }
 
 fn build_generated_files(root: &Path) -> Result<Vec<(PathBuf, String)>> {
     let list_sources = [
-        (
-            TermKind::Path,
-            text_files_in(&root.join("sectors"))?,
-            "content",
-            "directories",
-        ),
-        (
-            TermKind::Parameter,
-            text_files_in(&root.join("seeds"))?,
-            "parameters",
-            "parameters",
-        ),
+        (TermKind::Path, "sectors", "content", "directories"),
+        (TermKind::Parameter, "seeds", "parameters", "parameters"),
     ];
     let mut generated = Vec::new();
-    for (kind, sources, folder, name) in list_sources {
+    for (kind, source_folder, folder, name) in list_sources {
+        let sources = text_files_in(&root.join(source_folder))?;
         let list = build_list(&read_handwritten_files(&sources)?, kind);
         if list.is_empty() {
-            continue;
+            bail!("nenhum termo em {source_folder}/; confira a opção --root");
         }
         let path_with = |suffix: &str| PathBuf::from(folder).join(format!("{name}{suffix}.txt"));
         generated.push((path_with(""), to_file_content(&list)));
@@ -190,9 +187,6 @@ fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
             content.lines().count()
         );
     }
-    if generated.is_empty() {
-        eprintln!("nada a gerar: sectors/ e seeds/ não têm termos");
-    }
     Ok(ExitCode::SUCCESS)
 }
 
@@ -216,8 +210,6 @@ fn run_verify(root: &Path) -> Result<ExitCode> {
         "seeds",
         "content",
         "parameters",
-        "api",
-        "subdomains",
         "frameworks",
         "combined",
     ]

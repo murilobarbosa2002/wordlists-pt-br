@@ -4,15 +4,82 @@ use assert_cmd::cargo_bin_cmd;
 use predicates::prelude::*;
 use tempfile::TempDir;
 
+const SOURCE_FOLDERS: [&str; 2] = ["sectors", "seeds"];
+const LIST_FOLDERS: [&str; 6] = [
+    "sectors",
+    "seeds",
+    "content",
+    "parameters",
+    "frameworks",
+    "combined",
+];
+
+fn root_with_a_list_in_every_folder() -> TempDir {
+    let root = tempfile::tempdir().unwrap();
+    for folder in LIST_FOLDERS {
+        fs::create_dir(root.path().join(folder)).unwrap();
+        fs::write(root.path().join(folder).join("list.txt"), "boleto\n").unwrap();
+    }
+    root
+}
+
+#[test]
+fn a_missing_or_empty_source_folder_stops_generate_before_it_writes() {
+    for folder in SOURCE_FOLDERS {
+        let root = root_with_a_list_in_every_folder();
+        let source = root.path().join(folder);
+        fs::remove_file(source.join("list.txt")).unwrap();
+        for _ in ["empty", "missing"] {
+            for arguments in [vec!["generate"], vec!["generate", "--check"]] {
+                cargo_bin_cmd!("wlbr")
+                    .arg("--root")
+                    .arg(root.path())
+                    .args(arguments)
+                    .assert()
+                    .code(1)
+                    .stderr(predicate::str::contains(folder));
+            }
+            if source.exists() {
+                fs::remove_dir(&source).unwrap();
+            }
+        }
+        assert!(!root.path().join("content/directories.txt").exists());
+        assert!(!root.path().join("parameters/parameters.txt").exists());
+    }
+}
+
+#[test]
+fn a_missing_or_empty_list_folder_fails_verify() {
+    for folder in LIST_FOLDERS {
+        let root = root_with_a_list_in_every_folder();
+        let list_folder = root.path().join(folder);
+        let verify = || {
+            cargo_bin_cmd!("wlbr")
+                .arg("--root")
+                .arg(root.path())
+                .arg("verify")
+                .assert()
+        };
+        verify().success();
+        fs::remove_file(list_folder.join("list.txt")).unwrap();
+        verify().code(1).stderr(predicate::str::contains(folder));
+        fs::remove_dir(&list_folder).unwrap();
+        verify().code(1).stderr(predicate::str::contains(folder));
+    }
+}
+
 #[test]
 fn generate_writes_the_lists_and_checks_sync() {
     let root = tempfile::tempdir().unwrap();
-    fs::create_dir_all(root.path().join("sectors")).unwrap();
+    for folder in SOURCE_FOLDERS {
+        fs::create_dir(root.path().join(folder)).unwrap();
+    }
     fs::write(
         root.path().join("sectors/finance.txt"),
         "# termos\nboleto\nnota-fiscal\npix\n",
     )
     .unwrap();
+    fs::write(root.path().join("seeds/common.txt"), "id_cliente\n").unwrap();
 
     cargo_bin_cmd!("wlbr")
         .args(["--root"])
@@ -48,8 +115,7 @@ fn generate_writes_the_lists_and_checks_sync() {
 
 #[test]
 fn verify_reports_duplicates_and_personal_data() {
-    let root = tempfile::tempdir().unwrap();
-    fs::create_dir_all(root.path().join("sectors")).unwrap();
+    let root = root_with_a_list_in_every_folder();
     fs::write(
         root.path().join("sectors/health.txt"),
         "paciente\npaciente\n529.982.247-25\n",

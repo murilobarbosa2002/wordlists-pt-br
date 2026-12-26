@@ -16,7 +16,8 @@ tem uma entrada própria, abaixo.
 **Por quê.** Gerar as listas por um comando aplica as mesmas variações a todos os termos e deixa o CI conferir se o que
 está no Git bate com as fontes.
 
-**Como funciona.** `generate --check` e `combine --check` falham se as listas no Git diferem do que seriam geradas. O
+**Como funciona.** `generate --check` e `combine --check` falham se as listas no Git diferem do que seriam geradas. Uma
+pasta que falta ou está vazia é um erro no `generate` e no `verify`, para a conferência nunca passar sem ter conferido. O
 programa não usa a rede.
 
 **Onde está.** `crates/wlbr` (`src/main.rs` e um módulo por assunto).
