@@ -4,10 +4,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
-use wlbr::generate::{
-    HandwrittenTerm, build_list, parse_handwritten, to_file_content, versions_by_suffix,
-};
-use wlbr::url_terms::TermKind;
+use wlbr::generate::{HandwrittenTerm, build_list, parse_handwritten, versions_by_suffix};
+use wlbr::terms::{TermKind, to_file_content};
 
 fn read_handwritten_files(files: &[PathBuf]) -> Result<Vec<HandwrittenTerm>> {
     let mut terms = Vec::new();

@@ -3,7 +3,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 use wlbr::diff::{compare, read_terms_in_folder};
-use wlbr::generate::parse_terms;
+use wlbr::terms::parse_terms;
 
 pub fn run_diff(seclists: &Path, list: &Path) -> Result<()> {
     let seclists_terms = read_terms_in_folder(seclists)?;

@@ -1,11 +1,7 @@
 use percent_encoding::percent_decode_str;
 use url::Url;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum TermKind {
-    Path,
-    Parameter,
-}
+use crate::terms::TermKind;
 
 #[must_use]
 pub fn decode_utf8_or_latin1(bytes: &[u8]) -> String {

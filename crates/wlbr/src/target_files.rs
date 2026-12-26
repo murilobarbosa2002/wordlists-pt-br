@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
-use crate::generate::to_file_content;
 use crate::target::{TargetLists, build_target_lists};
+use crate::terms::to_file_content;
 use crate::url_terms::decode_utf8_or_latin1;
 
 const REPOSITORY_MARK: [&str; 3] = ["crates", "wlbr", "Cargo.toml"];

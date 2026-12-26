@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 
-use crate::generate::to_file_content;
 use crate::pii::contains_personal_data;
+use crate::terms::to_file_content;
 
 pub const COMBINED_LIST: &str = "combined/directories.txt";
 pub const SOURCES_IN_ORDER: [&str; 3] = [

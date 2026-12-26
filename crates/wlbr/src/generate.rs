@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
-use crate::url_terms::TermKind;
+use crate::terms::{TermKind, parse_terms};
 
 const TOP_1K: usize = 1_000;
 const TOP_10K: usize = 10_000;
@@ -160,25 +160,6 @@ pub fn versions_by_suffix(list: &[String]) -> Vec<(&'static str, &[String])> {
         }
     }
     versions
-}
-
-#[must_use]
-pub fn parse_terms(text: &str) -> Vec<String> {
-    text.lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty() && !line.starts_with('#'))
-        .map(str::to_owned)
-        .collect()
-}
-
-#[must_use]
-pub fn to_file_content(terms: &[String]) -> String {
-    if terms.is_empty() {
-        return String::new();
-    }
-    let mut content = terms.join("\n");
-    content.push('\n');
-    content
 }
 
 #[cfg(test)]
@@ -341,16 +322,5 @@ mod tests {
             sizes(10_001),
             [("", 10_001), ("-top10k", 10_000), ("-top1k", 1_000)]
         );
-    }
-
-    #[test]
-    fn no_terms_make_an_empty_file() {
-        assert_eq!(to_file_content(&[]), "");
-        assert_eq!(to_file_content(&["a".into(), "b".into()]), "a\nb\n");
-    }
-
-    #[test]
-    fn parsing_terms_skips_comments() {
-        assert_eq!(parse_terms("# c\n\nboleto\n  pix \n"), ["boleto", "pix"]);
     }
 }
