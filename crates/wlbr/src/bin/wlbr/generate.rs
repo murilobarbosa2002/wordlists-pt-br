@@ -8,6 +8,9 @@ use wlbr::generate::{
 };
 use wlbr::terms::{TermKind, to_file_content};
 
+use crate::repository::{
+    CONTENT, DIRECTORIES_NAME, LIST_EXTENSION, PARAMETERS, PARAMETERS_NAME, SECTORS, SEEDS,
+};
 use crate::text_files::{
     describe_reading, exists, is_in_sync, remove_list, text_files_in, write_list,
 };
@@ -29,8 +32,8 @@ fn read_handwritten_files(files: &[PathBuf]) -> Result<Vec<HandwrittenTerm>> {
 
 fn build_generated_lists(root: &Path) -> Result<GeneratedLists> {
     let list_sources = [
-        (TermKind::Path, "sectors", "content", "directories"),
-        (TermKind::Parameter, "seeds", "parameters", "parameters"),
+        (TermKind::Path, SECTORS, CONTENT, DIRECTORIES_NAME),
+        (TermKind::Parameter, SEEDS, PARAMETERS, PARAMETERS_NAME),
     ];
     let mut files = Vec::new();
     let mut unused = Vec::new();
@@ -40,7 +43,8 @@ fn build_generated_lists(root: &Path) -> Result<GeneratedLists> {
         if list.is_empty() {
             bail!("nenhum termo em {source_folder}/; confira a opção --root");
         }
-        let path_of = |suffix: &str| PathBuf::from(folder).join(format!("{name}{suffix}.txt"));
+        let path_of =
+            |suffix: &str| PathBuf::from(folder).join(format!("{name}{suffix}.{LIST_EXTENSION}"));
         for (suffix, terms) in versions_by_suffix(&list) {
             files.push((path_of(suffix), to_file_content(terms)));
         }

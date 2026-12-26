@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
+use crate::repository::LIST_EXTENSION;
+
 pub fn text_files_in(folder: &Path) -> Result<Vec<PathBuf>> {
     let describe = || describe_list_folder(folder);
     let mut files = Vec::new();
@@ -90,5 +92,5 @@ pub fn describe_reading(path: &Path) -> String {
 
 fn is_text_file(path: &Path) -> bool {
     path.extension()
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("txt"))
+        .is_some_and(|extension| extension.eq_ignore_ascii_case(LIST_EXTENSION))
 }

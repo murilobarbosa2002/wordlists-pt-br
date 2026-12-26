@@ -2,6 +2,7 @@ mod cli;
 mod combine;
 mod diff;
 mod generate;
+mod repository;
 mod target;
 mod text_files;
 mod verify;
