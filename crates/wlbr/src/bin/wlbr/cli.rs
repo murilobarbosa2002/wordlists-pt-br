@@ -1,0 +1,69 @@
+use std::path::PathBuf;
+
+use clap::{Parser, Subcommand};
+
+#[derive(Parser)]
+#[command(
+    name = "wlbr",
+    version,
+    about = "Wordlists em português do Brasil: geração, conferência e lista sob medida para um alvo"
+)]
+pub struct Cli {
+    #[arg(
+        long,
+        global = true,
+        default_value = ".",
+        help = "Raiz do repositório das listas"
+    )]
+    pub root: PathBuf,
+    #[command(subcommand)]
+    pub command: Command,
+}
+
+#[derive(Subcommand)]
+pub enum Command {
+    #[command(about = "Gera as listas finais a partir de `sectors/` e `seeds/`")]
+    Generate {
+        #[arg(
+            long,
+            help = "Não escreve: falha se os arquivos commitados diferirem do que seria gerado"
+        )]
+        check: bool,
+    },
+    #[command(
+        about = "Checagens de qualidade das listas (duplicadas, vazias, UTF-8, LF, dados pessoais)"
+    )]
+    Verify,
+    #[command(
+        about = "Junta a lista própria, o raft e o SecLists em combined/directories.txt (GPL-3.0 ou posterior)"
+    )]
+    Combine {
+        #[arg(
+            long,
+            help = "Não escreve: falha se o arquivo commitado diferir do que seria gerado"
+        )]
+        check: bool,
+    },
+    #[command(
+        about = "Monta listas sob medida para um teste autorizado, a partir das URLs do alvo (não usa a rede)"
+    )]
+    Target {
+        #[arg(
+            long,
+            help = "Arquivo com uma URL por linha (sem ele, lê a entrada padrão)"
+        )]
+        urls: Option<PathBuf>,
+        #[arg(
+            long,
+            help = "Arquivo novo para os caminhos; os parâmetros vão para outro, com `-parameters` no nome"
+        )]
+        output: PathBuf,
+    },
+    #[command(about = "Compara uma lista com o SecLists")]
+    Diff {
+        #[arg(long, help = "Pasta local do SecLists (commit fixado)")]
+        seclists: PathBuf,
+        #[arg(long, help = "Arquivo de lista a comparar")]
+        list: PathBuf,
+    },
+}
