@@ -6,8 +6,8 @@ O nome de um padrão ajuda a conversar, mas não justifica código. O
 [catálogo de padrões do Rust](https://rust-unofficial.github.io/patterns/patterns/index.html) avisa que os recursos da
 linguagem dispensam muitos deles, e que padrão demais só acrescenta complexidade.
 
-Os arquivos citados são os de hoje. O destino de cada um está em [arquitetura](architecture.md), e quem move uma função
-corrige o caminho aqui no mesmo pull request.
+Os arquivos citados são os de hoje. O destino do `target.rs` está em [arquitetura](architecture.md), e quem move uma
+função corrige o caminho aqui no mesmo pull request.
 
 ## Por problema
 
@@ -65,15 +65,17 @@ Um newtype é uma `struct` com um campo só, privado, criada por uma função qu
   [`Deref`](https://rust-unofficial.github.io/patterns/anti_patterns/deref.html), que abre todos os métodos do tipo de
   dentro.
 
-Hoje o código não tem nenhum. Nos três casos abaixo falta um tipo, e nada foi trocado ainda. A troca dos `bool` é um
-passo do [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md). O tipo que
-`compare` receberia é só uma sugestão, sem passo marcado:
+Hoje o código não tem nenhum. O `compare` ganharia com um, mas é só uma sugestão:
 
 | Hoje | O que passa sem aviso | O tipo que resolve |
 | --- | --- | --- |
 | `compare`, em `diff.rs`, recebe um `HashSet<String>` | Um conjunto que não veio de `seclists_terms`, com maiúsculas ou com `/` no começo, e a contagem sai errada | Um newtype do conjunto inteiro, criado por uma função que normaliza cada termo |
-| `HandwrittenTerm`, em `generate.rs`, tem `has_plural` e `is_literal` | Quatro combinações para três casos: num termo literal, `has_plural` não muda nada | Um `enum` com os três casos. Com as duas diretivas no mesmo arquivo, vale a `literal`, como hoje |
-| `derived_names`, em `target.rs`, chama `variations(name, kind, true)` | O `true` solto não diz o que liga | Um `enum` que diga só se há plural. O caso literal nunca chega a `variations`, porque `build_list` o filtra antes |
+
+Um argumento ou um campo que diz um entre poucos casos é um `enum`, e não um `bool`:
+
+- **`Plural`, em `variations.rs`:** `variations(name, kind, Plural::Add)` diz o que um `true` esconderia.
+- **`Expansion`, em `generate.rs`:** um termo escrito à mão é literal, ou ganha variações com ou sem plural. Dois `bool`
+  dariam uma quarta combinação, a do literal com plural, que não quer dizer nada.
 
 ## Os padrões clássicos
 

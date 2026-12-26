@@ -6,9 +6,8 @@ desta página só valem quando deixam uma mudança mais fácil de achar, de test
 Onde cada coisa fica está em [arquitetura](architecture.md). A forma do código está em [estilo](code-style.md), e as
 soluções prontas, em [design patterns](design-patterns.md). Aqui está como julgar um caso.
 
-**Hoje** é o código que está no repositório. **Destino** é o desenho já decidido e ainda não feito. A ordem da mudança
-está no [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md), e cada etapa
-atualiza esta página no mesmo pull request.
+**Destino** é um desenho já decidido e ainda não feito, como a divisão do `target.rs`. Quem o fizer atualiza esta página
+no mesmo pull request.
 
 ## A regra da dependência
 
@@ -104,8 +103,8 @@ O número de linhas não decide. Extraia um trecho quando as três respostas for
 Divida também a função em que um booleano escolhe entre dois trabalhos. Hoje `run_generate` e `run_combine` conferem ou
 gravam conforme o `check`, e cada uma pode virar duas, escolhidas no `match` do comando.
 
-Um booleano que é um dado não pede divisão. O `true` de `variations(name, kind, true)`, em `derived_names`
-(`target.rs`), vira um tipo com nome, porque ninguém o entende sem abrir a função.
+Um booleano que é um dado não pede divisão. Ele vira um tipo com nome, como o `Plural` de `variations`, porque ninguém
+entende um `true` solto sem abrir a função.
 
 Não divida:
 

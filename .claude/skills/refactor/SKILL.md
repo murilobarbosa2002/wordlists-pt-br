@@ -1,6 +1,6 @@
 ---
 name: refactor
-description: Mudar a estrutura do código do wlbr sem mudar o que ele faz, com prova a cada passo. Use para mover uma função, dividir um arquivo, trocar um tipo ou fazer o passo 5 do ADR-0019.
+description: Mudar a estrutura do código do wlbr sem mudar o que ele faz, com prova a cada passo. Use para mover uma função, dividir um arquivo ou trocar um tipo.
 ---
 
 # Refatorar sem mudar o comportamento

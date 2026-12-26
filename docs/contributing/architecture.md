@@ -84,10 +84,9 @@ próprio: `pii`, `terms`, `variations` e `text_decoding`.
 
 ### Para onde vai
 
-Do ADR-0019 falta o passo 5, que troca os `bool` por tipos ([newtype](design-patterns.md#newtype)). A divisão do
-`target.rs` ainda não tem passo marcado: ele e o `url_terms.rs` viram `target.rs` e a pasta `target/`, com `urls.rs`,
-`names.rs` e `sensitive_data.rs`. O pull request que mover algo corrige a tabela de
-["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
+Os cinco passos do ADR-0019 estão feitos. Falta dividir o `target.rs`, sem data marcada: ele e o `url_terms.rs` viram
+`target.rs` e a pasta `target/`, com `urls.rs`, `names.rs` e `sensitive_data.rs`. O pull request que mover algo corrige a
+tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
 
 A regra nasce na biblioteca, mesmo que só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em
 `bin/wlbr/`.
