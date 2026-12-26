@@ -1,5 +1,5 @@
 use std::fs::{self, OpenOptions};
-use std::io::{ErrorKind, IsTerminal, Read, Write, stdin};
+use std::io::{IsTerminal, Read, Write, stdin};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
@@ -7,7 +7,7 @@ use wlbr::target::{TargetLists, build_target_lists};
 use wlbr::terms::to_file_content;
 use wlbr::text_decoding::decode_file;
 
-use crate::text_files::describe_reading;
+use crate::text_files::{describe_reading, exists};
 
 const REPOSITORY_MARK: [&str; 3] = ["crates", "wlbr", "Cargo.toml"];
 const MOST_PERSONAL_DATA_LINES: usize = 100;
@@ -127,11 +127,10 @@ fn is_inside_the_repository(folder: &Path) -> Result<bool> {
 }
 
 fn refuse_existing(file: &Path) -> Result<()> {
-    match file.symlink_metadata() {
-        Ok(_) => bail!("{} já existe; escolha outro nome", file.display()),
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(error).with_context(|| format!("procurando {}", file.display())),
+    if exists(file)? {
+        bail!("{} já existe; escolha outro nome", file.display());
     }
+    Ok(())
 }
 
 fn read_urls(source: Option<&Path>) -> Result<String> {

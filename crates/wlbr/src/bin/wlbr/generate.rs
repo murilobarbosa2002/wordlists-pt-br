@@ -38,15 +38,32 @@ fn build_generated_files(root: &Path) -> Result<Vec<(PathBuf, String)>> {
     Ok(generated)
 }
 
+fn find_outdated(root: &Path, generated: &[(PathBuf, String)]) -> Result<Vec<String>> {
+    let mut outdated = Vec::new();
+    for (path, content) in generated {
+        if !is_in_sync(&root.join(path), content)? {
+            outdated.push(path.display().to_string());
+        }
+    }
+    Ok(outdated)
+}
+
+fn write_lists(root: &Path, generated: &[(PathBuf, String)]) -> Result<()> {
+    for (path, content) in generated {
+        write_list(&root.join(path), content)?;
+        eprintln!(
+            "escrito {} ({} linhas)",
+            path.display(),
+            content.lines().count()
+        );
+    }
+    Ok(())
+}
+
 pub fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
     let generated = build_generated_files(root)?;
     if check {
-        let mut outdated = Vec::new();
-        for (path, content) in &generated {
-            if !is_in_sync(&root.join(path), content)? {
-                outdated.push(path.display().to_string());
-            }
-        }
+        let outdated = find_outdated(root, &generated)?;
         if outdated.is_empty() {
             eprintln!("listas geradas em sincronia");
             return Ok(ExitCode::SUCCESS);
@@ -57,13 +74,6 @@ pub fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
         );
         return Ok(ExitCode::from(1));
     }
-    for (path, content) in &generated {
-        write_list(&root.join(path), content)?;
-        eprintln!(
-            "escrito {} ({} linhas)",
-            path.display(),
-            content.lines().count()
-        );
-    }
+    write_lists(root, &generated)?;
     Ok(ExitCode::SUCCESS)
 }

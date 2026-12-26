@@ -65,6 +65,14 @@ pub fn write_list(list: &Path, content: &str) -> Result<()> {
     fs::write(list, content).with_context(|| format!("escrevendo {}", list.display()))
 }
 
+pub fn exists(path: &Path) -> Result<bool> {
+    match path.symlink_metadata() {
+        Ok(_) => Ok(true),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error).with_context(|| format!("procurando {}", path.display())),
+    }
+}
+
 pub fn describe_list_folder(folder: &Path) -> String {
     format!(
         "abrindo a pasta {}; confira a opção --root",

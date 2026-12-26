@@ -50,7 +50,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | Onde o `target` pode ler e gravar | `bin/wlbr/target.rs`: `choose_files` e `read_urls` |
 | A codificação do arquivo de URLs | `text_decoding.rs`: `decode_file` |
 | Um argumento ou um texto de ajuda | `bin/wlbr/cli.rs`: `Cli` e `Command` |
-| A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O código do `diff` e o `1` de todo erro estão em `bin/wlbr/main.rs`. A mensagem de um erro de leitura ou de gravação está em `bin/wlbr/text_files.rs`. O `target` usa dali só a de um arquivo que não abre, e as outras estão nas funções dele |
+| A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O código do `diff` e o `1` de todo erro estão em `bin/wlbr/main.rs`. A mensagem de um erro de leitura ou de gravação está em `bin/wlbr/text_files.rs`. O `target` usa dali só a de um arquivo que não abre e a de um que não se consegue procurar, e as outras estão nas funções dele |
 
 Uma mudança no plural, nas variações, nas diretivas, na ordem, nas fontes ou no filtro de dado pessoal pode mudar uma
 lista gerada. Refaça-as como em [listas](lists.md#o-que-é-escrito-à-mão-e-o-que-é-gerado). O plural e as variações mudam
