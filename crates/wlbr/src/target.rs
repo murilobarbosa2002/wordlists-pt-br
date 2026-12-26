@@ -492,6 +492,17 @@ mod tests {
     }
 
     #[test]
+    fn a_word_as_long_as_a_token_keeps_the_name_out() {
+        let has_the_name = |length: usize| {
+            let name = format!("um-dois-tres-{}", "k".repeat(length));
+            let lists = build_target_lists(&format!("https://exemplo.com.br/{name}\n"));
+            lists.paths.contains(&name)
+        };
+        assert!(has_the_name(31));
+        assert!(!has_the_name(32));
+    }
+
+    #[test]
     fn a_token_or_a_phone_is_reported_apart_from_documents() {
         for url in [
             "https://loja.exemplo/app.js?id=9f86d081884c7d659a2feaa0c55ad015",

@@ -167,11 +167,22 @@ mod tests {
         digits.iter().map(ToString::to_string).collect()
     }
 
+    fn is_one_digit_repeated(number: &str) -> bool {
+        number.chars().all(|digit| number.starts_with(digit))
+    }
+
+    fn with_another_last_digit(number: &str) -> String {
+        let (start, last) = number.split_at(number.len() - 1);
+        let last: u32 = last.parse().unwrap();
+        format!("{start}{}", (last + 1) % 10)
+    }
+
     #[test]
     fn validates_a_known_cpf() {
         assert!(is_valid_cpf("52998224725"));
         assert!(is_valid_cpf("529.982.247-25"));
         assert!(!is_valid_cpf("52998224724"));
+        assert!(!is_valid_cpf("52998224733"));
         assert!(!is_valid_cpf("11111111111"));
     }
 
@@ -179,6 +190,7 @@ mod tests {
     fn validates_a_known_cnpj() {
         assert!(is_valid_cnpj("11222333000181"));
         assert!(!is_valid_cnpj("11222333000182"));
+        assert!(!is_valid_cnpj("11222333000190"));
         assert!(!is_valid_cnpj("00000000000000"));
     }
 
@@ -201,6 +213,43 @@ mod tests {
     fn detects_phone_numbers() {
         assert!(contains_personal_data("/fale?tel=(11) 91234-5678"));
         assert!(contains_personal_data("/fale?tel=5511912345678"));
+    }
+
+    #[test]
+    fn a_phone_has_an_area_code_and_a_mobile_starts_with_nine() {
+        for phone in [
+            "1132345678",
+            "11912345678",
+            "551132345678",
+            "5511912345678",
+            "5532345678",
+            "55912345678",
+        ] {
+            assert!(looks_like_brazilian_phone(phone), "{phone}");
+        }
+        for number in [
+            "",
+            "5",
+            "55",
+            "912345678",
+            "1012345678",
+            "0112345678",
+            "2012345678",
+            "11812345678",
+            "551012345678",
+            "5511812345678",
+            "441132345678",
+            "4411912345678",
+            "55119123456789",
+        ] {
+            assert!(!looks_like_brazilian_phone(number), "{number}");
+        }
+    }
+
+    #[test]
+    fn a_token_is_long_from_32_characters_on() {
+        assert!(!contains_personal_data(&"k".repeat(31)));
+        assert!(contains_personal_data(&"k".repeat(32)));
     }
 
     #[test]
@@ -255,7 +304,10 @@ mod tests {
         #[test]
         fn every_valid_cpf_is_detected(base in proptest::array::uniform9(0u32..10)) {
             let cpf = make_cpf(base);
-            if is_valid_cpf(&cpf) {
+            let is_valid = !is_one_digit_repeated(&cpf);
+            proptest::prop_assert_eq!(is_valid_cpf(&cpf), is_valid);
+            proptest::prop_assert!(!is_valid_cpf(&with_another_last_digit(&cpf)));
+            if is_valid {
                 let url = format!("/cliente/{cpf}");
                 proptest::prop_assert!(contains_personal_data(&url));
             }
@@ -264,7 +316,10 @@ mod tests {
         #[test]
         fn every_valid_cnpj_is_detected(base in proptest::array::uniform12(0u32..10)) {
             let cnpj = make_cnpj(base);
-            if is_valid_cnpj(&cnpj) {
+            let is_valid = !is_one_digit_repeated(&cnpj);
+            proptest::prop_assert_eq!(is_valid_cnpj(&cnpj), is_valid);
+            proptest::prop_assert!(!is_valid_cnpj(&with_another_last_digit(&cnpj)));
+            if is_valid {
                 let url = format!("/empresa/{cnpj}");
                 proptest::prop_assert!(contains_personal_data(&url));
             }

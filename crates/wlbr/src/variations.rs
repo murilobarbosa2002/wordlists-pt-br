@@ -135,6 +135,12 @@ mod tests {
     }
 
     #[test]
+    fn a_word_needs_four_letters_to_get_a_plural() {
+        assert_eq!(pluralize("rua"), None);
+        assert_eq!(pluralize("nota").as_deref(), Some("notas"));
+    }
+
+    #[test]
     fn parameters_get_camel_case_and_no_plural() {
         let parameter = variations("pedido_id", TermKind::Parameter, Plural::Add);
         assert!(parameter.contains(&"pedidoId".to_owned()));
