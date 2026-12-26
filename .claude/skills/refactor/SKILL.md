@@ -28,7 +28,8 @@ cliente: pare e avise o mantenedor.
 - **`generate --check` e `combine --check`:** os dois decidem igual o que está fora de sincronia, mas não escrevem igual.
   O primeiro mostra o caminho com o separador do sistema, e o segundo, sempre com `/`. Juntar as mensagens muda a saída.
 - **As três leituras de pasta:** `text_files_in` não entra em subpastas e ordena. `find_problems_in_folders` e
-  `read_terms_in_folder` entram. Antes de juntar duas, compare o que cada uma faz com uma pasta ausente ou vazia.
+  `read_terms_in_folder` entram, e param num link que não conseguem seguir. Antes de juntar duas, compare o que cada uma
+  faz com uma pasta ausente ou vazia.
 - **`read_terms_in_folder` aceita um arquivo que não é UTF-8,** com `from_utf8_lossy`. Uma leitura comum com
   `read_to_string` faria o `diff` falhar nele.
 - **A mesma regra em dois lugares:** `read_terms_in_folder` e `compare` tiram a barra e passam para minúsculas, cada
