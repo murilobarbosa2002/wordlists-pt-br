@@ -1,0 +1,128 @@
+# ADR-0019: A biblioteca do wlbr só tem regras, e o programa fica em src/bin/wlbr, no mesmo pacote
+
+## Status
+
+Aceito (2026-12-26). Nesta data nada do código mudou ainda. O que já foi feito está em
+[arquitetura](../contributing/architecture.md#camadas).
+
+## Contexto
+
+O `wlbr` tem 1.260 linhas de produção (contadas no commit `0c068d79`, sem os blocos de teste). O tamanho não atrapalha.
+O que atrapalha é a mistura:
+
+- **O disco está na biblioteca.** `combine.rs`, `verify.rs`, `diff.rs` e `target_files.rs` leem ou gravam arquivos. Só
+  a revisão impede que uma regra passe a fazer o mesmo.
+- **O `main.rs` junta quatro assuntos** em 255 linhas: argumentos, mensagens, disco e uma regra do produto.
+  `build_generated_files` decide quando gravar os cortes `-top1k` e `-top10k`, e nenhum teste unitário a alcança.
+- **Um assunto depende de outro.** `target.rs` usa `generate::variations`, e por isso a lista do alvo depende do módulo
+  que monta as listas públicas.
+
+A saída óbvia é um segundo pacote só com as regras, um `wlbr-core`. Ela não compensa:
+
+- **A fronteira já existe.** Um pacote com biblioteca e programa
+  [já são duas crates](https://doc.rust-lang.org/book/ch07-01-packages-and-crates.html). O programa importa a
+  biblioteca, e a biblioteca não tem como importar o programa. Falta pôr cada coisa do lado certo.
+- **O segundo pacote também não barra o disco.** A biblioteca padrão
+  [entra em toda crate](https://doc.rust-lang.org/reference/names/preludes.html) sem `no_std`, e `std::fs` continuaria
+  ao alcance das regras.
+- **O que ele daria a mais é pouco:** as regras não poderiam usar `anyhow` nem `clap`.
+- **O que ele custaria:** um segundo manifesto, uma exceção no `deny.toml` e mais uma versão para o `just release`
+  atualizar, que hoje só muda a do `wlbr` no `Cargo.lock`. A exceção viria porque o `deny.toml` recusa dependência sem
+  versão definida, e uma por caminho
+  [conta como tal](https://raw.githubusercontent.com/EmbarkStudios/cargo-deny/main/docs/src/checks/bans/cfg.md).
+
+Um pacote só também é a escolha de algumas ferramentas maiores. O `bat` guarda o programa em
+[`src/bin/bat`](https://github.com/sharkdp/bat/tree/master/src/bin/bat), e o `cargo-deny` tem
+[um arquivo por subcomando](https://github.com/EmbarkStudios/cargo-deny/tree/main/src/cargo-deny). O que se copia
+deles é o lugar dos arquivos, e não a biblioteca sem disco.
+
+## Decisão
+
+- **Um pacote, com duas partes.** `src/` é a biblioteca e só tem regras: texto entra, dado sai, sem disco nem tela.
+  `src/bin/wlbr/` é o programa: argumentos, leitura, gravação, mensagens e código de saída.
+- **Cada comando tem dois arquivos com o mesmo nome.** A regra do comando X fica em `src/X.rs`, e o comando, em
+  `src/bin/wlbr/X.rs`.
+- **O programa chama as regras, e elas nunca o chamam.** Quando uma regra precisa de um arquivo, o programa o lê e
+  passa o texto. Nenhuma `trait` é criada só para isso.
+- **A regra de um comando não usa a de outro.** O que duas usam fica num módulo próprio, como `pii` e `variations`.
+
+```text
+crates/wlbr/src/
+  lib.rs                                                     os módulos e as travas
+  generate.rs  combine.rs  verify.rs  diff.rs  target.rs     a regra de cada comando
+  target/  urls.rs  names.rs  sensitive_data.rs              as partes da regra do alvo
+  pii.rs  terms.rs  variations.rs  text_decoding.rs          o que mais de um módulo usa
+  bin/wlbr/
+    main.rs  cli.rs                                          o despacho e os argumentos
+    generate.rs  combine.rs  verify.rs  diff.rs  target.rs   o que cada comando lê, grava e diz
+    text_files.rs                                            a leitura das pastas de listas
+```
+
+### As travas
+
+Elas entram no mesmo pull request que tira o disco da biblioteca, para ela não voltar a sujar. Nada disto foi executado
+ainda: vem da documentação e do código das ferramentas, e o passo 4 tem de ver cada trava recusar.
+
+- **`clippy.toml`,** com `disallowed-methods` e `disallowed-types`, recusa disco, rede, ambiente, processo e relógio. A
+  lista inclui `Path` e `PathBuf`, porque `Path::exists`
+  [lê o disco](https://doc.rust-lang.org/std/path/struct.Path.html) sem citar `std::fs`.
+- **`clippy::print_stdout` e `clippy::print_stderr`** recusam `println!`, `eprintln!` e parecidos. Uma escrita direta em
+  `std::io::stdout()` escapa delas. Por isso `stdin`, `stdout` e `stderr`, de `std::io`, entram em `disallowed-methods`.
+- **`forbid` no `lib.rs`** liga as quatro, também nos testes que moram na biblioteca, e impede um `#[allow]` ali
+  dentro.
+
+Três detalhes desligam ou quebram uma trava:
+
+- O `clippy.toml` vale para o pacote inteiro, com o programa e os testes. As proibições ficam desligadas no
+  `Cargo.toml` da raiz, e só o `lib.rs` as liga,
+  [como no `ruff`](https://raw.githubusercontent.com/astral-sh/ruff/main/clippy.toml).
+- O `forbid` não pode ir para o `Cargo.toml`. O `derive` do `clap` libera o grupo `clippy::style` inteiro
+  [no código que gera](https://raw.githubusercontent.com/clap-rs/clap/master/clap_derive/src/derives/subcommand.rs), e
+  liberar um grupo com um lint em `forbid` é um erro de compilação.
+- Um caminho escrito errado no `clippy.toml`
+  [só gera um aviso](https://raw.githubusercontent.com/rust-lang/rust-clippy/rust-1.100.0/clippy_config/src/types.rs),
+  mesmo com `-D warnings`, e um erro no nome da crate, nem isso. Cada linha só vale depois de vista recusar um uso
+  proibido.
+
+### A ordem
+
+Cada passo é uma issue, uma branch e um pull request, com `just check` verde. O commit que move não muda nada.
+
+| # | Passo | O que muda |
+| --- | --- | --- |
+| 1 | Esta decisão, as páginas, o agente `architecture-reviewer` e as skills `refactor` e `add-command` | Documentação e o script que compara a saída do CLI |
+| 2 | O programa em `src/bin/wlbr` | Um arquivo por comando, menos o `target`, que ganha o dele no passo 4. A regra dos cortes `-top1k` e `-top10k` vai para a biblioteca. `the_binary_never_embeds_list_files` passa a ler as subpastas de `src`, porque hoje quebra na primeira |
+| 3 | `terms`, `variations` e `text_decoding` | `target`, `target_files` e `combine` deixam de importar `generate` |
+| 4 | O disco fora da biblioteca, com as travas | `verify` e `diff` passam a dividir a leitura das pastas |
+| 5 | Tipos no lugar de `bool` | `has_plural` e `is_literal`, de `HandwrittenTerm`, e o `true` solto que `derived_names` passa a `variations` |
+
+As pastas das listas na raiz e o script do changelog ficam fora desta decisão.
+
+A divisão de `target.rs` na pasta `target/` ainda não tem um lugar nessa ordem. Depois do passo 4, as regras já estão
+separadas e protegidas, e a série pode parar sem deixar a `main` pela metade.
+
+## Consequências
+
+- Uma regra é testada com texto, sem pasta temporária. O código de um comando se acha pelo nome.
+- A instalação não muda: o binário [tem o nome da pasta](https://doc.rust-lang.org/cargo/guide/project-layout.html),
+  que continua `wlbr`. A trava do
+  [ADR-0017](0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) também não, porque
+  `crates/wlbr/Cargo.toml` fica onde está.
+- São mais arquivos, e cada comando tem dois com o mesmo nome. Seguir o histórico de uma função passa por uma mudança
+  de arquivo.
+- As páginas que citam um arquivo movido mudam no mesmo pull request.
+- O `clippy` recusa no hook de commit, no `just lint` e no CI. O `cargo build` aceita.
+
+**O que nenhuma ferramenta garante,** nem depois do passo 4. Quem revisa confere:
+
+- Um comando não tem uma regra dentro dele, e um arquivo tem um só motivo para mudar.
+- Uma função nova passa pelo filtro de dado pessoal antes de gravar.
+- Dentro da biblioteca, um assunto não usa outro, e nenhum usa `anyhow` ou `clap`.
+- A biblioteca não usa uma função da biblioteca padrão que falta na lista. A proibição é
+  [função por função](https://doc.rust-lang.org/clippy/lint_configuration.html#disallowed-methods), e não por módulo.
+- O programa não usa a rede ([ADR-0018](0018-wlbr-does-not-collect-sites.md)).
+
+## Rever quando
+
+Alguém de fora precisar das regras como biblioteca, ou voltar uma dependência pesada, como a de rede, que valha isolar
+num manifesto próprio. Com as regras já separadas, criar o segundo pacote é quase só mover a pasta.

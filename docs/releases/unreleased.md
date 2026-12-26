@@ -257,8 +257,8 @@ o do Dependabot só foram testados com dados simulados.
 
 ### Três níveis de teste, e nenhum usa a rede
 
-Funções puras testadas ao lado do código, propriedades com `proptest` (todo CPF e CNPJ válido é detectado, todo nome da
-lista do alvo cabe numa URL) e o CLI inteiro com `assert_cmd` contra uma pasta temporária. Os scripts dos hooks e do
+Funções puras testadas ao lado do código, propriedades com `proptest` (todo CPF e CNPJ válido é detectado, todo caminho
+da lista do alvo cabe numa URL) e o CLI inteiro com `assert_cmd` contra uma pasta temporária. Os scripts dos hooks e do
 changelog têm testes em `pytest`.
 
 **Limites.** Nenhum teste roda o `ffuf` nem fala com um alvo.
@@ -314,7 +314,8 @@ encontrada, e as falhas de processo dependem só de atenção para não voltar.
 ### Convenções de código por área e o mapa da documentação
 
 `docs/contributing/` tem uma página por área: montar a máquina, fluxo de issue e pull request, commits, arquitetura,
-estilo de código, design patterns, testes, segurança, listas, privacidade e CI. `docs/README.md` é o mapa de toda a documentação.
+princípios de desenho, estilo de código, design patterns, testes, segurança, listas, privacidade e CI. `docs/README.md` é
+o mapa de toda a documentação.
 
 **Por quê.** As convenções não estavam escritas em lugar nenhum, e as regras das listas estavam espalhadas em mais de um
 arquivo, com risco de um contradizer o outro.
@@ -323,13 +324,21 @@ arquivo, com risco de um contradizer o outro.
 `CONTRIBUTING.md` traz um resumo e o link. O `CLAUDE.md` diz qual página ler antes de cada tarefa, e as regras em
 `.claude/rules/` apontam para a página da área.
 
+A página de princípios explica a regra da dependência, o núcleo puro, SOLID e código limpo com exemplos deste código, o
+que confere cada um e quando não aplicar. Para refatorar, `scripts/refactoring/cli_snapshot.py` grava a saída de 30
+casos do CLI antes e depois e mostra o que mudou. O ADR-0019 decide a arquitetura: a biblioteca só com regras e o
+programa em `src/bin/wlbr`, no mesmo pacote.
+
 **Onde está.** `docs/README.md` e `docs/contributing/`.
 
-**Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão.
+**Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão. O código ainda não chegou à
+arquitetura do ADR-0019: as páginas separam o que vale hoje do que é o destino.
+
+**Referências.** [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md).
 
 ### O `CLAUDE.md` e a configuração do Claude Code
 
-Instruções para o Claude Code (regras de comportamento, o que ler, onde está cada coisa), regras por área, quatro skills
-e um agente de revisão de privacidade, em `.claude/`.
+Instruções para o Claude Code (regras de comportamento, o que ler, onde está cada coisa), regras por área, seis skills
+e dois agentes de revisão, um de privacidade e um de arquitetura, em `.claude/`.
 
 **Onde está.** `CLAUDE.md` e `.claude/`.

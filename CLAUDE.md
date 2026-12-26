@@ -69,7 +69,8 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 
 | Você vai mexer em | Leia antes |
 | --- | --- |
-| Código Rust (`crates/wlbr`) | [arquitetura](./docs/contributing/architecture.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
+| Código Rust (`crates/wlbr`) | [arquitetura](./docs/contributing/architecture.md), [princípios](./docs/contributing/design-principles.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
+| Mover, dividir ou renomear código do `wlbr`, ou criar um comando | O [ADR-0019](./docs/adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md), que diz para onde cada parte vai e em que ordem, e a skill `refactor` ou `add-command` |
 | Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md) e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
 | Listas | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `frameworks/`) |
 | A lista do alvo (`wlbr target`) | [privacidade](./docs/contributing/privacy.md), [segurança](./docs/contributing/security.md) e o [ADR-0017](./docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) |
@@ -89,10 +90,14 @@ uma página sobre o assunto.
   engano, não são barreira de segurança, e as regras de comportamento acima continuam valendo.
 - **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md` e `workflows.md`. Cada
   uma aponta para a página de `docs/contributing` que a detalha.
-- **Skills do projeto**, no momento de cada uma: `pr-self-review` antes de dizer que terminou, `record-change` (a
-  entrada em `docs/releases/unreleased.md`), `create-adr` e `review-lists` (todo PR que mexe em listas).
+- **Skills do projeto**, no momento de cada uma: `refactor` (mudar a forma do código sem mudar o que ele faz),
+  `add-command` (um comando ou uma opção nova no `wlbr`), `pr-self-review` antes de dizer que terminou, `record-change`
+  (a entrada em `docs/releases/unreleased.md`), `create-adr` e `review-lists` (todo PR que mexe em listas).
 - **O agente `privacy-reviewer`** faz uma segunda leitura, sem editar, procurando dado de cliente, dado pessoal e
   segredo, quando a mudança toca listas, fixtures, testes, documentação ou configuração.
+- **O agente `architecture-reviewer`** lê o diff contra a arquitetura, os ADRs e as convenções, sem editar, quando a
+  mudança toca `crates/wlbr`, `scripts/`, um `Cargo.toml` ou o `clippy.toml`. Chame-o com o `just check` já verde,
+  antes de dizer que terminou.
 - **Um subagente não conhece estas instruções nem a conversa.** No pedido, mande-o ler este arquivo e a página da
   área em `docs/contributing` antes de agir.
 
