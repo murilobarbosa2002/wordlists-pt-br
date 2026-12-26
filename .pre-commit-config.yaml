@@ -92,7 +92,7 @@ repos:
         stages: [commit-msg]
 
       - id: test-python-scripts
-        name: testes dos scripts Python (hooks e changelog)
+        name: testes dos scripts Python (hooks, changelog e refatoração)
         language: python
         additional_dependencies: [pytest]
         entry: pytest -q scripts
