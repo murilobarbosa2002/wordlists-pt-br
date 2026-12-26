@@ -17,8 +17,9 @@ tem uma entrada própria, abaixo.
 está no Git bate com as fontes.
 
 **Como funciona.** `generate --check` e `combine --check` falham se as listas no Git diferem do que seriam geradas. Uma
-pasta que falta ou está vazia é um erro no `generate` e no `verify`, para a conferência nunca passar sem ter conferido. O
-programa não usa a rede.
+pasta que falta ou está vazia é um erro no `generate` e no `verify`, para a conferência nunca passar sem ter conferido.
+Se uma lista não abre num dos dois, ou o `generate` não consegue gravá-la, a mensagem diz qual é e por quê. O programa não
+usa a rede.
 
 **Onde está.** `crates/wlbr`: as regras em `src`, um módulo por assunto, e o programa em `src/bin/wlbr`.
 
