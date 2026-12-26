@@ -3,6 +3,12 @@ use std::sync::LazyLock;
 use percent_encoding::percent_decode_str;
 use regex::{Captures, Regex};
 
+const CPF_WEIGHTS: [u32; 10] = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+const CNPJ_WEIGHTS: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+const CHECK_DIGITS: usize = 2;
+const CHECK_DIGIT_DIVISOR: u32 = 11;
+const LARGEST_DIGIT: u32 = 9;
+
 static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}").unwrap()
 });
@@ -10,42 +16,31 @@ static NUMBER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[0-9][0-9.\-/() ]*[0-9]|[0-9]").unwrap());
 static LONG_TOKEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[A-Za-z0-9_\-]{32,}").unwrap());
 
-#[allow(clippy::cast_possible_truncation, reason = "n é no máximo 10")]
 #[must_use]
 pub fn is_valid_cpf(text: &str) -> bool {
-    let digits: Vec<u32> = text.chars().filter_map(|c| c.to_digit(10)).collect();
-    if digits.len() != 11 || digits.iter().all(|&digit| digit == digits[0]) {
-        return false;
-    }
-    let check_digit = |n: usize| {
-        let sum: u32 = digits[..n]
-            .iter()
-            .zip((2..=n as u32 + 1).rev())
-            .map(|(digit, weight)| digit * weight)
-            .sum();
-        let remainder = (sum * 10) % 11;
-        if remainder == 10 { 0 } else { remainder }
-    };
-    check_digit(9) == digits[9] && check_digit(10) == digits[10]
+    has_valid_check_digits(text, &CPF_WEIGHTS)
 }
 
 #[must_use]
 pub fn is_valid_cnpj(text: &str) -> bool {
+    has_valid_check_digits(text, &CNPJ_WEIGHTS)
+}
+
+fn has_valid_check_digits(text: &str, weights: &[u32]) -> bool {
     let digits: Vec<u32> = text.chars().filter_map(|c| c.to_digit(10)).collect();
-    if digits.len() != 14 || digits.iter().all(|&digit| digit == digits[0]) {
+    let length = weights.len() + 1;
+    if digits.len() != length || digits.iter().all(|&digit| digit == digits[0]) {
         return false;
     }
-    let check_digit = |n: usize| {
-        const WEIGHTS: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-        let sum: u32 = digits[..n]
+    (length - CHECK_DIGITS..length).all(|position| {
+        let sum: u32 = digits[..position]
             .iter()
-            .zip(&WEIGHTS[13 - n..])
+            .zip(&weights[weights.len() - position..])
             .map(|(digit, weight)| digit * weight)
             .sum();
-        let remainder = sum % 11;
-        if remainder < 2 { 0 } else { 11 - remainder }
-    };
-    check_digit(12) == digits[12] && check_digit(13) == digits[13]
+        let result = CHECK_DIGIT_DIVISOR - sum % CHECK_DIGIT_DIVISOR;
+        digits[position] == if result > LARGEST_DIGIT { 0 } else { result }
+    })
 }
 
 fn looks_like_brazilian_phone(digits: &str) -> bool {
