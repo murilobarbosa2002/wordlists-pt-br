@@ -3,8 +3,7 @@ use std::collections::HashSet;
 use crate::terms::{TermKind, parse_terms};
 use crate::variations::{Plural, variations};
 
-const TOP_1K: usize = 1_000;
-const TOP_10K: usize = 10_000;
+const CUTS: [(&str, usize); 2] = [("-top10k", 10_000), ("-top1k", 1_000)];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Expansion {
@@ -63,12 +62,20 @@ pub fn build_list(handwritten: &[HandwrittenTerm], kind: TermKind) -> Vec<String
 #[must_use]
 pub fn versions_by_suffix(list: &[String]) -> Vec<(&'static str, &[String])> {
     let mut versions = vec![("", list)];
-    for (suffix, limit) in [("-top10k", TOP_10K), ("-top1k", TOP_1K)] {
+    for (suffix, limit) in CUTS {
         if list.len() > limit {
             versions.push((suffix, &list[..limit]));
         }
     }
     versions
+}
+
+#[must_use]
+pub fn unused_cuts(list: &[String]) -> Vec<&'static str> {
+    CUTS.into_iter()
+        .filter(|(_, limit)| list.len() <= *limit)
+        .map(|(suffix, _)| suffix)
+        .collect()
 }
 
 #[cfg(test)]
@@ -171,6 +178,21 @@ mod tests {
         unique.sort();
         unique.dedup();
         assert_eq!(list.len(), unique.len());
+    }
+
+    #[test]
+    fn a_cut_is_either_written_or_unused() {
+        let list: Vec<String> = (0..=10_000).map(|number| number.to_string()).collect();
+        for (terms, unused) in [
+            (1_000, vec!["-top10k", "-top1k"]),
+            (1_001, vec!["-top10k"]),
+            (10_000, vec!["-top10k"]),
+            (10_001, vec![]),
+        ] {
+            assert_eq!(unused_cuts(&list[..terms]), unused);
+            let written = versions_by_suffix(&list[..terms]).len() - 1;
+            assert_eq!(written + unused.len(), CUTS.len());
+        }
     }
 
     #[test]

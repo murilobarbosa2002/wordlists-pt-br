@@ -25,8 +25,8 @@ cliente: pare e avise o mantenedor.
 
 ## O que parece igual e não é
 
-- **`generate --check` e `combine --check`:** os dois decidem igual o que está fora de sincronia, mas não escrevem igual.
-  O primeiro mostra o caminho com o separador do sistema, e o segundo, sempre com `/`. Juntar as mensagens muda a saída.
+- **`generate --check` e `combine --check`:** os dois comparam uma lista do mesmo jeito, mas só o primeiro acusa um corte
+  que sobrou, e as mensagens diferem. O primeiro mostra o caminho com o separador do sistema, e o segundo, sempre com `/`.
 - **As duas leituras de pasta, em `text_files.rs`:** `text_files_in` recusa uma subpasta e ordena. `visit_text_files`
   entra nela, não ordena e lê um arquivo por vez. As duas param num link que não conseguem seguir. A frase de uma pasta
   que não abre também muda: a do `diff` é outra.

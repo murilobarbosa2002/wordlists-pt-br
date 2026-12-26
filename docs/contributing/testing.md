@@ -115,7 +115,7 @@ número da issue no nome.
 
 | Comando | Prova | Não prova |
 | --- | --- | --- |
-| `generate --check` | Cada lista que o código de agora gera é igual, byte a byte, à que está em `content/` ou `parameters/` | A gravação, que ele não executa, e o corte `-top10k`, que nenhuma lista alcança. Ele só olha o que foi gerado: se o código deixa de gerar uma lista, como a `-top1k`, ele aprova. Quem prova os cortes é `a_cut_exists_only_above_its_limit`, em `generate.rs` |
+| `generate --check` | Cada lista que o código de agora gera é igual, byte a byte, à que está em `content/` ou `parameters/`, e não sobrou um corte que a lista não alcança | A gravação, que ele não executa, e o corte `-top10k`, que nenhuma lista alcança. Ele só olha as listas e os cortes que o código conhece: se o código esquece a `-top1k`, ele aprova. Quem prova os cortes são `a_cut_exists_only_above_its_limit` e `a_cut_is_either_written_or_unused`, em `generate.rs` |
 | `combine --check` | O código de agora produz, byte a byte, `combined/directories.txt` a partir das três fontes | A gravação, e se `content/directories.txt`, uma das fontes, está em dia. O filtro de dado pessoal quase não aparece: nas fontes de hoje ele só tira uma linha, por token longo. Que o `combine` tira CPF e e-mail, quem prova é `drops_terms_with_inner_whitespace_or_personal_data`, em `combine.rs` |
 
 Nenhum dos dois diz algo sobre o `verify`, o `diff`, o `target` nem sobre as mensagens ao gravar. Quem confere isso são

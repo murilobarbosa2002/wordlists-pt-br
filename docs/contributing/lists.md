@@ -27,7 +27,8 @@ cargo run -p wlbr -- combine
 
 O CI roda `wlbr generate --check` e `wlbr combine --check`, e falha se o que está no Git difere do que seria gerado. O
 `generate` também escreve uma versão `-top1k` quando a lista passa de 1.000 linhas, e uma `-top10k` quando passa de
-10.000 (nenhuma passa hoje).
+10.000 (nenhuma passa hoje). Se a lista encolhe e não passa mais de um desses limites, ele apaga a versão antiga, e o
+`--check` falha enquanto ela estiver lá.
 
 Uma pasta de listas nova, renomeada ou removida muda também as opções de `.github/ISSUE_TEMPLATE/new-term.yml`, no mesmo
 pull request. Nada confere isso sozinho.

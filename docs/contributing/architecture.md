@@ -35,8 +35,8 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | A quebra de linha de uma lista gravada | `terms.rs`: `to_file_content` |
 | As diretivas `#! no-plural` e `#! literal` | `generate.rs`: `parse_handwritten` |
 | A ordem das listas geradas | `generate.rs`: `build_list` |
-| Os cortes `-top1k` e `-top10k` | `generate.rs`: `versions_by_suffix`, e os dois limites no começo do arquivo |
-| Que pasta gera que lista | `bin/wlbr/generate.rs`: `build_generated_files` |
+| Os cortes `-top1k` e `-top10k` | `generate.rs`: `CUTS`, com os limites, `versions_by_suffix`, para os que a lista alcança, e `unused_cuts`, para os que o `generate` apaga |
+| Que pasta gera que lista | `bin/wlbr/generate.rs`: `build_generated_lists` |
 | As fontes da lista combinada | `bin/wlbr/combine.rs`: `SOURCES_IN_ORDER` |
 | O que a lista combinada descarta | `combine.rs`: `combine` |
 | O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, e `bin/wlbr/verify.rs`: `find_problems_in_folders`, para a pasta sem nenhuma lista |
@@ -66,7 +66,7 @@ a ordem da mudança estão no [ADR-0019](../adr/0019-the-library-only-has-rules-
 | Camada | Guarda | Pode usar |
 | --- | --- | --- |
 | Regras | A biblioteca, em `src/`: a regra de cada comando (`generate`, `combine`, `verify`, `diff` e `target`) e o que mais de um módulo usa | A biblioteca padrão, sem disco, tela, rede, ambiente nem relógio, e as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) |
-| Programa | `bin/wlbr/`: `main.rs` (o despacho), `cli.rs` (os argumentos), um arquivo para cada comando, com o que ele lê, grava e diz, e `text_files.rs` (ler as pastas de listas, comparar e gravar uma lista) | Tudo |
+| Programa | `bin/wlbr/`: `main.rs` (o despacho), `cli.rs` (os argumentos), um arquivo para cada comando, com o que ele lê, grava e diz, e `text_files.rs` (ler as pastas de listas, comparar, gravar e apagar uma lista) | Tudo |
 
 A biblioteca não consegue importar o programa, porque os dois são crates diferentes. E o `clippy` recusa o disco, a
 tela, a rede, o ambiente e o relógio dentro dela:

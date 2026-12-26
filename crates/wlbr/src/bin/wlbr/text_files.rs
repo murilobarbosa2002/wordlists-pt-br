@@ -65,6 +65,10 @@ pub fn write_list(list: &Path, content: &str) -> Result<()> {
     fs::write(list, content).with_context(|| format!("escrevendo {}", list.display()))
 }
 
+pub fn remove_list(list: &Path) -> Result<()> {
+    fs::remove_file(list).with_context(|| format!("apagando {}", list.display()))
+}
+
 pub fn exists(path: &Path) -> Result<bool> {
     match path.symlink_metadata() {
         Ok(_) => Ok(true),

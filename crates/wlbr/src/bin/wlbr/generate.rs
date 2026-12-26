@@ -3,10 +3,19 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
-use wlbr::generate::{HandwrittenTerm, build_list, parse_handwritten, versions_by_suffix};
+use wlbr::generate::{
+    HandwrittenTerm, build_list, parse_handwritten, unused_cuts, versions_by_suffix,
+};
 use wlbr::terms::{TermKind, to_file_content};
 
-use crate::text_files::{describe_reading, is_in_sync, text_files_in, write_list};
+use crate::text_files::{
+    describe_reading, exists, is_in_sync, remove_list, text_files_in, write_list,
+};
+
+struct GeneratedLists {
+    files: Vec<(PathBuf, String)>,
+    unused_cuts: Vec<PathBuf>,
+}
 
 fn read_handwritten_files(files: &[PathBuf]) -> Result<Vec<HandwrittenTerm>> {
     let mut terms = Vec::new();
@@ -18,38 +27,48 @@ fn read_handwritten_files(files: &[PathBuf]) -> Result<Vec<HandwrittenTerm>> {
     Ok(terms)
 }
 
-fn build_generated_files(root: &Path) -> Result<Vec<(PathBuf, String)>> {
+fn build_generated_lists(root: &Path) -> Result<GeneratedLists> {
     let list_sources = [
         (TermKind::Path, "sectors", "content", "directories"),
         (TermKind::Parameter, "seeds", "parameters", "parameters"),
     ];
-    let mut generated = Vec::new();
+    let mut files = Vec::new();
+    let mut unused = Vec::new();
     for (kind, source_folder, folder, name) in list_sources {
         let sources = text_files_in(&root.join(source_folder))?;
         let list = build_list(&read_handwritten_files(&sources)?, kind);
         if list.is_empty() {
             bail!("nenhum termo em {source_folder}/; confira a opção --root");
         }
+        let path_of = |suffix: &str| PathBuf::from(folder).join(format!("{name}{suffix}.txt"));
         for (suffix, terms) in versions_by_suffix(&list) {
-            let path = PathBuf::from(folder).join(format!("{name}{suffix}.txt"));
-            generated.push((path, to_file_content(terms)));
+            files.push((path_of(suffix), to_file_content(terms)));
         }
+        unused.extend(unused_cuts(&list).into_iter().map(path_of));
     }
-    Ok(generated)
+    Ok(GeneratedLists {
+        files,
+        unused_cuts: unused,
+    })
 }
 
-fn find_outdated(root: &Path, generated: &[(PathBuf, String)]) -> Result<Vec<String>> {
+fn find_outdated(root: &Path, lists: &GeneratedLists) -> Result<Vec<String>> {
     let mut outdated = Vec::new();
-    for (path, content) in generated {
+    for (path, content) in &lists.files {
         if !is_in_sync(&root.join(path), content)? {
+            outdated.push(path.display().to_string());
+        }
+    }
+    for path in &lists.unused_cuts {
+        if exists(&root.join(path))? {
             outdated.push(path.display().to_string());
         }
     }
     Ok(outdated)
 }
 
-fn write_lists(root: &Path, generated: &[(PathBuf, String)]) -> Result<()> {
-    for (path, content) in generated {
+fn write_lists(root: &Path, lists: &GeneratedLists) -> Result<()> {
+    for (path, content) in &lists.files {
         write_list(&root.join(path), content)?;
         eprintln!(
             "escrito {} ({} linhas)",
@@ -57,13 +76,23 @@ fn write_lists(root: &Path, generated: &[(PathBuf, String)]) -> Result<()> {
             content.lines().count()
         );
     }
+    for path in &lists.unused_cuts {
+        let cut = root.join(path);
+        if exists(&cut)? {
+            remove_list(&cut)?;
+            eprintln!(
+                "apagado {} (a lista não alcança esse corte)",
+                path.display()
+            );
+        }
+    }
     Ok(())
 }
 
 pub fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
-    let generated = build_generated_files(root)?;
+    let lists = build_generated_lists(root)?;
     if check {
-        let outdated = find_outdated(root, &generated)?;
+        let outdated = find_outdated(root, &lists)?;
         if outdated.is_empty() {
             eprintln!("listas geradas em sincronia");
             return Ok(ExitCode::SUCCESS);
@@ -74,6 +103,6 @@ pub fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
         );
         return Ok(ExitCode::from(1));
     }
-    write_lists(root, &generated)?;
+    write_lists(root, &lists)?;
     Ok(ExitCode::SUCCESS)
 }
