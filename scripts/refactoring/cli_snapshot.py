@@ -8,8 +8,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-COPIED_FOLDERS = ("sectors", "seeds", "frameworks", "third-party")
-LIST_FOLDERS = ("sectors", "seeds", "content", "parameters", "frameworks", "combined")
+COPIED_FOLDERS = ("vocabulary", "lists/frameworks", "third-party")
+SOURCE_FOLDERS = ("vocabulary/sectors", "vocabulary/seeds")
+LIST_FOLDERS = (*SOURCE_FOLDERS, "lists/content", "lists/parameters", "lists/frameworks", "lists/combined")
 TERMS_ABOVE_EVERY_CUT = 4000
 EXIT_CODES_FILE = "exit-codes.txt"
 URLS = (
@@ -25,9 +26,9 @@ CASES = (
     ("combine", 0),
     ("combine --check", 0),
     ("verify", 0),
-    ("diff --seclists third-party/seclists --list content/directories.txt", 0),
-    ("diff --seclists broken --list content/directories.txt", 0),
-    ("diff --seclists missing --list content/directories.txt", 1),
+    ("diff --seclists third-party/seclists --list lists/content/directories.txt", 0),
+    ("diff --seclists broken --list lists/content/directories.txt", 0),
+    ("diff --seclists missing --list lists/content/directories.txt", 1),
     ("diff --seclists broken --list missing.txt", 1),
     ("target --urls urls.txt --output target.txt", 0),
     ("target --urls urls.txt --output target.txt", 1),
@@ -62,12 +63,12 @@ def write_input(folder: Path) -> None:
         shutil.copytree(REPOSITORY / name, folder / name)
     for name in LIST_FOLDERS:
         write_file(folder / "broken" / name / "list.txt", b"boleto\n" * 12 + b"\n b")
-    write_file(folder / "broken/frameworks/br/latin-1.txt", b"relat\xf3rio\n")
-    write_file(folder / "broken/frameworks/br/personal-data.txt", b"alguem@exemplo.com.br\r\n")
+    write_file(folder / "broken/lists/frameworks/br/latin-1.txt", b"relat\xf3rio\n")
+    write_file(folder / "broken/lists/frameworks/br/personal-data.txt", b"alguem@exemplo.com.br\r\n")
     many_terms = "".join(f"termo-{number}\n" for number in range(TERMS_ABOVE_EVERY_CUT)).encode()
-    for name in ("sectors", "seeds"):
+    for name in SOURCE_FOLDERS:
         write_file(folder / "large" / name / "list.txt", many_terms)
-    (folder / "empty/sectors").mkdir(parents=True)
+    (folder / "empty/vocabulary/sectors").mkdir(parents=True)
     write_file(folder / "urls.txt", URLS)
 
 

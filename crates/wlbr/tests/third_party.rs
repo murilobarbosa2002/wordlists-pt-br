@@ -132,7 +132,7 @@ fn every_borrowed_list_declares_its_own_license() {
         "GPL-3.0-or-later"
     );
     assert_eq!(
-        declared_license("combined/*.txt"),
+        declared_license("lists/combined/*.txt"),
         "GPL-3.0-or-later AND MIT"
     );
 }
@@ -140,13 +140,13 @@ fn every_borrowed_list_declares_its_own_license() {
 #[test]
 fn the_combined_list_is_gpl_and_the_own_lists_are_mit() {
     assert_eq!(
-        license_of("combined/directories.txt"),
+        license_of("lists/combined/directories.txt"),
         "GPL-3.0-or-later AND MIT"
     );
     for list in [
-        "content/directories.txt",
-        "parameters/parameters.txt",
-        "frameworks/laravel.txt",
+        "lists/content/directories.txt",
+        "lists/parameters/parameters.txt",
+        "lists/frameworks/laravel.txt",
     ] {
         assert_eq!(license_of(list), "MIT", "{list}");
     }
