@@ -7,5 +7,7 @@ pub mod normalize;
 pub mod pii;
 pub mod rank;
 pub mod record;
+pub mod target;
+pub mod target_files;
 pub mod url_terms;
 pub mod verify;

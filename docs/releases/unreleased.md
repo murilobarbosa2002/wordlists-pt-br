@@ -3,7 +3,8 @@
 - **Situação:** Em desenvolvimento
 - **Resumo:** O projeto ganha as primeiras listas em português do Brasil (caminhos e parâmetros ordenados por uso, uma
   lista por tecnologia e uma combinada com o `raft` e o SecLists) e o CLI `wlbr`, que coleta, filtra, ranqueia e gera as
-  listas, com o filtro de dados pessoais antes de qualquer escrita em disco. Ainda não há versão lançada: o benchmark
+  listas, com o filtro de dados pessoais antes de qualquer escrita em disco. O `wlbr` também monta uma lista sob medida
+  para um teste autorizado, a partir das URLs do alvo. Ainda não há versão lançada: o benchmark
   não está implementado e a coleta nunca rodou contra o Wayback Machine de verdade.
 
 ## Adicionado
@@ -31,7 +32,42 @@ servidor simulado. `config/domains.toml` não tem nenhum domínio, e o `collect`
 **Testes.** Unitários, de propriedades e do CLI inteiro (veja a entrada de testes).
 
 **Para quem usa:** o `wlbr` ainda não foi lançado. Quando for, traz `collect`, `normalize`, `rank`, `generate`,
-`combine`, `verify` e `diff`.
+`combine`, `verify` e `diff`, além do `target`, da entrada seguinte.
+
+### Uma lista sob medida para o alvo: `wlbr target`
+
+Lê as URLs de um teste autorizado, de um arquivo ou da entrada padrão, e grava duas listas: os caminhos e os parâmetros.
+Não usa a rede e aceita qualquer domínio.
+
+**Por quê.** As listas prontas não aproveitam o vocabulário do alvo, e o `collect` não serve num teste: só aceita `.br`,
+descarta a URL inteira quando ela tem dado pessoal e grava na pasta que alimenta as listas públicas.
+
+**Como funciona.** Os nomes que aparecem em mais páginas vêm primeiro, com as maiúsculas do alvo, e as variações em
+português, depois. Cada página conta uma vez, seja qual for a consulta. Saem números de identificação, datas, hashes,
+nomes com mais de cinco palavras, com espaço ou com símbolos, imagens, áudio, vídeo, fontes, folhas de estilo e o pedaço
+da URL com dado pessoal ou token longo. O comando mostra as linhas com documento, e-mail, conta ou senha (até 100) e, à
+parte, as com token longo ou telefone (até 10). Ele recusa gravar dentro do repositório das listas, ler dali o arquivo de
+`--urls` e substituir um arquivo. Numa linha com outros textos, como a saída do `httpx` ou um log de acesso do nginx ou
+do Apache, ele usa a primeira URL. Lê UTF-8, Latin-1 e UTF-16, que o PowerShell 5.1 grava por padrão. O `collect` passa a
+ler também nomes de caminho e de parâmetro em Latin-1, que antes viravam um caractere inválido.
+
+**Onde está.** `crates/wlbr/src/target.rs` (as regras), `crates/wlbr/src/target_files.rs` (leitura e escrita) e
+`crates/wlbr/src/url_terms.rs` (a leitura da URL).
+
+**Limites.** Passam o nome de uma pessoa num caminho, um número de até três dígitos ou com cara de ano e um token sem 32
+caracteres seguidos. Um `&` sem codificar no valor de um parâmetro leva o resto do valor para a lista. Um caminho sem
+host começa por `/`: `login.php` sozinho é lido como host. Um nome em Latin-1 sai sem acento e em UTF-8, e não na
+codificação do servidor. Num log do IIS, só os caminhos são aproveitados. O que vem depois de `#` é ignorado, e com ele
+as rotas de uma SPA. Uma linha ignorada não é conferida. O ganho sobre a lista geral não foi medido, e o comando não foi
+usado num teste real.
+
+**Testes.** Unitários e de propriedades em `target.rs`, e o CLI inteiro em `crates/wlbr/tests/target.rs`.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** um arquivo com as URLs do alvo vira uma lista pronta para o `ffuf`, com os nomes que ele mais usa no
+começo. Documentos, e-mails, telefones e tokens longos que estavam nas URLs ficam de fora, mas o filtro não é perfeito:
+leia a lista antes de compartilhá-la.
 
 ### Listas de caminhos e de parâmetros, ordenadas por uso
 
