@@ -126,11 +126,11 @@ de orientação, e não de lei. O limite de 100 linhas que o `just lint` cobra �
 ### Um nível de detalhe
 
 A regra está em [estilo](code-style.md#funções). `create_target_lists` se lê como uma lista de passos: escolhe os
-arquivos, monta as listas, grava e relata. `run_generate` junta os nomes das listas fora de sincronia, manda gravar,
-conta linhas e escolhe o código de saída no mesmo corpo.
+arquivos, monta as listas, grava e relata. `run_diff` lê o SecLists e a lista, compara e escreve cada linha da tabela no
+mesmo corpo.
 
 Só a revisão confere isso, porque o `clippy` conta linhas e não níveis. Tente dizer os passos da função numa frase. Se a
-frase precisa de um detalhe, como juntar nomes com vírgula, ele pede uma função. Uma função com um passo só não precisa
+frase precisa de um detalhe, como o cabeçalho da tabela, ele pede uma função. Uma função com um passo só não precisa
 disso.
 
 ### Nomes

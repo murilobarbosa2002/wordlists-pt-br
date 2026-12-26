@@ -22,6 +22,9 @@ Pelo mesmo motivo, o `generate` recusa uma subpasta em `sectors/` e `seeds/`, o 
 nenhuma lista, e os três param num link que não conseguem seguir e leem a extensão `.txt` com maiúsculas ou minúsculas.
 Quando um arquivo não abre ou não pode ser gravado, a mensagem diz qual é e por quê. O programa não usa a rede.
 
+Quando uma lista encolhe, o `generate` apaga a versão `-top1k` ou `-top10k` que ela não alcança mais e diz qual apagou. O
+`generate --check` falha enquanto essa versão existir.
+
 **Onde está.** `crates/wlbr`: as regras em `src`, um módulo por assunto, e o programa em `src/bin/wlbr`.
 
 **Limites.** O plano inicial previa coletar palavras das URLs que o Wayback Machine guardou. Os comandos dessa coleta

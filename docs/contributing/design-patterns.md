@@ -33,7 +33,7 @@ Fique com a primeira opção que resolve:
 2. **Um `enum` com `match`,** quando os casos são conhecidos. Com um caso novo, o código
    [não compila](https://doc.rust-lang.org/book/ch06-02-match.html) até cada `match` tratá-lo. Um `==` e uma tabela não
    avisam: ao mexer em `TermKind`, procure também `clean_name` e `derived_names`, em `target.rs`, e
-   `build_generated_files`, em `bin/wlbr/generate.rs`.
+   `build_generated_lists`, em `bin/wlbr/generate.rs`.
 3. **Um passo recebido como parâmetro,** com `impl Fn`, como em `has_number`, em `pii.rs`.
 4. **Uma `trait` da biblioteca padrão,** como `Iterator`, `TryFrom` ou `Display`.
 5. **Uma `trait` nossa,** só com duas implementações reais e uma função genérica que receba as duas. Sem essa função, a
@@ -115,7 +115,7 @@ esperado, e `write_list` a grava, com a pasta dela. O resto é de cada um.
 - **Um cache:** só com uma medição, e com a regra que o esvazia no mesmo lugar.
 - **`async` onde não há espera:** o `wlbr` não usa a rede, então todo o código é comum.
 - **Uma opção de linha de comando para cada detalhe:** um corte que ninguém pediu para mudar é uma constante com nome,
-  como `TOP_1K`.
+  como `CUTS`.
 
 Um padrão que não está aqui e que vai limitar o código seguinte, ou um segundo para um problema desta página, precisa de
 um [ADR](../adr/README.md).

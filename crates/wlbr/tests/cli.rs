@@ -497,6 +497,91 @@ fn written_line(folder: &str, name: &str, lines: usize) -> String {
     format!("escrito {} ({lines} linhas)\n", path.display())
 }
 
+fn write_sources(root: &Path, terms: usize) -> Vec<String> {
+    let lines: Vec<String> = (0..terms).map(|number| format!("termo-{number}")).collect();
+    for (folder, content) in [
+        ("sectors", format!("#! literal\n{}\n", lines.join("\n"))),
+        ("seeds", "id\n".to_owned()),
+    ] {
+        fs::create_dir_all(root.join(folder)).unwrap();
+        fs::write(root.join(folder).join("list.txt"), content).unwrap();
+    }
+    lines
+}
+
+#[test]
+fn a_cut_that_the_list_no_longer_reaches_is_outdated_and_removed() {
+    let root = tempfile::tempdir().unwrap();
+    let list = Path::new("content").join("directories.txt");
+    write_sources(root.path(), 10_001);
+    run_in(root.path(), &["generate"]).success();
+    for (terms, unused) in [(10_000, "directories-top10k"), (1_000, "directories-top1k")] {
+        let unused = Path::new("content").join(format!("{unused}.txt"));
+        write_sources(root.path(), terms);
+        run_in(root.path(), &["generate", "--check"])
+            .code(1)
+            .stderr(format!(
+                "fora de sincronia (rode `wlbr generate`): {}, {}\n",
+                list.display(),
+                unused.display()
+            ));
+        run_in(root.path(), &["generate"])
+            .success()
+            .stdout("")
+            .stderr(predicate::str::ends_with(format!(
+                "\napagado {} (a lista não alcança esse corte)\n",
+                unused.display()
+            )));
+        assert!(!root.path().join(&unused).exists());
+        run_in(root.path(), &["generate", "--check"]).success();
+    }
+}
+
+#[test]
+fn generate_removes_nothing_but_its_own_cuts() {
+    let root = root_with_a_list_in_every_folder();
+    let content = root.path().join("content");
+    for name in [
+        "directories-top1k.txt",
+        "directories-top100.txt",
+        "notes.md",
+    ] {
+        fs::write(content.join(name), "boleto\n").unwrap();
+    }
+    let parameters_cut = root.path().join("parameters/parameters-top10k.txt");
+    fs::write(&parameters_cut, "id\n").unwrap();
+    run_in(root.path(), &["generate"]).success();
+    let mut left: Vec<String> = fs::read_dir(&content)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    left.sort();
+    assert_eq!(
+        left,
+        [
+            "directories-top100.txt",
+            "directories.txt",
+            "list.txt",
+            "notes.md"
+        ]
+    );
+    assert!(!parameters_cut.exists());
+    assert!(root.path().join("parameters/list.txt").exists());
+}
+
+#[test]
+fn generate_names_the_cut_it_could_not_remove() {
+    let root = root_with_a_list_in_every_folder();
+    let cut = root.path().join("content").join("directories-top1k.txt");
+    fs::create_dir(&cut).unwrap();
+    run_in(root.path(), &["generate"])
+        .code(1)
+        .stderr(predicate::str::contains(format!(
+            "\nerro: apagando {}: ",
+            cut.display()
+        )));
+}
+
 #[test]
 fn generate_writes_a_cut_only_when_the_list_passes_its_limit() {
     let cases: [(usize, &[(&str, usize)]); 4] = [
@@ -520,16 +605,7 @@ fn generate_writes_a_cut_only_when_the_list_passes_its_limit() {
     ];
     for (terms, written) in cases {
         let root = tempfile::tempdir().unwrap();
-        for folder in SOURCE_FOLDERS {
-            fs::create_dir(root.path().join(folder)).unwrap();
-        }
-        let lines: Vec<String> = (0..terms).map(|number| format!("termo-{number}")).collect();
-        fs::write(
-            root.path().join("sectors/list.txt"),
-            format!("#! literal\n{}\n", lines.join("\n")),
-        )
-        .unwrap();
-        fs::write(root.path().join("seeds/list.txt"), "id\n").unwrap();
+        let lines = write_sources(root.path(), terms);
         let mut messages: String = written
             .iter()
             .map(|(name, count)| written_line("content", name, *count))

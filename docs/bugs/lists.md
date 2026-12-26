@@ -296,3 +296,41 @@ maiúsculas, também nesses dois testes. O `diff` falha quando a pasta do SecLis
 `a_list_with_an_uppercase_extension_is_read` e `diff_refuses_a_seclists_folder_without_lists`, em
 `crates/wlbr/tests/cli.rs`. Os quatro falham sem o conserto. Os filtros dos dois testes do repositório foram conferidos
 com um `.TXT` plantado em cada pasta. Um arquivo com outra extensão, como `.md`, continua sendo pulado sem aviso.
+
+## Uma versão `-top1k` antiga sobrava quando a lista encolhia
+
+- **Data:** 2026-12-26
+- **Severidade:** média
+- **Commit:** `07d8fd2f`
+
+### O que aconteceu
+
+Se uma lista encolhia para 1.000 termos ou menos, a `-top1k` antiga ficava em `content/` ou `parameters/`, com termos que
+já tinham saído da lista. O `generate --check` respondia "listas geradas em sincronia". O mesmo valia para a `-top10k`.
+
+### Causa raiz
+
+O `generate` só conhecia as versões que ia gravar. Uma versão que deixava de ser gerada saía da conta: nem a gravação nem
+a conferência olhavam para ela.
+
+### Como foi encontrado
+
+Ao escrever os testes dos cortes, antes de mudar o programa de pasta. Foi depois reproduzido.
+
+### Impacto
+
+Nenhum conhecido. Nenhuma lista encolheu a esse ponto: a mais próxima do limite tem 1.272 termos.
+
+### Correção
+
+A regra dos cortes passa a dizer também quais a lista não alcança. O `generate` apaga essas versões, depois de gravar as
+listas, e diz qual apagou. Só avisar deixaria alguém com a tarefa de apagar à mão um arquivo que é gerado e está no Git. O
+`--check` as acusa como fora de sincronia. Nenhum outro arquivo da pasta é apagado.
+
+### Verificação
+
+`a_cut_that_the_list_no_longer_reaches_is_outdated_and_removed`, `generate_removes_nothing_but_its_own_cuts` e
+`generate_names_the_cut_it_could_not_remove`, em `crates/wlbr/tests/cli.rs`, e `a_cut_is_either_written_or_unused`, em
+`crates/wlbr/src/generate.rs`. Os três do CLI falham sem o conserto. Uma pasta com o nome de um corte é acusada pelo
+`--check`, e o `generate` não a apaga: ele para e diz qual é. Uma lista que troca de nome ou deixa de existir continua
+deixando o arquivo antigo, e nada acusa.
