@@ -49,7 +49,7 @@ O que você envia (código, documentação, `sectors/`, `seeds/` e `frameworks/`
 
 ## Commits e PR
 
-A `main` é protegida: não aceita push direto, nem de quem mantém o repositório. Toda mudança entra por pull request, e o merge só é liberado com o CI verde (`just check` em Linux e Windows, hooks, `gitleaks`, `cargo-deny`, `cargo-audit`, CodeQL e a validação dos commits). O único tipo de merge permitido é o merge commit, que preserva os commits e suas assinaturas.
+A `main` é protegida: não aceita push direto, nem de quem mantém o repositório. Toda mudança entra por pull request, e o merge só é liberado com o CI verde (`just check` em Linux e Windows, hooks, `gitleaks`, `cargo-deny`, `cargo-audit`, CodeQL e a validação dos commits e do PR). O único tipo de merge permitido é o merge commit, que preserva os commits e suas assinaturas.
 
 ```bash
 git switch -c tipo/N-descricao        # N é o número da issue: fix/42-plural-errado
@@ -58,11 +58,11 @@ git push -u origin tipo/N-descricao
 gh pr create                          # o texto começa por "Closes #N"
 ```
 
-- Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(listas): adiciona termos de saude`.
-- Uma issue e um assunto por PR. O texto começa por `Closes #N` e diz o que muda e por quê.
+- Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(listas): adiciona termos de saude`. As regras estão em [commits](docs/contributing/commits.md).
+- Uma issue e um assunto por PR. O título segue o mesmo padrão, e o texto começa por `Closes #N` e diz o que muda e por quê. O passo a passo e as exceções estão em [issues, branches e pull requests](docs/contributing/issues-branches-and-pull-requests.md).
+- Se o PR vem de um fork, o nome da branch fora do padrão é só um aviso.
 - O porquê das regras do projeto está nos [ADRs](docs/adr/README.md).
-- O PR passa quando o CI está verde: `just check` em Linux e Windows, `cargo-deny`, `cargo-audit`, hooks, `gitleaks` e CodeQL.
-- Mensagem de commit: Conventional Commits, com corpo explicativo, sem `Co-Authored-By` e sem atribuição a ferramentas de IA. Os hooks e o CI recusam o que fugir disso.
+- Mensagem de commit: cabeçalho de até 72 caracteres, corpo explicativo de pelo menos 100, sem `Co-Authored-By` e sem atribuição a ferramentas de IA. Os hooks e o CI recusam o que fugir disso.
 
 ## Reportar problemas e propor mudanças
 

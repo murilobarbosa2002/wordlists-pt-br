@@ -10,14 +10,15 @@ O CI roda os mesmos comandos do desenvolvimento local, para um resultado não de
 | `quality` (Linux e Windows) | `just check`: formatação, `clippy` sem avisos, testes, listas em sincronia e changelog. Instala o Python 3.12 por causa do changelog | `just check` |
 | `coverage` | `cargo llvm-cov`. Não bloqueia | `cargo llvm-cov --workspace --summary-only` |
 | `dependencies` | `cargo deny` e `cargo audit` | `just audit` |
-| `hooks` | O `pre-commit` em todos os arquivos, **sem** `cargo-fmt`, `cargo-clippy`, `cargo-test` e `gitleaks` (já cobertos por outros jobs) | `just hooks` |
+| `hooks` | O `pre-commit` em todos os arquivos, **sem** `cargo-fmt`, `cargo-clippy`, `cargo-test` e `gitleaks` (já cobertos por outros jobs) nem `no-commit-to-branch` (falharia no push do merge) | `just hooks` |
 | `commits` | Só em PR: `cz check` e `check_commit.py` em cada commit | `cz check --rev-range origin/main..HEAD` |
+| `flow` | Só em PR, também quando o título ou o texto muda: `check_flow.py` confere o título, o `Closes #N`, a branch e a issue ([fluxo](issues-branches-and-pull-requests.md#o-que-confere-cada-regra)) | O hook de push confere o nome da branch |
 | `secrets` | `gitleaks-action` nos commits do PR. **Não varre o histórico inteiro** | O hook do gitleaks, em todo commit |
 | `analyze` (CodeQL) | Análise de Rust, em push, PR e uma vez por semana | Sem equivalente local |
 
 ## O que bloqueia o merge
 
-A `main` é protegida: exige pull request e **sete checks verdes** (`analyze`, `commits`, `dependencies`, `hooks`,
+A `main` é protegida: exige pull request e **oito checks verdes** (`analyze`, `commits`, `dependencies`, `flow`, `hooks`,
 `quality (ubuntu-latest)`, `quality (windows-latest)` e `secrets`), vale também para o dono, só aceita merge commit e
 proíbe force push e exclusão. O `coverage` não é obrigatório.
 
@@ -38,7 +39,10 @@ esperando um que nunca roda. Diga isso no PR.
   merges. Nenhuma checagem automática varre o histórico inteiro.
 - **O job `commits` só roda em PR,** então uma mensagem fora do padrão só é pega lá se o hook local foi contornado.
 - **Título, corpo e nome de branch de um PR são entrada não confiável:** passam por variável de ambiente, nunca
-  interpolados no script.
+  interpolados no script. O GitHub imprime essas variáveis no log, que é público. Por isso o `check_flow.py` lê o título e
+  o texto do arquivo do evento (`GITHUB_EVENT_PATH`) e não os repete na saída.
+- **Um PR roda a versão dele dos workflows e dos scripts,** então pode mudar o próprio check. Um PR que mexe em `.github/`
+  ou em `scripts/` depende de quem revisa.
 - **O que não foi testado num push real não está confirmado.** Diga "não testei" em vez de "deve funcionar".
 
 ## Quando o CI falha
@@ -50,4 +54,4 @@ esperando um que nunca roda. Diga isso no PR.
 4. Não use `--no-verify` nem desligue um check para o PR passar.
 
 O Dependabot abre PRs semanais para as dependências do Cargo e para as actions. Eles não têm issue: são a exceção ao
-fluxo.
+fluxo, e o `flow` os deixa passar.

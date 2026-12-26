@@ -2,7 +2,7 @@
 
 ## Status
 
-Aceito (2026-12-23)
+Aceito (2026-12-23). Emendado (2026-12-25): o check `flow` passa a ser obrigatório, e são oito. A decisão é a mesma.
 
 ## Contexto
 
@@ -15,7 +15,7 @@ cria commits novos, sem a assinatura de quem os fez. O merge commit mantém os c
 
 ## Decisão
 
-- A `main` exige pull request e sete checks verdes: `analyze`, `commits`, `dependencies`, `hooks`,
+- A `main` exige pull request e oito checks verdes: `analyze`, `commits`, `dependencies`, `flow`, `hooks`,
   `quality (ubuntu-latest)`, `quality (windows-latest)` e `secrets`.
 - A regra vale também para quem administra o repositório.
 - Só o merge commit está habilitado. Force push e exclusão da `main` são recusados.

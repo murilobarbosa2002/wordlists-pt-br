@@ -1,11 +1,13 @@
 # Convenções de código
 
-Leia a página da área que você vai mudar, antes de mudá-la. O processo (issue, branch, pull request) está no
-[`CONTRIBUTING.md`](../../CONTRIBUTING.md), e o registro de cada mudança, em [`docs/releases`](../releases/README.md).
+Leia a página da área que você vai mudar, antes de mudá-la. O [`CONTRIBUTING.md`](../../CONTRIBUTING.md) traz o resumo
+para quem chega, e o registro de cada mudança fica em [`docs/releases`](../releases/README.md).
 
 | Página | O que ela define |
 | --- | --- |
 | [Montar a máquina](setup.md) | O que instalar, como rodar os mesmos comandos do CI e o que não rodar |
+| [Issues, branches e pull requests](issues-branches-and-pull-requests.md) | O caminho de uma mudança, os nomes, as exceções e o que confere cada regra |
+| [Commits](commits.md) | Cabeçalho, corpo, tipos e o que recusa uma mensagem |
 | [Arquitetura](architecture.md) | Núcleo puro e efeitos, o fluxo de dados, onde entra o código novo |
 | [Estilo de código](code-style.md) | Nomes, literais, tipos, funções, erros e a regra de não ter comentários |
 | [Design patterns](design-patterns.md) | Padrões que este código já usa, por problema, e quando não usar |

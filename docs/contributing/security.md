@@ -61,6 +61,8 @@ Não os amplie, e diga no PR se uma mudança toca algum deles.
 - **O cliente HTTP usa a política padrão de redirecionamento do `reqwest`.** Se o CDX responder com um redirecionamento,
   o código o segue sem conferir o destino.
 - **Os hooks são locais** e dá para contorná-los. A garantia no servidor é a proteção da `main` e o CI.
+- **Um pull request pode mudar o próprio check,** porque o CI roda a versão dele dos workflows e dos scripts. Num
+  fork o token é só de leitura, e o merge depende de quem tem permissão de escrita. A revisão é que pega.
 
 ## Quando algo falha
 
