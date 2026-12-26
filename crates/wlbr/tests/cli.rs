@@ -145,24 +145,32 @@ fn while_unreadable(file: &Path, check: impl FnOnce()) {
 #[cfg(unix)]
 fn while_unreadable(file: &Path, check: impl FnOnce()) {
     fs::remove_file(file).unwrap();
-    std::os::unix::fs::symlink("missing", file).unwrap();
+    std::os::unix::fs::symlink("/proc/self/mem", file).unwrap();
     check();
 }
 
 #[cfg(windows)]
-fn link_to_itself(folder: &Path) {
+fn link_folder(link: &Path, target: &Path) {
     let output = std::process::Command::new("cmd")
         .args(["/C", "mklink", "/J"])
-        .arg(folder)
-        .arg(folder)
+        .arg(link)
+        .arg(target)
         .output()
         .unwrap();
     assert!(output.status.success());
 }
 
 #[cfg(unix)]
-fn link_to_itself(folder: &Path) {
-    std::os::unix::fs::symlink(folder, folder).unwrap();
+fn link_folder(link: &Path, target: &Path) {
+    std::os::unix::fs::symlink(target, link).unwrap();
+}
+
+fn remove_link(link: &Path) {
+    if cfg!(windows) {
+        fs::remove_dir(link).unwrap();
+    } else {
+        fs::remove_file(link).unwrap();
+    }
 }
 
 #[test]
@@ -347,7 +355,8 @@ fn combine_check_names_the_list_it_could_not_read() {
 #[test]
 fn combine_check_names_the_list_it_could_not_reach() {
     let root = root_with_three_lists();
-    link_to_itself(&root.path().join("combined"));
+    let folder = root.path().join("combined");
+    link_folder(&folder, &folder);
     run_in(root.path(), &["combine", "--check"])
         .code(1)
         .stderr(error_about(
@@ -377,6 +386,31 @@ fn diff_names_the_seclists_file_it_could_not_read() {
             .stdout("")
             .stderr(error_about("lendo", &file));
     });
+}
+
+#[test]
+fn verify_and_diff_name_the_link_they_could_not_follow() {
+    let root = root_with_a_list_in_every_folder();
+    let folder = root.path().join("frameworks");
+    let subfolder = folder.join("br");
+    let list = folder.join("list.txt");
+    for target in [subfolder.clone(), folder.join("missing")] {
+        link_folder(&subfolder, &target);
+        run_in(root.path(), &["verify"])
+            .code(1)
+            .stderr(error_about("lendo", &subfolder));
+        cargo_bin_cmd!("wlbr")
+            .arg("diff")
+            .arg("--seclists")
+            .arg(&folder)
+            .arg("--list")
+            .arg(&list)
+            .assert()
+            .code(1)
+            .stdout("")
+            .stderr(error_about("lendo", &subfolder));
+        remove_link(&subfolder);
+    }
 }
 
 fn written_line(folder: &str, name: &str, lines: usize) -> String {

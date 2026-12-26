@@ -214,3 +214,42 @@ lista, como o `generate --check`, e só uma lista ausente ou com outro conteúdo
 `combine_names_the_list_or_the_folder_it_could_not_write`, `combine_check_names_the_list_it_could_not_reach`,
 `combine_check_calls_a_missing_or_different_list_outdated` e `diff_names_the_seclists_file_it_could_not_read`, em
 `crates/wlbr/tests/cli.rs`. Os quatro falham sem o conserto. O erro ao listar uma pasta que abriu não tem teste.
+
+## O `verify` e o `diff` pulavam em silêncio um link que não conseguiam seguir
+
+- **Data:** 2026-12-26
+- **Severidade:** alta
+- **Commit:** `d262daa7`
+
+### O que aconteceu
+
+Se uma subpasta de listas era um link com o destino apagado, o `verify` respondia "listas ok" e saía com sucesso, sem dizer
+que não tinha lido nada dali. O `diff` também a pulava, e contava como novos os termos das listas fora de alcance. Uma
+pasta comum sem permissão de leitura já era um erro nos dois.
+
+### Causa raiz
+
+Os dois perguntavam com `Path::is_dir` se cada item era uma pasta, e essa função responde "não" também quando não consegue
+descobrir. O item não era uma pasta nem um `.txt`, e o laço seguia adiante.
+
+### Como foi encontrado
+
+Na revisão do conserto [anterior](#o-combine-e-o-diff-não-diziam-qual-arquivo-falhou), em que `Path::exists` tinha o mesmo
+defeito.
+
+### Impacto
+
+Nenhum conhecido. As pastas de listas do repositório não têm links.
+
+### Correção
+
+Os dois comandos consultam o item com `fs::metadata`, que devolve o erro, e param com o caminho e o motivo. Vale para um
+link quebrado com qualquer nome, porque não há como saber se ele levava a uma pasta com listas. Vale também para um link
+que leva a uma pasta acima dele: antes, os comandos liam as mesmas listas dezenas de vezes, até o sistema desistir, e
+terminavam com sucesso.
+
+### Verificação
+
+`verify_and_diff_name_the_link_they_could_not_follow`, em `crates/wlbr/tests/cli.rs`, com um link para si mesmo e um com o
+destino apagado. Falha sem o conserto de cada comando. O link para uma pasta acima foi conferido à mão, no Windows, e não
+tem teste.

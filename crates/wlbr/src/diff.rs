@@ -10,7 +10,9 @@ pub fn read_terms_in_folder(root: &Path) -> Result<HashSet<String>> {
         let describe = || format!("lendo {}", folder.display());
         for entry in std::fs::read_dir(&folder).with_context(describe)? {
             let path = entry.with_context(describe)?.path();
-            if path.is_dir() {
+            let details =
+                std::fs::metadata(&path).with_context(|| format!("lendo {}", path.display()))?;
+            if details.is_dir() {
                 pending.push(path);
             } else if path.extension().is_some_and(|extension| extension == "txt") {
                 let bytes =

@@ -18,7 +18,8 @@ está no Git bate com as fontes.
 
 **Como funciona.** `generate --check` e `combine --check` falham se as listas no Git diferem do que seriam geradas. Uma
 pasta que falta ou está vazia é um erro no `generate` e no `verify`, para a conferência nunca passar sem ter conferido.
-Quando um arquivo não abre ou não pode ser gravado, a mensagem diz qual é e por quê. O programa não usa a rede.
+O `verify` e o `diff` também param num link que não conseguem seguir, em vez de pulá-lo. Quando um arquivo não abre ou não
+pode ser gravado, a mensagem diz qual é e por quê. O programa não usa a rede.
 
 **Onde está.** `crates/wlbr`: as regras em `src`, um módulo por assunto, e o programa em `src/bin/wlbr`.
 
