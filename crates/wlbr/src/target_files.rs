@@ -188,3 +188,34 @@ fn write_new_file(path: &Path, terms: &[String]) -> Result<()> {
         .and_then(|mut file| file.write_all(to_file_content(terms).as_bytes()))
         .with_context(|| format!("escrevendo {}", path.display()))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_byte_order_mark_chooses_the_encoding_and_leaves_the_text() {
+        let utf_16_with = |mark: [u8; 2], to_bytes: fn(u16) -> [u8; 2]| {
+            let mut bytes = mark.to_vec();
+            bytes.extend("gestão\n".encode_utf16().flat_map(to_bytes));
+            bytes
+        };
+        let mut utf_8 = vec![0xef, 0xbb, 0xbf];
+        utf_8.extend("gestão\n".as_bytes());
+        for bytes in [
+            utf_8,
+            utf_16_with([0xff, 0xfe], u16::to_le_bytes),
+            utf_16_with([0xfe, 0xff], u16::to_be_bytes),
+        ] {
+            assert_eq!(decode_file(&bytes), "gestão\n");
+        }
+    }
+
+    #[test]
+    fn without_a_mark_each_line_is_utf_8_or_latin_1() {
+        let mut bytes = "gestão\n".as_bytes().to_vec();
+        bytes.extend(b"relat\xf3rio\n");
+        assert_eq!(decode_file(&bytes), "gestão\nrelatório\n");
+        assert_eq!(decode_file(b""), "");
+    }
+}
