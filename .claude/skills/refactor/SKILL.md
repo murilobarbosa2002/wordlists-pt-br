@@ -1,6 +1,6 @@
 ---
 name: refactor
-description: Mudar a estrutura do código do wlbr sem mudar o que ele faz, com prova a cada passo. Use para mover uma função, dividir um arquivo, trocar um tipo ou fazer um dos passos 3 a 5 do ADR-0019.
+description: Mudar a estrutura do código do wlbr sem mudar o que ele faz, com prova a cada passo. Use para mover uma função, dividir um arquivo, trocar um tipo ou fazer um dos passos 4 e 5 do ADR-0019.
 ---
 
 # Refatorar sem mudar o comportamento
@@ -11,9 +11,9 @@ stderr e o código de saída. Se algum deles muda, não é refatoração: é out
 Leia antes `docs/contributing/architecture.md`, `docs/contributing/testing.md` e, se o código vai mudar de arquivo,
 `docs/adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md`.
 
-1. **Escreva numa frase o que a forma atual atrapalha,** com um caso. "Mudar o plural exige abrir o módulo das listas
-   públicas, e a lista do alvo muda junto" serve. "O arquivo está grande" não serve. Sem a frase, pare aqui. Mostre o
-   plano ao mantenedor antes de editar.
+1. **Escreva numa frase o que a forma atual atrapalha,** com um caso. "Mudar a mensagem de erro ao gravar a lista do
+   `combine` exige abrir a biblioteca, que só devia ter regras" serve. "O arquivo está grande" não serve. Sem a frase,
+   pare aqui. Mostre o plano ao mantenedor antes de editar.
 2. **Siga os passos de "Refatorar com segurança",** em `docs/contributing/testing.md`: gravar a saída com
    `scripts/refactoring/cli_snapshot.py`, completar o teste que falta, mover antes de mudar e comparar a cada passo.
 3. **Feche.** Procure com `git grep` cada função movida e o caminho antigo, inclusive em `docs` e `.claude`, e corrija

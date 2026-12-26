@@ -42,7 +42,6 @@ O que ainda foge disso:
 | Onde | O que está misturado | Destino |
 | --- | --- | --- |
 | `read_terms_in_folder`, em `diff.rs` | Lê o SecLists, tira as barras do começo, passa para minúsculas e descarta linha vazia ou com `#`. `compare` repete as barras e as minúsculas: até lá, mude as duas ou nenhuma | A troca em `src/diff.rs`, uma vez só. A busca nas pastas, comum ao `verify`, em `src/bin/wlbr/text_files.rs` |
-| `decode_file`, em `target_files.rs` | Já é pura, mas mora no módulo de disco | `src/text_decoding.rs` |
 | `COMBINED_LIST` e `SOURCES_IN_ORDER`, em `combine.rs` | São caminhos do repositório ao lado da regra `combine` | `src/bin/wlbr/combine.rs` |
 
 Ao escrever ou rever, pergunte:
@@ -64,9 +63,9 @@ aparecem nas funções recebidas como argumento, nos módulos e nas assinaturas.
 **S, responsabilidade única.** Junte o que muda pelo mesmo motivo e separe o que muda por motivos diferentes. O motivo é
 uma pessoa que pede a mudança. "Fazer uma coisa só" é outra regra, a das funções.
 
-- Segue: `pii.rs` só muda com a regra de dado pessoal.
-- Fere: `generate.rs` guarda a geração, as variações de um termo (`variations`) e o formato de uma lista
-  (`to_file_content`). Por isso `target.rs` e `combine.rs` dependem dele. Destino: `variations.rs` e `terms.rs`.
+- Segue: `pii.rs` só muda com a regra de dado pessoal, e `variations.rs`, com a do plural e das grafias de um termo.
+- Fere: `target.rs` guarda a leitura de uma linha, a limpeza dos nomes e o aviso de dado sensível, e cada uma muda por um
+  motivo diferente. Destino: a pasta `target/`.
 - Confere: a revisão. Diga quem pediria cada mudança do arquivo.
 - Não aplique a um arquivo comprido com um motivo só. Ele continua inteiro.
 
@@ -87,8 +86,8 @@ qualquer contrato, e não só para herança.
 
 **I, segregação de interfaces.** Mantenha a interface pequena, para ninguém depender do que não usa.
 
-- Segue: `build_target_lists` recebe um texto, e não o caminho nem os argumentos.
-- Fere: `generate.rs` usa `url_terms`, que lê URL, só para ter o `TermKind`. Destino: `terms.rs`.
+- Segue: `build_target_lists` recebe um texto, e não o caminho nem os argumentos. O `TermKind` fica em `terms.rs`, e
+  por isso `generate.rs` não depende de um módulo que lê URL.
 - Confere: a revisão. O sinal é importar um módulo de outro assunto só por causa de um tipo.
 - Não crie um arquivo por função nem uma `trait` por método.
 

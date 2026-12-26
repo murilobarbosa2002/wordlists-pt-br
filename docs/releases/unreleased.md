@@ -48,8 +48,8 @@ parte, as com token longo ou telefone (até 10). Ele recusa gravar dentro do rep
 `--urls` e substituir um arquivo. Numa linha com outros textos, como a saída do `httpx` ou um log de acesso do nginx ou
 do Apache, ele usa a primeira URL. Lê UTF-8, Latin-1 e UTF-16, que o PowerShell 5.1 grava por padrão.
 
-**Onde está.** `crates/wlbr/src/target.rs` (as regras), `crates/wlbr/src/target_files.rs` (leitura e escrita) e
-`crates/wlbr/src/url_terms.rs` (a leitura da URL).
+**Onde está.** `crates/wlbr/src/target.rs` (as regras), `crates/wlbr/src/target_files.rs` (leitura e escrita),
+`crates/wlbr/src/url_terms.rs` (a leitura da URL) e `crates/wlbr/src/text_decoding.rs` (a codificação do arquivo).
 
 **Limites.** Passam o nome de uma pessoa num caminho, um número de até três dígitos ou com cara de ano e um token sem 32
 caracteres seguidos. Um `&` sem codificar no valor de um parâmetro leva o resto do valor para a lista. Um caminho sem
@@ -81,7 +81,8 @@ põe os termos escritos à mão primeiro e as variações depois (sem acento, h�
 português). A linha `#! no-plural` desliga o plural de um arquivo, e `#! literal` desliga todas as variações e mantém as
 maiúsculas, para caminhos exatos como `_next/static`.
 
-**Onde está.** `sectors/`, `seeds/`, `crates/wlbr/src/generate.rs` e `docs/sources.md`.
+**Onde está.** `sectors/`, `seeds/`, `crates/wlbr/src/generate.rs` (a ordem e os cortes),
+`crates/wlbr/src/variations.rs` (o plural e as grafias) e `docs/sources.md`.
 
 **Limites.** Nenhum termo vem de coleta de sites. A medição compara listas com as rotas de projetos públicos (as
 primeiras 500 linhas contêm 55,7% das rotas de cada projeto, em média, contra 24,9% do `raft`) e não prevê acerto num

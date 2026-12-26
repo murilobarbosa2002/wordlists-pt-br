@@ -51,7 +51,7 @@ Vale para todas as listas escritas à mão:
   e o plural das palavras simples. Num parâmetro, `id_cliente` ganha `idCliente` e `idcliente`, sem plural. Elas vão
   para o fim da lista: escreva uma à mão só quando ela é tão usada quanto o termo e precisa ficar no começo, como
   `usuario` e `usuarios`. Verbos ficam sem plural pela terminação, e anglicismos e siglas lidas como palavra, como
-  `banner` e `sefaz`, por uma lista em `generate.rs`.
+  `banner` e `sefaz`, por uma lista em `variations.rs`.
 - Linhas que começam por `#` são comentários e não viram termo. Duas delas são diretivas e valem para o arquivo inteiro:
 
 | Diretiva | O que faz | Quem usa |
