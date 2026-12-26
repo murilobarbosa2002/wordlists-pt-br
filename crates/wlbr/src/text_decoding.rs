@@ -1,0 +1,62 @@
+#[must_use]
+pub fn decode_file(bytes: &[u8]) -> String {
+    let decode_utf_16 = |bytes: &[u8], to_unit: fn([u8; 2]) -> u16| {
+        let units: Vec<u16> = bytes
+            .chunks_exact(2)
+            .map(|pair| to_unit([pair[0], pair[1]]))
+            .collect();
+        String::from_utf16_lossy(&units)
+    };
+    let decode_lines = |bytes: &[u8]| {
+        let lines: Vec<String> = bytes
+            .split(|byte| *byte == b'\n')
+            .map(decode_utf8_or_latin1)
+            .collect();
+        lines.join("\n")
+    };
+    match bytes {
+        [0xff, 0xfe, rest @ ..] => decode_utf_16(rest, u16::from_le_bytes),
+        [0xfe, 0xff, rest @ ..] => decode_utf_16(rest, u16::from_be_bytes),
+        [0xef, 0xbb, 0xbf, rest @ ..] => decode_lines(rest),
+        _ => decode_lines(bytes),
+    }
+}
+
+#[must_use]
+pub fn decode_utf8_or_latin1(bytes: &[u8]) -> String {
+    match std::str::from_utf8(bytes) {
+        Ok(text) => text.to_owned(),
+        Err(_) => bytes.iter().copied().map(char::from).collect(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_byte_order_mark_chooses_the_encoding_and_leaves_the_text() {
+        let utf_16_with = |mark: [u8; 2], to_bytes: fn(u16) -> [u8; 2]| {
+            let mut bytes = mark.to_vec();
+            bytes.extend("gestão\n".encode_utf16().flat_map(to_bytes));
+            bytes
+        };
+        let mut utf_8 = vec![0xef, 0xbb, 0xbf];
+        utf_8.extend("gestão\n".as_bytes());
+        for bytes in [
+            utf_8,
+            utf_16_with([0xff, 0xfe], u16::to_le_bytes),
+            utf_16_with([0xfe, 0xff], u16::to_be_bytes),
+        ] {
+            assert_eq!(decode_file(&bytes), "gestão\n");
+        }
+    }
+
+    #[test]
+    fn without_a_mark_each_line_is_utf_8_or_latin_1() {
+        let mut bytes = "gestão\n".as_bytes().to_vec();
+        bytes.extend(b"relat\xf3rio\n");
+        assert_eq!(decode_file(&bytes), "gestão\nrelatório\n");
+        assert_eq!(decode_file(b""), "");
+    }
+}
