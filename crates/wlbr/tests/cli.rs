@@ -3,6 +3,7 @@ use std::path::Path;
 
 use assert_cmd::cargo_bin_cmd;
 use predicates::prelude::*;
+use predicates::str::StartsWithPredicate;
 use tempfile::TempDir;
 
 const SOURCE_FOLDERS: [&str; 2] = ["sectors", "seeds"];
@@ -44,6 +45,9 @@ fn a_missing_or_empty_source_folder_stops_generate_before_it_writes() {
                 fs::remove_dir(&source).unwrap();
             }
         }
+        run_in(root.path(), &["generate"])
+            .code(1)
+            .stderr(error_about_folder(&source));
         assert!(!root.path().join("content/directories.txt").exists());
         assert!(!root.path().join("parameters/parameters.txt").exists());
     }
@@ -65,7 +69,7 @@ fn a_missing_or_empty_list_folder_fails_verify() {
         fs::remove_file(list_folder.join("list.txt")).unwrap();
         verify().code(1).stderr(predicate::str::contains(folder));
         fs::remove_dir(&list_folder).unwrap();
-        verify().code(1).stderr(predicate::str::contains(folder));
+        verify().code(1).stderr(error_about_folder(&list_folder));
     }
 }
 
@@ -127,6 +131,13 @@ fn run_in(root: &Path, arguments: &[&str]) -> assert_cmd::assert::Assert {
 
 fn error_about(action: &str, path: &Path) -> impl Predicate<str> {
     predicate::str::starts_with(format!("erro: {action} {}: ", path.display()))
+}
+
+fn error_about_folder(folder: &Path) -> StartsWithPredicate {
+    predicate::str::starts_with(format!(
+        "erro: abrindo a pasta {}; confira a opção --root: ",
+        folder.display()
+    ))
 }
 
 #[cfg(windows)]
@@ -204,6 +215,17 @@ fn generate_check_names_the_list_it_could_not_read() {
     run_in(root.path(), &["generate", "--check"])
         .code(1)
         .stderr(error_about("lendo", &list));
+}
+
+#[test]
+fn generate_names_the_source_it_could_not_read() {
+    let root = root_with_a_list_in_every_folder();
+    let source = root.path().join("sectors").join("list.txt");
+    fs::write(&source, b"relat\xf3rio\n").unwrap();
+    run_in(root.path(), &["generate"])
+        .code(1)
+        .stderr(error_about("lendo", &source));
+    assert!(!root.path().join("content/directories.txt").exists());
 }
 
 #[test]
@@ -534,6 +556,26 @@ fn diff_prints_a_table_with_what_seclists_already_has() {
         .code(1)
         .stdout("")
         .stderr(predicate::str::contains("lendo missing.txt"));
+}
+
+#[test]
+fn diff_reads_a_seclists_file_that_is_not_utf_8() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir(folder.path().join("seclists")).unwrap();
+    fs::write(
+        folder.path().join("seclists/latin-1.txt"),
+        b"relat\xf3rio\nadmin\n",
+    )
+    .unwrap();
+    fs::write(folder.path().join("list.txt"), "admin\npainel\npix\n").unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["diff", "--seclists", "seclists", "--list", "list.txt"])
+        .assert()
+        .success()
+        .stdout(predicate::str::ends_with(
+            "| `list.txt` | 3 | 1 | 2 | 33.3% |\n",
+        ));
 }
 
 fn help_has_line(arguments: &[&str], start: &str, description: &str) -> bool {

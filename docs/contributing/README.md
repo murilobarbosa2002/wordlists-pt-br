@@ -8,7 +8,7 @@ para quem chega, e o registro de cada mudança fica em [`docs/releases`](../rele
 | [Montar a máquina](setup.md) | O que instalar, como rodar os mesmos comandos do CI e o que não rodar |
 | [Issues, branches e pull requests](issues-branches-and-pull-requests.md) | O caminho de uma mudança, os nomes, as exceções e o que confere cada regra |
 | [Commits](commits.md) | Cabeçalho, corpo, tipos e o que recusa uma mensagem |
-| [Arquitetura](architecture.md) | Que arquivo abrir para cada mudança, núcleo puro e efeitos, onde entra o código novo |
+| [Arquitetura](architecture.md) | Que arquivo abrir para cada mudança, o que é regra e o que é programa, onde entra o código novo |
 | [Estilo de código](code-style.md) | Nomes, literais, tipos, funções, erros e a regra de não ter comentários |
 | [Princípios de desenho](design-principles.md) | Regra da dependência, núcleo puro, SOLID e código limpo, com exemplos daqui e quando não aplicar |
 | [Design patterns](design-patterns.md) | Padrões por problema, os clássicos e o que viram em Rust, e quando não usar |

@@ -48,7 +48,7 @@ parte, as com token longo ou telefone (até 10). Ele recusa gravar dentro do rep
 `--urls` e substituir um arquivo. Numa linha com outros textos, como a saída do `httpx` ou um log de acesso do nginx ou
 do Apache, ele usa a primeira URL. Lê UTF-8, Latin-1 e UTF-16, que o PowerShell 5.1 grava por padrão.
 
-**Onde está.** `crates/wlbr/src/target.rs` (as regras), `crates/wlbr/src/target_files.rs` (leitura e escrita),
+**Onde está.** `crates/wlbr/src/target.rs` (as regras), `crates/wlbr/src/bin/wlbr/target.rs` (leitura e escrita),
 `crates/wlbr/src/url_terms.rs` (a leitura da URL) e `crates/wlbr/src/text_decoding.rs` (a codificação do arquivo).
 
 **Limites.** Passam o nome de uma pessoa num caminho, um número de até três dígitos ou com cara de ano e um token sem 32
@@ -131,7 +131,8 @@ ordem e sem repetições: 32.931 linhas.
 `third-party/` sem alteração, cada uma com a sua licença. Como o `raft` é GPL, a lista combinada é GPL-3.0 ou posterior;
 o código e as listas do projeto continuam MIT. O `REUSE.toml` declara a licença de cada arquivo.
 
-**Onde está.** `crates/wlbr/src/combine.rs`, `third-party/README.md`, `combined/README.md` e `REUSE.toml`.
+**Onde está.** `crates/wlbr/src/combine.rs` (o que ela descarta), `crates/wlbr/src/bin/wlbr/combine.rs` (as fontes e a
+gravação), `third-party/README.md`, `combined/README.md` e `REUSE.toml`.
 
 **Limites.** Ela tem cerca de 16 vezes mais linhas que a lista do projeto e não inclui os arquivos de `frameworks/`.
 
@@ -181,7 +182,7 @@ clientes.
 em `.git/blocked-clients.txt`, fora do versionamento, e o hook a lê do `.git` comum a todas as worktrees: antes, numa
 worktree, ele procurava no lugar errado e passava sem checar nada. Sem a lista, ele avisa e não bloqueia.
 
-**Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/target_files.rs` e `scripts/hooks/block_client_terms.py`.
+**Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/bin/wlbr/target.rs` e `scripts/hooks/block_client_terms.py`.
 
 **Limites.** O filtro é uma heurística e não reconhece o nome de uma pessoa num caminho. Nas listas escritas à mão, o
 `verify` aceita um nome comprido feito de quatro ou mais palavras, que poderia ser um token. Os hooks são locais e dá para
@@ -329,13 +330,13 @@ arquivo, com risco de um contradizer o outro.
 A página de princípios explica a regra da dependência, o núcleo puro, SOLID e código limpo com exemplos deste código, o
 que confere cada um e quando não aplicar. Para refatorar, `scripts/refactoring/cli_snapshot.py` grava a saída de 30
 casos do CLI antes e depois e mostra o que mudou. O ADR-0019 decide a arquitetura: a biblioteca só com regras e o
-programa em `src/bin/wlbr`, no mesmo pacote.
+programa em `src/bin/wlbr`, no mesmo pacote. O `clippy` recusa disco, tela, rede, ambiente e relógio na biblioteca, pela
+lista do `clippy.toml`.
 
 **Onde está.** `docs/README.md` e `docs/contributing/`.
 
-**Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão. Da arquitetura do ADR-0019, o
-programa já tem a pasta dele, e a biblioteca ainda guarda parte do disco: as páginas separam o que vale hoje do que é o
-destino.
+**Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão. A lista do `clippy.toml` é função por
+função, e uma função nova passa até entrar nela. Uma regra escrita dentro de um comando também só a revisão vê.
 
 **Referências.** [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md).
 

@@ -1,5 +1,4 @@
 use std::fs;
-use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -7,32 +6,16 @@ use anyhow::{Context, Result, bail};
 use wlbr::generate::{HandwrittenTerm, build_list, parse_handwritten, versions_by_suffix};
 use wlbr::terms::{TermKind, to_file_content};
 
+use crate::text_files::{describe_reading, is_in_sync, text_files_in, write_list};
+
 fn read_handwritten_files(files: &[PathBuf]) -> Result<Vec<HandwrittenTerm>> {
     let mut terms = Vec::new();
     for file in files {
         terms.extend(parse_handwritten(
-            &fs::read_to_string(file).with_context(|| format!("lendo {}", file.display()))?,
+            &fs::read_to_string(file).with_context(|| describe_reading(file))?,
         ));
     }
     Ok(terms)
-}
-
-fn text_files_in(folder: &Path) -> Result<Vec<PathBuf>> {
-    let describe = || {
-        format!(
-            "abrindo a pasta {}; confira a opção --root",
-            folder.display()
-        )
-    };
-    let mut files = Vec::new();
-    for entry in fs::read_dir(folder).with_context(describe)? {
-        let path = entry.with_context(describe)?.path();
-        if path.extension().is_some_and(|extension| extension == "txt") {
-            files.push(path);
-        }
-    }
-    files.sort();
-    Ok(files)
 }
 
 fn build_generated_files(root: &Path) -> Result<Vec<(PathBuf, String)>> {
@@ -55,14 +38,6 @@ fn build_generated_files(root: &Path) -> Result<Vec<(PathBuf, String)>> {
     Ok(generated)
 }
 
-fn is_in_sync(list: &Path, content: &str) -> Result<bool> {
-    match fs::read(list) {
-        Ok(current) => Ok(current == content.as_bytes()),
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
-        Err(error) => Err(error).with_context(|| format!("lendo {}", list.display())),
-    }
-}
-
 pub fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
     let generated = build_generated_files(root)?;
     if check {
@@ -83,12 +58,7 @@ pub fn run_generate(root: &Path, check: bool) -> Result<ExitCode> {
         return Ok(ExitCode::from(1));
     }
     for (path, content) in &generated {
-        let target = root.join(path);
-        if let Some(parent) = target.parent() {
-            fs::create_dir_all(parent)
-                .with_context(|| format!("criando a pasta {}", parent.display()))?;
-        }
-        fs::write(&target, content).with_context(|| format!("escrevendo {}", target.display()))?;
+        write_list(&root.join(path), content)?;
         eprintln!(
             "escrito {} ({} linhas)",
             path.display(),

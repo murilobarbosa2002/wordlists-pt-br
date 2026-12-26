@@ -14,17 +14,14 @@ atualiza esta página no mesmo pull request.
 
 Uma dependência aponta só para dentro. Dentro ficam as regras do projeto, e elas não conhecem o programa: nem um caminho
 de arquivo, nem um argumento do CLI, nem a tela. O formato de uma lista é regra do projeto, e por isso `to_file_content`
-fica dentro. Que módulo está de cada lado, hoje e no destino, está em [arquitetura](architecture.md#camadas).
+fica dentro. Que módulo está de cada lado está em [arquitetura](architecture.md#camadas).
 
-| O que se confere | Hoje | Destino |
-| --- | --- | --- |
-| A direção | O compilador recusa a biblioteca que use `src/bin/wlbr`. O disco que ainda mora nela é com a revisão | O compilador recusa a que use qualquer parte do programa |
-| A pureza | A revisão | O `clippy` recusa disco e tela na biblioteca, pelo `just lint` |
+| O que se confere | Quem confere |
+| --- | --- |
+| A direção | O compilador. A biblioteca e o binário de um pacote são duas crates, e só o binário enxerga a outra |
+| A pureza | O `clippy`, que recusa disco, tela, rede, ambiente e relógio na biblioteca, pelo `just lint` |
 
-A biblioteca e o binário de um pacote já são duas crates, e só o binário enxerga a outra. Hoje parte do disco está do
-lado da biblioteca, e por isso o compilador não ajuda.
-
-O que nenhuma ferramenta vê, nem no destino, está no
+O que nenhuma ferramenta vê está no
 [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md#consequências). O caso mais
 comum é uma regra escrita dentro de um comando: só a revisão pega.
 
@@ -33,16 +30,9 @@ comum é uma regra escrita dentro de um comando: só a revisão pega.
 Uma função pura recebe valores e devolve valores. Um comando tem três passos: ler, decidir e agir. Só o do meio é
 regra.
 
-O modelo é `create_target_lists`, em `target_files.rs`. `choose_files` e `read_urls` falam com o disco,
+O modelo é `create_target_lists`, em `bin/wlbr/target.rs`. `choose_files` e `read_urls` falam com o disco,
 `build_target_lists` decide a partir de um texto, e `write_new_file` grava. Os testes de `src/target.rs` não criam
 nenhuma pasta.
-
-O que ainda foge disso:
-
-| Onde | O que está misturado | Destino |
-| --- | --- | --- |
-| `read_terms_in_folder`, em `diff.rs` | Lê o SecLists, tira as barras do começo, passa para minúsculas e descarta linha vazia ou com `#`. `compare` repete as barras e as minúsculas: até lá, mude as duas ou nenhuma | A troca em `src/diff.rs`, uma vez só. A busca nas pastas, comum ao `verify`, em `src/bin/wlbr/text_files.rs` |
-| `COMBINED_LIST` e `SOURCES_IN_ORDER`, em `combine.rs` | São caminhos do repositório ao lado da regra `combine` | `src/bin/wlbr/combine.rs` |
 
 Ao escrever ou rever, pergunte:
 
@@ -52,8 +42,8 @@ Ao escrever ou rever, pergunte:
 - **O teste desta regra precisa de uma pasta temporária?** Então ela está presa ao disco.
 - **A função pura recebe outra que lê?** Passe o que já foi lido.
 
-Não leia tudo de uma vez só para caber no molde. O SecLists é grande, e ler um arquivo por vez está certo. O que sai
-de `read_terms_in_folder` é a regra, e não o laço.
+Não leia tudo de uma vez só para caber no molde. O SecLists é grande, e por isso `visit_text_files` entrega um arquivo
+por vez. A regra, `seclists_terms`, recebe o texto de cada um.
 
 ## SOLID
 
@@ -94,9 +84,10 @@ qualquer contrato, e não só para herança.
 **D, inversão de dependência.** A regra não depende do detalhe. A dependência aponta para a regra.
 
 - Segue: `find_problems` recebe bytes e não sabe de onde vieram.
-- Fere: metade da regra de comparação do `diff` está dentro da leitura, em `read_terms_in_folder`.
-- Confere: hoje, a revisão. No destino, o compilador e o `clippy` recusam a regra que busca o disco. Uma regra escrita
-  dentro de um comando, como a do exemplo, nenhum dos dois vê, e ela continua com a revisão.
+- Fere: uma regra escrita dentro de um comando, como um corte ou um filtro em `bin/wlbr/`. O próximo comando teria de
+  escrevê-la de novo.
+- Confere: o compilador e o `clippy` recusam a regra que busca o disco. A que nasce dentro de um comando nenhum dos dois
+  vê, e ela fica com a revisão.
 - Inverta passando o dado já lido, e não com uma `trait`.
 
 ## Código limpo
@@ -136,17 +127,18 @@ de orientação, e não de lei. O limite de 100 linhas que o `just lint` cobra �
 ### Um nível de detalhe
 
 A regra está em [estilo](code-style.md#funções). `create_target_lists` se lê como uma lista de passos: escolhe os
-arquivos, monta as listas, grava e relata. `run_generate` lista o que está fora de sincronia, cria pastas, grava,
+arquivos, monta as listas, grava e relata. `run_generate` junta os nomes das listas fora de sincronia, manda gravar,
 conta linhas e escolhe o código de saída no mesmo corpo.
 
 Só a revisão confere isso, porque o `clippy` conta linhas e não níveis. Tente dizer os passos da função numa frase. Se a
-frase precisa de um detalhe, como criar uma pasta, ele pede uma função. Uma função com um passo só não precisa disso.
+frase precisa de um detalhe, como juntar nomes com vírgula, ele pede uma função. Uma função com um passo só não precisa
+disso.
 
 ### Nomes
 
 As regras estão em [estilo](code-style.md#nomes), e só a revisão as confere. O princípio é um: o nome conta o que
 surpreenderia quem chama. `write_new_file` avisa que grava e que o arquivo tem de ser novo, mas não que uma lista vazia
-não cria arquivo. `read_terms_in_folder` não avisa que muda os termos, e `compare` só acerta por causa disso.
+não cria arquivo. `seclists_terms` não avisa que muda os termos, e `compare` só acerta por causa disso.
 
 A regra de não ter comentários é deste projeto ([ADR-0003](../adr/0003-code-is-in-english-and-has-no-comments.md)).
 Martin e Ousterhout aceitam comentários, então não cite *Clean Code* para defendê-la.

@@ -3,6 +3,7 @@
 ## Status
 
 Aceito (2026-12-26). Substitui o [ADR-0016](0016-lists-are-written-from-public-sources-without-collecting-sites.md).
+Emendado (2026-12-26): o `clippy` passa a recusar a rede na biblioteca. A decisão é a mesma.
 
 ## Contexto
 
@@ -32,8 +33,8 @@ URLs que já tem ([ADR-0017](0017-target-lists-come-from-the-testers-urls-and-st
 ## Consequências
 
 - O programa fica menor, compila mais rápido e não tem código assíncrono nem superfície de rede.
-- Nenhuma ferramenta recusa ainda um uso da rede, seja por uma dependência nova ou pela biblioteca padrão. Quem revisa
-  confere.
+- O `clippy` recusa o uso da rede na biblioteca, pela lista do `clippy.toml`. No programa e numa dependência nova,
+  nenhuma ferramenta recusa: quem revisa confere.
 - A ordem das listas reflete o que os projetos públicos usam, e não o que está no ar. Muitos deles são pequenos, e sistemas
   fechados de bancos e do governo quase não aparecem.
 - Quem quiser a coleta de volta a encontra no histórico, até o commit `fb25d9db`, e terá de adaptá-la.
