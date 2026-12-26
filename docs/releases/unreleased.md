@@ -18,9 +18,10 @@ está no Git bate com as fontes.
 
 **Como funciona.** `generate --check` e `combine --check` falham se as listas no Git diferem do que seriam geradas. Uma
 pasta que falta ou está vazia é um erro no `generate` e no `verify`, para a conferência nunca passar sem ter conferido.
-Pelo mesmo motivo, o `generate` recusa uma subpasta em `sectors/` e `seeds/`, o `diff` recusa uma pasta do SecLists sem
-nenhuma lista, e os três param num link que não conseguem seguir e leem a extensão `.txt` com maiúsculas ou minúsculas.
-Quando um arquivo não abre ou não pode ser gravado, a mensagem diz qual é e por quê. O programa não usa a rede.
+Pelo mesmo motivo, o `generate` recusa uma subpasta em `vocabulary/sectors/` e `vocabulary/seeds/`, o `diff` recusa uma
+pasta do SecLists sem nenhuma lista, e os três param num link que não conseguem seguir e leem a extensão `.txt` com
+maiúsculas ou minúsculas. Quando um arquivo não abre ou não pode ser gravado, a mensagem diz qual é e por quê. O
+programa não usa a rede.
 
 Quando uma lista encolhe, o `generate` apaga a versão `-top1k` ou `-top10k` que ela não alcança mais e diz qual apagou. O
 `generate --check` falha enquanto essa versão existir.
@@ -72,20 +73,20 @@ leia a lista antes de compartilhá-la.
 
 ### Listas de caminhos e de parâmetros, ordenadas por uso
 
-`content/directories.txt` tem 2.043 caminhos e `parameters/parameters.txt`, 1.272 nomes de parâmetro, cada um com uma
-versão `-top1k.txt`. Saem de arquivos escritos à mão: `sectors/` (um núcleo comum a todo sistema, ações, caminhos que
-revelam a tecnologia do alvo, oito setores e as marcas de integração do Brasil) e `seeds/` (parâmetros comuns e de
-produtos).
+`lists/content/directories.txt` tem 2.043 caminhos e `lists/parameters/parameters.txt`, 1.272 nomes de parâmetro, cada
+um com uma versão `-top1k.txt`. Saem de arquivos escritos à mão: `vocabulary/sectors/` (um núcleo comum a todo sistema,
+ações, caminhos que revelam a tecnologia do alvo, oito setores e as marcas de integração do Brasil) e
+`vocabulary/seeds/` (parâmetros comuns e de produtos).
 
 **Por quê.** A lista em português do SecLists é traduzida do inglês e não traz o vocabulário de negócio brasileiro. A
 ordem importa tanto quanto o tamanho: quem tem poucas requisições só usa o começo da lista.
 
-**Como funciona.** `sectors/00-core.txt` começa pelos termos mais usados em projetos brasileiros públicos. `generate`
-põe os termos escritos à mão primeiro e as variações depois (sem acento, hífen, sublinhado, `camelCase` e plural em
-português). A linha `#! no-plural` desliga o plural de um arquivo, e `#! literal` desliga todas as variações e mantém as
-maiúsculas, para caminhos exatos como `_next/static`.
+**Como funciona.** `vocabulary/sectors/00-core.txt` começa pelos termos mais usados em projetos brasileiros públicos.
+`generate` põe os termos escritos à mão primeiro e as variações depois (sem acento, hífen, sublinhado, `camelCase` e
+plural em português). A linha `#! no-plural` desliga o plural de um arquivo, e `#! literal` desliga todas as variações e
+mantém as maiúsculas, para caminhos exatos como `_next/static`.
 
-**Onde está.** `sectors/`, `seeds/`, `crates/wlbr/src/generate.rs` (a ordem e os cortes),
+**Onde está.** `vocabulary/sectors/`, `vocabulary/seeds/`, `crates/wlbr/src/generate.rs` (a ordem e os cortes),
 `crates/wlbr/src/variations.rs` (o plural e as grafias) e `docs/sources.md`.
 
 **Limites.** Nenhum termo vem de coleta de sites. A medição compara listas com as rotas de projetos públicos (as
@@ -99,8 +100,8 @@ linhas para quando cada requisição conta.
 
 ### Uma lista por tecnologia
 
-`frameworks/` tem 263 arquivos com os caminhos de frameworks, produtos e plataformas, 79 deles de sistemas e integrações
-do Brasil, em `frameworks/br/`.
+`lists/frameworks/` tem 263 arquivos com os caminhos de frameworks, produtos e plataformas, 79 deles de sistemas e
+integrações do Brasil, em `lists/frameworks/br/`.
 
 **Por quê.** A lista geral traz só um ou dois caminhos de cada stack, o que é pouco quando a tecnologia do alvo já é
 conhecida.
@@ -109,8 +110,8 @@ conhecida.
 mesmo que o SecLists já o tenha. Ficam de fora caminhos de uma instalação só, rotas que entregam dados pessoais sem
 login e rotas que desligam algo de terceiros com uma simples visita.
 
-**Onde está.** `frameworks/README.md` (índice, uso e cuidados em produção) e `docs/framework-sources.md` (de onde veio
-cada arquivo).
+**Onde está.** `lists/frameworks/README.md` (índice, uso e cuidados em produção) e `docs/framework-sources.md` (de onde
+veio cada arquivo).
 
 **Limites.** Os caminhos vêm da documentação e do código dos produtos e nunca foram testados num sistema real, e a
 versão instalada pode ser outra. A licença de cada fonte não foi verificada uma a uma, e 41 caminhos não têm fonte
@@ -126,8 +127,8 @@ como TOTVS, SEI, PJe, NFS-e, Pix e VTEX. Leia os cuidados antes de usar em produ
 
 ### Lista combinada com o `raft` e o SecLists
 
-`combined/directories.txt` junta a lista do projeto, a `raft-medium-directories` e a `common_pt-br` do SecLists, nessa
-ordem e sem repetições: 32.931 linhas.
+`lists/combined/directories.txt` junta a lista do projeto, a `raft-medium-directories` e a `common_pt-br` do SecLists,
+nessa ordem e sem repetições: 32.931 linhas.
 
 **Por quê.** As três se completam, e usar uma lista só evita repetir requisições.
 
@@ -136,9 +137,9 @@ ordem e sem repetições: 32.931 linhas.
 o código e as listas do projeto continuam MIT. O `REUSE.toml` declara a licença de cada arquivo.
 
 **Onde está.** `crates/wlbr/src/combine.rs` (o que ela descarta), `crates/wlbr/src/bin/wlbr/combine.rs` (as fontes e a
-gravação), `third-party/README.md`, `combined/README.md` e `REUSE.toml`.
+gravação), `third-party/README.md`, `lists/combined/README.md` e `REUSE.toml`.
 
-**Limites.** Ela tem cerca de 16 vezes mais linhas que a lista do projeto e não inclui os arquivos de `frameworks/`.
+**Limites.** Ela tem cerca de 16 vezes mais linhas que a lista do projeto e não inclui os arquivos de `lists/frameworks/`.
 
 **Testes.** `crates/wlbr/tests/third_party.rs` confere as listas de terceiros, e o `just check`, a sincronia da combinada.
 
@@ -147,29 +148,47 @@ são MIT.
 
 ## Alterado
 
-### Pastas, listas, comandos e código passam a ter nomes em inglês
+### As listas prontas ficam em `lists/`, e pastas, arquivos e comandos têm nomes em inglês
 
-As pastas de listas, os arquivos gerados, os subcomandos e as opções do `wlbr`, as receitas do
-`justfile` e os jobs do CI deixam de ter nome em português, e o código fica sem comentários.
+`lists/` tem o que se carrega no `ffuf`, e `vocabulary/`, o que é escrito à mão para o `wlbr generate`. As pastas, os
+arquivos gerados, os subcomandos e as opções do `wlbr`, as receitas do `justfile` e os jobs do CI deixam de ter nome em
+português, e o código fica sem comentários.
 
-**Por quê.** Um nome de arquivo aparece em comandos, links e scripts, e metade deles já era em inglês. Antes da primeira
+| Antes | Agora |
+| --- | --- |
+| `conteudo/` e `content/` | `lists/content/` |
+| `parametros/` e `parameters/` | `lists/parameters/` |
+| `frameworks/` | `lists/frameworks/` |
+| `combined/` | `lists/combined/` |
+| `setores/` e `sectors/` | `vocabulary/sectors/` |
+| `sementes/` e `seeds/` | `vocabulary/seeds/` |
+| `diretorios.txt` | `directories.txt` |
+| `parametros.txt` | `parameters.txt` |
+
+**Por quê.** A raiz tinha sete pastas de listas, e nada no nome dizia qual usar num teste: dava para carregar uma fonte ou
+editar um arquivo gerado. Um nome aparece em comandos, links e scripts, e metade deles já era em inglês. Antes da primeira
 versão, a troca não quebra quem segue uma versão.
 
-**Como funciona.** `setores/` virou `sectors/`; `sementes/`, `seeds/`; `conteudo/diretorios.txt`,
-`content/directories.txt`; `parametros/parametros.txt`, `parameters/parameters.txt`. No CLI, `gerar` e `verificar` viraram
+**Como funciona.** `third-party/` continua na raiz. No CLI, `gerar` e `verificar` viraram
 `generate` e `verify`, e `gerar --verificar`, `generate --check`. As opções `--raiz` e `--lista` viraram `--root` e
 `--list`; e `just testar`, `listas`, `auditar` e `construir`, `just test`, `lists`, `audit` e `build`. A diretiva
 `#! sem-plural` virou `#! no-plural`. Não há apelidos para os nomes antigos. Duas proteções aceitam os dois: o hook lê a
 lista de nomes de clientes pelo nome novo e pelo antigo, e tanto `data/` quanto `dados/` ficam fora do Git.
 
+**Onde está.** `crates/wlbr/src/bin/wlbr/repository.rs` diz ao CLI onde cada lista fica.
+
 **Limites.** As listas têm exatamente as mesmas linhas. Só os termos de saúde mudam de posição, depois da linha 1.000,
-porque os setores entram em ordem alfabética.
+porque os setores entram em ordem alfabética. O `REUSE.toml` aplica a última regra que casa com o arquivo, e a primeira
+declara tudo como MIT. Por isso um teste confere a licença que vale para a lista combinada.
 
-**Testes.** Os mesmos de antes, com os nomes novos, e mais quatro para o hook: ele lê os dois nomes da lista, junta as
-duas quando existem, confere a mensagem de commit e recusa um argumento que não conhece.
+**Testes.** Os do CLI, com os nomes novos, o da licença, em `crates/wlbr/tests/third_party.rs`, e quatro para o hook: ele
+lê os dois nomes da lista, junta as duas quando existem, confere a mensagem de commit e recusa um argumento que não
+conhece.
 
-**Para quem usa:** os caminhos das listas e os comandos mudaram. Quem baixou o projeto antes precisa trocar os nomes nos
-seus scripts, e as listas trazem os mesmos termos.
+**Referências.** [ADR-0020](../adr/0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md).
+
+**Para quem usa:** as listas prontas ficam todas numa pasta só, e os nomes das pastas e dos comandos mudaram. Quem
+baixou o projeto antes precisa trocar os nomes nos seus scripts, e as listas trazem os mesmos termos.
 
 ## Segurança
 
@@ -343,8 +362,8 @@ lista do `clippy.toml`.
 **Onde está.** `docs/README.md` e `docs/contributing/`.
 
 **Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão. A lista do `clippy.toml` é função por
-função, e uma função nova passa até entrar nela. Uma regra escrita dentro de um comando e um valor sem nome também só a revisão vê.
-A divisão do `target.rs` na pasta `target/`, prevista no ADR-0019, não foi feita.
+função, e uma função nova passa até entrar nela. Uma regra escrita dentro de um comando e um valor sem nome também só a
+revisão vê. A divisão do `target.rs` na pasta `target/`, prevista no ADR-0019, não foi feita.
 
 **Referências.** [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md).
 

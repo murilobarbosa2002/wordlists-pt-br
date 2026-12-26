@@ -1,6 +1,6 @@
 # Fontes das listas por tecnologia
 
-De onde vieram os caminhos de cada arquivo de [`frameworks/`](../frameworks/README.md). Todas as fontes foram consultadas em 2026-12-23 e 2026-12-24.
+De onde vieram os caminhos de cada arquivo de [`lists/frameworks/`](../lists/frameworks/README.md). Todas as fontes foram consultadas em 2026-12-23 e 2026-12-24.
 
 - `dono/projeto` é um repositório público no GitHub. Os demais são sites, quase todos de documentação.
 - Quando há mais de seis, a linha mostra as mais usadas e termina em "e outras".

@@ -43,12 +43,15 @@ principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um
 
 ## Outros sistemas
 
-- Um caminho é montado com `Path` e `PathBuf`, também no valor esperado: no Windows o separador é outro.
+- Um caminho é montado com `Path` e `PathBuf`, também no valor esperado: no Windows o separador é outro. O nome
+  de uma pasta de listas, como `lists/content`, tem uma `/`. No `generate` e no `verify` ele passa por `folder_path`, e em
+  `tests/cli.rs`, por `native`. O `combine` mostra o nome com `/` nos dois sistemas.
 - Quebra de linha é LF, em arquivo gerado e em fixture (`.gitattributes` garante isso no Git).
 - Não dependa do fuso horário, do idioma do sistema nem da ordem dos arquivos numa pasta.
 - Para simular um arquivo que não abre, ponha uma pasta no lugar dele: a leitura e a gravação falham no Windows e no
-  Linux. O `verify` e o `diff` entrariam nessa pasta, e o `generate` a recusa em `sectors/` e `seeds/`. Para esses casos
-  há `while_unreadable`, em `tests/cli.rs`: o arquivo existe, e só a leitura dele falha.
+  Linux. O `verify` e o `diff` entrariam nessa pasta, e o `generate` a recusa em `vocabulary/sectors/` e
+  `vocabulary/seeds/`. Para esses casos há `while_unreadable`, em `tests/cli.rs`: o arquivo existe, e só a leitura dele
+  falha.
 - Para simular um link que o sistema não consegue seguir, use `link_folder`, no mesmo arquivo, com um link para si mesmo.
   É o caso em que `Path::exists` e `Path::is_dir` respondem "não" sem ter descoberto, e uma pasta no lugar do arquivo não
   o mostra.
@@ -117,8 +120,8 @@ número da issue no nome.
 
 | Comando | Prova | Não prova |
 | --- | --- | --- |
-| `generate --check` | Cada lista que o código de agora gera é igual, byte a byte, à que está em `content/` ou `parameters/`, e não sobrou um corte que a lista não alcança | A gravação, que ele não executa, e o corte `-top10k`, que nenhuma lista alcança. Ele só olha as listas e os cortes que o código conhece: se o código esquece a `-top1k`, ele aprova. Quem prova os cortes são `a_cut_exists_only_above_its_limit` e `a_cut_is_either_written_or_unused`, em `generate.rs` |
-| `combine --check` | O código de agora produz, byte a byte, `combined/directories.txt` a partir das três fontes | A gravação, e se `content/directories.txt`, uma das fontes, está em dia. O filtro de dado pessoal quase não aparece: nas fontes de hoje ele só tira uma linha, por token longo. Que o `combine` tira CPF e e-mail, quem prova é `drops_terms_with_inner_whitespace_or_personal_data`, em `combine.rs` |
+| `generate --check` | Cada lista que o código de agora gera é igual, byte a byte, à que está em `lists/content/` ou `lists/parameters/`, e não sobrou um corte que a lista não alcança | A gravação, que ele não executa, e o corte `-top10k`, que nenhuma lista alcança. Ele só olha as listas e os cortes que o código conhece: se o código esquece a `-top1k`, ele aprova. Quem prova os cortes são `a_cut_exists_only_above_its_limit` e `a_cut_is_either_written_or_unused`, em `generate.rs` |
+| `combine --check` | O código de agora produz, byte a byte, `lists/combined/directories.txt` a partir das três fontes | A gravação, e se `lists/content/directories.txt`, uma das fontes, está em dia. O filtro de dado pessoal quase não aparece: nas fontes de hoje ele só tira uma linha, por token longo. Que o `combine` tira CPF e e-mail, quem prova é `drops_terms_with_inner_whitespace_or_personal_data`, em `combine.rs` |
 
 Nenhum dos dois diz algo sobre o `verify`, o `diff`, o `target` nem sobre as mensagens ao gravar. Quem confere isso são
 os testes do CLI e a gravação acima.
@@ -126,7 +129,7 @@ os testes do CLI e a gravação acima.
 **Não rode `wlbr generate` nem `wlbr combine` no repositório durante uma refatoração.** O código novo regravaria as
 listas, e o `--check` aprovaria o próprio erro. No fim, estes dois comandos não podem mostrar nada nessas pastas, nem
 num arquivo novo nem no que já está num commit: `git status --short` e
-`git diff --stat $(git merge-base origin/main HEAD) -- content parameters combined`.
+`git diff --stat $(git merge-base origin/main HEAD) -- lists`.
 
 ### Os refactorings que mais servem aqui
 

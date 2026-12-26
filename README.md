@@ -3,7 +3,7 @@
 Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos, parâmetros, endpoints de API e subdomínios de sistemas brasileiros, mais os caminhos típicos de mais de 250 frameworks, produtos e plataformas.
 
 > **Status: em desenvolvimento, sem release.**
-> As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`content/`, `parameters/` e `frameworks/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
+> As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`lists/content/`, `lists/parameters/` e `lists/frameworks/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
 
 ## Por que existe
 
@@ -13,16 +13,18 @@ Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de
 
 ## Conteúdo
 
+**Para usar num teste, abra `lists/`.** O que está em `vocabulary/` é a fonte escrita à mão, de onde as listas saem, e não serve para carregar no `ffuf`.
+
 | Pasta | O que tem | Situação |
 | --- | --- | --- |
-| `sectors/` | Fonte dos caminhos, escrita à mão: um núcleo comum a todo sistema, ordenado por uso (`00-core.txt`), caminhos que revelam a tecnologia do alvo (`02-stack-markers.txt`), financeiro, saúde, educação, e-commerce, governo, RH, ERP, infraestrutura brasileira e as ações (`01-actions.txt`) | Existe |
-| `seeds/` | Fonte dos nomes de parâmetro, escrita à mão: os comuns e os de produtos e integrações | Existe |
-| [`frameworks/`](frameworks/README.md) | Uma lista por tecnologia (`laravel.txt`, `spring-boot.txt`, `wordpress.txt`...), com os sistemas e as integrações do Brasil em `frameworks/br/` (`totvs-rm.txt`, `sei.txt`, `pix-api.txt`...) | Existe |
-| `content/` | A lista de caminhos deste projeto, gerada: a completa e a `-top1k.txt` | Existe |
-| `parameters/` | A lista de parâmetros, gerada (`cpf`, `id_cliente`, `idCliente`...): a completa e a `-top1k.txt` | Existe |
-| `combined/` | A lista deste projeto, o [`raft`](third-party/raft/README.md) (lista geral de nomes de diretório, quase toda em inglês) e a [lista em português do SecLists](third-party/seclists/README.md) num arquivo só, sem repetições. **GPL-3.0 ou posterior** | Existe |
+| `lists/content/` | A lista de caminhos deste projeto, gerada: a completa e a `-top1k.txt` | Existe |
+| `lists/parameters/` | A lista de parâmetros, gerada (`cpf`, `id_cliente`, `idCliente`...): a completa e a `-top1k.txt` | Existe |
+| [`lists/frameworks/`](lists/frameworks/README.md) | Uma lista por tecnologia (`laravel.txt`, `spring-boot.txt`, `wordpress.txt`...), com os sistemas e as integrações do Brasil em `lists/frameworks/br/` (`totvs-rm.txt`, `sei.txt`, `pix-api.txt`...) | Existe |
+| `lists/combined/` | A lista deste projeto, o [`raft`](third-party/raft/README.md) (lista geral de nomes de diretório, quase toda em inglês) e a [lista em português do SecLists](third-party/seclists/README.md) num arquivo só, sem repetições. **GPL-3.0 ou posterior** | Existe |
+| `vocabulary/sectors/` | Fonte dos caminhos, escrita à mão: um núcleo comum a todo sistema, ordenado por uso (`00-core.txt`), caminhos que revelam a tecnologia do alvo (`02-stack-markers.txt`), financeiro, saúde, educação, e-commerce, governo, RH, ERP, infraestrutura brasileira e as ações (`01-actions.txt`) | Existe |
+| `vocabulary/seeds/` | Fonte dos nomes de parâmetro, escrita à mão: os comuns e os de produtos e integrações | Existe |
 | `third-party/` | As duas listas de terceiros, sem alteração, cada uma com a sua licença | Existe |
-| `api/`, `subdomains/` | Endpoints de API e subdomínios | Planejado |
+| `lists/api/`, `lists/subdomains/` | Endpoints de API e subdomínios | Planejado |
 
 A lista de caminhos sai nesta ordem: o núcleo, as ações, os caminhos que revelam a tecnologia, os setores e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
 
@@ -30,34 +32,34 @@ A lista de caminhos sai nesta ordem: o núcleo, as ações, os caminhos que reve
 
 ```bash
 # As linhas mais prováveis primeiro
-ffuf -w content/directories-top1k.txt -u https://alvo.exemplo/FUZZ
+ffuf -w lists/content/directories-top1k.txt -u https://alvo.exemplo/FUZZ
 
 # PHP antigo: sem a extensão, nomes como conexao e cadastro não são encontrados
 # (para pastas como css e includes, rode a lista combinada, abaixo)
-ffuf -w content/directories.txt -e .php,.bak,.old,.zip,.sql -u https://alvo.exemplo/FUZZ
+ffuf -w lists/content/directories.txt -e .php,.bak,.old,.zip,.sql -u https://alvo.exemplo/FUZZ
 
 # Parâmetros: -ac descarta as respostas iguais às de um parâmetro inexistente
-ffuf -w parameters/parameters.txt -u "https://alvo.exemplo/pagina?FUZZ=1" -ac
+ffuf -w lists/parameters/parameters.txt -u "https://alvo.exemplo/pagina?FUZZ=1" -ac
 
 # Tecnologia conhecida: a lista dela
-ffuf -w frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
+ffuf -w lists/frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
 
 # feroxbuster
-feroxbuster -u https://alvo.exemplo -w content/directories-top1k.txt
+feroxbuster -u https://alvo.exemplo -w lists/content/directories-top1k.txt
 ```
 
-As listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Em produção, tire esses nomes antes de rodar, ou combine o uso deles com o responsável pelo sistema. As listas de `frameworks/` pedem mais cuidado ainda: leia os [avisos delas](frameworks/README.md#cuidados) antes.
+As listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Em produção, tire esses nomes antes de rodar, ou combine o uso deles com o responsável pelo sistema. As listas de `lists/frameworks/` pedem mais cuidado ainda: leia os [avisos delas](lists/frameworks/README.md#cuidados) antes.
 
-Para cobertura máxima, use a lista combinada. Ela começa por esta lista e continua com o `raft` e com a do SecLists. São cerca de 32.900 linhas, contra cerca de 2.000 da lista deste projeto, então ela faz cerca de 16 vezes mais requisições. Ela não inclui os arquivos de `frameworks/`:
+Para cobertura máxima, use a lista combinada. Ela começa por esta lista e continua com o `raft` e com a do SecLists. São cerca de 32.900 linhas, contra cerca de 2.000 da lista deste projeto, então ela faz cerca de 16 vezes mais requisições. Ela não inclui os arquivos de `lists/frameworks/`:
 
 ```bash
-ffuf -w combined/directories.txt -u https://alvo.exemplo/FUZZ
+ffuf -w lists/combined/directories.txt -u https://alvo.exemplo/FUZZ
 ```
 
 Para usar com outra lista sua, junte as duas num arquivo só, com esta na frente. Passar duas opções `-w` ao `ffuf` não soma as listas: multiplica o número de requisições.
 
 ```bash
-awk '!visto[$0]++' content/directories.txt minha-lista.txt > juntas.txt
+awk '!visto[$0]++' lists/content/directories.txt minha-lista.txt > juntas.txt
 ```
 
 No Burp Intruder, carregue o arquivo como lista de payloads simples.
@@ -97,9 +99,9 @@ cargo build --release -p wlbr      # binário em target/release/wlbr
 Os outros comandos só interessam a quem mantém as listas, e rodam na pasta do repositório:
 
 ```bash
-wlbr generate     # sectors/ e seeds/ -> content/ e parameters/ (completa e top1k)
+wlbr generate     # vocabulary/ -> lists/content/ e lists/parameters/ (completa e top1k)
 wlbr verify       # duplicadas, linhas vazias, UTF-8, LF e dados pessoais
-wlbr combine      # content/ + raft + SecLists -> combined/directories.txt (GPL-3.0 ou posterior)
+wlbr combine      # lists/content/ + raft + SecLists -> lists/combined/directories.txt (GPL-3.0 ou posterior)
 wlbr diff --seclists <pasta> --list <arquivo>   # sobreposição com o SecLists
 ```
 
@@ -113,14 +115,14 @@ Medição de dezembro de 2026, com as rotas de 1.089 projetos brasileiros públi
 | 500 | 55,7% | 24,9% |
 | 1.000 | 60,2% | 30,4% |
 | Lista inteira | 62,7% (2.043 linhas) | 57,7% (29.999 linhas) |
-| As três listas juntas (`combined/`) | 73,2% (32.931 linhas) | |
+| As três listas juntas (`lists/combined/`) | 73,2% (32.931 linhas) | |
 
 O que esses números **não** dizem:
 
 - Eles comparam listas entre si. Não preveem quantos caminhos serão achados num sistema em produção, e nenhum teste contra um alvo foi feito.
 - Muitos dos projetos são pequenos, e a busca por tema (agendamento, clínica, condomínio) favorece o vocabulário desses temas.
 - PHP sem framework continua sendo o caso mais difícil: os nomes de arquivo são compostos e quase únicos, como `cadastrar_produto.php`.
-- Os arquivos de `frameworks/` não entram na conta: a medição usa as rotas que cada projeto escreve, e não as do produto que ele instala.
+- Os arquivos de `lists/frameworks/` não entram na conta: a medição usa as rotas que cada projeto escreve, e não as do produto que ele instala.
 
 ## Aviso legal
 
@@ -136,9 +138,9 @@ O repositório tem arquivos com licenças diferentes, e cada um mantém a sua:
 
 | O quê | Licença |
 | --- | --- |
-| O código, a documentação e as listas deste projeto (`sectors/`, `seeds/`, `content/`, `parameters/`, `frameworks/`) | [MIT](LICENSE) |
+| O código, a documentação e as listas deste projeto (`vocabulary/sectors/`, `vocabulary/seeds/`, `lists/content/`, `lists/parameters/`, `lists/frameworks/`) | [MIT](LICENSE) |
 | `third-party/raft/raft-medium-directories.txt` | [GPL-3.0 ou posterior](third-party/raft/COPYING) |
 | `third-party/seclists/common_pt-br.txt` | [MIT, do SecLists](third-party/seclists/LICENSE) |
-| `combined/directories.txt` | [GPL-3.0 ou posterior](LICENSES/GPL-3.0-or-later.txt), porque inclui o `raft` |
+| `lists/combined/directories.txt` | [GPL-3.0 ou posterior](LICENSES/GPL-3.0-or-later.txt), porque inclui o `raft` |
 
-Rodar qualquer uma delas num teste autorizado não traz obrigação de licença. Quem **redistribui** a combinada ou o `raft` (publica num repositório, inclui numa ferramenta ou imagem Docker, entrega o arquivo a alguém) precisa manter a GPL e os avisos descritos em [`combined/README.md`](combined/README.md) e [`third-party/raft/README.md`](third-party/raft/README.md). Para ficar só na MIT deste projeto, use os arquivos de `content/`, `parameters/` e `frameworks/`; ao redistribuí-los, inclua o [`LICENSE`](LICENSE). O `REUSE.toml` declara a licença de cada arquivo num formato que ferramentas leem.
+Rodar qualquer uma delas num teste autorizado não traz obrigação de licença. Quem **redistribui** a combinada ou o `raft` (publica num repositório, inclui numa ferramenta ou imagem Docker, entrega o arquivo a alguém) precisa manter a GPL e os avisos descritos em [`lists/combined/README.md`](lists/combined/README.md) e [`third-party/raft/README.md`](third-party/raft/README.md). Para ficar só na MIT deste projeto, use os arquivos de `lists/content/`, `lists/parameters/` e `lists/frameworks/`; ao redistribuí-los, inclua o [`LICENSE`](LICENSE). O `REUSE.toml` declara a licença de cada arquivo num formato que ferramentas leem.

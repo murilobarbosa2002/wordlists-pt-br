@@ -16,8 +16,8 @@ Quem mantém o repositório usa um hook local (`scripts/hooks/block_client_terms
 
 ## O que aceitamos
 
-- Termos novos para `sectors/`, em português do Brasil.
-- Caminhos e arquivos de frameworks, produtos e plataformas para `frameworks/` (os do Brasil em `frameworks/br/`).
+- Termos novos para `vocabulary/sectors/`, em português do Brasil.
+- Caminhos e arquivos de frameworks, produtos e plataformas para `lists/frameworks/` (os do Brasil em `lists/frameworks/br/`).
 - Correções nos scripts, nos testes e na documentação.
 - Novos alvos de teste em `tests/targets/`.
 
@@ -25,9 +25,9 @@ Quem mantém o repositório usa um hook local (`scripts/hooks/block_client_terms
 
 As regras completas (onde cada termo entra, formato, diretivas, fontes e licenças) estão em [docs/contributing/lists.md](docs/contributing/lists.md). Leia essa página antes de mexer numa lista. O essencial:
 
-- **Edite só o que é escrito à mão:** `sectors/`, `seeds/` e `frameworks/`. O que está em `content/`, `parameters/` e `combined/directories.txt` é gerado. Depois de mudar `sectors/` ou `seeds/`, rode `cargo run -p wlbr -- generate` e em seguida `cargo run -p wlbr -- combine`. O CI falha se os arquivos gerados não estiverem em sincronia.
-- **Todo termo é genérico,** de fonte pública ou de conhecimento geral. Não copie nada de outra lista pronta, nem das que estão em `third-party/` e `combined/`.
-- **Em `frameworks/`** entra o caminho exato do produto, com fonte pública, mesmo que o SecLists já o tenha. Um arquivo novo entra também em `frameworks/README.md` e em `docs/framework-sources.md`.
+- **Edite só o que é escrito à mão:** `vocabulary/sectors/`, `vocabulary/seeds/` e `lists/frameworks/`. O que está em `lists/content/`, `lists/parameters/` e `lists/combined/directories.txt` é gerado. Depois de mudar `vocabulary/sectors/` ou `vocabulary/seeds/`, rode `cargo run -p wlbr -- generate` e em seguida `cargo run -p wlbr -- combine`. O CI falha se os arquivos gerados não estiverem em sincronia.
+- **Todo termo é genérico,** de fonte pública ou de conhecimento geral. Não copie nada de outra lista pronta, nem das que estão em `third-party/` e `lists/combined/`.
+- **Em `lists/frameworks/`** entra o caminho exato do produto, com fonte pública, mesmo que o SecLists já o tenha. Um arquivo novo entra também em `lists/frameworks/README.md` e em `docs/framework-sources.md`.
 - **Formato:** UTF-8, quebra de linha LF, um termo por linha, sem linha vazia nem duplicada. `cargo run -p wlbr -- verify` confere.
 
 ## Preparar o ambiente
@@ -45,7 +45,7 @@ O `wlbr` não usa a rede, e os testes também não.
 
 ## Licença do que você envia
 
-O que você envia (código, documentação, `sectors/`, `seeds/` e `frameworks/`) entra sob a [MIT](LICENSE). Os arquivos de `third-party/` não são editados. As regras para listas de terceiros estão em [docs/contributing/lists.md](docs/contributing/lists.md#licenças).
+O que você envia (código, documentação, `vocabulary/sectors/`, `vocabulary/seeds/` e `lists/frameworks/`) entra sob a [MIT](LICENSE). Os arquivos de `third-party/` não são editados. As regras para listas de terceiros estão em [docs/contributing/lists.md](docs/contributing/lists.md#licenças).
 
 ## Commits e PR
 

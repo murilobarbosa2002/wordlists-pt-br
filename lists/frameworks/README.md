@@ -8,14 +8,14 @@ Todos são [MIT](../../LICENSE), escritos a partir de documentação oficial e d
 
 ```bash
 # Uma tecnologia
-ffuf -w frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
+ffuf -w lists/frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
 
 # Várias de uma vez, sem repetir termos
-awk '!visto[$0]++' frameworks/spring-boot.txt frameworks/api-docs.txt frameworks/exposed-*.txt > alvo.txt
+awk '!visto[$0]++' lists/frameworks/spring-boot.txt lists/frameworks/api-docs.txt lists/frameworks/exposed-*.txt > alvo.txt
 ffuf -w alvo.txt -u https://alvo.exemplo/FUZZ
 ```
 
-Não sabe qual é a tecnologia? Comece por `content/directories-top1k.txt`: ela traz um ou dois caminhos das stacks mais comuns, e a resposta indica qual arquivo usar em seguida.
+Não sabe qual é a tecnologia? Comece por `lists/content/directories-top1k.txt`: ela traz um ou dois caminhos das stacks mais comuns, e a resposta indica qual arquivo usar em seguida.
 
 ## Cuidados
 

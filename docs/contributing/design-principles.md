@@ -60,7 +60,7 @@ uma pessoa que pede a mudança. "Fazer uma coisa só" é outra regra, a das fun�
 
 **O, aberto e fechado.** Acrescente comportamento sem mexer no código que já está certo.
 
-- Segue: um setor novo é um arquivo em `sectors/`, e o gerador não muda.
+- Segue: um setor novo é um arquivo em `vocabulary/sectors/`, e o gerador não muda.
 - Aceito: um comando novo mexe no `enum Command`, em `cli.rs`, e no `match` de `run`, em `main.rs`.
 - Confere: o compilador, enquanto o `match` não tiver `_`. Um caso esquecido não compila.
 - Não crie um sistema de plugins para um conjunto pequeno e fechado, como os comandos. Ele é um `enum`.

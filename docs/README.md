@@ -74,7 +74,7 @@ Cada versão fechada ganha uma página `X.Y.Z.md`. Ainda não há nenhuma.
 | --- | --- |
 | [`legal.md`](legal.md) | Aspectos legais e éticos: LGPD, dados pessoais, licenças das listas e termos do Wayback Machine e do Common Crawl |
 | [`sources.md`](sources.md) | Registro das fontes das listas gerais e da base legal, com a data da consulta |
-| [`framework-sources.md`](framework-sources.md) | De onde veio cada arquivo de `frameworks/` |
+| [`framework-sources.md`](framework-sources.md) | De onde veio cada arquivo de `lists/frameworks/` |
 
 ## Documentação fora de `docs`
 
@@ -83,6 +83,6 @@ Cada versão fechada ganha uma página `X.Y.Z.md`. Ainda não há nenhuma.
 | [`README.md`](../README.md) | O que é o projeto, como usar as listas e o CLI, a medição e as licenças |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Como contribuir, do ambiente ao pull request |
 | [`SECURITY.md`](../SECURITY.md) | Como reportar uma falha ou um dado pessoal achado numa lista |
-| [`frameworks/README.md`](../frameworks/README.md) | Índice das listas por tecnologia, como usar e os cuidados em produção |
+| [`lists/frameworks/README.md`](../lists/frameworks/README.md) | Índice das listas por tecnologia, como usar e os cuidados em produção |
 | [`third-party/README.md`](../third-party/README.md) | As listas de terceiros e a licença de cada uma |
-| [`combined/README.md`](../combined/README.md) | A lista combinada: como é feita e o que a GPL pede a quem a redistribui |
+| [`lists/combined/README.md`](../lists/combined/README.md) | A lista combinada: como é feita e o que a GPL pede a quem a redistribui |
