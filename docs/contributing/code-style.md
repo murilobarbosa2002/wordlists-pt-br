@@ -13,8 +13,9 @@ O `rustfmt` e o `clippy` (nível `pedantic`, sem avisos) cuidam da forma. Esta p
   `#[allow(clippy::cast_precision_loss, reason = "contagens pequenas cabem em f64")]`.
 - **A ajuda do CLI vai no atributo do `clap`,** e não em `///`: `#[command(about = "...")]` e `#[arg(help = "...")]`,
   como no comando `combine`.
-- Arquivos de configuração (workflows, TOML, `justfile`) podem ter uma linha explicando um porquê que não é óbvio, como
-  a escolha de um runner do CI.
+- Arquivos de configuração (workflows, TOML, `justfile`) podem ter um comentário curto com um porquê que não é óbvio,
+  como a escolha de um runner do CI. No `justfile`, a última linha antes de uma receita diz o que ela faz, porque o
+  `just --list` a mostra.
 
 ## Nomes
 

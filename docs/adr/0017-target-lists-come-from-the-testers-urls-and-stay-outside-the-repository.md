@@ -3,8 +3,8 @@
 ## Status
 
 Aceito (2026-12-26). Emendado (2026-12-26): o `collect` e a pasta `config/`, citados no texto, saíram do `wlbr`
-([ADR-0018](0018-wlbr-does-not-collect-sites.md)), e com eles a consequência que tratava do `collect`. A decisão é a
-mesma.
+([ADR-0018](0018-wlbr-does-not-collect-sites.md)), e com eles a consequência que tratava do `collect`. Emendado
+(2026-12-27): um número só passa dentro de um nome com letras. A decisão é a mesma.
 
 ## Contexto
 
@@ -38,8 +38,8 @@ Foram descartados dois caminhos:
 
 - Quem testa precisa de outra ferramenta para obter as URLs.
 - A lista tem nomes do alvo e tem de ser guardada com os dados do teste. O comando não a protege depois de gravada.
-- O filtro é uma heurística. Passam o nome de uma pessoa num caminho, um número de até três dígitos ou com cara de ano e
-  um token sem 32 caracteres seguidos.
+- O filtro é uma heurística. Passam o nome de uma pessoa num caminho, um nome com um número de até três dígitos ou com
+  cara de ano e um token sem 32 caracteres seguidos.
 - A trava do repositório procura o arquivo `crates/wlbr/Cargo.toml` nas pastas acima. Um teste a confere contra este
   repositório, para ela não morrer se a pasta mudar de nome.
 

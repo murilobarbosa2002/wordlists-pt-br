@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-23)
+Aceito (2026-12-23). Emendado (2026-12-26): a referência à origem dos termos passa ao
+[ADR-0018](0018-wlbr-does-not-collect-sites.md). A decisão é a mesma.
 
 ## Contexto
 

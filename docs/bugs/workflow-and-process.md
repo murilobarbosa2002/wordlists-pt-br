@@ -173,8 +173,9 @@ num hook que não pega toda assinatura de IA. O registro não diz se isso aconte
 
 ### Correção
 
-Os seis trechos dizem o mesmo que as páginas. O [índice das convenções](../contributing/README.md) manda procurar, no
-mesmo trabalho, onde mais está escrita a regra que mudou.
+Os seis trechos dizem o mesmo que as páginas. No mesmo pull request, o `2945c780` corrigiu mais três com os mesmos
+erros, no `CLAUDE.md`, na página de commits e no ADR-0008. O [índice das convenções](../contributing/README.md) manda
+procurar, no mesmo trabalho, onde mais está escrita a regra que mudou.
 
 ### Verificação
 
@@ -205,8 +206,8 @@ Num ensaio numa cópia do repositório, ao planejar a publicação dos binários
 
 ### Impacto
 
-Nenhum: o projeto ainda não fechou versão. A primeira ia parar ali, ou sair com uma mudança inventada só para o comando
-aceitar.
+Nenhum: o projeto ainda não tinha fechado versão. A primeira ia parar ali, ou sair com uma mudança inventada só para o
+comando aceitar.
 
 ### Correção
 
@@ -217,3 +218,44 @@ continuam recusadas.
 
 `test_the_final_version_closes_after_its_prereleases_without_new_changes`, em `scripts/changelog/test_changelog.py`,
 falha sem o conserto. A página que o comando gera hoje saiu igual, byte a byte, antes e depois.
+
+## O modelo de sugerir termos aceitava a experiência própria como origem
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `f4b076cc`
+
+### O que aconteceu
+
+O campo "De onde vêm" do modelo de issue pedia "documentação, código aberto ou experiência própria". Para quem faz teste
+de invasão, a experiência própria é o sistema de um cliente, e um termo de lá não pode entrar nem anonimizado
+([ADR-0012](../adr/0012-client-and-real-test-data-never-enter-the-repository.md)). A única caixa obrigatória falava de
+dado pessoal, e o campo nem era obrigatório.
+
+Na mesma leitura apareceram outras frases que prometiam mais do que o projeto faz. O `README.md` citava listas de API e
+de subdomínios, que só estão planejadas, e não dizia como baixar as listas. O `SECURITY.md` prometia limpar o histórico,
+o que o GitHub não garante. O `README.md` dizia que o `wlbr target` aponta uma senha, e ele só aponta a que vem antes do
+`@`.
+
+### Causa raiz
+
+O modelo foi escrito antes da regra sobre dados de clientes, e quem escreveu a regra não procurou os modelos de
+`.github`. O modelo mudou em quatro commits depois, um deles para corrigir os próprios modelos, e a frase passou. As
+outras frases eram planos ou resumos que ninguém comparou de novo com o código.
+
+### Como foi encontrado
+
+Numa leitura de toda a documentação, em que cada afirmação foi comparada com o código, os arquivos e os ADRs.
+
+### Impacto
+
+Ninguém tinha aberto uma issue por esse modelo.
+
+### Correção
+
+O modelo recusa termo de teste, de cliente ou de sistema real, com uma caixa obrigatória, e pede o link da fonte para
+`lists/frameworks`. As outras frases dizem o que o projeto faz hoje.
+
+### Verificação
+
+Cada frase corrigida foi conferida no código ou no arquivo de que ela fala. Nada confere o texto de um modelo de issue.

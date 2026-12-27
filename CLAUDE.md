@@ -75,7 +75,8 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md) e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
 | Listas | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `lists/frameworks/`) |
 | A lista do alvo (`wlbr target`) | [privacidade](./docs/contributing/privacy.md), [segurança](./docs/contributing/security.md) e o [ADR-0017](./docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) |
-| CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md) e [montar a máquina](./docs/contributing/setup.md) |
+| CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md), [montar a máquina](./docs/contributing/setup.md) e, para dependências, [segurança](./docs/contributing/security.md) |
+| Fechar ou publicar uma versão. Enviar a tag publica, sem volta | [`docs/releases/README.md`](./docs/releases/README.md) e o [ADR-0021](./docs/adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md) |
 | Um conserto de bug, um hook, um teste que roda `git` ou qualquer trabalho que não seja trivial | O [registro de bugs](./docs/bugs/README.md) e a entrada do assunto |
 | Uma regra, o fluxo, uma licença ou uma escolha que parece estranha | O [índice das decisões](./docs/adr/README.md) e o ADR do assunto |
 | Abrir issue, branch, commit ou pull request | [Issues, branches e pull requests](./docs/contributing/issues-branches-and-pull-requests.md), [commits](./docs/contributing/commits.md) e as regras de comportamento acima |
@@ -86,20 +87,21 @@ uma página sobre o assunto.
 ## Como usar o que está em `.claude`
 
 - **`settings.json` recusa** `git stash`, `git gc`, `git worktree prune` (as worktrees dividem o mesmo `.git`), todo
-  comando com `--no-verify` e `git push --force`; e **pede confirmação** antes de `git push`, `gh issue create`,
-  `gh pr create`, `gh pr merge` e de apagar algo pelo `gh api`, com `DELETE` ou `delete` no comando. As regras olham o
-  texto do comando: `git -C pasta push` escapa. Elas pegam um engano, não são barreira de segurança, e as regras de
-  comportamento acima continuam valendo.
-- **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md` e `workflows.md`. Cada
-  uma aponta para a página de `docs/contributing` que a detalha.
+  comando com `--no-verify` e o `git push` com `--force` ou `-f` logo depois; e **pede confirmação** antes de
+  `git push`, `gh issue create`, `gh pr create`, `gh pr merge` e de apagar algo pelo `gh api`, com `DELETE` ou `delete`
+  no comando. As regras olham o texto do comando: escapam `git -C pasta push` e `git push origin branch --force`, que só
+  pede confirmação. Elas pegam um engano, não são barreira de segurança, e as regras de comportamento acima continuam
+  valendo.
+- **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md`, `scripts.md` e
+  `workflows.md`. Cada uma aponta para a página de `docs/contributing` que a detalha.
 - **Skills do projeto**, no momento de cada uma: `refactor` (mudar a forma do código sem mudar o que ele faz),
   `add-command` (um comando ou uma opção nova no `wlbr`), `pr-self-review` antes de dizer que terminou, `record-change`
   (a entrada em `docs/releases/unreleased.md`), `create-adr` e `review-lists` (todo PR que mexe em listas).
 - **O agente `privacy-reviewer`** faz uma segunda leitura, sem editar, procurando dado de cliente, dado pessoal e
   segredo, quando a mudança toca listas, fixtures, testes, documentação ou configuração.
 - **O agente `architecture-reviewer`** lê o diff contra a arquitetura, os ADRs e as convenções, sem editar, quando a
-  mudança toca `crates/wlbr`, `scripts/`, um `Cargo.toml` ou o `clippy.toml`. Chame-o com o `just check` já verde,
-  antes de dizer que terminou.
+  mudança toca `crates/wlbr`, `scripts/`, um `Cargo.toml`, o `clippy.toml`, o `justfile` ou `.github/workflows/`.
+  Chame-o com o `just check` já verde, antes de dizer que terminou.
 - **Um subagente não conhece estas instruções nem a conversa.** No pedido, mande-o ler este arquivo e a página da
   área em `docs/contributing` antes de agir.
 

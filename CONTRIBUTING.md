@@ -6,11 +6,11 @@ Obrigado por querer ajudar. Este guia explica o que aceitamos e como enviar.
 
 - Leia o [Código de Conduta](CODE_OF_CONDUCT.md).
 - Toda mudança começa numa issue, com o motivo dela, menos uma falha de segurança, que começa num relatório privado ([SECURITY.md](SECURITY.md)). Espere a resposta antes de fazer uma mudança grande (nova lista, nova stack, comando novo).
-- Não envie dados pessoais, dados vazados, URLs completas de sistemas reais, nomes de clientes ou credenciais. PR com isso é fechado e o conteúdo é removido.
+- Não envie dados pessoais, dados vazados, URLs completas de sistemas reais, nomes de clientes ou credenciais. PR com isso é fechado. O que já foi enviado pode continuar visível no GitHub, mesmo depois de apagado.
 
 ## Dados de clientes e de testes reais
 
-Este projeto é público. Termos, rotas, domínios, IPs e qualquer detalhe que venha de um teste de invasão, de um cliente ou de um sistema real **não entram**, nem anonimizados. Só entra vocabulário genérico que tenha fonte pública (documentação de framework, código aberto com licença, ou conhecimento geral de domínio).
+Este projeto é público. Termos, rotas, domínios, IPs e qualquer detalhe que venha de um teste de invasão, de um cliente ou de um sistema real **não entram**, nem anonimizados. Só entra vocabulário genérico que tenha fonte pública (documentação de framework, código aberto ou conhecimento geral de domínio). De código aberto saem só nomes de rota e de parâmetro, e nada é copiado de um repositório sem licença.
 
 Quem mantém o repositório usa um hook local (`scripts/hooks/block_client_terms.py`) que lê uma lista de nomes bloqueados em `.git/blocked-clients.txt`, fora do versionamento, e recusa commits que os citem. Se você contribui em um projeto com clientes, crie esse arquivo com os nomes que não podem aparecer: veja [privacidade](docs/contributing/privacy.md).
 
@@ -31,7 +31,7 @@ As regras completas (onde cada termo entra, formato, diretivas, fontes e licenç
 
 ## Preparar o ambiente
 
-Requisitos: [Rust](https://rustup.rs) (o `rust-toolchain.toml` escolhe a versão), [`just`](https://just.systems), Python 3.12 ou mais novo e [`pre-commit`](https://pre-commit.com). O passo a passo está em [montar a máquina](docs/contributing/setup.md), e as convenções de código, por área, em [docs/contributing](docs/contributing/README.md).
+Requisitos: Git 2.36 ou mais novo, [Rust](https://rustup.rs) (o `rust-toolchain.toml` escolhe o canal estável), [`just`](https://just.systems), Python 3.12 ou mais novo, [`pre-commit`](https://pre-commit.com) e [`gh`](https://cli.github.com). O passo a passo está em [montar a máquina](docs/contributing/setup.md), e as convenções de código, por área, em [docs/contributing](docs/contributing/README.md).
 
 ```bash
 pre-commit install   # hooks de commit (fmt, clippy, testes), de mensagem e de push
@@ -62,7 +62,7 @@ git push -u origin tipo/N-descricao
 gh pr create                          # o texto começa por "Closes #N"
 ```
 
-- Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(listas): adiciona termos de saude`. As regras estão em [commits](docs/contributing/commits.md).
+- Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(listas): adiciona termos de saúde`. As regras estão em [commits](docs/contributing/commits.md).
 - Uma issue e um assunto por PR. O título segue o mesmo padrão, e o texto começa por `Closes #N` e diz o que muda e por quê. O passo a passo e as exceções estão em [issues, branches e pull requests](docs/contributing/issues-branches-and-pull-requests.md).
 - Se o PR vem de um fork, o nome da branch fora do padrão é só um aviso.
 - O porquê das regras do projeto está nos [ADRs](docs/adr/README.md).

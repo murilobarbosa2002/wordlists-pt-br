@@ -37,7 +37,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | A ordem das listas geradas | `generate.rs`: `build_list` |
 | Os cortes `-top1k` e `-top10k` | `generate.rs`: `CUTS`, com os limites, `versions_by_suffix`, para os que a lista alcança, e `unused_cuts`, para os que o `generate` apaga |
 | Que pasta gera que lista | `bin/wlbr/generate.rs`: `build_generated_lists` |
-| O nome ou o lugar de uma pasta de listas | `bin/wlbr/repository.rs`. O texto de ajuda, em `cli.rs`, repete alguns |
+| O nome ou o lugar de uma pasta de listas | `bin/wlbr/repository.rs`. O texto de ajuda, em `cli.rs`, repete alguns, e `scripts/refactoring/cli_snapshot.py` repete as seis pastas |
 | As fontes da lista combinada | `bin/wlbr/combine.rs`: `build_combined_list` |
 | O que a lista combinada descarta | `combine.rs`: `combine` |
 | O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, com as frases em `Problem` e `LineProblem`, e `bin/wlbr/text_files.rs`: `describe_folder_without_lists`, para a pasta sem nenhuma lista. A do caminho que ele não conhece está em `bin/wlbr/verify.rs`: `find_problems_in_folders` |

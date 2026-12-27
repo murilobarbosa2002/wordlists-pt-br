@@ -82,6 +82,7 @@ Cada versão fechada ganha uma página `X.Y.Z.md`, com a linha dela no `CHANGELO
 | --- | --- |
 | [`README.md`](../README.md) | O que é o projeto, como usar as listas e o CLI, a medição e as licenças |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Como contribuir, do ambiente ao pull request |
+| [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | O que se espera de quem participa e como denunciar |
 | [`SECURITY.md`](../SECURITY.md) | Como reportar uma falha ou um dado pessoal achado numa lista |
 | [`lists/frameworks/README.md`](../lists/frameworks/README.md) | Índice das listas por tecnologia, como usar e os cuidados em produção |
 | [`third-party/README.md`](../third-party/README.md) | As listas de terceiros e a licença de cada uma |
