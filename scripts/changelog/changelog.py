@@ -290,9 +290,13 @@ def render_version_page(version: str, fields: dict[str, str], sections: list[tup
     return "\n\n".join(blocks) + "\n"
 
 
+def describe_invalid_version(version: str) -> str:
+    return f"'{version}' não é uma versão válida (X.Y.Z ou X.Y.Z-sufixo)"
+
+
 def release(root: Path, version: str, release_date: str) -> list[str]:
     if not VERSION.match(version):
-        return [f"'{version}' não é uma versão válida (X.Y.Z ou X.Y.Z-sufixo)"]
+        return [describe_invalid_version(version)]
     if not ISO_DATE.match(release_date):
         return [f"'{release_date}' não é uma data AAAA-MM-DD"]
     problems = check(root)
