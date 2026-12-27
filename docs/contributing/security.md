@@ -54,6 +54,9 @@ Antes de adicionar uma, veja se o projeto já resolve o problema, quem a mantém
 se o pacote traz o arquivo de licença: sem ele, a versão não é publicada. Num pull request que muda o `Cargo.lock`, quem
 mostra isso é o job `build` ([CI](ci.md)).
 
+O site da documentação tem as dele, em `scripts/site/requirements.txt`, presas por versão e hash. O `cargo deny` e o
+`cargo audit` não as veem: quem avisa de uma versão nova é o Dependabot.
+
 ## Pontos fracos conhecidos
 
 Não os amplie, e diga no PR se uma mudança toca algum deles.

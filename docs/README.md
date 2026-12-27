@@ -3,6 +3,10 @@
 O mapa de tudo o que está em `docs`: o que cada pasta guarda, em que idioma e quando ler. **Os nomes de arquivo e de
 pasta são em inglês; o texto da documentação é em português.**
 
+<!-- só no GitHub -->
+Tudo aqui aparece também no [site da documentação](https://murilobarbosa2002.github.io/wordlists-pt-br/), com menu e busca.
+<!-- fim -->
+
 **Mantenha este arquivo em dia.** Um arquivo novo, movido ou apagado em `docs` muda este mapa no mesmo commit.
 
 ## Por onde começar
@@ -39,6 +43,7 @@ Em português. Quem muda uma convenção atualiza a página no mesmo trabalho, e
 | [`contributing/lists.md`](contributing/lists.md) | **Listas.** Formato, fontes, o que é gerado, critério de entrada e revisão |
 | [`contributing/privacy.md`](contributing/privacy.md) | **Privacidade.** Dado pessoal e de cliente, o que barra cada um e o que fazer se vazar |
 | [`contributing/ci.md`](contributing/ci.md) | **CI.** O que cada job roda, o equivalente local e as armadilhas conhecidas |
+| [`contributing/documentation-site.md`](contributing/documentation-site.md) | **Site.** Como montar o site da documentação, o que entra, o menu e os links |
 
 ## Decisões: `adr/`
 

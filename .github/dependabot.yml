@@ -6,6 +6,12 @@ updates:
       interval: weekly
     commit-message:
       prefix: "build(deps)"
+  - package-ecosystem: pip
+    directory: /scripts/site
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "build(deps)"
   - package-ecosystem: github-actions
     directory: /
     schedule:

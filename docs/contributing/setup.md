@@ -75,11 +75,12 @@ gh pr create --repo murilobarbosa2002/wordlists-pt-br
 | `just changelog-check` | Confere o formato das páginas de `docs/releases` e se o índice está em dia |
 | `just hooks` | Todos os hooks do pre-commit em todos os arquivos |
 | `just audit` | `cargo deny check` e `cargo audit` |
+| `just site` | Monta o [site da documentação](documentation-site.md) em `target/site/html` |
 | `just build` | O binário otimizado em `target/release/wlbr` |
 | `just release X.Y.Z` | Fecha uma versão. Só quem mantém: leia [`docs/releases/README.md`](../releases/README.md) antes |
 | `just release-notes X.Y.Z` | Mostra o texto da GitHub Release de uma versão fechada |
 | `just tag X.Y.Z` | Cria e assina a tag de uma versão fechada, sem enviá-la. Só quem mantém, e com uma [chave de assinatura](../releases/README.md#publicar-a-versão) |
-| `python -m pytest scripts` | Os testes dos scripts Python (hooks, changelog, empacotamento, refatoração e escrita) |
+| `python -m pytest scripts` | Os testes dos scripts Python (hooks, changelog, empacotamento, refatoração, escrita e site) |
 
 ## Uma worktree por issue
 

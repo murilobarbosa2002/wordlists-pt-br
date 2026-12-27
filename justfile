@@ -50,6 +50,10 @@ check: lint test lists changelog-check
 hooks $SKIP="no-commit-to-branch":
     pre-commit run --all-files
 
+# Monta o site da documentação em target/site/html. Precisa do que está em scripts/site/requirements.txt.
+site:
+    python scripts/site/build_site.py
+
 # Auditoria de dependências (precisa de cargo-deny e cargo-audit instalados).
 audit:
     cargo deny check

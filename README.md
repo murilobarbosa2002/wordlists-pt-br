@@ -5,6 +5,10 @@ Wordlists em português do Brasil para fuzzing de aplicações web: diretórios,
 > **Status: em desenvolvimento.** A versão atual é a [0.1.0-rc.1](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.1), um pré-lançamento de 27/12/2026.
 > As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`lists/content/`, `lists/parameters/` e `lists/frameworks/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
 
+<!-- só no GitHub -->
+**[Leia a documentação no site](https://murilobarbosa2002.github.io/wordlists-pt-br/)**, com menu e busca, ou siga por esta página.
+<!-- fim -->
+
 ## Por que existe
 
 As listas mais usadas são quase todas em inglês. Para conteúdo web, o SecLists tem uma em português, a `common_pt-br.txt`, traduzida da `common.txt`, e ela não traz o vocabulário de negócio brasileiro: `cpf`, `boleto`, `pix`, `nfe`, `painel-administrativo`.

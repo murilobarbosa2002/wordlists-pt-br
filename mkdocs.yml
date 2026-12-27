@@ -1,0 +1,76 @@
+# Lido pelo Zensical, que usa o formato do MkDocs. As páginas saem de scripts/site/prepare_pages.py: rode `just site`.
+site_name: wordlists-pt-br
+site_description: Listas de palavras em português do Brasil para testes de segurança em aplicações web
+site_url: https://murilobarbosa2002.github.io/wordlists-pt-br/
+docs_dir: target/site/docs
+site_dir: target/site/html
+
+theme:
+  name: material
+  language: pt-BR
+  # Sem isto, a página busca as fontes no Google.
+  font: false
+  features:
+    - content.code.copy
+    - navigation.footer
+    - navigation.indexes
+    - navigation.path
+    - navigation.tabs
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: lucide/sun
+        name: Usar o tema escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: lucide/moon
+        name: Usar o tema claro
+
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tasklist
+  - tables
+  # Mantém o acento na âncora, como o GitHub: o mesmo link serve nos dois.
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+
+plugins:
+  - search
+  # Deixa o menu citar uma pasta inteira: uma página nova entra nele sozinha.
+  - literate-nav
+
+nav:
+  - Início: index.md
+  - Listas:
+      - Por tecnologia: lists/technology.md
+      - Combinada: lists/combined.md
+      - De terceiros:
+          - lists/third-party.md
+          - raft: lists/raft.md
+          - SecLists: lists/seclists.md
+  - Contribuir:
+      - Como contribuir: contribute.md
+      - Convenções: contributing/
+      - Código de conduta: code-of-conduct.md
+  - Projeto:
+      - Mapa da documentação: map.md
+      - Decisões: adr/
+      - Bugs corrigidos: bugs/
+      - Changelog: changelog.md
+      - Versões: releases/
+      - Segurança: security-policy.md
+      - Aspectos legais: legal.md
+      - Fontes: sources.md
+      - Fontes por tecnologia: framework-sources.md
+  # Um link comum. O repo_url faria cada visita consultar a API do GitHub.
+  - GitHub: https://github.com/murilobarbosa2002/wordlists-pt-br

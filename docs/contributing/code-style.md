@@ -145,8 +145,8 @@ O `clippy` não tem lint para número nem para texto solto. Quem confere é a re
 
 ## Python (`scripts/`)
 
-O Python fica só nos scripts de apoio: os hooks, o changelog, o empacotamento, a conferência dos textos e a comparação
-da saída do CLI. Tudo o que mexe com listas é do `wlbr`.
+O Python fica só nos scripts de apoio: os hooks, o changelog, o empacotamento, a conferência dos textos, o site e a
+comparação da saída do CLI. Tudo o que mexe com listas é do `wlbr`.
 
 Valem as mesmas regras de idioma, de comentários, de [literais](#literais) e de erros. Uma constante fica em maiúsculas no
 começo do arquivo, um conjunto fechado pelo qual o código decide é um `Enum`, e um código HTTP vem de `http.HTTPStatus`.

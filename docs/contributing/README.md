@@ -18,6 +18,7 @@ para quem chega, e o registro de cada mudança fica em [`docs/releases`](../rele
 | [Listas](lists.md) | Formato, fontes, o que é gerado, critério de entrada e revisão |
 | [Privacidade](privacy.md) | Dado pessoal e de cliente: o que barra cada um e o que fazer se vazar |
 | [CI](ci.md) | O que cada job roda, o equivalente local e as armadilhas conhecidas |
+| [O site da documentação](documentation-site.md) | Como montar, o que entra, o menu, os links e a publicação |
 
 O porquê das escolhas maiores está nos [ADRs](../adr/README.md).
 
