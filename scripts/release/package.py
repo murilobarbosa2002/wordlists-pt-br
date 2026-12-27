@@ -18,6 +18,7 @@ PROJECT_LICENSE = "LICENSE"
 LICENSES_FOLDER = "licenses"
 LICENSE_FILE_STARTS = ("LICENSE", "LICENCE", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE")
 RUST_LIBRARY_NOTICE = Path("share") / "doc" / "rust" / "COPYRIGHT-library.html"
+MINGW_LICENSES = Path("C:/mingw64/licenses")
 
 
 @dataclass(frozen=True)
@@ -29,7 +30,17 @@ class Platform:
 
 
 PLATFORMS = {
-    "x86_64-pc-windows-msvc": Platform("windows-x86_64", f"{PROGRAM}.exe", "zip"),
+    "x86_64-pc-windows-gnu": Platform(
+        "windows-x86_64",
+        f"{PROGRAM}.exe",
+        "zip",
+        (
+            MINGW_LICENSES / "mingw-w64" / "COPYING.MinGW-w64-runtime.txt",
+            MINGW_LICENSES / "winpthreads" / "COPYING",
+            MINGW_LICENSES / "gcc" / "COPYING.RUNTIME",
+            MINGW_LICENSES / "gcc" / "COPYING3",
+        ),
+    ),
     "x86_64-unknown-linux-musl": Platform(
         "linux-x86_64", PROGRAM, "gztar", (Path("/usr/share/doc/musl/copyright"),)
     ),
@@ -89,7 +100,7 @@ def fill_folder(folder: Path, packages: list[dict[str, Any]], files: list[Path],
             shutil.copy(path, destination)
     for path in notices:
         destination = licenses / path.parent.name
-        destination.mkdir(parents=True)
+        destination.mkdir(parents=True, exist_ok=True)
         shutil.copy(path, destination)
 
 

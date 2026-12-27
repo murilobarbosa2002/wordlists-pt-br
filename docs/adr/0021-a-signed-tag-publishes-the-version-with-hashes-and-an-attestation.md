@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-27)
+Aceito (2026-12-27). Emendado (2026-12-27): o programa de Windows passa a ser montado com o MinGW-w64. Até a
+`0.1.0-rc.0`, ele levava dentro a biblioteca de C da Microsoft. A decisão de publicar pela tag é a mesma.
 
 ## Contexto
 
@@ -12,7 +13,10 @@ A primeira é de onde veio o arquivo. Um programa trocado roda na máquina de qu
 arquivo de hashes na mesma página só mostra que o download não se corrompeu: quem troca um troca o outro.
 
 A segunda é onde ele abre. Um binário comum de Linux depende da glibc da máquina que o compilou, e pode não abrir num
-sistema mais antigo que ela. O de Windows pede uma DLL do Visual C++, que nem todo Windows tem.
+sistema mais antigo que ela. O de Windows, no alvo padrão do Rust, pede uma DLL do Visual C++, que nem todo Windows tem.
+Embutir essa biblioteca resolvia, mas a lista do que a Microsoft permite redistribuir não cita esse uso, e a licença
+exige que quem distribui e quem recebe aceitem termos que protejam o código dela (ver [aspectos
+legais](../legal.md#código-de-terceiros-no-programa)).
 
 ## Decisão
 
@@ -20,8 +24,9 @@ sistema mais antigo que ela. O de Windows pede uma DLL do Visual C++, que nem to
   `.github/workflows/release.yml` recusa uma tag sem assinatura que o GitHub reconheça ou que não bata com a versão.
   Depois testa, compila e publica.
 - **São dois pacotes,** para Windows e Linux de 64 bits, os sistemas que o CI testa
-  ([ADR-0010](0010-macos-stays-out-of-ci.md)). Os dois levam a biblioteca de C dentro, e o de Linux usa a musl: nenhum
-  pede que se instale algo antes.
+  ([ADR-0010](0010-macos-stays-out-of-ci.md)). O de Linux leva a musl dentro. O de Windows é montado com o MinGW-w64, no
+  alvo `x86_64-pc-windows-gnu`, e usa a biblioteca de C que vem no Windows 10 ou mais novo. Nenhum pede que se instale
+  algo antes.
 - **O pacote leva o programa e as licenças** do projeto e do código de terceiros que vai dentro dele. As listas não vão:
   o zip do código, que o GitHub anexa a cada versão, já as traz.
 - **Cada versão tem os hashes SHA-256 e um atestado do GitHub,** que liga cada arquivo ao commit e ao workflow que o
@@ -37,7 +42,10 @@ sistema mais antigo que ela. O de Windows pede uma DLL do Visual C++, que nem to
 - O workflow e os scripts que rodam são os do commit da tag. Um commit fora da `main` que mudasse a conferência aprovaria
   a si mesmo: ela pega um engano, e quem barra o resto é a permissão de enviar uma tag.
 - Com a release imutável ligada, o nome de uma tag publicada não se usa de novo, nem depois de apagar a release.
-- O Rust testa menos o alvo com a musl que os outros. Por isso os testes do projeto rodam nele antes de publicar.
+- O Rust testa menos o alvo com a musl que os outros, e o programa de Windows usa um alvo que não é o de quem
+  desenvolve. Por isso os testes do projeto rodam nos dois alvos antes de publicar. O alvo de Windows é do nível mais
+  alto de suporte, mas a [página dele](https://doc.rust-lang.org/rustc/platform-support/windows-gnu.html) diz que está
+  sem mantenedores e pode ser rebaixado.
 - O programa não tem a assinatura de código da Microsoft, que é paga: o Windows pode avisar que o autor é desconhecido.
 - O workflow não confere o texto da tag, que já é público quando ele roda.
 - Um pacote de terceiros sem nenhum arquivo de licença impede a publicação. O workflow também empacota, sem publicar,
@@ -45,4 +53,5 @@ sistema mais antigo que ela. O de Windows pede uma DLL do Visual C++, que nem to
 
 ## Rever quando
 
-O projeto tiver uma segunda pessoa mantendo, um runner de macOS que atenda, ou quem use outra arquitetura.
+O projeto tiver uma segunda pessoa mantendo, um runner de macOS que atenda, ou quem use outra arquitetura. O Rust
+rebaixar o alvo `x86_64-pc-windows-gnu`, ou um antivírus barrar o programa de Windows.

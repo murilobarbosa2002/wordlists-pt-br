@@ -1,8 +1,38 @@
 # Não lançado
 
 - **Situação:** Em desenvolvimento
-- **Resumo:** O `wlbr target` passa a apontar a linha de uma senha num parâmetro, e a documentação ganha uma convenção de
-  escrita.
+- **Resumo:** O programa de Windows deixa de levar a biblioteca de C da Microsoft, o `wlbr target` passa a apontar a
+  linha de uma senha num parâmetro, e a documentação ganha uma convenção de escrita.
+
+## Alterado
+
+### O programa de Windows é montado com o MinGW-w64
+
+O programa publicado para Windows levava dentro a biblioteca de C da Microsoft. Agora ele é montado com o MinGW-w64 e
+usa a que vem no Windows 10 ou mais novo.
+
+**Por quê.** A lista do que a Microsoft permite redistribuir não cita essa biblioteca embutida num programa, e a licença
+exige que quem distribui e quem recebe aceitem termos que protejam o código dela. As licenças do MinGW-w64 permitem
+distribuir com o aviso junto, e a do GCC tem uma exceção para o programa compilado.
+
+**Como funciona.** O workflow usa o alvo `x86_64-pc-windows-gnu`, com o MinGW-w64 que vem na máquina do GitHub, e roda
+nele os testes do `wlbr`. O pacote leva os avisos do MinGW-w64 e do GCC, e o workflow recusa um programa que peça uma
+DLL do Visual C++, do GCC ou do MinGW-w64.
+
+**Onde está.** `.github/workflows/release.yml` e `scripts/release/package.py`.
+
+**Limites.** O programa só é aberto na máquina do GitHub, e não num Windows 10 sem ferramentas de desenvolvimento. O CI
+de todo pull request continua no alvo `x86_64-pc-windows-msvc`, o de quem desenvolve no Windows. Não foi medido se algum
+antivírus trata o programa novo de outro jeito. O alvo novo está sem mantenedores no Rust, e pode perder o nível de
+suporte que tem hoje.
+
+**Testes.** Um teste do `package.py` cobre dois avisos da mesma biblioteca na mesma pasta.
+
+**Referências.** [ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)
+e [aspectos legais](../legal.md#código-de-terceiros-no-programa).
+
+**Para quem usa:** o programa de Windows não leva mais a biblioteca de C da Microsoft. Ele continua a abrir sem instalar
+nada, no Windows 10 ou mais novo.
 
 ## Corrigido
 

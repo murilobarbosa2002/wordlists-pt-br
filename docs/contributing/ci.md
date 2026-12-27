@@ -22,14 +22,15 @@ Outro workflow, o `release.yml`, roda quando uma tag `vX.Y.Z` é enviada, e publ
 | Job | O que roda | Permissão |
 | --- | --- | --- |
 | `check` | `release_tag.py check` e `release_notes.py`: a tag bate com a versão, e o texto dela sai da página. Pergunta ao GitHub se a assinatura da tag vale | Leitura |
-| `build` (Windows e Linux) | Os testes, a compilação limpa e o `scripts/release/package.py`. Abre o pacote, roda o programa e confere que ele não pede a glibc nem o Visual C++ Redistributable | Leitura |
+| `build` (Windows e Linux) | Os testes, a compilação limpa e o `scripts/release/package.py`. O programa de Windows é montado com o MinGW-w64, e o de Linux, com a musl ([ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)). Abre o pacote, roda o programa e confere que ele não pede a glibc nem as DLLs do Visual C++, do GCC ou do MinGW-w64 | Leitura |
 | `publish` | Os hashes, o atestado e a release. Não baixa o código do repositório | Escrita |
 
 Num pull request que muda o workflow, o `scripts/release/` ou o `Cargo.lock`, só o `build` roda, e nada é publicado. Ele
-não é obrigatório: olhe o resultado antes do merge. Um sistema novo muda quatro lugares no código: a matriz e o `sed` do
-`build`, o número de pacotes que o `publish` espera e `PLATFORMS`, em `package.py`. O `publish` não roda em pull
-request, então um número errado ali só aparece com a tag já pública. O porquê está no
-[ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).
+não é obrigatório: olhe o resultado antes do merge. Um sistema novo muda cinco lugares no código: a matriz, a
+conferência das licenças e o `sed` do `build`, o número de pacotes que o `publish` espera e `PLATFORMS`, em
+`package.py`. A pasta `C:\mingw64` está no workflow e no `package.py`: mude nos dois, porque é dela que saem os avisos
+de licença. O `publish` não roda em pull request, então um número errado ali só aparece com a tag já pública. O porquê
+está no [ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).
 
 ## O que bloqueia o merge
 
