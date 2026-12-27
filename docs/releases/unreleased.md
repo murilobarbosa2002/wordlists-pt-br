@@ -195,21 +195,26 @@ baixou o projeto antes precisa trocar os nomes nos seus scripts, e as listas tra
 ### Dado pessoal e dado de cliente não chegam às listas nem ao Git
 
 O `verify` recusa uma lista com CPF ou CNPJ válidos, e-mail, telefone brasileiro ou token longo, e o `combine` tira isso
-das listas de terceiros. O `target` tira esses dados da lista do alvo e recusa gravá-la no repositório. Um hook de commit
-recusa qualquer arquivo em `data/`, e outro recusa um commit cujo stage ou mensagem cite um nome de uma lista local de
-clientes.
+das listas de terceiros. O `target` tira esses dados da lista do alvo e recusa gravá-la no repositório. Um hook de
+commit recusa qualquer arquivo em `data/`, e outro recusa um commit que cite um nome de uma lista local de clientes.
 
 **Por quê.** O repositório é público: um dado que chegue a ele não se desfaz.
 
 **Como funciona.** `contains_personal_data` valida o dígito verificador de CPF e CNPJ. A lista de nomes de clientes fica
 em `.git/blocked-clients.txt`, fora do versionamento, e o hook a lê do `.git` comum a todas as worktrees: antes, numa
-worktree, ele procurava no lugar errado e passava sem checar nada. Sem a lista, ele avisa e não bloqueia.
+worktree, ele procurava no lugar errado e passava sem checar nada. Sem a lista, ou com ela vazia, ele avisa e não
+bloqueia.
+
+O hook lê os bytes do nome de cada arquivo, das linhas acrescentadas e da mensagem, em UTF-8, UTF-16 ou Latin-1. Antes,
+ele lia o que o Git mostra a pessoas e deixava passar um nome com acento no nome de um arquivo, um arquivo UTF-16 e
+outros casos.
 
 **Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/bin/wlbr/target.rs` e `scripts/hooks/block_client_terms.py`.
 
 **Limites.** O filtro é uma heurística e não reconhece o nome de uma pessoa num caminho. Nas listas escritas à mão, o
-`verify` aceita um nome comprido feito de quatro ou mais palavras, que poderia ser um token. Os hooks são locais e dá para
-contorná-los. A lista de clientes só existe na máquina de quem a criou.
+`verify` aceita um nome comprido feito de quatro ou mais palavras, que poderia ser um token. Os hooks são locais e dá
+para contorná-los. A lista de clientes só existe na máquina de quem a criou, e o hook não vê o que está dentro de uma
+imagem, de um PDF ou de um arquivo compactado, nem o autor do commit.
 
 **Testes.** Propriedades (todo CPF e CNPJ válido é detectado, e um com o último dígito trocado é recusado) e testes dos
 hooks que montam repositórios temporários, inclusive com uma worktree.

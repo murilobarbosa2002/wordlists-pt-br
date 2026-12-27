@@ -31,8 +31,8 @@ Não existe filtro automático que reconheça o nome de um cliente. A proteção
 - **A lista do alvo:** o `wlbr target` monta uma lista com nomes do cliente e recusa gravá-la dentro do repositório ou de
   uma cópia dele. Ela fica com os dados do teste, e nada dela vira termo das listas públicas
   ([ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md)).
-- **O hook** `scripts/hooks/block_client_terms.py` recusa um commit cujo stage ou mensagem cite um nome de uma lista
-  local.
+- **O hook** `scripts/hooks/block_client_terms.py` recusa um commit que cite um nome de uma lista local. Ele lê o nome
+  de cada arquivo, cada linha acrescentada e a mensagem, em UTF-8, UTF-16 ou Latin-1.
 
 ### A lista local de nomes bloqueados
 
@@ -44,9 +44,12 @@ também no meio de outra palavra: um nome curto demais recusa commits sem motivo
 printf 'nome-do-cliente\n' >> "$(git rev-parse --git-common-dir)/blocked-clients.txt"
 ```
 
-O hook lê o `.git` comum a todas as worktrees, então a lista vale em qualquer uma. Se o arquivo não existe, o hook
-**avisa e não bloqueia**: quem clona o repositório não tem a lista, e quem mantém sabe que está sem proteção. Não copie
-o arquivo para a pasta da worktree: ali ele não serve para nada e pode acabar num commit.
+O hook lê o `.git` comum a todas as worktrees, então a lista vale em qualquer uma. Se o arquivo não existe ou não tem
+nenhum nome, o hook **avisa e não bloqueia**: quem clona o repositório não tem a lista, e quem mantém sabe que está sem
+proteção. Não copie o arquivo para a pasta da worktree: ali ele não serve para nada e pode acabar num commit.
+
+A lista pode ser escrita também pelo PowerShell, que usa outra codificação: o hook a lê, mesmo com mais de uma no mesmo
+arquivo.
 
 O nome antigo do arquivo, `.git/bloqueio-clientes.txt`, continua valendo: o hook lê os dois, para uma lista antiga não
 deixar de proteger em silêncio.
@@ -54,6 +57,23 @@ deixar de proteger em silêncio.
 Quando recusa, o hook mostra no terminal o nome encontrado. Não cole essa saída numa issue nem num PR.
 
 Mantenha também o nome do domínio, do produto e do apelido interno do cliente. O hook não adivinha variações.
+
+Duas palavras em linhas vizinhas contam como um nome, porque um texto quebra a linha em qualquer lugar.
+
+### O que o hook não vê
+
+- O que está dentro de uma imagem, de um PDF ou de um arquivo compactado, como `.zip`, `.docx` e `.xlsx`. Abra cada um
+  antes de acrescentá-lo. Um nome de até quatro letras também pode aparecer por acaso nos bytes de uma imagem e recusar
+  o commit.
+- Um nome escrito com códigos, como `%C3%AD` numa URL ou `&iacute;` numa página, e um nome partido por um sinal, como o
+  `>` de uma citação em duas linhas.
+- Um nome com aspas curvas, travessão ou uma letra que o português não usa, num arquivo UTF-16. Em Latin-1, um que
+  termina em `Ã` ou `Â` maiúsculo antes de um símbolo.
+- Uma parte do nome que já estava no arquivo: o hook só lê as linhas acrescentadas.
+- O nome e o e-mail do autor do commit.
+- **Um commit que já existe.** Nada o relê no envio, nem quando o nome entra na lista depois dele, nem quando ele chega
+  por `cherry-pick`, `revert` ou `rebase`. Ao cadastrar um cliente, confira antes os commits que ainda não foram
+  enviados.
 
 ## Se um dado vazar
 

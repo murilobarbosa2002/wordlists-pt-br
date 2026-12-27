@@ -16,6 +16,10 @@ uma falha, o [`SECURITY.md`](../../SECURITY.md).
 
 - O programa e os argumentos vão separados, como uma lista. Nunca monte uma linha de comando com um valor dentro, nem
   em Rust (`Command::new(...).args(...)`) nem em Python (`subprocess.run([...])` sem `shell=True`).
+- Uma proteção que lê a saída do `git` pede a forma feita para programas e lê bytes: `-z` nos nomes de arquivo, e
+  `--text`, `--no-ext-diff`, `--no-textconv`, `--no-color` e `--ignore-submodules=none` no `diff`. A saída para pessoas
+  troca letras com acento, esconde um arquivo que parece binário e muda com a configuração de cada máquina. Isso
+  [já deu errado](../bugs/hooks-and-tests.md#o-bloqueio-de-nomes-de-clientes-não-via-tudo-o-que-ia-no-commit).
 
 ## Caminhos
 

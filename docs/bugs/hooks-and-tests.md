@@ -142,3 +142,60 @@ Todo subprocesso desses testes recebe `stdin=subprocess.DEVNULL`.
 
 Os testes passam no Windows, rodados à mão, e no Linux, onde o CI os roda. Nenhum teste reproduz o erro de propósito, e
 o CI não os roda no Windows.
+
+## O bloqueio de nomes de clientes não via tudo o que ia no commit
+
+- **Data:** 2026-12-26
+- **Severidade:** alta
+- **Commit:** `ca1f0e7c`
+
+### O que aconteceu
+
+O hook que recusa um commit com o nome de um cliente aceitava, sem avisar, um commit em que o nome estava:
+
+- no nome de um arquivo ou de uma pasta, quando ele tem acento;
+- num arquivo UTF-16, que é o que o PowerShell do Windows cria com `>`, ou em qualquer arquivo com um byte nulo;
+- partido entre duas linhas, ou com dois espaços, um espaço rígido ou um caractere invisível no meio;
+- numa linha começada por `++`, ou depois de um retorno de carro, de uma quebra de página ou de um separador U+2028;
+- no destino de um arquivo que virou link;
+- no nome de um submódulo, ou em qualquer lugar com um `diff` externo, conforme a configuração da máquina e o
+  `.gitattributes`.
+
+A lista tinha o mesmo defeito: com a marca do UTF-8 no começo, ou com um nome sem acento acrescentado pelo PowerShell a um
+arquivo UTF-8, o nome era ignorado em silêncio. Uma lista vazia também não avisava. E um arquivo em Latin-1 parava o hook
+com um erro do Python, mesmo sem nenhum nome nele.
+
+### Causa raiz
+
+O hook lia a saída que o `git diff` mostra a pessoas, como se ela fosse o commit. O Git troca cada letra com acento de um
+nome de arquivo por um código, resume um arquivo binário numa frase, e obedece à configuração de cada máquina. Depois, o
+Python convertia tudo de UTF-8 e quebrava as linhas em lugares em que o Git não quebra, e o pedaço que sobrava, sem o `+`
+no começo, era descartado. A comparação também exigia os mesmos espaços da lista.
+
+### Como foi encontrado
+
+Uma revisão dos scripts apontou dois casos: o acento no nome do arquivo e o arquivo que muda de tipo. Outros apareceram ao
+listar os caminhos pelos quais um nome chega a um commit e testar um por um. Quem revisou o primeiro conserto, tentando
+furá-lo, achou mais: o nome partido entre duas linhas, o submódulo e um nome em Latin-1 que o conserto tinha passado a
+aceitar. Na segunda revisão, achou texto limpo recusado por engano, como um nome dentro de "correção".
+
+### Impacto
+
+A proteção falhava em casos comuns, sobretudo no Windows. Nenhum nome da lista aparece no histórico: os nomes de arquivo,
+as mensagens, os autores, as branches e o conteúdo foram relidos com o hook já consertado.
+
+### Correção
+
+O hook pede ao Git os nomes separados por um byte nulo e o `diff` de todo arquivo como texto, sem programa externo,
+conversão, cor nem submódulo ignorado. Ele lê os bytes das duas formas, como UTF-8 e como Latin-1, porque o mesmo byte pode
+valer nas duas, e tira os nulos do UTF-16. Na comparação, todo espaço vale um, e um caractere invisível não conta. Uma
+lista sem nenhum nome gera o mesmo aviso de uma que não existe.
+
+### Verificação
+
+Trinta e três testes do conserto, em `scripts/hooks/test_block_client_terms.py`, falham com o hook antigo. Eles cobrem
+cada caso acima, e também que um commit limpo passa em cada codificação. O que o hook continua sem ver está em
+[privacidade](../contributing/privacy.md#o-que-o-hook-não-vê).
+
+**Lição:** uma proteção confere o dado que vai sair, e não a descrição dele feita para uma pessoa ler. Ao achar um furo,
+liste os outros caminhos até o dado antes de consertar só aquele, e peça a alguém que tente furar o conserto.
