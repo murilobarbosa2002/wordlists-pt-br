@@ -42,19 +42,24 @@ Vale para todas as listas escritas à mão:
   pastas de listas, menos em `third-party/`. Uma pasta que falta ou não tem lista é um erro. Uma pasta que ele não
   conhece em `lists/` ou em `vocabulary/`, e um `.txt` solto numa das duas, também: uma pasta nova ou renomeada muda a
   lista de pastas do comando, `LIST_FOLDERS`, em `crates/wlbr/src/bin/wlbr/repository.rs`.
-- Sem barra no início, salvo nas listas de endpoints de API, quando existirem.
+- Um termo que se junta ao endereço do alvo: sem acento nem caractere invisível ou fora do ASCII, sem espaço no meio,
+  sem barra no começo nem no fim, e sem `://`. O `verify` confere isso nas listas deste projeto. Um endereço sem o
+  `://`, como `loja.exemplo/admin`, só a revisão pega. A combinada fica de fora, porque herda do `raft` 15 termos fora
+  do ASCII. Uma lista de endpoints de API, quando existir, pode precisar da barra no início: aí ela ganha um `ListKind`
+  próprio, em `crates/wlbr/src/verify.rs`.
 - A ordem importa: a lista é lida de cima para baixo, e o que está no topo é o que acha mais coisa nas primeiras
   requisições. Nenhuma lista fica em ordem alfabética.
 
 ### Em `vocabulary/sectors/` e `vocabulary/seeds/`
 
-- Em minúsculas e sem acento, salvo nomes de parâmetro em `camelCase` e caminhos exatos de um produto.
+- Em minúsculas, salvo nomes de parâmetro em `camelCase` e caminhos exatos de um produto. Nada confere isso sozinho.
 - **As variações são geradas.** Uma pessoa escreve `nota-fiscal`, e o `generate` acrescenta `nota_fiscal`, `notafiscal`
   e o plural das palavras simples. Num parâmetro, `id_cliente` ganha `idCliente` e `idcliente`, sem plural. Elas vão
   para o fim da lista: escreva uma à mão só quando ela é tão usada quanto o termo e precisa ficar no começo, como
   `usuario` e `usuarios`. Verbos ficam sem plural pela terminação, e anglicismos e siglas lidas como palavra, como
   `banner` e `sefaz`, por uma lista em `variations.rs`.
-- Linhas que começam por `#` são comentários e não viram termo. Duas delas são diretivas e valem para o arquivo inteiro:
+- Linhas que começam por `#` são comentários e não viram termo. Só estas duas pastas os têm: o `verify` os recusa em
+  `lists/content/`, `lists/parameters/` e `lists/frameworks/`. Duas delas são diretivas e valem para o arquivo inteiro:
 
 | Diretiva | O que faz | Quem usa |
 | --- | --- | --- |
@@ -72,8 +77,7 @@ Vale para todas as listas escritas à mão:
 ### Em `lists/frameworks/`
 
 - Os arquivos são usados como estão: o `generate` não os lê, e eles não têm comentários nem diretivas.
-- O termo é o caminho exato do produto, com as maiúsculas e os sinais dele, sem barra nas pontas, sem espaço e sem
-  endereço. Um teste confere as barras, os espaços e o endereço.
+- O termo é o caminho exato do produto, com as maiúsculas e os sinais dele.
 - Os mais prováveis vêm primeiro.
 
 ## O que entra

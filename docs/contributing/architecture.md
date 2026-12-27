@@ -15,7 +15,7 @@ combine    lists/combined/directories.txt       lists/content/directories.txt, o
 ```
 
 `verify` e `diff` leem as listas e não escrevem nada. `lists/frameworks/` fica fora dessa linha: os arquivos são
-escritos à mão e usados como estão, e só `verify`, `diff` e os testes os leem.
+escritos à mão e usados como estão, e só `verify` e `diff` os leem.
 
 A lista de um alvo sai das URLs de quem testa. O `target` as lê e grava a lista fora do repositório
 ([ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md)).
@@ -42,7 +42,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | O que a lista combinada descarta | `combine.rs`: `combine` |
 | O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, com as frases em `Problem` e `LineProblem`, e `bin/wlbr/text_files.rs`: `describe_folder_without_lists`, para a pasta sem nenhuma lista. A do caminho que ele não conhece está em `bin/wlbr/verify.rs`: `find_problems_in_folders` |
 | Que arquivos de uma pasta são lidos | `bin/wlbr/text_files.rs`: `text_files_in`, para o `generate`, e `visit_text_files`, para o `verify` e o `diff` |
-| As pastas que o `verify` confere | `bin/wlbr/repository.rs`: `LIST_FOLDERS`. Uma pasta desconhecida ou um `.txt` solto ao lado delas é achado em `bin/wlbr/text_files.rs`: `entries_outside` |
+| As pastas que o `verify` confere, e que regras valem em cada uma | `bin/wlbr/repository.rs`: `LIST_FOLDERS`, com o `ListKind`, de `verify.rs`. Uma pasta desconhecida ou um `.txt` solto ao lado delas é achado em `bin/wlbr/text_files.rs`: `entries_outside` |
 | Quando um termo conta como já presente no SecLists | `diff.rs`: `as_compared`, usada por `compare` e por `seclists_terms` |
 | A partir de que tamanho um texto é um token | `pii.rs`: `SHORTEST_TOKEN`. Vale também para a lista do alvo |
 | Que nome entra na lista do alvo | `target.rs`: `clean_name`, os limites no começo do arquivo e `without_split_documents`, para um documento partido em dois pedaços da URL |
