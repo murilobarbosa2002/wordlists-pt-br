@@ -15,8 +15,9 @@ O `CHANGELOG.md` da raiz é só a tabela de índice, **gerada**: nunca o edite �
    Segurança, Build e publicação, Testes, Documentação. Diga o que muda, por quê, como funciona, onde está, os limites e
    os testes. O que não foi verificado vai em **Limites**: diga que não foi, em vez de omitir.
 3. Nas cinco primeiras seções, a entrada termina com `**Para quem usa:**`, o que a pessoa que usa as listas ou o CLI
-   percebe, em palavras simples, ou o motivo de não aparecer. Essa linha vira o texto da GitHub Release: sem caminhos,
-   nomes de código, commits, endereços nem detalhes de segurança que não sejam públicos.
+   percebe, em palavras simples. Se não muda nada para ela, comece por "não aparece, porque": só assim a linha fica fora
+   da GitHub Release. As outras são publicadas: um parágrafo só, sem caminhos, nomes de código, commits, endereços nem
+   detalhes de segurança que não sejam públicos.
 4. Se a mudança corrige um bug, registre-o também em `docs/bugs`, no mesmo pull request: a seção no arquivo da
    categoria e a linha no índice. O modelo está em `docs/bugs/README.md`. Diga a causa raiz e como saber que o bug não
    voltou, e o que o registro da época não conta, em vez de inventar.

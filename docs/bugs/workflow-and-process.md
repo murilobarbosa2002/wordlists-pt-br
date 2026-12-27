@@ -182,3 +182,38 @@ Cada trecho foi comparado com a página ou com o script de que ele fala, e os co
 branch foram rodados num clone. Nada confere isso sozinho.
 
 **Lição:** quem muda uma regra procura com `git grep` todos os lugares que a repetem.
+
+## A versão final não fechava depois de um pré-lançamento
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `2e2adf9a`
+
+### O que aconteceu
+
+Depois de `just release 0.1.0-rc.0`, o `just release 0.1.0` recusava, com "não há mudanças em
+docs/releases/unreleased.md para fechar".
+
+### Causa raiz
+
+Fechar o pré-lançamento esvazia o `unreleased.md`, e o comando exigia mudanças novas em toda versão. Um teste fechava um
+pré-lançamento, mas nenhum fechava a versão final depois dele.
+
+### Como foi encontrado
+
+Num ensaio numa cópia do repositório, ao planejar a publicação dos binários.
+
+### Impacto
+
+Nenhum: o projeto ainda não fechou versão. A primeira ia parar ali, ou sair com uma mudança inventada só para o comando
+aceitar.
+
+### Correção
+
+A versão final de um pré-lançamento fecha sem mudança nova e leva o resumo do último pré-lançamento. As outras versões
+continuam recusadas.
+
+### Verificação
+
+`test_the_final_version_closes_after_its_prereleases_without_new_changes`, em `scripts/changelog/test_changelog.py`,
+falha sem o conserto. A página que o comando gera hoje saiu igual, byte a byte, antes e depois.
