@@ -1,4 +1,4 @@
-from check_commit import find_problems
+from check_commit import find_problems, main
 
 BODY = (
     "Explica o que mudou, por que a mudança foi necessária para o projeto e o que "
@@ -60,3 +60,13 @@ def test_refuses_an_empty_message():
 
 def test_skips_merge_messages():
     assert find_problems("Merge branch 'main' into feature") == []
+
+
+def test_the_exit_code_says_whether_the_message_passed(tmp_path, capsys):
+    message = tmp_path / "message.txt"
+    message.write_text(build_message("fix: corrige"), encoding="utf-8")
+    assert main(["check_commit.py", str(message)]) == 0
+    assert main(["check_commit.py", "--message", "fix: corrige"]) == 1
+    assert capsys.readouterr().err.startswith("Mensagem de commit recusada:\n  - o corpo do commit é obrigatório")
+    assert main(["check_commit.py"]) == 2
+    assert capsys.readouterr().err == "uso: check_commit.py <arquivo> | --message <texto>\n"

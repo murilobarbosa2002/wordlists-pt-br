@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from cli_snapshot import CASES, EXIT_CODES_FILE, REPOSITORY, compare, record
+from cli_snapshot import CASES, EXIT_CODES_FILE, REPOSITORY, compare, main, record
 
 CASES_OF_THE_FAKE = (("generate", 0), ("verify", 1))
 
@@ -87,3 +87,19 @@ def test_every_command_has_a_success_a_failure_and_its_help(command):
     assert any(command in words and "--help" not in words and code == 0 for words, code in lines)
     assert any(command in words and code != 0 for words, code in lines)
     assert any(words == [command, "--help"] for words, _ in lines)
+
+
+def test_the_exit_code_says_whether_something_changed(tmp_path, capsys):
+    before, _ = record_fake(tmp_path, "before")
+    same, _ = record_fake(tmp_path, "same")
+    other, _ = record_fake(tmp_path, "other", word="other")
+    assert main(["cli_snapshot.py", "compare", str(before), str(same)]) == 0
+    assert capsys.readouterr().out == "nada mudou\n"
+    assert main(["cli_snapshot.py", "compare", str(before), str(other)]) == 1
+    assert capsys.readouterr().err == "mudou: 01.stdout\nmudou: 02.stdout\nmudou: list.out\n"
+
+
+def test_record_refuses_a_program_that_does_not_exist(tmp_path, capsys):
+    program = tmp_path / "missing"
+    assert main(["cli_snapshot.py", "record", str(program), str(tmp_path / "before")]) == 1
+    assert capsys.readouterr().err == f"não encontrei o programa {program}\n"

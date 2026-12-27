@@ -111,6 +111,17 @@ def test_hook_blocks_a_name_in_the_commit_message(tmp_path):
     assert run_hook(main_folder, "--message", str(message)).returncode == 1
 
 
+@pytest.mark.parametrize("terms", ["acme\n", "# só comentário\n"])
+def test_hook_accepts_a_clean_commit_in_silence(tmp_path, terms):
+    main_folder, _ = create_repository_with_worktree(tmp_path)
+    (main_folder / ".git" / "blocked-clients.txt").write_text(terms, encoding="utf-8")
+    stage_file(main_folder, "painel administrativo\n")
+
+    result = run_hook(main_folder)
+
+    assert (result.returncode, result.stdout, result.stderr) == (0, "", "")
+
+
 def test_hook_refuses_an_unknown_argument_instead_of_passing(tmp_path):
     main_folder, _ = create_repository_with_worktree(tmp_path)
     (main_folder / ".git" / "blocked-clients.txt").write_text("acme\n", encoding="utf-8")

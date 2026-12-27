@@ -1,8 +1,11 @@
+from pathlib import Path
+
 import pytest
 from changelog import (
     NO_CHANGES_SUMMARY,
     build_index,
     check,
+    main,
     parse,
     release,
     version_key,
@@ -104,6 +107,27 @@ def test_missing_user_line_is_refused(tmp_path):
     assert any("Para quem usa" in e for e in problems)
 
 
+@pytest.mark.parametrize(
+    "section,needs_the_line",
+    [
+        ("Adicionado", True),
+        ("Alterado", True),
+        ("Corrigido", True),
+        ("Removido", True),
+        ("Segurança", True),
+        ("Build e publicação", False),
+        ("Testes", False),
+        ("Documentação", False),
+    ],
+)
+def test_the_section_decides_whether_an_entry_needs_the_user_line(tmp_path, section, needs_the_line):
+    page = (
+        "# Não lançado\n\n- **Situação:** Em desenvolvimento\n- **Resumo:** r\n\n"
+        f"## {section}\n\n### Uma mudança\n\nTexto.\n"
+    )
+    assert bool(check(make_project(tmp_path, unreleased=page))) == needs_the_line
+
+
 def test_internal_sections_do_not_need_the_user_line(tmp_path):
     assert check(make_project(tmp_path)) == []
 
@@ -122,6 +146,79 @@ def test_page_errors(tmp_path):
     assert any("situação" in e for e in check(make_project(tmp_path / "s", pages={"0.1.0": status}, index=False)))
     page_with_wrong_title = PAGE_0_1_0.replace("# 0.1.0", "# 0.9.0")
     assert any("título" in e for e in check(make_project(tmp_path / "t", pages={"0.1.0": page_with_wrong_title}, index=False)))
+
+
+def test_a_version_page_says_every_problem_in_order(tmp_path):
+    page = (
+        "# 0.9.0\n\n- **Data:** 2026-13-01\n- **Situação:** Em desenvolvimento\n\n"
+        "## Corrigido\n\nTexto solto.\n\n### Um defeito\n\nTexto.\n"
+    )
+    label = f"{Path('docs') / 'releases'}/0.1.0.md"
+    assert check(make_project(tmp_path, pages={"0.1.0": page}, index=False)) == [
+        f"{label}: o título deveria ser '# 0.1.0', mas é '# 0.9.0'",
+        f"{label}: falta o campo 'Resumo'",
+        f"{label}: o campo 'Data' não é uma data válida",
+        f"{label}: a situação deveria ser 'Lançada'",
+        f"{label}: falta o campo 'Base'",
+        f"{label}: texto fora de uma entrada ('###'): Texto solto.",
+        f"{label}: a entrada 'Um defeito' (Corrigido) precisa da linha '**Para quem usa:**'",
+    ]
+
+
+def test_the_unreleased_page_says_every_problem_in_order(tmp_path):
+    page = "# Novidades\n\n- **Situação:** Lançada\n\n## Testes\n\n### \n"
+    label = f"{Path('docs') / 'releases'}/unreleased.md"
+    assert check(make_project(tmp_path, unreleased=page, index=False)) == [
+        f"{label}: o título deveria ser '# Não lançado', mas é '# Novidades'",
+        f"{label}: falta o campo 'Resumo'",
+        f"{label}: a situação deveria ser 'Em desenvolvimento'",
+        f"{label}: entrada sem título em 'Testes'",
+        f"{label}: a entrada '' está sem texto",
+    ]
+
+
+def test_release_asks_for_the_summary(tmp_path):
+    page = UNRELEASED.replace("O CLI ganha o comando novo.\n  Segunda linha do resumo.", "Nenhuma mudança ainda.")
+    root = make_project(tmp_path, unreleased=page)
+    assert release(root, "0.1.0", "2026-12-30") == ["escreva o 'Resumo' do unreleased.md antes de fechar a versão"]
+
+
+def test_a_long_stray_line_is_cut(tmp_path):
+    page = UNRELEASED + "\n## Documentação\n\n" + "a" * 61 + "\n\n### b\n\nc\n"
+    problems = check(make_project(tmp_path, unreleased=page, index=False))
+    assert [problem.split("): ")[1] for problem in problems] == ["a" * 60]
+
+
+def test_the_index_keeps_a_version_without_date_or_entries(tmp_path):
+    page = "# 0.1.0\n\n- **Situação:** Lançada\n- **Resumo:** a | b\n"
+    index = build_index(make_project(tmp_path, pages={"0.1.0": page}, index=False))
+    assert "| [0.1.0](docs/releases/0.1.0.md) |  | Lançada | a \\| b | — |\n" in index
+    assert "| [Não lançado](docs/releases/unreleased.md) | — | Em desenvolvimento |" in index
+
+
+def run_main(capsys, root, *arguments):
+    code = main(["changelog", "--root", str(root), *arguments])
+    output = capsys.readouterr()
+    return code, output.out, output.err
+
+
+def test_the_commands_say_what_they_did(tmp_path, capsys):
+    root = make_project(tmp_path, index=False)
+    assert run_main(capsys, root, "index") == (0, "CHANGELOG.md atualizado\n", "")
+    assert run_main(capsys, root, "check") == (0, "changelog ok\n", "")
+    closed = "versão 0.1.0 fechada: página criada, unreleased.md zerado e índice refeito\n"
+    assert run_main(capsys, root, "release", "0.1.0", "--date", "2026-12-20") == (0, closed, "")
+
+
+def test_the_commands_fail_with_the_reason(tmp_path, capsys):
+    root = make_project(tmp_path, index=False)
+    refused = (
+        "Changelog recusado (veja docs/releases/README.md):\n"
+        "  - CHANGELOG.md: fora de sincronia com as páginas; rode `just changelog-index`\n"
+    )
+    assert run_main(capsys, root, "check") == (1, "", refused)
+    invalid = "'abc' não é uma versão válida (X.Y.Z ou X.Y.Z-sufixo)\n"
+    assert run_main(capsys, root, "release", "abc") == (1, "", invalid)
 
 
 def test_file_name_must_be_a_version(tmp_path):
