@@ -133,16 +133,16 @@ num arquivo novo nem no que já está num commit: `git status --short` e
 
 ### Os refactorings que mais servem aqui
 
-Cite o nome do catálogo do Fowler no corpo do commit: quem revisa já sabe o que esperar. Os exemplos são do código de
-hoje.
+Cite o nome do catálogo do Fowler no corpo do commit: quem revisa já sabe o que esperar. Os exemplos são deste código, uns
+por fazer e outros já feitos.
 
 | Refactoring | Quando | Exemplo |
 | --- | --- | --- |
 | [Move Function](https://refactoring.com/catalog/moveFunction.html) | A função mora longe do assunto dela | `find_url`, em `target.rs`, acha a URL numa linha e mora com a limpeza dos nomes |
 | [Extract Function](https://refactoring.com/catalog/extractFunction.html) | Um trecho aceita um nome | Em `choose_files`, de `bin/wlbr/target.rs`, o trecho que monta o nome do arquivo de parâmetros |
 | [Split Phase](https://refactoring.com/catalog/splitPhase.html) | Uma função lê, decide e monta a saída | `run_diff`, em `bin/wlbr/diff.rs`, lê, compara e escreve a tabela. A tabela vira uma função que devolve o texto |
-| [Remove Flag Argument](https://refactoring.com/catalog/removeFlagArgument.html) | Um booleano escolhe entre dois trabalhos | `check_page`, em `scripts/changelog/changelog.py`, confere a página em andamento ou a de uma versão conforme o `unreleased`. Em Rust, o `clippy` já recusa: `run_generate` grava, e `run_generate_check` confere |
-| [Replace Magic Literal](https://refactoring.com/catalog/replaceMagicLiteral.html) | Um número ou um texto sem nome precisa de explicação, ou se repete | Em `fetch_issue`, de `scripts/hooks/check_flow.py`, o `404` e o `410` ([literais](code-style.md#literais)) |
+| [Remove Flag Argument](https://refactoring.com/catalog/removeFlagArgument.html) | Um booleano escolhe entre dois trabalhos | Já feito: `find_unreleased_problems` e `find_version_problems`, em `scripts/changelog/changelog.py`, no lugar de um booleano em `check_page`. Em Rust, o `clippy` recusa um `bool` num parâmetro |
+| [Replace Magic Literal](https://refactoring.com/catalog/replaceMagicLiteral.html) | Um número ou um texto sem nome precisa de explicação, ou se repete | Já feito: `fetch_issue`, em `scripts/hooks/check_flow.py`, compara com `HTTPStatus.GONE`, e não com `410` ([literais](code-style.md#literais)) |
 | [Replace Primitive with Object](https://refactoring.com/catalog/replacePrimitiveWithObject.html) | Um valor simples carrega uma regra | O conjunto que `compare`, em `diff.rs`, recebe ([newtype](design-patterns.md#newtype)) |
 
 Para trocar a assinatura de uma função com muitos usos, ponha a nova ao lado da antiga, migre os usos e apague a antiga

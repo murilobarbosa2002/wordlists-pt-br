@@ -351,8 +351,8 @@ arquivo, com risco de um contradizer o outro.
 `.claude/rules/` apontam para a página da área.
 
 A página de estilo diz quando um valor vira um `enum`, uma constante ou uma função, onde ele mora e o que pode ficar
-solto. O `clippy` recusa um `bool` num parâmetro ou num campo de `struct`, e um `_` no `match` de um `enum`, para um
-caso novo não passar sem aviso.
+solto. Vale também para os scripts em Python. O `clippy` recusa um `bool` num parâmetro ou num campo de `struct`, e um
+`_` no `match` de um `enum`, para um caso novo não passar sem aviso.
 
 A página de princípios explica a regra da dependência, o núcleo puro, SOLID e código limpo com exemplos deste código, o
 que confere cada um e quando não aplicar. Para refatorar, `scripts/refactoring/cli_snapshot.py` grava a saída de 30
