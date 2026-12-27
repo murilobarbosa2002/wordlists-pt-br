@@ -133,23 +133,30 @@ def report(problems: list[str], success: str) -> int:
     return os.EX_OK
 
 
-def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="cli_snapshot")
-    commands = parser.add_subparsers(dest="command", required=True)
-    record_parser = commands.add_parser("record", help="roda os comandos do wlbr e grava tudo o que sai deles")
-    record_parser.add_argument("program", type=Path)
-    record_parser.add_argument("folder", type=Path)
-    compare_parser = commands.add_parser("compare", help="mostra o que mudou entre duas gravações")
-    compare_parser.add_argument("before", type=Path)
-    compare_parser.add_argument("after", type=Path)
-    arguments = parser.parse_args(argv[1:])
-
-    if arguments.command == "compare":
-        return report(compare(arguments.before, arguments.after), "nada mudou")
+def run_record(arguments: argparse.Namespace) -> int:
     program = shutil.which(arguments.program.resolve())
     if program is None:
         return report([f"não encontrei o programa {arguments.program}"], "")
     return report(record([program], arguments.folder), f"{len(CASES)} casos gravados em {arguments.folder}")
+
+
+def run_compare(arguments: argparse.Namespace) -> int:
+    return report(compare(arguments.before, arguments.after), "nada mudou")
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="cli_snapshot")
+    commands = parser.add_subparsers(dest="command", required=True)
+    record_parser = commands.add_parser("record", help="roda os comandos do wlbr e grava tudo o que sai deles")
+    record_parser.set_defaults(run=run_record)
+    record_parser.add_argument("program", type=Path)
+    record_parser.add_argument("folder", type=Path)
+    compare_parser = commands.add_parser("compare", help="mostra o que mudou entre duas gravações")
+    compare_parser.set_defaults(run=run_compare)
+    compare_parser.add_argument("before", type=Path)
+    compare_parser.add_argument("after", type=Path)
+    arguments = parser.parse_args(argv[1:])
+    return arguments.run(arguments)
 
 
 if __name__ == "__main__":

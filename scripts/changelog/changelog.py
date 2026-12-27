@@ -321,37 +321,45 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
     return check(root)
 
 
-def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="changelog")
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
-    sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("index")
-    sub.add_parser("check")
-    release_parser = sub.add_parser("release")
-    release_parser.add_argument("version")
-    release_parser.add_argument("--date", default=Date.today().isoformat())
-    args = parser.parse_args(argv[1:])
+def run_index(arguments: argparse.Namespace) -> int:
+    write_index(arguments.root)
+    print(f"{INDEX_FILE} atualizado")
+    return os.EX_OK
 
-    if args.command == "index":
-        write_index(args.root)
-        print(f"{INDEX_FILE} atualizado")
-        return os.EX_OK
-    if args.command == "check":
-        errors = check(args.root)
-        if errors:
-            print("Changelog recusado (veja docs/releases/README.md):", file=sys.stderr)
-            for error in errors:
-                print(f"  - {error}", file=sys.stderr)
-            return PROBLEMS_FOUND
-        print("changelog ok")
-        return os.EX_OK
-    errors = release(args.root, args.version, args.date)
+
+def run_check(arguments: argparse.Namespace) -> int:
+    errors = check(arguments.root)
+    if errors:
+        print("Changelog recusado (veja docs/releases/README.md):", file=sys.stderr)
+        for error in errors:
+            print(f"  - {error}", file=sys.stderr)
+        return PROBLEMS_FOUND
+    print("changelog ok")
+    return os.EX_OK
+
+
+def run_release(arguments: argparse.Namespace) -> int:
+    errors = release(arguments.root, arguments.version, arguments.date)
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
         return PROBLEMS_FOUND
-    print(f"versão {args.version} fechada: página criada, {UNRELEASED_FILE} zerado e índice refeito")
+    print(f"versão {arguments.version} fechada: página criada, {UNRELEASED_FILE} zerado e índice refeito")
     return os.EX_OK
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="changelog")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("index").set_defaults(run=run_index)
+    commands.add_parser("check").set_defaults(run=run_check)
+    release_parser = commands.add_parser("release")
+    release_parser.set_defaults(run=run_release)
+    release_parser.add_argument("version")
+    release_parser.add_argument("--date", default=Date.today().isoformat())
+    arguments = parser.parse_args(argv[1:])
+    return arguments.run(arguments)
 
 
 if __name__ == "__main__":
