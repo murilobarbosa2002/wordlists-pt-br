@@ -8,10 +8,12 @@ import urllib.error
 import urllib.request
 from collections.abc import Mapping
 from dataclasses import dataclass
+from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
 from check_commit import find_ai_attribution
+from exit_codes import PROBLEMS_FOUND, WRONG_USAGE
 
 CHANGE_TYPES = ("feat", "fix", "docs", "refactor", "test", "chore", "style", "perf", "build", "ci", "revert")
 MAX_TITLE_LENGTH = 110
@@ -110,7 +112,7 @@ def fetch_issue(number: int, environment: Mapping[str, str]) -> Mapping[str, Any
             was_transferred = response.url != request.full_url
             return None if was_transferred else json.load(response)
     except urllib.error.HTTPError as error:
-        if error.code in (404, 410):
+        if error.code in (HTTPStatus.NOT_FOUND, HTTPStatus.GONE):
             return None
         raise
 
@@ -133,7 +135,7 @@ def check_pull_request(environment: Mapping[str, str]) -> int:
     pull_request = read_pull_request(json.loads(event_file.read_text(encoding="utf-8")))
     if pull_request.author == DEPENDABOT:
         print("pull request do Dependabot: não tem issue nem branch no padrão, e nada foi conferido")
-        return 0
+        return os.EX_OK
 
     closed_issue = read_closed_issue(pull_request.body)
     problems = find_text_problems(pull_request)
@@ -158,24 +160,24 @@ def check_pull_request(environment: Mapping[str, str]) -> int:
         print(f"::error::{problem}")
     if problems:
         print(f"Como corrigir: {GUIDE}")
-        return 1
+        return PROBLEMS_FOUND
     print("pull request no padrão")
-    return 0
+    return os.EX_OK
 
 
 def check_push(environment: Mapping[str, str]) -> int:
     remote_ref = environment.get("PRE_COMMIT_REMOTE_BRANCH")
     if remote_ref is None:
         print("check_flow.py --push só funciona no hook de push do pre-commit", file=sys.stderr)
-        return 2
+        return WRONG_USAGE
     problems = find_push_problems(remote_ref)
     if problems:
         print("Envio recusado:", file=sys.stderr)
         for problem in problems:
             print(f"  - {problem}", file=sys.stderr)
         print(f"Como corrigir: {GUIDE}", file=sys.stderr)
-        return 1
-    return 0
+        return PROBLEMS_FOUND
+    return os.EX_OK
 
 
 def main(argv: list[str]) -> int:
@@ -184,7 +186,7 @@ def main(argv: list[str]) -> int:
     if argv[1:] == ["--push"]:
         return check_push(os.environ)
     print("uso: check_flow.py --push | --pull-request", file=sys.stderr)
-    return 2
+    return WRONG_USAGE
 
 
 if __name__ == "__main__":

@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from dataclasses import dataclass, field
 from datetime import date as Date
 from pathlib import Path
+
+PROBLEMS_FOUND = 1
 
 USER_SECTIONS = ("Adicionado", "Alterado", "Corrigido", "Removido", "Segurança")
 SECTIONS = (*USER_SECTIONS, "Build e publicação", "Testes", "Documentação")
@@ -332,23 +335,23 @@ def main(argv: list[str]) -> int:
     if args.command == "index":
         write_index(args.root)
         print(f"{INDEX_FILE} atualizado")
-        return 0
+        return os.EX_OK
     if args.command == "check":
         errors = check(args.root)
         if errors:
             print("Changelog recusado (veja docs/releases/README.md):", file=sys.stderr)
             for error in errors:
                 print(f"  - {error}", file=sys.stderr)
-            return 1
+            return PROBLEMS_FOUND
         print("changelog ok")
-        return 0
+        return os.EX_OK
     errors = release(args.root, args.version, args.date)
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
-        return 1
+        return PROBLEMS_FOUND
     print(f"versão {args.version} fechada: página criada, {UNRELEASED_FILE} zerado e índice refeito")
-    return 0
+    return os.EX_OK
 
 
 if __name__ == "__main__":

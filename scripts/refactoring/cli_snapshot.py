@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,7 @@ LIST_FOLDERS = (*SOURCE_FOLDERS, "lists/content", "lists/parameters", "lists/fra
 TERMS_ABOVE_EVERY_CUT = 4000
 LINES_WITH_TWO_DIGIT_NUMBERS = 12
 EXIT_CODES_FILE = "exit-codes.txt"
+PROBLEMS_FOUND = 1
 URLS = (
     b"https://loja.exemplo/usuarios/alguem@intranet/nota-fiscal?id_pedido=1\n"
     b"https://loja.exemplo/cliente/529.982.247-25/boleto\n"
@@ -126,9 +128,9 @@ def report(problems: list[str], success: str) -> int:
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems:
-        return 1
+        return PROBLEMS_FOUND
     print(success)
-    return 0
+    return os.EX_OK
 
 
 def main(argv: list[str]) -> int:

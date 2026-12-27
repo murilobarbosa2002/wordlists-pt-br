@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
+
+from exit_codes import PROBLEMS_FOUND, WRONG_USAGE
 
 MAX_HEADER_LENGTH = 72
 MIN_BODY_LENGTH = 100
@@ -66,15 +69,15 @@ def main(argv: list[str]) -> int:
         message = Path(argv[1]).read_text(encoding="utf-8")
     else:
         print("uso: check_commit.py <arquivo> | --message <texto>", file=sys.stderr)
-        return 2
+        return WRONG_USAGE
 
     problems = find_problems(message)
     if problems:
         print("Mensagem de commit recusada:", file=sys.stderr)
         for problem in problems:
             print(f"  - {problem}", file=sys.stderr)
-        return 1
-    return 0
+        return PROBLEMS_FOUND
+    return os.EX_OK
 
 
 if __name__ == "__main__":
