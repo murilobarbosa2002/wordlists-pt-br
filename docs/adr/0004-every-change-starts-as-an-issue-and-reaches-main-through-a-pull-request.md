@@ -2,8 +2,9 @@
 
 ## Status
 
-Aceito (2026-12-23). Emendado (2026-12-25): o check `flow` e os hooks passam a conferir o fluxo, o nome da branch de um
-fork é só um aviso, e a issue de uma falha de segurança só é aberta com o conserto pronto. A decisão é a mesma.
+Aceito (2026-12-23). Emendado (2026-12-25): o check `flow` e os hooks passam a conferir o fluxo, e o nome da branch de
+um fork é só um aviso. Emendado (2026-12-26): a issue de uma falha de segurança só é aberta com o conserto pronto. A
+decisão é a mesma.
 
 ## Contexto
 

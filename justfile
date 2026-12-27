@@ -45,8 +45,8 @@ tag version commit="HEAD":
 # Tudo o que o CI exige no código, nas listas e no changelog.
 check: lint test lists changelog-check
 
-# Hooks do pre-commit em todos os arquivos (precisa do pre-commit instalado). Sem o que recusa commit na main, que
-# falharia para quem só confere os arquivos com a main aberta.
+# Fica sem o hook que recusa commit na main, porque ele falharia para quem só confere os arquivos com a main aberta.
+# Hooks do pre-commit em todos os arquivos (precisa do pre-commit instalado).
 hooks $SKIP="no-commit-to-branch":
     pre-commit run --all-files
 

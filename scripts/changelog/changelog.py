@@ -44,8 +44,8 @@ Histórico técnico do `wlbr`, para quem desenvolve e mantém o projeto. Cada ve
 """
 INDEX_FOOTER = f"""
 Este arquivo é gerado por `just changelog-index`; não o edite à mão. Como registrar uma mudança e fechar uma versão
-está no [guia das páginas](docs/releases/README.md). O texto para quem usa o projeto está na linha `{USER_LINE_LABEL}` de
-cada entrada e na GitHub Release.
+está no [guia das páginas](docs/releases/README.md). O texto para quem usa o projeto está nas linhas `{USER_LINE_LABEL}`
+de cada página e na GitHub Release.
 """
 UNRELEASED_TEMPLATE = f"""# {UNRELEASED_TITLE}
 

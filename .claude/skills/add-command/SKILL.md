@@ -45,7 +45,8 @@ Leia antes `docs/contributing/architecture.md`, `docs/contributing/security.md` 
    inventados: o que ele grava, a mensagem, o código de saída, cada recusa sem deixar arquivo para trás e duas
    execuções seguidas. Tire o filtro ou a recusa e veja o teste falhar.
 7. **Atualize as páginas:** o `README.md` ("O CLI `wlbr`"), a tabela e o fluxo de `architecture.md`, `security.md` se
-   ele lê ou grava fora da raiz, e `lists.md` se mexe em listas.
+   ele lê ou grava fora da raiz, `lists.md` se mexe em listas, e `testing.md`, que diz quantos comandos e casos o
+   `cli_snapshot.py` cobre.
 8. **Feche** com um caso novo em `CASES`, de `scripts/refactoring/cli_snapshot.py`, e com `record-change` e
    `pr-self-review`.
 

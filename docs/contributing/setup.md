@@ -6,7 +6,7 @@ O projeto roda em Windows e Linux; o CI testa nos dois. O macOS não é testado.
 
 | Ferramenta | Para quê | Como |
 | --- | --- | --- |
-| Rust | Compilar o `wlbr`. O `rust-toolchain.toml` escolhe a versão e traz `clippy` e `rustfmt` | [rustup.rs](https://rustup.rs), ou `winget install Rustlang.Rustup` no Windows |
+| Rust | Compilar o `wlbr`. O `rust-toolchain.toml` escolhe o canal estável e traz `clippy` e `rustfmt` | [rustup.rs](https://rustup.rs), ou `winget install Rustlang.Rustup` no Windows |
 | Git 2.36 ou mais novo | O hook de envio lê os merges com o `--remerge-diff`, que surgiu nessa versão | [git-scm.com](https://git-scm.com) |
 | `just` | Rodar os mesmos comandos do CI | `winget install Casey.Just`, ou `cargo install just` |
 | Python 3.12 ou mais novo | O `just check` (confere o changelog com `scripts/changelog`) e os hooks. O comando tem de responder como `python` | [python.org](https://www.python.org) |
@@ -30,7 +30,7 @@ Se o `pre-commit` não estiver no `PATH`, o que é comum no Windows com `--user`
 mesmo vale para `just hooks`: o equivalente é `python -m pre_commit run --all-files`, que na `main` acusa o hook que
 recusa commit nela.
 
-`just check` é o que o CI roda. Se ele passa na sua máquina, o job `quality` passa no CI.
+`just check` é o que o CI roda, em Linux e Windows. O que passa aqui ainda pode falhar no outro sistema ([CI](ci.md)).
 
 ## Os comandos do dia a dia
 
@@ -48,7 +48,7 @@ recusa commit nela.
 | `just build` | O binário otimizado em `target/release/wlbr` |
 | `just release X.Y.Z` | Fecha uma versão. Só quem mantém: leia [`docs/releases/README.md`](../releases/README.md) antes |
 | `just release-notes X.Y.Z` | Mostra o texto da GitHub Release de uma versão fechada |
-| `just tag X.Y.Z` | Cria e assina a tag de uma versão fechada, sem enviá-la. Só quem mantém |
+| `just tag X.Y.Z` | Cria e assina a tag de uma versão fechada, sem enviá-la. Só quem mantém, e com uma [chave de assinatura](../releases/README.md#publicar-a-versão) |
 | `python -m pytest scripts` | Os testes dos scripts Python (hooks, changelog, empacotamento e refatoração) |
 
 ## Uma worktree por issue
@@ -72,3 +72,6 @@ Os hooks do `pre-commit` valem em toda worktree, e a lista local de nomes de cli
 
 - **`git add -f` em algo de `data/`:** essa pasta é só da sua máquina, e o Git a ignora de propósito.
 - **`--no-verify`:** os hooks existem para barrar o que o CI barraria depois.
+- **`git stash`, `git gc` e `git worktree prune`:** as worktrees dividem o mesmo `.git`, e esses comandos mexem no que é de
+  todas. Na própria pasta, um `git stash -u` guarda também a mudança que liga um hook, e
+  [ele parou de rodar](../bugs/workflow-and-process.md#guardar-o-trabalho-com-git-stash--u-desligou-o-hook-que-estava-em-teste).

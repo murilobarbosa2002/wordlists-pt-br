@@ -2,10 +2,9 @@
 
 ## Status
 
-Aceito (2026-12-23). Emendado (2026-12-26): a lista combinada, citada aqui em `combined/`, fica em
-`lists/combined/`, e a própria, em `lists/content/`
-([ADR-0020](0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md)).
-A decisão é a mesma.
+Aceito (2026-12-23). Emendado (2026-12-26): a lista combinada, citada aqui em `combined/`, fica em `lists/combined/`, e
+a própria, em `lists/content/` ([ADR-0020](0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md)).
+Emendado (2026-12-27): retirar um dado pessoal é a única mudança aceita numa lista de terceiros. A decisão é a mesma.
 
 ## Contexto
 
@@ -21,7 +20,7 @@ achado uma autorização para isso. Quem junta as três cria uma obra que segue 
 
 - O projeto é um **complemento** às outras listas, e não um substituto.
 - As três ficam no repositório. As de terceiros moram em `third-party/`, sem alteração, com a licença, o crédito e o
-  hash.
+  hash. A exceção é retirar um dado pessoal ([`SECURITY.md`](../../SECURITY.md#dado-pessoal-nas-listas)).
 - `wlbr combine` junta as três em `combined/directories.txt`, distribuída sob a **GPL-3.0 ou posterior**.
 - O código e as listas próprias continuam **MIT**. Nenhuma linha de `third-party/` ou de `combined/` é copiada para
   elas, e o binário não embute lista nenhuma.

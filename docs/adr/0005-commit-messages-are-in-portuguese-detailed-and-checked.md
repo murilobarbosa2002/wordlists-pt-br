@@ -3,7 +3,8 @@
 ## Status
 
 Aceito (2026-12-23). Emendado (2026-12-25): o corpo passa a ter um mínimo de 100 caracteres, e o título de issue e de
-pull request ganha um limite próprio, de 110. O cabeçalho do commit continua em 72.
+pull request ganha um limite próprio, de 110. O cabeçalho do commit continua em 72. Emendado (2026-12-27): as
+consequências dizem quais assinaturas de IA os hooks reconhecem. A decisão é a mesma.
 
 ## Contexto
 
@@ -24,9 +25,10 @@ pela mudança.
 ## Consequências
 
 - Uma contribuição de fora pode ser recusada só pela mensagem. O [`CONTRIBUTING.md`](../../CONTRIBUTING.md) avisa.
-- O hook confere o tamanho e a forma, não o idioma nem se o corpo explica de fato. Quem revisa confere.
-- O check `flow` confere o título do pull request e o da issue, e recusa atribuição de IA no texto do pull request. O
-  texto da issue nada confere.
+- O hook confere o tamanho e a forma, não o idioma nem se o corpo explica de fato. De assinatura de IA, ele só reconhece
+  o `Co-Authored-By` e as marcas do Claude. Quem revisa confere o resto.
+- O check `flow` confere o título do pull request e o da issue, e recusa, no texto do pull request, as mesmas marcas que
+  o hook. O texto da issue nada confere.
 - Uma mensagem que começa por `Merge`, `Revert`, `fixup!` ou `squash!` passa pelo `check_commit.py` sem conferência.
 - Os commits do Dependabot vêm em inglês e passam pela mesma conferência: um cabeçalho longo demais é recusado.
 

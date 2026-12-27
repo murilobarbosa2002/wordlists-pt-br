@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-23)
+Aceito (2026-12-23). Emendado (2026-12-27): a descrição de cada receita do `justfile` também é aceita. A decisão é a
+mesma.
 
 ## Contexto
 
@@ -15,7 +16,8 @@ línguas. Um comentário, por sua vez, não é testado: quando o código muda e 
 - **Nenhum comentário no código-fonte:** nem `//`, `///` ou `//!` no Rust, nem `#` ou docstring no Python. O nome e o
   teste explicam. O motivo de um `#[allow]` vai em `reason = "..."`, e a ajuda do CLI, no atributo do `clap`.
 - **Continuam em português** as mensagens que uma pessoa lê.
-- **Arquivos de configuração** (workflows, TOML e `justfile`) podem ter uma linha sobre um porquê que não é óbvio.
+- **Arquivos de configuração** (workflows, TOML e `justfile`) podem ter um comentário curto sobre um porquê que não é
+  óbvio. No `justfile`, a última linha antes de uma receita diz o que ela faz, para o `just --list`.
 
 Os detalhes estão em [estilo de código](../contributing/code-style.md).
 

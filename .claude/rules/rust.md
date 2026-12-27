@@ -3,6 +3,7 @@ paths:
   - "crates/**/*.rs"
   - "crates/**/Cargo.toml"
   - "Cargo.toml"
+  - "clippy.toml"
 ---
 
 # Rust
@@ -12,8 +13,8 @@ Convenções completas em `docs/contributing`: `architecture.md`, `design-princi
 
 - Nomes de arquivo, pasta, função, tipo e variável em inglês, por extenso. O código não tem comentários, nem `//` nem
   `///` nem `//!`: o nome e o teste explicam. O motivo de um `#[allow]` vai em `reason = "..."`.
-- `unsafe` é proibido (lint do workspace). Nenhum `unwrap` nem `expect` fora de testes: o erro sobe com `?` e
-  `anyhow::Context`, e uma leitura que falhou não vira uma lista vazia.
+- `unsafe` é proibido (lint do workspace). Nenhum `unwrap` nem `expect` fora de testes, menos numa regex fixa dentro de
+  um `LazyLock`: o erro sobe com `?` e `anyhow::Context`, e uma leitura que falhou não vira uma lista vazia.
 - A biblioteca só tem regras: texto entra, dado sai. O `clippy` recusa disco, tela, rede, ambiente e relógio nela, pela
   lista do `clippy.toml`. O que lê, grava e diz fica no arquivo do comando, em `src/bin/wlbr`, e o `main.rs` só despacha.
   O `wlbr` não usa a rede.

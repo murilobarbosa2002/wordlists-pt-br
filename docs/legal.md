@@ -24,12 +24,13 @@ Fonte: texto da lei no site do Planalto, lido em 2026-12-23. Conclusões abaixo 
 
 - **Dado pessoal** é a informação relacionada a pessoa natural identificada ou identificável (art. 5º, I). **Dado anonimizado** é o relativo a titular que não pode ser identificado com meios técnicos razoáveis disponíveis no momento do tratamento (art. 5º, III e XI).
 - O art. 12 diz que dado anonimizado não é considerado dado pessoal para os fins da lei, salvo se a anonimização for revertida com meios próprios ou com esforços razoáveis. O §1º manda avaliar a razoabilidade por fatores objetivos, como custo e tempo.
-- O art. 7º lista as hipóteses em que o tratamento é permitido. Duas importam aqui: o §3º exige considerar a finalidade, a boa-fé e o interesse público que justificaram a disponibilização de dados de acesso público, e o §4º dispensa o consentimento para dados manifestamente tornados públicos pelo titular, resguardados os direitos e os princípios da lei.
+- O art. 7º lista as hipóteses em que o tratamento é permitido. Dois parágrafos importam aqui: o §3º exige considerar a finalidade, a boa-fé e o interesse público que justificaram a disponibilização de dados de acesso público, e o §4º dispensa o consentimento para dados manifestamente tornados públicos pelo titular, resguardados os direitos e os princípios da lei.
 
 Consequências para o projeto:
 
 1. Nas listas deste projeto (`vocabulary/sectors/`, `vocabulary/seeds/`, `lists/content/`, `lists/parameters/` e `lists/frameworks/`), o que se publica é vocabulário (segmentos de caminho, nomes de parâmetro e caminhos completos de produtos) e não permite identificar uma pessoa. Os termos de `vocabulary/sectors/` e `vocabulary/seeds/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e os de `lists/frameworks/` são caminhos completos de produtos, às vezes com um valor fixo do próprio produto, como `?servico=sei`.
 2. Quem usa o `wlbr target` trata as URLs do teste na própria máquina, e responde por elas. O comando tira da lista o que reconhece como dado pessoal, mas não reconhece o nome de uma pessoa num caminho.
+3. O `raft`, em `third-party/`, traz alguns nomes de pessoas que já estavam na publicação original, e a lista combinada os herda. Um pedido de retirada segue o [`SECURITY.md`](../SECURITY.md#dado-pessoal-nas-listas).
 
 Pendência: o texto da lei tem versões empilhadas em alguns artigos (por exemplo o art. 4º, que não é usado aqui). Antes da `v0.1.0`, conferir a redação vigente na versão compilada (`L13709compilado.htm`) e, se houver dúvida real sobre as listas, consultar um advogado.
 
@@ -68,16 +69,16 @@ Cada repositório de código aberto usado como referência e sua licença ficam 
 O repositório distribui duas listas que não são dele, em `third-party/`, e uma lista combinada, em `lists/combined/`.
 
 - **`raft-medium-directories.txt`** vem do projeto RAFT, que declara a GPL-3.0 ou posterior. O SecLists a redistribui como MIT, mas não foi encontrada uma autorização dos autores para isso, então o projeto segue a licença de origem.
-- **`common_pt-br.txt`** vem do SecLists, sob MIT. A `common.txt` que ela traduz é muito parecida com a do DIRB, que o Debian declara como GPL-2.0 ou posterior. Por isso a origem exata fica em aberto, e a lista só é usada separada ou dentro da combinada, que é GPL-3.0 ou posterior.
+- **`common_pt-br.txt`** vem do SecLists, sob MIT. A `common.txt` que ela traduz é muito parecida com a do DIRB, cujo pacote o [Debian declara](https://metadata.ftp-master.debian.org/changelogs//main/d/dirb/unstable_copyright) como GPL-2.0 ou posterior, sem citar as listas à parte. Por isso a origem exata fica em aberto, e a lista só é usada separada ou dentro da combinada, que é GPL-3.0 ou posterior.
 - **A lista combinada** é uma obra derivada do `raft` e sai inteira sob a GPL-3.0 ou posterior. Material sob MIT pode entrar nela; o contrário não vale, e por isso nenhuma linha dela volta para as listas MIT.
 - Guardar uma lista GPL-3.0 ao lado de arquivos MIT não muda a licença deles (GPL-3.0, seção 5, sobre obras agregadas). O programa lê as listas como arquivos externos e nunca as embute no binário.
-- As listas de terceiros não foram revisadas termo a termo, e podem conter nomes próprios que já estavam na publicação original. A combinada herda esses nomes: dela só saem os termos com cara de CPF, CNPJ, e-mail, telefone ou token longo.
+- As listas de terceiros não foram revisadas termo a termo, e trazem nomes próprios que já estavam na publicação original. A combinada herda esses nomes: o filtro de dado pessoal só tira dela os termos com cara de CPF, CNPJ, e-mail, telefone ou token longo.
 
 Continuam em aberto: se uma lista de nomes de diretório tem proteção de direito autoral, e a origem exata da `common_pt-br.txt`. Esta é uma leitura das licenças, não um parecer jurídico.
 
 ## Código de terceiros no programa
 
-O `wlbr` publicado leva dentro código de bibliotecas sob licenças permissivas (MIT, Apache-2.0, Unicode-3.0 e Zlib, as que o `deny.toml` aceita), a biblioteca padrão do Rust e, no Linux, a musl. Elas pedem que o aviso acompanhe a cópia: os textos vão na pasta `licenses/` de cada pacote, e a publicação para se um deles não trouxer nenhum texto de licença.
+O `wlbr` publicado leva dentro código de bibliotecas sob licenças permissivas (MIT, Apache-2.0, Unicode-3.0 e Zlib, as que o `deny.toml` aceita), a biblioteca padrão do Rust e a biblioteca de C: a musl, no Linux, e a da Microsoft, no Windows. As licenças permissivas e a da musl pedem que o aviso acompanhe a cópia: os textos vão na pasta `licenses/` de cada pacote, e a publicação para se uma biblioteca não trouxer nenhum texto de licença. Os termos da Microsoft para a biblioteca dela dentro de um programa ainda não foram conferidos.
 
 ## Uso permitido
 

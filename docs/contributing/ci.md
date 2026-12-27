@@ -1,7 +1,8 @@
 # CI
 
 O CI roda os mesmos comandos do desenvolvimento local, para um resultado não depender de onde foi gerado. Se
-`just check` passa na sua máquina, o job `quality` passa no CI.
+`just check` passa na sua máquina, o job `quality` ainda pode falhar, por exemplo num teste que só vale no outro sistema
+ou com um `clippy` mais novo: o CI instala o último Rust estável, e o da sua máquina só muda com `rustup update`.
 
 ## O que cada job roda
 
@@ -11,7 +12,7 @@ O CI roda os mesmos comandos do desenvolvimento local, para um resultado não de
 | `coverage` | `cargo llvm-cov`. Não bloqueia | `cargo llvm-cov --workspace --summary-only` |
 | `dependencies` | `cargo deny` e `cargo audit` | `just audit` |
 | `hooks` | O `pre-commit` em todos os arquivos, **sem** `cargo-fmt`, `cargo-clippy`, `cargo-test` e `gitleaks` (já cobertos por outros jobs) nem `no-commit-to-branch` (falharia no push do merge) | `just hooks` |
-| `commits` | Só em PR: `cz check` e `check_commit.py` em cada commit | `cz check --rev-range origin/main..HEAD` |
+| `commits` | Só em PR: `cz check` e `check_commit.py` em cada commit | O hook de mensagem confere cada commit. O `cz check --rev-range origin/main..HEAD` pede `pip install commitizen` e só faz a primeira metade |
 | `flow` | Só em PR, também quando o título ou o texto muda: `check_flow.py` confere o título, o `Closes #N`, a branch e a issue ([fluxo](issues-branches-and-pull-requests.md#o-que-confere-cada-regra)) | O hook de push confere o nome da branch |
 | `secrets` | `gitleaks-action` nos commits do PR. **Não varre o histórico inteiro** | O hook do gitleaks, em todo commit |
 | `analyze` (CodeQL) | Análise de Rust, em push, PR e uma vez por semana | Sem equivalente local |
@@ -25,7 +26,9 @@ Outro workflow, o `release.yml`, roda quando uma tag `vX.Y.Z` é enviada, e publ
 | `publish` | Os hashes, o atestado e a release. Não baixa o código do repositório | Escrita |
 
 Num pull request que muda o workflow, o `scripts/release/` ou o `Cargo.lock`, só o `build` roda, e nada é publicado. Ele
-não é obrigatório: olhe o resultado antes do merge. O porquê está no
+não é obrigatório: olhe o resultado antes do merge. Um sistema novo muda quatro lugares no código: a matriz e o `sed` do
+`build`, o número de pacotes que o `publish` espera e `PLATFORMS`, em `package.py`. O `publish` não roda em pull
+request, então um número errado ali só aparece com a tag já pública. O porquê está no
 [ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).
 
 ## O que bloqueia o merge

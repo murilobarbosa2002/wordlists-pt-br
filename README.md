@@ -1,8 +1,8 @@
 # wordlists-pt-br
 
-Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos, parâmetros, endpoints de API e subdomínios de sistemas brasileiros, mais os caminhos típicos de mais de 250 frameworks, produtos e plataformas.
+Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos e parâmetros de sistemas brasileiros, mais os caminhos típicos de mais de 250 frameworks, produtos e plataformas.
 
-> **Status: em desenvolvimento, sem release.**
+> **Status: em desenvolvimento.** Cada versão, quando sai, fica na [página de versões](https://github.com/murilobarbosa2002/wordlists-pt-br/releases).
 > As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`lists/content/`, `lists/parameters/` e `lists/frameworks/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
 
 ## Por que existe
@@ -30,12 +30,21 @@ A lista de caminhos sai nesta ordem: o núcleo, as ações, os caminhos que reve
 
 ## Uso das listas
 
+As listas são arquivos de texto deste repositório, e não vêm no pacote do `wlbr`. Baixe tudo com o `git`:
+
+```bash
+git clone https://github.com/murilobarbosa2002/wordlists-pt-br.git
+cd wordlists-pt-br
+```
+
+O repositório usa o formato SHA-256 do Git, que um Git anterior ao 2.29 não lê. Nesse caso, baixe o [zip da `main`](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/heads/main.zip).
+
 ```bash
 # As linhas mais prováveis primeiro
 ffuf -w lists/content/directories-top1k.txt -u https://alvo.exemplo/FUZZ
 
 # PHP antigo: sem a extensão, nomes como conexao e cadastro não são encontrados
-# (para pastas como css e includes, rode a lista combinada, abaixo)
+# (para nomes gerais em inglês, como lib e fonts, rode a lista combinada, abaixo)
 ffuf -w lists/content/directories.txt -e .php,.bak,.old,.zip,.sql -u https://alvo.exemplo/FUZZ
 
 # Parâmetros: -ac descarta as respostas iguais às de um parâmetro inexistente
@@ -81,8 +90,8 @@ gau alvo.exemplo | wlbr target --output alvo-2.txt
 
 - **A ordem:** primeiro os nomes que aparecem em mais páginas do alvo, como estão lá. Depois as variações: plural em português, hífen e sublinhado, minúsculas, sem acento e, nas páginas como `login.php`, sem a extensão. Um parâmetro como `id_cliente` ganha `idCliente` e `idcliente`, sem plural.
 - **O que sai:** números de identificação, datas, hashes, imagens, áudio, vídeo, fontes, folhas de estilo e nomes com espaço, com símbolos como `!` ou com mais de cinco palavras. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado.
-- **O que pode passar:** o nome de uma pessoa, como `/maria-silva`, um número de até três dígitos ou com cara de ano, e um token sem 32 caracteres seguidos. Leia a lista antes de entregá-la a alguém.
-- **Dado pessoal na URL:** o comando diz em que linhas do seu arquivo há documento, e-mail, conta ou senha (as 100 primeiras) e, à parte, token longo ou telefone (as 10 primeiras). Confira-as, porque isso pode ser um achado do teste.
+- **O que pode passar:** o nome de uma pessoa, como `/maria-silva`, um nome com um número de até três dígitos ou com cara de ano, como `pedido-104`, e um token sem 32 caracteres seguidos. Leia a lista antes de entregá-la a alguém.
+- **Dado pessoal na URL:** o comando diz em que linhas do seu arquivo há documento, e-mail, conta ou um usuário e senha antes do `@` (as 100 primeiras) e, à parte, token longo ou telefone (as 10 primeiras). Confira-as, porque isso pode ser um achado do teste. Uma senha num parâmetro, como `?senha=abc`, não é apontada, mas o valor nunca vai para a lista.
 - **Outros sites:** o histórico do Burp traz URLs de terceiros, e os nomes delas também entram. Filtre o arquivo pelo domínio do alvo antes.
 - **Onde grava:** só em arquivos novos, e nunca dentro deste repositório, que é público. A lista tem nomes do alvo: guarde-a com os dados do teste.
 
@@ -94,7 +103,7 @@ Para usar as listas prontas, você não precisa do `wlbr`. Ele serve para montar
 
 ### Instalar
 
-Cada [versão publicada](https://github.com/murilobarbosa2002/wordlists-pt-br/releases) traz o programa pronto para Windows e Linux de 64 bits (x86_64). Nenhum pede que você instale algo antes. Baixe o arquivo do seu sistema e o `SHA256SUMS`, e confira o que veio:
+Cada [versão publicada](https://github.com/murilobarbosa2002/wordlists-pt-br/releases) traz o programa pronto para Windows e Linux de 64 bits (x86_64). Nenhum pede que você instale algo antes. O pacote só tem o programa e as licenças: as listas ficam neste repositório. Baixe o arquivo do seu sistema e o `SHA256SUMS`, e confira o que veio. O segundo comando usa o [`gh`](https://cli.github.com):
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS                                           # o arquivo chegou inteiro
@@ -102,6 +111,8 @@ gh attestation verify wlbr-*-linux-x86_64.tar.gz --repo murilobarbosa2002/wordli
 ```
 
 No Windows, `Get-FileHash <arquivo>` mostra o hash para comparar com o do `SHA256SUMS`, e o segundo comando é o mesmo, com o nome do `.zip`. O sistema pode avisar que o autor é desconhecido, porque o programa não tem a assinatura de código da Microsoft.
+
+Depois, descompacte. O programa fica numa pasta com o nome da versão, como `wlbr-0.1.0-linux-x86_64`: ponha essa pasta no `PATH`, ou chame o `wlbr` pelo caminho dele.
 
 Enquanto não houver uma versão publicada, ou para usar o código de agora, compile com o [Rust](https://rustup.rs), na pasta deste repositório:
 

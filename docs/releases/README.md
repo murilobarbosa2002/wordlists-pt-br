@@ -6,7 +6,7 @@ O projeto tem **um** histórico, o técnico, feito para quem desenvolve e manté
 | --- | --- |
 | Onde | Esta pasta, com um índice em [`CHANGELOG.md`](../../CHANGELOG.md) |
 | O que diz | Tudo: o motivo, como funciona, os arquivos, os contratos, os limites, as falhas de segurança e o que não foi verificado |
-| Para quem usa | Cada entrada traz uma linha `**Para quem usa:**`, que vira o texto da GitHub Release |
+| Para quem usa | Cada entrada das cinco primeiras seções traz uma linha `**Para quem usa:**`, que vira o texto da GitHub Release |
 
 `CHANGELOG.md` é **só a tabela de índice**. Ele é gerado a partir das páginas desta pasta, então não pode discordar
 delas, e a conferência recusa uma edição à mão.
@@ -110,14 +110,19 @@ git push origin v0.1.0
 ```
 
 O `just tag` cria a tag `v0.1.0` só neste computador, assinada e com um texto fixo: a mensagem de uma tag é pública, e
-nenhum hook a lê ([privacidade](../contributing/privacy.md#o-que-o-hook-não-vê)). Ele a recusa se:
+nenhum hook a lê ([privacidade](../contributing/privacy.md#o-que-o-hook-não-vê)). Ele precisa de uma chave de assinatura
+configurada no Git e cadastrada na sua conta do GitHub, como a dos commits: sem o cadastro, o workflow recusa a tag já
+enviada. O comando recusa a tag se:
 
 - o commit não está na `main` do GitHub;
 - o `Cargo.toml` desse commit está em outra versão;
 - falta nele a página da versão;
-- o `unreleased.md` dele já tem mudanças, que sairiam sem estar na página.
+- o `unreleased.md` dele já tem mudanças, que sairiam sem estar na página;
+- a tag já existe;
+- o clone não tem o histórico inteiro.
 
-No último caso, passe o commit que fechou a versão: `just tag 0.1.0 <commit>`. Para conferir uma tag que já existe, rode
+Se o `unreleased.md` já tem mudanças, passe o commit que fechou a versão, ou outro entre ele e elas:
+`just tag 0.1.0 <commit>`. Para conferir uma tag que já existe, rode
 `python scripts/changelog/release_tag.py check v0.1.0`.
 
 ## O texto da GitHub Release

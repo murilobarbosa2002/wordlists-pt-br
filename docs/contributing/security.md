@@ -50,7 +50,9 @@ precise dela exige um ADR novo, que diga com quem ele fala, em que ritmo e o que
 
 Antes de adicionar uma, veja se o projeto já resolve o problema, quem a mantém, se ela roda algo na compilação
 (`build.rs`) e quanto ela acrescenta. Depois rode `cargo deny check` (licenças, fontes, avisos de segurança) e
-`cargo audit`. O CI roda os dois. Uma licença que o `deny.toml` não permite não entra sem uma discussão.
+`cargo audit`. O CI roda os dois. Uma licença que o `deny.toml` não permite não entra sem uma discussão. Confira também
+se o pacote traz o arquivo de licença: sem ele, a versão não é publicada. Num pull request que muda o `Cargo.lock`, quem
+mostra isso é o job `build` ([CI](ci.md)).
 
 ## Pontos fracos conhecidos
 

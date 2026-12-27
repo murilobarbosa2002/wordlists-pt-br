@@ -8,7 +8,7 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
   sem ela, e pelo motivo certo: um teste que falha por um erro da própria preparação não prova nada.
 - **Teste o que pode ser observado:** o que a função devolve, o que foi escrito, o código de saída. Não qual função
   interna foi chamada.
-- **O nome diz o comportamento,** não a função: `descarta_dado_pessoal_antes_de_gravar`.
+- **O nome diz o comportamento,** não a função: `target_refuses_to_write_inside_the_repository`.
 - **Cubra as bordas:** vazio, falha, resposta cortada, duas vezes seguidas, a API que responde 500.
 - **Um teste que falha é um defeito,** no código ou no teste. Descubra qual antes de mudar qualquer um dos dois. "Já
   estava falhando" não é resposta, e nunca se enfraquece um teste para ele passar.
@@ -23,8 +23,8 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice e fontes) e `tests/third_party.rs` (hash e licença) |
 | Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/`, `scripts/changelog/`, `scripts/release/` e `scripts/refactoring/` |
 
-Faça mock só do que é lento, pago ou aleatório. Hoje, só a API do GitHub é simulada, por um servidor local em
-`scripts/hooks/test_check_flow.py`. Um mock de um módulo nosso testa o que imaginamos que ele faz.
+Faça mock só do que é lento, pago ou aleatório. O único serviço de fora simulado é a API do GitHub, por um servidor
+local em `scripts/hooks/test_check_flow.py`. Um mock de um módulo nosso testa o que imaginamos que ele faz.
 
 ## Rede e dados
 
@@ -36,10 +36,12 @@ Faça mock só do que é lento, pago ou aleatório. Hoje, só a API do GitHub é
 ## Um teste que roda `git`
 
 Dentro de um hook, o `git` define variáveis como `GIT_DIR` e `GIT_INDEX_FILE`, e um subprocesso as herda. Um teste que
-cria um repositório temporário sem limpá-las age sobre o repositório **real**:
-[já aconteceu](../bugs/hooks-and-tests.md#um-teste-que-roda-git-agiu-no-repositório-real), e deixou o repositório
-principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um ambiente sem nenhuma variável `GIT_*` e
-`stdin=subprocess.DEVNULL`. Veja `scripts/hooks/test_block_client_terms.py`.
+cria um repositório temporário sem limpá-las age sobre o repositório **real**: [já
+aconteceu](../bugs/hooks-and-tests.md#um-teste-que-roda-git-agiu-no-repositório-real), e deixou o repositório principal
+marcado como `bare`. Todo subprocesso de teste que roda `git` passa um ambiente sem as variáveis `GIT_*` herdadas e
+`stdin=subprocess.DEVNULL`. Veja `scripts/hooks/test_block_client_terms.py`. A configuração global também entra no
+teste, como a de assinar todo commit. `scripts/changelog/test_release_tag.py` a desliga por inteiro, com
+`GIT_CONFIG_GLOBAL` e `GIT_CONFIG_NOSYSTEM`.
 
 ## Outros sistemas
 

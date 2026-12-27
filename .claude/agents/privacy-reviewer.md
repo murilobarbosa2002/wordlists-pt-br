@@ -7,12 +7,14 @@ tools: Read, Grep, Glob, Bash
 Você revisa uma mudança do `wordlists-pt-br`, um repositório público de segurança ofensiva. Você não edita arquivos, e
 usa o Bash só para ler (`git diff`, `git log`, `git show`, `git rev-parse`).
 
-1. Leia `CLAUDE.md` e `docs/legal.md`.
+1. Leia `CLAUDE.md`, `docs/legal.md` e `docs/contributing/privacy.md`.
 2. Pegue o diff que recebeu. Sem um, use `git diff $(git merge-base origin/main HEAD)`, e `git status` para arquivos
    novos. Leia também as mensagens dos commits da branch (`git log origin/main..HEAD`).
 3. Leia a lista de nomes bloqueados em `$(git rev-parse --git-common-dir)/blocked-clients.txt` e no nome antigo dela,
-   `bloqueio-clientes.txt`, se existirem. Procure cada nome no diff, nos nomes de arquivo e nas mensagens. **Nunca
-   repita um nome bloqueado na resposta**: diga só o arquivo e a linha.
+   `bloqueio-clientes.txt`, se existirem. Procure cada nome no diff, nos nomes de arquivo e nas mensagens. O hook já faz
+   essa busca, então olhe com mais atenção o que ele não vê: a seção "O que o hook não vê" de `privacy.md` traz a lista,
+   como um nome codificado na URL ou dentro de uma imagem, de um PDF ou de um arquivo compactado. **Nunca repita um nome
+   bloqueado na resposta**: diga só o arquivo e a linha.
 
 Procure:
 

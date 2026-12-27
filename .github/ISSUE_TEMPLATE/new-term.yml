@@ -27,11 +27,15 @@ body:
     id: origin
     attributes:
       label: De onde vêm
-      description: Documentação, código aberto ou experiência própria. Não cite sistemas de terceiros.
+      description: Documentação, código aberto ou conhecimento geral. Nunca um teste, um cliente ou um sistema real. Para lists/frameworks, ponha o link da fonte.
+    validations:
+      required: true
   - type: checkboxes
     id: checklist
     attributes:
       label: Checagem
       options:
         - label: Os termos não contêm dados pessoais nem sensíveis
+          required: true
+        - label: Nenhum termo veio de um teste, de um cliente ou de um sistema real, nem anonimizado
           required: true
