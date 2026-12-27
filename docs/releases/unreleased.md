@@ -28,8 +28,9 @@ Nas listas deste projeto, o `verify` aponta também um termo com acento, com esp
 fim, ou com `://`: ele não serviria para juntar ao endereço de um alvo. Um comentário só é aceito no vocabulário. Nele,
 uma linha que começa por `#!` e não é uma diretiva conhecida é um erro no `verify` e no `generate`.
 
-Quando uma lista encolhe, o `generate` apaga a versão `-top1k` ou `-top10k` que ela não alcança mais e diz qual apagou. O
-`generate --check` falha enquanto essa versão existir.
+Quando uma lista encolhe, o `generate` apaga a versão `-top1k` ou `-top10k` que ela não alcança mais e diz qual apagou.
+O `generate --check` falha enquanto essa versão existir. Ele falha também se `lists/content/` ou `lists/parameters/` tem
+uma lista que o `generate` não gera, como a que sobra quando uma lista muda de nome. Essa o `generate` não apaga.
 
 **Onde está.** `crates/wlbr`: as regras em `src`, um módulo por assunto, e o programa em `src/bin/wlbr`.
 

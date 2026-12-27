@@ -26,8 +26,8 @@ cliente: pare e avise o mantenedor.
 ## O que parece igual e não é
 
 - **`generate --check` e `combine --check`:** os dois comparam uma lista do mesmo jeito, mas só o primeiro acusa um
-  corte que sobrou, e as mensagens de fora de sincronia diferem: a do primeiro mostra o caminho com o separador do
-  sistema, e a do segundo, sempre com `/`.
+  corte ou uma lista que sobrou, e as mensagens de fora de sincronia diferem: a do primeiro mostra o caminho com o
+  separador do sistema, e a do segundo, sempre com `/`.
 - **As três leituras de pasta, em `text_files.rs`:** todas usam `entries_in`, que para num link que não consegue seguir.
   Uma regra mudada ali vale para o `generate`, o `verify` e o `diff`. O resto difere: `text_files_in` recusa uma subpasta
   e ordena, `visit_text_files` entra nela, não ordena e lê um arquivo por vez, e `entries_outside` só olha o primeiro
