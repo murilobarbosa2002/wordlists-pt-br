@@ -99,9 +99,11 @@ Não ponha erro de propósito para o texto parecer humano.
 5. **Procure quem repete a regra** que mudou, com `git grep`, como pede o [índice desta pasta](README.md).
 
 **O que confere sozinho:** o hook `check-writing`, no commit e no CI, recusa um `.md` com emoji, seta, aspas curvas,
-travessão ou uma frase de estoque da tabela. Ele ignora uma frase entre aspas e o que está em código. O resto é de quem
-revisa: o hook não vê fato errado, frase vaga, contraste de efeito em outra forma nem o texto de uma issue ou de um pull
-request. Se ele recusar um texto certo, corrija a lista em `scripts/writing/check_writing.py`, com um teste.
+travessão ou uma das frases de estoque que ele conhece. Elas cobrem só parte da tabela. Passam, por exemplo, um adjetivo
+sem prova, três itens por hábito e uma pendência esquecida. Ele pula `third-party/` e a página de uma versão fechada.
+Ele ignora uma frase entre aspas e o que está em código. O resto é de quem revisa: o hook não vê fato errado, frase
+vaga, contraste de efeito em outra forma nem o texto de uma issue ou de um pull request. Se ele recusar um texto certo,
+corrija a lista em `scripts/writing/check_writing.py`, com um teste.
 
 Um texto que já estava aqui só muda se a sua mudança passa por ele. No Claude Code, a skill `write-docs` segue estes
 passos, e o agente `writing-reviewer` faz a segunda leitura.

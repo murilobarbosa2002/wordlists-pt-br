@@ -36,7 +36,7 @@ INDEX_FILE = Path("CHANGELOG.md")
 
 INDEX_HEADER = """# Changelog
 
-Histórico técnico do `wlbr`, para quem desenvolve e mantém o projeto. Cada versão tem a própria página em
+Histórico técnico das listas e do `wlbr`, para quem mantém o projeto. Cada versão tem a própria página em
 [`docs/releases`](docs/releases), e esta tabela é só o índice.
 
 | Versão | Data | Situação | Resumo | Mudanças |

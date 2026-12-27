@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-23)
+Aceito (2026-12-23). Emendado (2026-12-27): a ajuda e os erros de argumento do CLI têm partes em inglês. A decisão é a
+mesma.
 
 ## Contexto
 
@@ -22,6 +23,8 @@ conviveriam com nomes que as ferramentas exigem em inglês, como `README.md` e `
 ## Consequências
 
 - Quem não lê português não consegue contribuir com facilidade.
+- Os títulos da ajuda do `wlbr`, como "Usage" e "Options", e os erros de argumento saem em inglês: quem os escreve é a
+  biblioteca `clap`. As descrições dos comandos e as outras mensagens são em português.
 - Os nomes anteriores a esta decisão, como `setores/` e `conteudo/`, foram trocados de uma vez, antes da primeira
   versão, e deixaram de funcionar.
 - Nenhuma ferramenta confere o idioma de uma página ou de um nome. Quem revisa confere.

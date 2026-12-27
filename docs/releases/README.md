@@ -95,15 +95,19 @@ O comando:
 5. muda a versão do workspace em `Cargo.toml` e a do `wlbr` em `Cargo.lock`;
 6. refaz o `CHANGELOG.md`.
 
-Revise o resultado, faça o commit **numa branch de uma issue** (`chore(release): fecha a versão 0.1.0`) e abra o pull
-request. Nada escreve direto na `main`.
+Troque também a versão no [`README.md`](../../README.md) da raiz: a situação, o zip das listas, o `git switch` e o nome
+da pasta do programa. Nada confere isso. Revise o resultado, faça o commit **numa branch de uma issue**
+(`chore(release): fecha a versão 0.1.0`) e abra o pull request. Nada escreve direto na `main`.
 
 ## Publicar a versão
 
 **Enviar a tag publica a versão, e ela não se troca depois:** um erro sai em outra versão. Antes, leia o texto que vai
 sair, com `just release-notes 0.1.0`, e veja se o `build` do pull request que fecha a versão está verde: ele não é
 obrigatório para o merge. Uma versão publicada com um dado de uma pessoa ou de um cliente, ou com uma credencial, tem
-[outro caminho](../contributing/privacy.md#numa-versão-publicada). Depois do merge, na `main` atualizada:
+[outro caminho](../contributing/privacy.md#numa-versão-publicada). Se uma licença não deixa distribuir um arquivo dela,
+a release sai do GitHub e a tag fica
+([ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)). Depois do merge, na
+`main` atualizada:
 
 ```bash
 git pull --ff-only

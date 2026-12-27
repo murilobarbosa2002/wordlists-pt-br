@@ -40,8 +40,8 @@ Foram descartados dois caminhos:
 - Quem testa precisa de outra ferramenta para obter as URLs.
 - A lista tem nomes do alvo e tem de ser guardada com os dados do teste. O comando não a protege depois de gravada.
 - O filtro é uma heurística. Passam o nome de uma pessoa num caminho, um nome com um número de até três dígitos ou com
-  cara de ano e um token sem 32 caracteres seguidos. Uma senha só é apontada antes do `@` ou num parâmetro com `senha`,
-  `password`, `passwd` ou `pwd` no nome, ou com `pass` como palavra inteira.
+  cara de ano e alguns tokens com menos de 32 caracteres seguidos. Uma senha só é apontada antes do `@` ou num parâmetro
+  com `senha`, `password`, `passwd` ou `pwd` no nome, ou com `pass` como palavra inteira.
 - A trava do repositório procura o arquivo `crates/wlbr/Cargo.toml` nas pastas acima. Um teste a confere contra este
   repositório, para ela não morrer se a pasta mudar de nome.
 

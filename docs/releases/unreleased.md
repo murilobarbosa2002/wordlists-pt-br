@@ -1,8 +1,8 @@
 # Não lançado
 
 - **Situação:** Em desenvolvimento
-- **Resumo:** A documentação diz o que fazer com um dado pessoal numa versão publicada, e a página legal cita a redação
-  vigente da LGPD.
+- **Resumo:** A documentação foi revista contra o código, diz o que fazer com um dado pessoal numa versão publicada e
+  resume a redação vigente da LGPD. A release da `0.1.0-rc.0` foi apagada do GitHub, por causa de uma licença.
 
 ## Build e publicação
 
@@ -51,3 +51,30 @@ cliente", em `docs/contributing/privacy.md`.
 
 **Limites.** É uma leitura do projeto, não um parecer jurídico. O texto da Resolução CD/ANPD nº 15/2024 não foi lido: o
 prazo de três dias úteis vem da página da ANPD.
+
+### A documentação foi revista contra o código
+
+Uma leitura de todas as páginas contra o código, as listas e os workflows corrigiu textos desatualizados e contradições.
+
+**O que quem usa precisa saber.** O `README.md` diz qual é a versão atual e como fixar a versão das listas. O aviso
+sobre os termos que executam uma ação vem antes dos comandos. A seção do `wlbr target` ganhou três limites que o
+programa sempre teve: uma linha que ele ignora não passa pela busca de senha e de dado pessoal, o que vem depois do `#`
+não vira nome, e `login.php` sozinho é tomado pelo nome de um site.
+
+**O que quem contribui precisa saber.** O `just check` é só o que o job `quality` roda: o `just hooks` entra no caminho de
+toda mudança. A página de montar a máquina ensina o caminho do fork e pede um linker de C.
+
+**O que mudou nos ADRs.** Uma versão publicada pode ser apagada também por um problema de licença
+([ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)). Os ADRs 0002, 0007,
+0009, 0015, 0018 e 0019 foram emendados, sem mudar a decisão.
+
+**Onde está.** `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, `.github`, `.claude` e o cabeçalho do índice em
+`scripts/changelog/changelog.py`.
+
+**Limites.** O caminho do fork não foi testado neste repositório, de hashes SHA-256.
+
+### O modelo de sugerir termos recusa termo de teste ou de cliente
+
+O modelo de issue pede a fonte do termo e tem uma caixa obrigatória contra termo de cliente ou de sistema real. Esta
+mudança já saiu na `0.1.0-rc.0`, no pull request #109, depois de a página dela ser fechada: a entrada fica aqui para não
+faltar no histórico.

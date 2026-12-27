@@ -7,6 +7,7 @@ O projeto roda em Windows e Linux; o CI testa nos dois. O macOS não é testado.
 | Ferramenta | Para quê | Como |
 | --- | --- | --- |
 | Rust | Compilar o `wlbr`. O `rust-toolchain.toml` escolhe o canal estável e traz `clippy` e `rustfmt` | [rustup.rs](https://rustup.rs), ou `winget install Rustlang.Rustup` no Windows |
+| Um linker de C | O Rust precisa de um para montar o programa | Windows: aceite o Visual Studio que o `rustup` oferece, ou instale as Build Tools com "Desktop development with C++" ([requisitos](https://rust-lang.github.io/rustup/installation/windows-msvc.html)). Linux: GCC ou Clang, como no pacote `build-essential` do Ubuntu |
 | Git 2.36 ou mais novo | O hook de envio lê os merges com o `--remerge-diff`, que surgiu nessa versão | [git-scm.com](https://git-scm.com) |
 | `just` | Rodar os mesmos comandos do CI | `winget install Casey.Just`, ou `cargo install just` |
 | Python 3.12 ou mais novo | O `just check` (confere o changelog com `scripts/changelog`) e os hooks. O comando tem de responder como `python` | [python.org](https://www.python.org) |
@@ -30,7 +31,36 @@ Se o `pre-commit` não estiver no `PATH`, o que é comum no Windows com `--user`
 mesmo vale para `just hooks`: o equivalente é `python -m pre_commit run --all-files`, que na `main` acusa o hook que
 recusa commit nela.
 
-`just check` é o que o CI roda, em Linux e Windows. O que passa aqui ainda pode falhar no outro sistema ([CI](ci.md)).
+`just check` é o que o job `quality` do CI roda, em Linux e Windows. Rode também o `just hooks`: um pull request só de
+texto passa no primeiro e pode falhar no segundo. O que passa aqui ainda pode falhar no outro sistema, e o CI tem outros
+jobs ([CI](ci.md)).
+
+## A partir de um fork
+
+Quem não tem permissão de escrita neste repositório envia a mudança por um fork. O `gh` cria o fork e o clone, com o
+fork em `origin` e este repositório em `upstream`:
+
+```bash
+gh repo fork murilobarbosa2002/wordlists-pt-br --clone
+cd wordlists-pt-br
+pre-commit install
+git fetch upstream
+git worktree add --no-track -b fix/42-descricao-curta ../wordlists-pt-br-42 upstream/main
+```
+
+Faça a mudança nessa pasta e envie:
+
+```bash
+git push -u origin fix/42-descricao-curta
+gh pr create --repo murilobarbosa2002/wordlists-pt-br
+```
+
+- Onde estas páginas dizem `git fetch origin` e `origin/main`, use `git fetch upstream` e `upstream/main`.
+- O CI do primeiro pull request de cada pessoa só roda depois que quem mantém o aprova.
+- O merge é de quem mantém.
+- O nome da branch segue o padrão, com o número da issue: o hook de push recusa outro. No GitHub, num fork, isso é só um
+  aviso.
+- Um fork deste repositório, que usa hashes SHA-256, ainda não foi testado. Se algo falhar, conte na issue.
 
 ## Os comandos do dia a dia
 

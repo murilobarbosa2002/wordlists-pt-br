@@ -167,5 +167,6 @@ meça de novo ou diga no PR que não mediu.
 ## Revisão
 
 Uma lista é conteúdo público. **Um PR que mexe em listas só é mergeado depois do ok de quem mantém o repositório,**
-mesmo com o CI verde. O texto do PR diz o que foi acrescentado, de onde veio e o que ainda não foi medido. Use a skill
-`review-lists` e o agente `privacy-reviewer` antes de abrir.
+mesmo com o CI verde. O texto do PR diz o que foi acrescentado, de onde veio e o que ainda não foi medido. Antes de
+abrir, passe pelo [checklist de privacidade](privacy.md#checklist-do-pr). No Claude Code, use também a skill
+`review-lists` e o agente `privacy-reviewer`.

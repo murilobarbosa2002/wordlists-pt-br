@@ -165,4 +165,5 @@ just check                          # o job quality do CI: lint, testes, listas 
 O `just check` **não** roda os testes dos scripts: quem mexe em `scripts/` roda o `pytest` à mão. O hook de commit e o
 job `hooks` do CI também os rodam.
 
-Rode o que a mudança toca e depois `just check` até o fim. Diga o que você rodou, em que sistema, e o que não rodou.
+Rode o que a mudança toca e depois `just check` e `just hooks` até o fim. Diga o que você rodou, em que sistema, e o que
+não rodou.

@@ -7,6 +7,7 @@ pasta são em inglês; o texto da documentação é em português.**
 
 ## Por onde começar
 
+- Para usar as listas num teste: o [`README.md`](../README.md#uso-das-listas) e as [listas por tecnologia](../lists/frameworks/README.md).
 - Para montar a máquina e rodar o projeto: [setup](contributing/setup.md).
 - Antes de abrir uma issue ou um pull request: [o fluxo](contributing/issues-branches-and-pull-requests.md).
 - Antes de mudar código: a página da área em [convenções](contributing/README.md).
@@ -86,5 +87,5 @@ Cada versão fechada ganha uma página `X.Y.Z.md`, com a linha dela no `CHANGELO
 | [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | O que se espera de quem participa e como denunciar |
 | [`SECURITY.md`](../SECURITY.md) | Como reportar uma falha ou um dado pessoal achado numa lista |
 | [`lists/frameworks/README.md`](../lists/frameworks/README.md) | Índice das listas por tecnologia, como usar e os cuidados em produção |
-| [`third-party/README.md`](../third-party/README.md) | As listas de terceiros e a licença de cada uma |
+| [`third-party/README.md`](../third-party/README.md) | As listas de terceiros e a licença de cada uma. O [`raft`](../third-party/raft/README.md) e o [SecLists](../third-party/seclists/README.md) têm a própria página |
 | [`lists/combined/README.md`](../lists/combined/README.md) | A lista combinada: como é feita e o que a GPL pede a quem a redistribui |

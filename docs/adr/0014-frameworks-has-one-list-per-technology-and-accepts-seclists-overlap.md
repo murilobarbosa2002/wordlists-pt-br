@@ -31,8 +31,8 @@ O primeiro critério deixava de fora todo caminho que o SecLists já tivesse. Co
 - São centenas de arquivos que envelhecem com os produtos, e nenhum caminho foi testado num sistema real.
 - A primeira versão tem 41 caminhos sem fonte pública. A página de fontes marca com "conhecimento geral" os arquivos que
   os têm, e não cada caminho. Essa versão foi conferida em conjunto, por script e por amostra, e não com uma leitura
-  termo a termo por quem mantém o repositório. Os números estão no changelog da primeira versão, em
-  [`docs/releases`](../releases/README.md).
+  termo a termo por quem mantém o repositório. Os números estão na página da
+  [`0.1.0-rc.0`](../releases/0.1.0-rc.0.md#uma-lista-por-tecnologia).
 - `crates/wlbr/tests/frameworks.rs` confere que o índice e as fontes citam todos os arquivos.
 
 ## Rever quando

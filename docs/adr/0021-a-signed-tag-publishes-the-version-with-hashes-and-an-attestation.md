@@ -4,8 +4,8 @@
 
 Aceito (2026-12-27). Emendado (2026-12-27): o programa de Windows passa a ser montado com o MinGW-w64. Até a
 `0.1.0-rc.0`, ele levava dentro a biblioteca de C da Microsoft, e por isso essa release foi apagada, e a tag ficou. Uma
-versão publicada pode ser apagada, se trouxer um dado de uma pessoa ou de um cliente, ou uma credencial. A decisão de
-publicar pela tag é a mesma.
+versão publicada pode ser apagada, se trouxer um dado de uma pessoa ou de um cliente, uma credencial ou algo que uma
+licença não deixa distribuir. A decisão de publicar pela tag é a mesma.
 
 ## Contexto
 
@@ -39,7 +39,8 @@ legais](../legal.md#código-de-terceiros-no-programa)).
   ligada desde a `0.1.0-rc.1`. A exceção é um dado que identifica uma pessoa ou um cliente, ou uma credencial: as
   versões que o trazem são apagadas com a tag, e sai outra sem ele ([os
   passos](../contributing/privacy.md#numa-versão-publicada)). Um nome próprio que já estava na lista de terceiros sai na
-  próxima versão, e as anteriores ficam.
+  próxima versão, e as anteriores ficam. A outra exceção é um arquivo que uma licença não deixa distribuir: a release
+  sai do GitHub, e a tag fica, porque o código não é o problema.
 
 ## Consequências
 
@@ -53,6 +54,8 @@ legais](../legal.md#código-de-terceiros-no-programa)).
   desenvolve. Por isso os testes do projeto rodam nos dois alvos antes de publicar. O alvo de Windows é do nível mais
   alto de suporte, mas a [página dele](https://doc.rust-lang.org/rustc/platform-support/windows-gnu.html) diz que está
   sem mantenedores e pode ser rebaixado.
+- O programa de Windows foi aberto na máquina do GitHub e num Windows 11 de desenvolvimento. Num Windows 10, ou sem
+  ferramentas de desenvolvimento, ainda não.
 - O programa não tem a assinatura de código da Microsoft, que é paga: o Windows pode avisar que o autor é desconhecido.
 - O workflow não confere o texto da tag, que já é público quando ele roda.
 - Um pacote de terceiros sem nenhum arquivo de licença impede a publicação. O workflow também empacota, sem publicar,

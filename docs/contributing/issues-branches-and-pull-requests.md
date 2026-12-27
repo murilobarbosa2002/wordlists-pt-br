@@ -7,14 +7,16 @@ porquê está no [ADR-0004](../adr/0004-every-change-starts-as-an-issue-and-reac
 
 1. **Abra a issue** com o modelo que couber e o título no padrão. Antes de uma mudança grande, espere a resposta.
 2. **Crie a branch da issue** a partir da `main` atualizada, numa pasta própria:
-   [uma worktree por issue](setup.md#uma-worktree-por-issue).
+   [uma worktree por issue](setup.md#uma-worktree-por-issue). Sem permissão de escrita, comece por um
+   [fork](setup.md#a-partir-de-um-fork).
 3. **Faça os commits** como diz a página de [commits](commits.md), com os testes e a entrada em
    [`unreleased.md`](../releases/README.md#registrar-uma-mudança).
-4. **Rode `just check`** e revise o diff.
+4. **Rode `just check` e `just hooks`,** e revise o diff.
 5. **Envie a branch:** `git push -u origin fix/42-plural-errado`.
 6. **Abra o pull request** com `gh pr create`. A primeira linha do texto é `Closes #42`.
-7. **Com o CI verde, faça o merge** com "Create a merge commit", o único tipo habilitado. O GitHub fecha a issue. Um pull
-   request de listas espera antes o ok de quem mantém ([listas](lists.md#revisão)).
+7. **Com o CI verde, quem abriu faz o merge,** se tem permissão de escrita, com "Create a merge commit", o único tipo
+   habilitado. O de um fork é feito por quem mantém. O GitHub fecha a issue. Um pull request de listas espera antes o ok
+   de quem mantém ([listas](lists.md#revisão)).
 
 ## A issue
 
@@ -64,6 +66,7 @@ reabri-la, rode o job de novo. Se ele não consegue ler a issue, falha e pede o 
 
 - o idioma, se a issue tem um assunto só e se o texto explica a mudança;
 - um segundo `Closes #M` no texto;
+- a entrada que faltou em `docs/releases/unreleased.md` ou em `docs/bugs`;
 - uma atribuição de IA que não seja `Co-Authored-By` nem as marcas do Claude;
 - **uma mudança no próprio check.** O pull request roda a versão dele do workflow e do script, então um que mexe em
   `.github/` ou em `scripts/hooks/` pode se aprovar sozinho. Vale para todos os checks.

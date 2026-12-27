@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-23). Emendado (2026-12-25): o `pre-commit` falha ao apagar uma branch, e há saída. A decisão é a mesma.
+Aceito (2026-12-23). Emendado (2026-12-25): o `pre-commit` falha ao apagar uma branch, e há saída. Emendado
+(2026-12-27): o atestado e a release imutável funcionam. A decisão é a mesma.
 
 ## Contexto
 
@@ -28,7 +29,8 @@ por um mais fraco. Com o `actions/checkout` na v7, os mesmos jobs passaram sem c
   [issues, branches e pull requests](../contributing/issues-branches-and-pull-requests.md#depois-do-merge). Um hook
   próprio que corrigisse o hash seria mais um passo de instalação em cada clone.
 - Em dezembro de 2026, não foi encontrada uma página oficial do GitHub que garanta o suporte a SHA-256. O que há é a
-  prova prática: push, pull request, merge, Actions e CodeQL funcionam.
+  prova prática: push, pull request, merge, Actions, CodeQL, atestado e release imutável funcionam. O
+  `gh attestation verify` foi conferido nos arquivos da `0.1.0-rc.1`.
 
 ## Rever quando
 
