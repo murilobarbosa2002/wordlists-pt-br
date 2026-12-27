@@ -100,7 +100,7 @@ Os outros comandos só interessam a quem mantém as listas, e rodam na pasta do 
 
 ```bash
 wlbr generate     # vocabulary/ -> lists/content/ e lists/parameters/ (completa e top1k)
-wlbr verify       # duplicadas, linhas vazias, UTF-8, LF e dados pessoais
+wlbr verify       # duplicadas, linhas vazias, UTF-8, LF, forma do termo e dados pessoais
 wlbr combine      # lists/content/ + raft + SecLists -> lists/combined/directories.txt (GPL-3.0 ou posterior)
 wlbr diff --seclists <pasta> --list <arquivo>   # sobreposição com o SecLists
 ```

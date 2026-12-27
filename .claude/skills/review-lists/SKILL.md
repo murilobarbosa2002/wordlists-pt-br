@@ -11,7 +11,8 @@ a utilidade.
 As regras estão em `docs/contributing/lists.md`. Leia-as antes.
 
 1. **Formato.** Rode `just lists` (`verify`, `generate --check` e `combine --check`). Os três precisam terminar
-   limpos: UTF-8, LF, sem linha vazia, sem duplicada, sem dado pessoal, e os arquivos gerados em sincronia com as fontes
+   limpos: UTF-8, LF, sem linha vazia, sem duplicada, sem dado pessoal, sem acento, espaço, barra na ponta ou `://` no
+   termo, sem comentário fora do vocabulário, e os arquivos gerados em sincronia com as fontes
    manuais.
 2. **Arquivo gerado editado à mão?** `lists/content/` e `lists/parameters/` só mudam por `wlbr generate`, e
    `lists/combined/directories.txt`, por `wlbr combine`. Se o diff mostra uma edição manual neles, desfaça e regere.
@@ -22,8 +23,8 @@ As regras estão em `docs/contributing/lists.md`. Leia-as antes.
 4. **Fonte registrada.** Uma fonte nova, e a data da consulta, vai em `docs/sources.md`, ou em
    `docs/framework-sources.md` se for de `lists/frameworks/`. Ali o termo é o caminho exato do produto, com fonte
    pública, e entra mesmo que o SecLists já o tenha: rode `wlbr diff` e cite a sobreposição como métrica.
-5. **Utilidade.** O termo faz sentido num sistema brasileiro? Está em português, sem acento nem maiúscula (as variações
-   são geradas)? Marcas e produtos ficam em arquivo com `#! no-plural`. Plural, hífen e sublinhado são gerados e vão
+5. **Utilidade.** O termo faz sentido num sistema brasileiro? Está em português e em minúsculas (as variações são
+   geradas)? Marcas e produtos ficam em arquivo com `#! no-plural`. Plural, hífen e sublinhado são gerados e vão
    para o fim da lista: um escrito à mão só se justifica se for tão usado quanto o termo. `lists/frameworks/` e os
    arquivos com `#! literal` não ganham variação.
 6. **Ruído.** Algo que inflaria a lista sem achar nada (variações quase iguais, palavras de uma letra, termos de

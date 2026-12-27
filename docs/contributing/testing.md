@@ -20,7 +20,7 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | Uma regra | Uma função pura, num `#[cfg(test)] mod` no mesmo arquivo. O padrão |
 | Uma propriedade que vale para toda entrada | `proptest`: todo CPF e CNPJ válido é detectado, todo caminho da lista do alvo cabe numa URL |
 | O CLI inteiro | `assert_cmd` contra uma pasta temporária (`tempfile`): `crates/wlbr/tests/cli.rs` e `tests/target.rs` |
-| Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice, fontes e forma dos caminhos) e `tests/third_party.rs` (hash e licença) |
+| Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice e fontes) e `tests/third_party.rs` (hash e licença) |
 | Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/`, `scripts/changelog/` e `scripts/refactoring/` |
 
 Faça mock só do que é lento, pago ou aleatório. Hoje, só a API do GitHub é simulada, por um servidor local em

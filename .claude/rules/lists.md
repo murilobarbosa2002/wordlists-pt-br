@@ -9,8 +9,9 @@ paths:
 
 Convenções completas em `docs/contributing/lists.md` e `docs/contributing/privacy.md`.
 
-- Um termo por linha, em UTF-8 com quebra de linha LF, sem linha vazia, sem duplicada, sem espaço nas pontas e sem
-  dado pessoal. `wlbr verify` confere isso.
+- Um termo por linha, em UTF-8 com quebra de linha LF, sem linha vazia, sem duplicada, sem espaço nas pontas e sem dado
+  pessoal. O termo se junta ao endereço do alvo: sem acento, sem espaço no meio, sem barra na ponta e sem `://`. Um
+  comentário só existe no vocabulário. `wlbr verify` confere isso.
 - `vocabulary/sectors/` e `vocabulary/seeds/` são a fonte escrita à mão. O que está em `lists/content/` e
   `lists/parameters/` é **gerado** por `wlbr generate`, e `lists/combined/directories.txt`, por `wlbr combine`, nessa
   ordem: não se edita à mão, e o CI falha se estiver fora de sincronia. `third-party/` não se edita, e nada dali é

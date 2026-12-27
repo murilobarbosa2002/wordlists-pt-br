@@ -24,6 +24,9 @@ sem nenhuma lista, e os três param num link que não conseguem seguir e leem a 
 minúsculas. Quando um arquivo não abre ou não pode ser gravado, a mensagem diz qual é e por quê. O programa não usa a
 rede.
 
+Nas listas deste projeto, o `verify` aponta também um termo com acento, com espaço no meio, com barra no começo ou no
+fim, ou com `://`: ele não serviria para juntar ao endereço de um alvo. Um comentário só é aceito no vocabulário.
+
 Quando uma lista encolhe, o `generate` apaga a versão `-top1k` ou `-top10k` que ela não alcança mais e diz qual apagou. O
 `generate --check` falha enquanto essa versão existir.
 
@@ -120,8 +123,8 @@ pública. Das 4.967 citações que apontam uma página, 4.327 foram confirmadas 
 uma e 64 não abriram. Dos 446 caminhos do Brasil achados em busca de código, só uma amostra de 40 foi refeita, e todos
 apareceram.
 
-**Testes.** `crates/wlbr/tests/frameworks.rs` confere que o índice e as fontes citam todos os arquivos e que todo
-caminho pode ser juntado a uma URL.
+**Testes.** `crates/wlbr/tests/frameworks.rs` confere que o índice e as fontes citam todos os arquivos, e o
+`verify`, a forma de cada caminho.
 
 **Para quem usa:** quando a tecnologia do alvo é conhecida, há uma lista só dela, inclusive para sistemas brasileiros
 como TOTVS, SEI, PJe, NFS-e, Pix e VTEX. Leia os cuidados antes de usar em produção.

@@ -10,9 +10,14 @@ pub enum TermKind {
 pub fn parse_terms(text: &str) -> Vec<String> {
     text.lines()
         .map(str::trim)
-        .filter(|line| !line.is_empty() && !line.starts_with(COMMENT_MARK))
+        .filter(|line| !line.is_empty() && !is_comment(line))
         .map(str::to_owned)
         .collect()
+}
+
+#[must_use]
+pub fn is_comment(line: &str) -> bool {
+    line.starts_with(COMMENT_MARK)
 }
 
 #[must_use]
