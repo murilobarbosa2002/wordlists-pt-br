@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import unicodedata
 from pathlib import Path
 
+from exit_codes import PROBLEMS_FOUND, WRONG_USAGE
+
 TERM_FILES = ("blocked-clients.txt", "bloqueio-clientes.txt")
+CHANGES_WITH_CONTENT = "--diff-filter=ACMR"
 
 
 def fold(text: str) -> str:
@@ -34,8 +38,8 @@ def git(*args: str) -> str:
 
 
 def staged_text() -> str:
-    names = git("diff", "--cached", "--name-only", "--diff-filter=ACMR")
-    diff = git("diff", "--cached", "--no-color", "-U0", "--diff-filter=ACMR")
+    names = git("diff", "--cached", "--name-only", CHANGES_WITH_CONTENT)
+    diff = git("diff", "--cached", "--no-color", "-U0", CHANGES_WITH_CONTENT)
     added = [line[1:] for line in diff.splitlines() if line.startswith("+") and not line.startswith("+++")]
     return names + "\n" + "\n".join(added)
 
@@ -53,10 +57,10 @@ def main(argv: list[str]) -> int:
             "checados (veja docs/contributing/privacy.md)",
             file=sys.stderr,
         )
-        return 0
+        return os.EX_OK
     terms = [term for path in term_files for term in parse_terms(path.read_text(encoding="utf-8"))]
     if not terms:
-        return 0
+        return os.EX_OK
 
     if argv[1:2] == ["--staged"]:
         text, origin = staged_text(), "no stage"
@@ -64,7 +68,7 @@ def main(argv: list[str]) -> int:
         text, origin = Path(argv[2]).read_text(encoding="utf-8"), "na mensagem de commit"
     else:
         print("uso: block_client_terms.py --staged | --message <arquivo>", file=sys.stderr)
-        return 2
+        return WRONG_USAGE
 
     found = find_blocked(text, terms)
     if found:
@@ -72,8 +76,8 @@ def main(argv: list[str]) -> int:
         for term in found:
             print(f"  - {term}", file=sys.stderr)
         print("Remova dados de cliente do repositório público. Mantenha-os em lista privada.", file=sys.stderr)
-        return 1
-    return 0
+        return PROBLEMS_FOUND
+    return os.EX_OK
 
 
 if __name__ == "__main__":

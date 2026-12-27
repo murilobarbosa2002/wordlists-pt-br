@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -12,7 +13,9 @@ COPIED_FOLDERS = ("vocabulary", "lists/frameworks", "third-party")
 SOURCE_FOLDERS = ("vocabulary/sectors", "vocabulary/seeds")
 LIST_FOLDERS = (*SOURCE_FOLDERS, "lists/content", "lists/parameters", "lists/frameworks", "lists/combined")
 TERMS_ABOVE_EVERY_CUT = 4000
+LINES_WITH_TWO_DIGIT_NUMBERS = 12
 EXIT_CODES_FILE = "exit-codes.txt"
+PROBLEMS_FOUND = 1
 URLS = (
     b"https://loja.exemplo/usuarios/alguem@intranet/nota-fiscal?id_pedido=1\n"
     b"https://loja.exemplo/cliente/529.982.247-25/boleto\n"
@@ -62,7 +65,7 @@ def write_input(folder: Path) -> None:
     for name in COPIED_FOLDERS:
         shutil.copytree(REPOSITORY / name, folder / name)
     for name in LIST_FOLDERS:
-        write_file(folder / "broken" / name / "list.txt", b"boleto\n" * 12 + b"\n b")
+        write_file(folder / "broken" / name / "list.txt", b"boleto\n" * LINES_WITH_TWO_DIGIT_NUMBERS + b"\n b")
     write_file(folder / "broken/lists/frameworks/br/latin-1.txt", b"relat\xf3rio\n")
     write_file(folder / "broken/lists/frameworks/br/personal-data.txt", b"alguem@exemplo.com.br\r\n")
     many_terms = "".join(f"termo-{number}\n" for number in range(TERMS_ABOVE_EVERY_CUT)).encode()
@@ -125,28 +128,35 @@ def report(problems: list[str], success: str) -> int:
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems:
-        return 1
+        return PROBLEMS_FOUND
     print(success)
-    return 0
+    return os.EX_OK
+
+
+def run_record(arguments: argparse.Namespace) -> int:
+    program = shutil.which(arguments.program.resolve())
+    if program is None:
+        return report([f"não encontrei o programa {arguments.program}"], "")
+    return report(record([program], arguments.folder), f"{len(CASES)} casos gravados em {arguments.folder}")
+
+
+def run_compare(arguments: argparse.Namespace) -> int:
+    return report(compare(arguments.before, arguments.after), "nada mudou")
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="cli_snapshot")
     commands = parser.add_subparsers(dest="command", required=True)
     record_parser = commands.add_parser("record", help="roda os comandos do wlbr e grava tudo o que sai deles")
+    record_parser.set_defaults(run=run_record)
     record_parser.add_argument("program", type=Path)
     record_parser.add_argument("folder", type=Path)
     compare_parser = commands.add_parser("compare", help="mostra o que mudou entre duas gravações")
+    compare_parser.set_defaults(run=run_compare)
     compare_parser.add_argument("before", type=Path)
     compare_parser.add_argument("after", type=Path)
     arguments = parser.parse_args(argv[1:])
-
-    if arguments.command == "compare":
-        return report(compare(arguments.before, arguments.after), "nada mudou")
-    program = shutil.which(arguments.program.resolve())
-    if program is None:
-        return report([f"não encontrei o programa {arguments.program}"], "")
-    return report(record([program], arguments.folder), f"{len(CASES)} casos gravados em {arguments.folder}")
+    return arguments.run(arguments)
 
 
 if __name__ == "__main__":

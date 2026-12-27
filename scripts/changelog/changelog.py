@@ -1,33 +1,34 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from dataclasses import dataclass, field
 from datetime import date as Date
 from pathlib import Path
 
-SECTIONS = (
-    "Adicionado",
-    "Alterado",
-    "Corrigido",
-    "Removido",
-    "Segurança",
-    "Build e publicação",
-    "Testes",
-    "Documentação",
-)
-USER_SECTIONS = SECTIONS[:5]
+PROBLEMS_FOUND = 1
+
+USER_SECTIONS = ("Adicionado", "Alterado", "Corrigido", "Removido", "Segurança")
+SECTIONS = (*USER_SECTIONS, "Build e publicação", "Testes", "Documentação")
+SUMMARY_FIELD = "Resumo"
+STATUS_FIELD = "Situação"
+DATE_FIELD = "Data"
+BASE_FIELD = "Base"
+USER_LINE_LABEL = "Para quem usa"
 STATUS_DEVELOPMENT = "Em desenvolvimento"
 STATUS_RELEASED = "Lançada"
 STATUS_PRERELEASE = "Pré-lançamento"
 UNRELEASED_TITLE = "Não lançado"
 NO_CHANGES_SUMMARY = "Nenhuma mudança ainda."
+EMPTY_CELL = "—"
+MAX_QUOTE_LENGTH = 60
 
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z][0-9A-Za-z.]*))?$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FIELD_LINE = re.compile(r"^- \*\*([^:*]+):\*\* ?(.*)$")
-USER_LINE = re.compile(r"^\*\*Para quem usa:\*\* ?(\S.*)$", re.MULTILINE)
+USER_LINE = re.compile(rf"^\*\*{USER_LINE_LABEL}:\*\* ?(\S.*)$", re.MULTILINE)
 
 RELEASES_DIR = Path("docs") / "releases"
 UNRELEASED_FILE = "unreleased.md"
@@ -41,15 +42,15 @@ Histórico técnico do `wlbr`, para quem desenvolve e mantém o projeto. Cada ve
 | Versão | Data | Situação | Resumo | Mudanças |
 | --- | --- | --- | --- | --- |
 """
-INDEX_FOOTER = """
+INDEX_FOOTER = f"""
 Este arquivo é gerado por `just changelog-index`; não o edite à mão. Como registrar uma mudança e fechar uma versão
-está no [guia das páginas](docs/releases/README.md). O texto para quem usa o projeto está na linha `Para quem usa` de
+está no [guia das páginas](docs/releases/README.md). O texto para quem usa o projeto está na linha `{USER_LINE_LABEL}` de
 cada entrada e na GitHub Release.
 """
 UNRELEASED_TEMPLATE = f"""# {UNRELEASED_TITLE}
 
-- **Situação:** {STATUS_DEVELOPMENT}
-- **Resumo:** {NO_CHANGES_SUMMARY}
+- **{STATUS_FIELD}:** {STATUS_DEVELOPMENT}
+- **{SUMMARY_FIELD}:** {NO_CHANGES_SUMMARY}
 """
 
 
@@ -128,7 +129,34 @@ def version_key(version: str) -> tuple:
     return (int(major), int(minor), int(patch), 1 if pre is None else 0, pre or "")
 
 
-def check_page(page: Page, label: str, expected_title: str, unreleased: bool) -> list[str]:
+def status_of(version: str) -> str:
+    return STATUS_PRERELEASE if "-" in version else STATUS_RELEASED
+
+
+def find_unreleased_problems(page: Page) -> list[str]:
+    if page.fields.get(STATUS_FIELD) != STATUS_DEVELOPMENT:
+        return [f"a situação deveria ser '{STATUS_DEVELOPMENT}'"]
+    return []
+
+
+def find_version_problems(page: Page, version: str) -> list[str]:
+    problems = []
+    release_date = page.fields.get(DATE_FIELD, "")
+    if not ISO_DATE.match(release_date):
+        problems.append(f"o campo '{DATE_FIELD}' precisa estar no formato AAAA-MM-DD")
+    else:
+        try:
+            Date.fromisoformat(release_date)
+        except ValueError:
+            problems.append(f"o campo '{DATE_FIELD}' não é uma data válida")
+    if page.fields.get(STATUS_FIELD) != status_of(version):
+        problems.append(f"a situação deveria ser '{status_of(version)}'")
+    if not page.fields.get(BASE_FIELD, "").strip():
+        problems.append(f"falta o campo '{BASE_FIELD}'")
+    return problems
+
+
+def check_page(page: Page, label: str, expected_title: str, own_problems: list[str]) -> list[str]:
     errors: list[str] = []
 
     def fail(message: str) -> None:
@@ -136,26 +164,12 @@ def check_page(page: Page, label: str, expected_title: str, unreleased: bool) ->
 
     if page.title != expected_title:
         fail(f"o título deveria ser '# {expected_title}', mas é '# {page.title}'")
-    if not page.fields.get("Resumo", "").strip():
-        fail("falta o campo 'Resumo'")
-    if unreleased:
-        if page.fields.get("Situação") != STATUS_DEVELOPMENT:
-            fail(f"a situação deveria ser '{STATUS_DEVELOPMENT}'")
-    else:
-        if not ISO_DATE.match(page.fields.get("Data", "")):
-            fail("o campo 'Data' precisa estar no formato AAAA-MM-DD")
-        else:
-            try:
-                Date.fromisoformat(page.fields["Data"])
-            except ValueError:
-                fail("o campo 'Data' não é uma data válida")
-        expected_status = STATUS_PRERELEASE if "-" in expected_title else STATUS_RELEASED
-        if page.fields.get("Situação") != expected_status:
-            fail(f"a situação deveria ser '{expected_status}'")
-        if not page.fields.get("Base", "").strip():
-            fail("falta o campo 'Base'")
+    if not page.fields.get(SUMMARY_FIELD, "").strip():
+        fail(f"falta o campo '{SUMMARY_FIELD}'")
+    for problem in own_problems:
+        fail(problem)
     for line in page.stray:
-        fail(f"texto fora de uma entrada ('###'): {line.strip()[:60]}")
+        fail(f"texto fora de uma entrada ('###'): {line.strip()[:MAX_QUOTE_LENGTH]}")
 
     last_index = -1
     seen: set[str] = set()
@@ -178,7 +192,7 @@ def check_page(page: Page, label: str, expected_title: str, unreleased: bool) ->
             if not entry.body.strip():
                 fail(f"a entrada '{entry.title}' está sem texto")
             if name in USER_SECTIONS and not USER_LINE.search(entry.body):
-                fail(f"a entrada '{entry.title}' ({name}) precisa da linha '**Para quem usa:**'")
+                fail(f"a entrada '{entry.title}' ({name}) precisa da linha '**{USER_LINE_LABEL}:**'")
     return errors
 
 
@@ -198,7 +212,7 @@ def sorted_versions(root: Path) -> list[str]:
 def counts_cell(page: Page) -> str:
     counts = [f"{name}: {len(entries)}" for name, entries in page.sections if entries and name in SECTIONS]
     ordered = sorted(counts, key=lambda c: SECTIONS.index(c.split(":")[0]))
-    return "<br>".join(ordered) if ordered else "—"
+    return "<br>".join(ordered) if ordered else EMPTY_CELL
 
 
 def table_cell(text: str) -> str:
@@ -209,16 +223,16 @@ def build_index(root: Path) -> str:
     rows: list[str] = []
     unreleased = parse(read(root / RELEASES_DIR / UNRELEASED_FILE))
     rows.append(
-        f"| [{UNRELEASED_TITLE}](docs/releases/{UNRELEASED_FILE}) | — | {STATUS_DEVELOPMENT} | "
-        f"{table_cell(unreleased.fields.get('Resumo', ''))} | {counts_cell(unreleased)} |"
+        f"| [{UNRELEASED_TITLE}](docs/releases/{UNRELEASED_FILE}) | {EMPTY_CELL} | {STATUS_DEVELOPMENT} | "
+        f"{table_cell(unreleased.fields.get(SUMMARY_FIELD, ''))} | {counts_cell(unreleased)} |"
     )
     for version in sorted_versions(root):
         page = parse(read(root / RELEASES_DIR / f"{version}.md"))
-        iso = page.fields.get("Data", "")
+        iso = page.fields.get(DATE_FIELD, "")
         shown = f"{iso[8:10]}/{iso[5:7]}/{iso[0:4]}" if ISO_DATE.match(iso) else iso
         rows.append(
-            f"| [{version}](docs/releases/{version}.md) | {shown} | {page.fields.get('Situação', '')} | "
-            f"{table_cell(page.fields.get('Resumo', ''))} | {counts_cell(page)} |"
+            f"| [{version}](docs/releases/{version}.md) | {shown} | {page.fields.get(STATUS_FIELD, '')} | "
+            f"{table_cell(page.fields.get(SUMMARY_FIELD, ''))} | {counts_cell(page)} |"
         )
     return INDEX_HEADER + "\n".join(rows) + "\n" + INDEX_FOOTER
 
@@ -228,15 +242,16 @@ def check(root: Path) -> list[str]:
     unreleased_path = root / RELEASES_DIR / UNRELEASED_FILE
     if not unreleased_path.exists():
         return [f"{RELEASES_DIR / UNRELEASED_FILE}: o arquivo não existe"]
-    errors += check_page(
-        parse(read(unreleased_path)), f"{RELEASES_DIR}/{UNRELEASED_FILE}", UNRELEASED_TITLE, True
-    )
+    unreleased = parse(read(unreleased_path))
+    unreleased_label = f"{RELEASES_DIR}/{UNRELEASED_FILE}"
+    errors += check_page(unreleased, unreleased_label, UNRELEASED_TITLE, find_unreleased_problems(unreleased))
     for path in version_pages(root):
         label = f"{RELEASES_DIR}/{path.name}"
         if not VERSION.match(path.stem):
             errors.append(f"{label}: o nome não é uma versão (X.Y.Z ou X.Y.Z-sufixo)")
             continue
-        errors += check_page(parse(read(path)), label, path.stem, False)
+        page = parse(read(path))
+        errors += check_page(page, label, path.stem, find_version_problems(page, path.stem))
     index_path = root / INDEX_FILE
     if not errors:
         if not index_path.exists() or read(index_path) != build_index(root):
@@ -269,9 +284,9 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
 
     unreleased = parse(read(root / RELEASES_DIR / UNRELEASED_FILE))
     if not any(entries for _, entries in unreleased.sections):
-        return ["não há mudanças em docs/releases/unreleased.md para fechar"]
-    if unreleased.fields.get("Resumo", "") == NO_CHANGES_SUMMARY:
-        return ["escreva o 'Resumo' do unreleased.md antes de fechar a versão"]
+        return [f"não há mudanças em docs/releases/{UNRELEASED_FILE} para fechar"]
+    if unreleased.fields.get(SUMMARY_FIELD, "") == NO_CHANGES_SUMMARY:
+        return [f"escreva o '{SUMMARY_FIELD}' do {UNRELEASED_FILE} antes de fechar a versão"]
 
     cargo_toml = root / "Cargo.toml"
     cargo_lock = root / "Cargo.lock"
@@ -282,7 +297,6 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
     if new_toml is None or new_lock is None:
         return ["não encontrei a versão do workspace em Cargo.toml ou do wlbr em Cargo.lock"]
 
-    status = STATUS_PRERELEASE if "-" in version else STATUS_RELEASED
     base = f"[{existing[0]}]({existing[0]}.md)" if existing else "primeira versão do projeto"
     blocks = []
     for name in SECTIONS:
@@ -293,8 +307,10 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
                     parts.append(f"### {entry.title}\n\n{entry.body}")
                 blocks.append("\n\n".join(parts))
     page = (
-        f"# {version}\n\n- **Data:** {release_date}\n- **Situação:** {status}\n"
-        f"- **Resumo:** {unreleased.fields['Resumo']}\n- **Base:** {base}\n\n" + "\n\n".join(blocks) + "\n"
+        f"# {version}\n\n- **{DATE_FIELD}:** {release_date}\n- **{STATUS_FIELD}:** {status_of(version)}\n"
+        f"- **{SUMMARY_FIELD}:** {unreleased.fields[SUMMARY_FIELD]}\n- **{BASE_FIELD}:** {base}\n\n"
+        + "\n\n".join(blocks)
+        + "\n"
     )
 
     write(root / RELEASES_DIR / f"{version}.md", page)
@@ -305,37 +321,45 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
     return check(root)
 
 
-def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="changelog")
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
-    sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("index")
-    sub.add_parser("check")
-    release_parser = sub.add_parser("release")
-    release_parser.add_argument("version")
-    release_parser.add_argument("--date", default=Date.today().isoformat())
-    args = parser.parse_args(argv[1:])
+def run_index(arguments: argparse.Namespace) -> int:
+    write_index(arguments.root)
+    print(f"{INDEX_FILE} atualizado")
+    return os.EX_OK
 
-    if args.command == "index":
-        write_index(args.root)
-        print("CHANGELOG.md atualizado")
-        return 0
-    if args.command == "check":
-        errors = check(args.root)
-        if errors:
-            print("Changelog recusado (veja docs/releases/README.md):", file=sys.stderr)
-            for error in errors:
-                print(f"  - {error}", file=sys.stderr)
-            return 1
-        print("changelog ok")
-        return 0
-    errors = release(args.root, args.version, args.date)
+
+def run_check(arguments: argparse.Namespace) -> int:
+    errors = check(arguments.root)
+    if errors:
+        print("Changelog recusado (veja docs/releases/README.md):", file=sys.stderr)
+        for error in errors:
+            print(f"  - {error}", file=sys.stderr)
+        return PROBLEMS_FOUND
+    print("changelog ok")
+    return os.EX_OK
+
+
+def run_release(arguments: argparse.Namespace) -> int:
+    errors = release(arguments.root, arguments.version, arguments.date)
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
-        return 1
-    print(f"versão {args.version} fechada: página criada, unreleased.md zerado e índice refeito")
-    return 0
+        return PROBLEMS_FOUND
+    print(f"versão {arguments.version} fechada: página criada, {UNRELEASED_FILE} zerado e índice refeito")
+    return os.EX_OK
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="changelog")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("index").set_defaults(run=run_index)
+    commands.add_parser("check").set_defaults(run=run_check)
+    release_parser = commands.add_parser("release")
+    release_parser.set_defaults(run=run_release)
+    release_parser.add_argument("version")
+    release_parser.add_argument("--date", default=Date.today().isoformat())
+    arguments = parser.parse_args(argv[1:])
+    return arguments.run(arguments)
 
 
 if __name__ == "__main__":

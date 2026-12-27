@@ -218,6 +218,16 @@ def test_push_hook_does_not_pass_when_it_cannot_tell_the_branch():
     assert run_script("--push", environment={}).returncode == 2
 
 
+def test_an_unknown_option_shows_the_usage():
+    result = run_script("--pull", environment={})
+    assert (result.returncode, result.stderr) == (2, "uso: check_flow.py --push | --pull-request\n")
+
+
+def test_push_hook_accepts_a_branch_in_the_pattern():
+    result = run_script("--push", environment={"PRE_COMMIT_REMOTE_BRANCH": "refs/heads/fix/42-plural-errado"})
+    assert (result.returncode, result.stdout, result.stderr) == (0, "", "")
+
+
 def test_pull_request_in_the_pattern_passes(check_pull_request, issue_server):
     result = check_pull_request()
     assert (result.returncode, result.stdout.strip()) == (0, "pull request no padrão")
@@ -230,8 +240,9 @@ def test_pull_request_without_text_is_refused(check_pull_request):
     assert "começar por Closes #N" in result.stdout
 
 
-def test_pull_request_of_a_missing_issue_is_refused(check_pull_request, issue_server):
-    issue_server.issues.clear()
+@pytest.mark.parametrize("status", [404, 410])
+def test_pull_request_of_a_missing_issue_is_refused(check_pull_request, issue_server, status):
+    issue_server.issues[ISSUE_PATH] = (status, {})
     result = check_pull_request()
     assert result.returncode == 1
     assert "::error::a issue #42 não existe" in result.stdout
