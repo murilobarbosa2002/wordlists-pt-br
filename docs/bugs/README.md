@@ -40,7 +40,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-24 | CI e GitHub | O modelo de termo novo pedia uma etiqueta que não existe | Baixa | `44cb2fe7` | [ci-and-github.md](ci-and-github.md) |
 | 2026-12-25 | CI e GitHub | O link de falha de segurança não levava ao relatório privado | Média | `5e3c3936` | [ci-and-github.md](ci-and-github.md) |
 | 2026-12-25 | CI e GitHub | Os modelos de issue pediam versões e listas que não valem para o projeto | Baixa | `5e3c3936` | [ci-and-github.md](ci-and-github.md) |
-| 2026-12-25 | Coleta | O nome de um setor podia levar a coleta a escrever fora da pasta dela | Alta | `3bbbc40d` | [collection.md](collection.md) |
+| 2026-12-26 | Coleta | O nome de um setor podia levar a coleta a escrever fora da pasta dela | Alta | `3bbbc40d` | [collection.md](collection.md) |
 | 2026-12-26 | Listas | A conferência das listas passava sem conferir quando faltava uma pasta | Alta | `a9e77ed4` | [lists.md](lists.md) |
 | 2026-12-26 | Listas | O `verify` e o `generate` não diziam qual arquivo falhou | Média | `c0610609` | [lists.md](lists.md) |
 | 2026-12-26 | Listas | O `combine` e o `diff` não diziam qual arquivo falhou | Média | `8e86416d` | [lists.md](lists.md) |
@@ -56,6 +56,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-27 | Listas | A lista combinada que mudava de nome deixava o arquivo antigo | Média | `ab3866ab` | [lists.md](lists.md) |
 | 2026-12-27 | Fluxo de trabalho | Os guias contradiziam as páginas das convenções | Média | `8f85f807` | [workflow-and-process.md](workflow-and-process.md) |
 | 2026-12-27 | Fluxo de trabalho | A versão final não fechava depois de um pré-lançamento | Média | `2e2adf9a` | [workflow-and-process.md](workflow-and-process.md) |
+| 2026-12-27 | Fluxo de trabalho | O modelo de sugerir termos aceitava a experiência própria como origem | Média | `f4b076cc` | [workflow-and-process.md](workflow-and-process.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.

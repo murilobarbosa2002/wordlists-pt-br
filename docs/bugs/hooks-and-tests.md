@@ -187,9 +187,11 @@ as mensagens, os autores, as branches e o conteúdo foram relidos com o hook já
 ### Correção
 
 O hook pede ao Git os nomes separados por um byte nulo e o `diff` de todo arquivo como texto, sem programa externo,
-conversão, cor nem submódulo ignorado. Ele lê os bytes das duas formas, como UTF-8 e como Latin-1, porque o mesmo byte pode
-valer nas duas, e tira os nulos do UTF-16. Na comparação, todo espaço vale um, e um caractere invisível não conta. Uma
-lista sem nenhum nome gera o mesmo aviso de uma que não existe.
+conversão, cor nem submódulo ignorado. Ele lê os bytes das duas formas, como UTF-8 e como Latin-1, porque o mesmo byte
+pode valer nas duas, e tira os nulos do UTF-16. Na comparação, todo espaço vale um, e um caractere invisível não conta.
+Uma lista sem nenhum nome gera o mesmo aviso de uma que não existe. No hook de envio, escrito depois, um nome da lista
+ainda passava no Linux quando o commit declarava uma codificação errada. O `72cd84f8` consertou isso no pull request
+daquele hook, que passou a ler o autor e a mensagem sem conversão.
 
 ### Verificação
 

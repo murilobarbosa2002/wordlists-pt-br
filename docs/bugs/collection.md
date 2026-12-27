@@ -7,7 +7,7 @@ um nome lido de um arquivo é validado antes de virar nome de arquivo.
 
 ## O nome de um setor podia levar a coleta a escrever fora da pasta dela
 
-- **Data:** 2026-12-25
+- **Data:** 2026-12-26
 - **Severidade:** alta
 - **Commit:** `3bbbc40d`
 
