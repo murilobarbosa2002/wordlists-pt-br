@@ -56,9 +56,9 @@ porquê está no [ADR-0004](../adr/0004-every-change-starts-as-an-issue-and-reac
 | Título, `Closes #N` e assinatura de IA no pull request | Nada | Check `flow` |
 | A issue existe, está aberta, é a da branch e tem o título no padrão | Nada | Check `flow` |
 
-As regras do `flow` e do hook de push estão em `scripts/hooks/check_flow.py`. O `flow` roda de novo quando o título ou o
-texto do pull request muda, mas **não quando a issue muda:** depois de corrigir o título dela ou de reabri-la, rode o job
-de novo. Se ele não consegue ler a issue, falha e pede o mesmo.
+As regras do `flow` e do hook de push que confere a branch estão em `scripts/hooks/check_flow.py`. O `flow` roda de novo
+quando o título ou o texto do pull request muda, mas **não quando a issue muda:** depois de corrigir o título dela ou de
+reabri-la, rode o job de novo. Se ele não consegue ler a issue, falha e pede o mesmo.
 
 **O que nada confere,** e quem revisa olha:
 
@@ -69,7 +69,9 @@ de novo. Se ele não consegue ler a issue, falha e pede o mesmo.
   `.github/` ou em `scripts/hooks/` pode se aprovar sozinho. Vale para todos os checks.
 
 **O hook de push tem dois pontos cegos,** que são do `pre-commit`: ele não roda quando a branch não tem commit novo e,
-num envio de várias branches, só vê a primeira. O `flow` pega o nome errado quando o pull request é aberto.
+num envio de várias branches, só vê a primeira. O `flow` pega o nome errado quando o pull request é aberto. O bloqueio
+de nomes de clientes tem os mesmos dois limites para o nome da branch, mas lê os commits de todas as branches locais
+([privacidade](privacy.md#o-que-o-hook-não-vê)).
 
 ## Exceções
 
