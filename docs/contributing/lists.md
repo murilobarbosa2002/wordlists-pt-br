@@ -30,8 +30,9 @@ O CI roda `wlbr generate --check` e `wlbr combine --check`, e falha se o que est
 10.000 (nenhuma passa hoje). Se a lista encolhe e não passa mais de um desses limites, ele apaga a versão antiga, e o
 `--check` falha enquanto ela estiver lá.
 
-`lists/content/` e `lists/parameters/` só têm listas geradas. Se uma delas muda de nome ou deixa de existir, apague o
-arquivo antigo: o `generate` não o apaga, e o `--check` falha enquanto houver ali um `.txt` que ele não gera.
+`lists/content/`, `lists/parameters/` e `lists/combined/` só têm listas geradas. Se uma delas muda de nome ou deixa de
+existir, apague o arquivo antigo: nenhum dos dois comandos o apaga, e o `--check` falha enquanto houver ali um `.txt`
+que o comando não gera.
 
 Uma pasta de listas nova, renomeada ou removida muda também as opções de `.github/ISSUE_TEMPLATE/new-term.yml`, no mesmo
 pull request. Nada confere essas opções sozinho.

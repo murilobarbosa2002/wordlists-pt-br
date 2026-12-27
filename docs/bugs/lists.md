@@ -545,7 +545,46 @@ conhece pode ter sido posto ali por engano, com termos que não estão em outro 
 `generate_check_refuses_a_list_that_generate_does_not_write` e
 `generate_check_says_what_is_outdated_and_what_is_left_over`, em `crates/wlbr/tests/cli.rs`, falham sem o conserto. Um
 arquivo com outra extensão não é acusado. Se uma pasta inteira deixa de ser gerada, o `--check` não a percorre mais: quem
-a acusa é o `verify`, e só depois que ela sai de `LIST_FOLDERS`. O `combine --check` não acusa uma lista que sobra em
-`lists/combined/`.
+a acusa é o `verify`, e só depois que ela sai de `LIST_FOLDERS`. O `combine --check` tinha o
+[mesmo defeito](#a-lista-combinada-que-mudava-de-nome-deixava-o-arquivo-antigo).
 
 **Lição:** conferir se o que deveria existir está lá não diz nada sobre o que está lá e não deveria.
+
+## A lista combinada que mudava de nome deixava o arquivo antigo
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `ab3866ab`
+
+### O que aconteceu
+
+Se a lista combinada mudasse de nome, o arquivo antigo ficaria em `lists/combined/`, sem nunca mais ser atualizado. O
+`combine --check` respondia "lista combinada em sincronia", e o `verify` aprovava.
+
+### Causa raiz
+
+A mesma do [caso anterior](#uma-lista-que-mudava-de-nome-deixava-o-arquivo-antigo): o `--check` procurava na pasta a
+lista que o comando produz, e nada olhava o que mais havia ali. O conserto de lá ficou dentro do `generate`.
+
+### Como foi encontrado
+
+Na revisão do conserto do `generate --check`. Foi depois reproduzido.
+
+### Impacto
+
+Nenhum conhecido. A lista combinada só mudou de pasta, junto com o arquivo.
+
+### Correção
+
+A regra que acha a lista que sobrou, e a frase dela, passam para `text_files.rs`, e os dois comandos as usam. O
+`combine` também não apaga o arquivo.
+
+### Verificação
+
+`combine_check_refuses_a_list_that_combine_does_not_write`,
+`combine_check_says_that_a_renamed_list_is_outdated_and_left_over` e
+`combine_check_says_what_is_outdated_before_a_leftover_it_could_not_read`, em `crates/wlbr/tests/cli.rs`, falham sem o
+conserto. Um comando novo que grave listas precisa chamar `find_leftovers` no `--check` dele. A skill `add-command` pede,
+mas nenhuma conferência obriga.
+
+**Lição:** quando dois comandos têm a mesma promessa, um defeito achado num deles se procura no outro no mesmo dia.
