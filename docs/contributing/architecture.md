@@ -49,7 +49,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | A partir de que tamanho um texto é um token | `pii.rs`: `SHORTEST_TOKEN`. Vale também para a lista do alvo |
 | Que nome entra na lista do alvo | `target.rs`: `clean_name`, os limites no começo do arquivo e `without_split_documents`, para um documento partido em dois pedaços da URL |
 | A ordem da lista do alvo e as variações dela | `target.rs`: `to_list` e `derived_names` |
-| Que linha de texto é lida como URL | `target.rs`: `find_url`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
+| Que URLs saem de uma linha de texto | `target/urls.rs`: `find_urls`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
 | Que URL o `target` manda conferir | `target.rs`: `find_sensitive_data`, com os nomes de senha em `PASSWORD_MARKS`. O texto do aviso está em `bin/wlbr/target.rs`: `describe` |
 | Onde o `target` pode ler e gravar | `bin/wlbr/target.rs`: `choose_files` e `read_urls` |
 | A codificação do arquivo de URLs | `text_decoding.rs`: `decode_file` |
@@ -88,9 +88,9 @@ próprio: `pii`, `terms`, `directives`, `variations` e `text_decoding`.
 
 ### Para onde vai
 
-Os cinco passos do ADR-0019 estão feitos. Falta dividir o `target.rs`, sem data marcada: ele e o `url_terms.rs` viram
-`target.rs` e a pasta `target/`, com `urls.rs`, `names.rs` e `sensitive_data.rs`. O pull request que mover algo corrige a
-tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
+Os cinco passos do ADR-0019 estão feitos. Falta dividir o resto do `target.rs`, sem data marcada: a leitura da linha já
+está em `target/urls.rs`, e faltam `names.rs` e `sensitive_data.rs`, com o `url_terms.rs`. O pull request que mover algo
+corrige a tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
 
 A regra nasce na biblioteca, mesmo que só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em
 `bin/wlbr/`.
@@ -126,7 +126,7 @@ recusa `include_str!` e parecidos.
 
 ## Arquivos grandes
 
-O maior arquivo é o `target.rs`, com a leitura da linha, a limpeza dos nomes e o aviso de dado sensível. O destino dele é
+O maior arquivo é o `target.rs`, com a limpeza dos nomes e o aviso de dado sensível. O destino dele é
 a pasta `target/`, como está [acima](#para-onde-vai).
 
 - Comportamento novo nasce no seu próprio módulo, e quem já existe recebe a chamada.

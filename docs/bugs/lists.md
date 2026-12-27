@@ -624,3 +624,40 @@ parâmetros, como `newpassword`: a revisão os achou.
 
 `a_password_in_a_parameter_is_reported_and_its_value_goes_nowhere`, em `crates/wlbr/src/target.rs`, falha sem o conserto.
 O teste do comando inteiro confere que a senha não aparece na mensagem.
+
+## O `wlbr target` ignorava uma URL entre aspas ou no meio da linha
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `3d8b1bc2`
+
+### O que aconteceu
+
+Com a linha `GET,https://app.exemplo.com.br/conta?senha=abc123`, o comando só dizia "1 linhas ignoradas". O nome `conta`
+não ia para a lista, e a senha não era apontada. O mesmo valia para o JSON do `httpx` e do `katana` e para uma URL entre
+aspas.
+
+### Causa raiz
+
+A leitura procurava uma palavra que fosse a URL, separada por espaço. Para uma tabela não virar nomes, uma vírgula ou
+uma aspa antes da primeira barra descartava a linha inteira, com a URL dentro. Um teste fixava esse descarte como certo.
+
+### Como foi encontrado
+
+Numa revisão do `README.md` contra o programa, com URLs inventadas: a página não dizia que uma linha ignorada também
+ficava fora da busca de senha.
+
+### Impacto
+
+Quem passou um CSV ou um JSON recebeu uma lista incompleta ou vazia, e pode ter perdido a senha que estava numa URL. O
+número de linhas ignoradas aparecia, mas não o que isso significava.
+
+### Correção
+
+A leitura procura toda URL que começa num limite, como uma aspa, uma vírgula ou uma tag, em vez de julgar a linha. O
+teste que fixava o descarte passou a exigir a leitura.
+
+### Verificação
+
+`a_url_is_found_anywhere_in_the_line`, em `crates/wlbr/src/target/urls.rs`, e
+`target_says_the_line_of_a_password_wherever_the_url_is`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.

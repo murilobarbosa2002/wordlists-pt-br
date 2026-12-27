@@ -52,7 +52,7 @@ pub enum Command {
     Target {
         #[arg(
             long,
-            help = "Arquivo com uma URL por linha (sem ele, lê a entrada padrão)"
+            help = "Arquivo com URLs, como sai do Burp, do httpx ou do katana (sem ele, lê a entrada padrão)"
         )]
         urls: Option<PathBuf>,
         #[arg(

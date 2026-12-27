@@ -53,8 +53,8 @@ aparecem nas funções recebidas como argumento, nos módulos e nas assinaturas.
 uma pessoa que pede a mudança. "Fazer uma coisa só" é outra regra, a das funções.
 
 - Segue: `pii.rs` só muda com a regra de dado pessoal, e `variations.rs`, com a do plural e das grafias de um termo.
-- Fere: `target.rs` guarda a leitura de uma linha, a limpeza dos nomes e o aviso de dado sensível, e cada uma muda por um
-  motivo diferente. Destino: a pasta `target/`.
+- Fere: `target.rs` guarda a limpeza dos nomes e o aviso de dado sensível, e cada um muda por um motivo diferente.
+  Destino: a pasta `target/`, onde a leitura de uma linha já está.
 - Confere: a revisão. Diga quem pediria cada mudança do arquivo.
 - Não aplique a um arquivo comprido com um motivo só. Ele continua inteiro.
 

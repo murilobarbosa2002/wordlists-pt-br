@@ -142,7 +142,7 @@ por fazer e outros já feitos.
 
 | Refactoring | Quando | Exemplo |
 | --- | --- | --- |
-| [Move Function](https://refactoring.com/catalog/moveFunction.html) | A função mora longe do assunto dela | `find_url`, em `target.rs`, acha a URL numa linha e mora com a limpeza dos nomes |
+| [Move Function](https://refactoring.com/catalog/moveFunction.html) | A função mora longe do assunto dela | `find_sensitive_data`, em `target.rs`, acha um documento ou uma senha na URL e mora com a limpeza dos nomes |
 | [Extract Function](https://refactoring.com/catalog/extractFunction.html) | Um trecho aceita um nome | Em `choose_files`, de `bin/wlbr/target.rs`, o trecho que monta o nome do arquivo de parâmetros |
 | [Split Phase](https://refactoring.com/catalog/splitPhase.html) | Uma função lê, decide e monta a saída | `run_diff`, em `bin/wlbr/diff.rs`, lê, compara e escreve a tabela. A tabela vira uma função que devolve o texto |
 | [Remove Flag Argument](https://refactoring.com/catalog/removeFlagArgument.html) | Um booleano escolhe entre dois trabalhos | Já feito: `find_unreleased_problems` e `find_version_problems`, em `scripts/changelog/changelog.py`, no lugar de um booleano em `check_page`. Em Rust, o `clippy` recusa um `bool` num parâmetro |

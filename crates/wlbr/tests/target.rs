@@ -28,8 +28,8 @@ fn target_writes_paths_and_parameters_side_by_side() {
         .assert()
         .success()
         .stderr(
-            predicate::str::contains("1 URLs com documento, e-mail, conta ou senha")
-                .and(predicate::str::contains("confira as linhas 1"))
+            predicate::str::contains("1 linhas com documento")
+                .and(predicate::str::contains("numa URL: 1"))
                 .and(predicate::str::contains("529").not()),
         );
     assert_eq!(
@@ -55,7 +55,7 @@ fn target_says_the_line_of_a_password_and_never_the_password() {
         .stdout("")
         .stderr(
             predicate::str::contains(
-                "1 URLs com documento, e-mail, conta ou senha; confira as linhas 2\n",
+                "1 linhas com documento, e-mail, conta ou senha numa URL: 2\n",
             )
             .and(predicate::str::contains("Abc123").not()),
         );
@@ -63,6 +63,54 @@ fn target_says_the_line_of_a_password_and_never_the_password() {
         read_lines(&folder.path().join("alvo-parameters.txt")),
         ["senha"]
     );
+}
+
+#[test]
+fn target_reads_the_output_of_other_tools_as_it_comes() {
+    let plain = "https://loja.exemplo/pedidos?pagina=1&ordem=nome\nhttps://loja.exemplo/clientes\n";
+    let httpx = r#"{"timestamp":"2026-12-27T17:00:00Z","url":"https://loja.exemplo/pedidos?pagina=1\u0026ordem=nome","input":"loja.exemplo","path":"/pedidos","status_code":200}
+{"timestamp":"2026-12-27T17:00:01Z","url":"https://loja.exemplo/clientes","input":"loja.exemplo","path":"/clientes","status_code":200}
+"#;
+    let katana = r#"{"timestamp":"2026-12-27T17:00:00Z","request":{"method":"GET","endpoint":"https://loja.exemplo/pedidos?pagina=1\u0026ordem=nome","tag":"a","source":"https://loja.exemplo/"}}
+{"timestamp":"2026-12-27T17:00:01Z","request":{"method":"GET","endpoint":"https://loja.exemplo/clientes","tag":"a","source":"https://loja.exemplo/"}}
+"#;
+    let table = "metodo,url,status\nGET,https://loja.exemplo/pedidos?pagina=1&ordem=nome,200\nGET,\"https://loja.exemplo/clientes\",200\n";
+    let lists_of = |text: &str| {
+        let folder = tempfile::tempdir().unwrap();
+        cargo_bin_cmd!("wlbr")
+            .current_dir(folder.path())
+            .args(["target", "--output", "alvo.txt"])
+            .write_stdin(text)
+            .assert()
+            .success();
+        ["alvo.txt", "alvo-parameters.txt"].map(|name| read_lines(&folder.path().join(name)))
+    };
+    let expected = lists_of(plain);
+    assert_eq!(expected[1][..2], ["ordem", "pagina"]);
+    for text in [httpx, katana, table] {
+        assert_eq!(lists_of(text), expected, "{text}");
+    }
+}
+
+#[test]
+fn target_says_the_line_of_a_password_wherever_the_url_is() {
+    let folder = tempfile::tempdir().unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt"])
+        .write_stdin(
+            "metodo,url\nGET,https://loja.exemplo/conta?senha=Abc123\n\
+             {\"url\":\"https://loja.exemplo/a\",\"origem\":\"https://loja.exemplo/b?senha=Abc123\"}\n",
+        )
+        .assert()
+        .success()
+        .stderr(
+            predicate::str::ends_with(
+                "3 URLs lidas, 1 linhas sem URL\n\
+                 2 linhas com documento, e-mail, conta ou senha numa URL: 2, 3\n",
+            )
+            .and(predicate::str::contains("Abc123").not()),
+        );
 }
 
 #[test]
@@ -75,7 +123,7 @@ fn target_reads_standard_input_and_skips_an_empty_list() {
         .assert()
         .success()
         .stdout("")
-        .stderr("escrito alvo.txt (2 linhas)\n1 URLs lidas, 0 linhas ignoradas\n");
+        .stderr("escrito alvo.txt (2 linhas)\n1 URLs lidas, 0 linhas sem URL\n");
     assert_eq!(
         read_lines(&folder.path().join("alvo.txt")),
         ["painel", "paineis"]
@@ -134,11 +182,11 @@ fn target_shows_every_document_line_and_only_the_first_token_lines() {
         .success()
         .stderr(
             predicate::str::contains(
-                "12 URLs com documento, e-mail, conta ou senha; confira as linhas 13, 14, 15, 16, \
+                "12 linhas com documento, e-mail, conta ou senha numa URL: 13, 14, 15, 16, \
                  17, 18, 19, 20, 21, 22, 23, 24\n",
             )
             .and(predicate::str::contains(
-                "12 URLs com cara de token longo ou telefone; confira as linhas 1, 2, 3, 4, 5, 6, \
+                "12 linhas com cara de token longo ou telefone numa URL: 1, 2, 3, 4, 5, 6, \
                  7, 8, 9, 10...",
             )),
         );

@@ -1,3 +1,5 @@
+mod urls;
+
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
@@ -9,15 +11,15 @@ use crate::pii::{
     SHORTEST_TOKEN, contains_cnpj, contains_document_or_email, is_personal_data_in_curated_list,
 };
 use crate::terms::TermKind;
-use crate::url_terms::{has_scheme, names_in, parse_url};
+use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
+use urls::find_urls;
 
 const MAX_LENGTH: usize = 100;
 const MAX_WORDS: usize = 5;
 const MAX_DIGITS: usize = 4;
 const LONGEST_NUMBER: usize = 3;
 const SHORTEST_HASH: usize = 8;
-const PLACEHOLDER_HOST: &str = "host.invalid";
 const SYMBOLS_IN_A_PATH: &str = "-_.~+:$";
 const SYMBOLS_IN_A_PARAMETER: &str = "-_.[]:$";
 const PASSWORD_MARKS: [&str; 4] = ["password", "passwd", "pwd", "senha"];
@@ -45,14 +47,15 @@ pub struct TargetLists {
     pub paths: Vec<String>,
     pub parameters: Vec<String>,
     pub urls: usize,
-    pub ignored_lines: usize,
+    pub lines_without_a_url: usize,
     pub lines_with_personal_data: Vec<usize>,
     pub lines_with_token_or_phone: Vec<usize>,
 }
 
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum SensitiveData {
-    DocumentOrAccount,
     TokenOrPhone,
+    DocumentOrAccount,
 }
 
 #[must_use]
@@ -65,31 +68,33 @@ pub fn build_target_lists(text: &str) -> TargetLists {
         if line.trim().is_empty() {
             continue;
         }
-        let Some(url) = find_url(line) else {
-            lists.ignored_lines += 1;
-            continue;
-        };
-        lists.urls += 1;
-        match find_sensitive_data(&url) {
+        let urls = find_urls(line);
+        if urls.is_empty() {
+            lists.lines_without_a_url += 1;
+        }
+        lists.urls += urls.len();
+        match urls.iter().filter_map(find_sensitive_data).max() {
             Some(SensitiveData::DocumentOrAccount) => {
                 lists.lines_with_personal_data.push(index + 1);
             }
             Some(SensitiveData::TokenOrPhone) => lists.lines_with_token_or_phone.push(index + 1),
             None => {}
         }
-        let known_names = names_by_page.entry(page_key(&url)).or_default();
-        for (kind, raw_name) in without_split_documents(names_in(&url)) {
-            let Some(name) = clean_name(&raw_name, kind) else {
-                continue;
-            };
-            if known_names.insert((kind, name.clone())) {
-                count_use(
-                    match kind {
-                        TermKind::Path => &mut path_usage,
-                        TermKind::Parameter => &mut parameter_usage,
-                    },
-                    name,
-                );
+        for url in &urls {
+            let known_names = names_by_page.entry(page_key(url)).or_default();
+            for (kind, raw_name) in without_split_documents(names_in(url)) {
+                let Some(name) = clean_name(&raw_name, kind) else {
+                    continue;
+                };
+                if known_names.insert((kind, name.clone())) {
+                    count_use(
+                        match kind {
+                            TermKind::Path => &mut path_usage,
+                            TermKind::Parameter => &mut parameter_usage,
+                        },
+                        name,
+                    );
+                }
             }
         }
     }
@@ -100,30 +105,6 @@ pub fn build_target_lists(text: &str) -> TargetLists {
 
 fn count_use(usage: &mut HashMap<String, usize>, name: String) {
     *usage.entry(name).or_insert(0) += 1;
-}
-
-fn find_url(line: &str) -> Option<Url> {
-    let line = line.replace("&amp;", "&");
-    let words: Vec<&str> = line.split_whitespace().collect();
-    let text = if let [only_word] = words[..] {
-        only_word
-    } else {
-        words
-            .into_iter()
-            .find(|word| word.contains("://") || word.starts_with('/'))?
-    };
-    let first_part = text.split(['/', '?']).next().unwrap_or_default();
-    if first_part.contains(['<', ',', '"']) {
-        return None;
-    }
-    if has_scheme(text) || text.starts_with("//") || first_part.contains(['.', ':']) {
-        parse_url(text)
-    } else {
-        parse_url(&format!(
-            "{PLACEHOLDER_HOST}/{}",
-            text.trim_start_matches('/')
-        ))
-    }
 }
 
 fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
@@ -512,15 +493,15 @@ mod tests {
     }
 
     #[test]
-    fn a_table_or_a_markup_line_is_ignored() {
+    fn a_url_in_a_table_is_read_and_the_header_is_not() {
         let lists = lists_from(&[
             "FUZZ,url,redirectlocation",
             "admin,https://loja.exemplo/admin,301",
             "</item>",
             "\"https://loja.exemplo/a\",\"200\"",
         ]);
-        assert_eq!((lists.urls, lists.ignored_lines), (0, 4));
-        assert_eq!(lists.paths, Vec::<String>::new());
+        assert_eq!((lists.urls, lists.lines_without_a_url), (2, 2));
+        assert_eq!(lists.paths[..2], ["a", "admin"]);
     }
 
     #[test]
@@ -663,6 +644,22 @@ mod tests {
     }
 
     #[test]
+    fn a_line_with_a_token_and_a_password_is_reported_once_as_personal_data() {
+        for line in [
+            "https://loja.exemplo/abcdefghijklmnopqrstuvwxyzabcdefghij https://loja.exemplo/entrar?senha=Abc123",
+            "https://loja.exemplo/entrar?senha=Abc123 https://loja.exemplo/abcdefghijklmnopqrstuvwxyzabcdefghij",
+        ] {
+            let lists = lists_from(&[line]);
+            assert_eq!(lists.lines_with_personal_data, [1], "{line}");
+            assert_eq!(
+                lists.lines_with_token_or_phone,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
     fn the_address_of_the_target_is_not_personal_data() {
         let lists = lists_from(&[
             "https://192.168.1.100/painel",
@@ -738,7 +735,7 @@ mod tests {
         for name in ["admin", "usuarios", "painel"] {
             assert!(has(&lists.paths, name), "{name}");
         }
-        assert_eq!((lists.urls, lists.ignored_lines), (2, 2));
+        assert_eq!((lists.urls, lists.lines_without_a_url), (3, 1));
     }
 
     proptest::proptest! {
