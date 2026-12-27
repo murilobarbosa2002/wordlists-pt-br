@@ -4,11 +4,15 @@ use std::fmt::{Display, Formatter, Result as FormatResult};
 const MARK: &str = "#!";
 const LITERAL: &str = "#! literal";
 const NO_PLURAL: &str = "#! no-plural";
+const TECHNOLOGY: &str = "#! technology";
+const ACTION: &str = "#! action";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Directive {
     Literal,
     NoPlural,
+    Technology,
+    Action,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -33,6 +37,8 @@ fn known_directive(line: &str) -> Option<Directive> {
     match line.trim() {
         LITERAL => Some(Directive::Literal),
         NO_PLURAL => Some(Directive::NoPlural),
+        TECHNOLOGY => Some(Directive::Technology),
+        ACTION => Some(Directive::Action),
         _ => None,
     }
 }
@@ -44,7 +50,9 @@ pub fn is_unknown_directive(line: &str) -> bool {
 
 #[must_use]
 pub fn describe_unknown_directive() -> String {
-    format!("diretiva desconhecida; só existem `{LITERAL}` e `{NO_PLURAL}`")
+    format!(
+        "diretiva desconhecida; só existem `{LITERAL}`, `{NO_PLURAL}`, `{TECHNOLOGY}` e `{ACTION}`"
+    )
 }
 
 pub fn directives_in(text: &str) -> Result<Vec<Directive>, UnknownDirective> {
@@ -86,27 +94,40 @@ mod tests {
             "#! literals",
             "#! no-plurals",
             "#! no plural",
+            "#! actions",
+            "#! technologies",
             "#! literal # marcas",
             "#!",
         ] {
             assert!(is_unknown_directive(line), "{line}");
         }
-        for line in ["#! literal", "  #! no-plural "] {
+        for line in [
+            "#! literal",
+            "  #! no-plural ",
+            "#! technology",
+            "#! action",
+        ] {
             assert!(!is_unknown_directive(line), "{line}");
         }
     }
 
     #[test]
     fn the_first_unknown_directive_is_reported_with_its_line() {
-        let known = "# marcas\n#! literal\npainel\n#! no-plural\n";
+        let known = "# marcas\n#! literal\npainel\n#! no-plural\n#! technology\n#! action\n";
         assert_eq!(
             directives_in(known),
-            Ok(vec![Directive::Literal, Directive::NoPlural])
+            Ok(vec![
+                Directive::Literal,
+                Directive::NoPlural,
+                Directive::Technology,
+                Directive::Action
+            ])
         );
         let error = directives_in("# marcas\n#! literal\n#!no-plural\n#!x\n").unwrap_err();
         assert_eq!(
             error.to_string(),
-            "linha 3: diretiva desconhecida; só existem `#! literal` e `#! no-plural`"
+            "linha 3: diretiva desconhecida; só existem `#! literal`, `#! no-plural`, `#! technology` e \
+             `#! action`"
         );
     }
 }

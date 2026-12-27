@@ -15,7 +15,7 @@ awk '!visto[$0]++' lists/frameworks/spring-boot.txt lists/frameworks/api-docs.tx
 ffuf -w alvo.txt -u https://alvo.exemplo/FUZZ
 ```
 
-Não sabe qual é a tecnologia? Comece por `lists/content/directories-top1k.txt`: ela traz um ou dois caminhos das stacks mais comuns, e a resposta indica qual arquivo usar em seguida.
+Não sabe qual é a tecnologia? Comece por `lists/content/directories-first-pass.txt`: em 150 linhas, ela traz um ou dois caminhos das stacks mais comuns, e a resposta indica qual arquivo usar em seguida.
 
 ## Cuidados
 
