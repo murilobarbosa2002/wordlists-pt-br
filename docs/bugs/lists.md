@@ -464,3 +464,46 @@ O filtro deixa de fora, por escolha, o que acusaria nomes comuns: um CNPJ com le
 uma chance em cem de ser tomados por um CNPJ. Essa chance continua num código solto de 14 posições que termina em dois
 números e em `/noticias/2024-02`, uma palavra de oito letras com o ano e o mês. Em 12.000 URLs comuns inventadas, só
 esse último caso apareceu, 17 vezes, e nenhum nome saiu da lista por isso.
+
+## Uma diretiva escrita errada mudava a lista em silêncio
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `6135a68c`
+
+### O que aconteceu
+
+Num arquivo de `vocabulary/`, uma diretiva com um erro de digitação, como `#!literal` ou `#! no-plurals`, não valia, e
+ninguém ficava sabendo. O `generate` gravava a lista como se ela não existisse: `Corpore.Net` saía como `corpore.net`, e
+um nome de marca ganhava plural. O `verify` respondia "listas ok".
+
+### Causa raiz
+
+Uma diretiva só era reconhecida pelo texto exato, e uma linha que começa por `#` é um comentário. O que não era uma das
+duas diretivas caía nos comentários, que são ignorados.
+
+### Como foi encontrado
+
+Na revisão da mudança que fez o `verify` conferir a forma de cada termo, ao ler o que ele trata como comentário.
+
+### Impacto
+
+Nenhum conhecido. As sete diretivas do repositório estão certas.
+
+### Correção
+
+O módulo `directives.rs` diz quais diretivas existem. Uma linha que começa por `#!` e não é uma delas é um erro: o
+`generate` para antes de gravar, e o `verify` aponta o arquivo e a linha. A mensagem diz quais existem.
+
+### Verificação
+
+`a_misspelled_directive_stops_generate_before_it_writes_and_fails_verify`, em `crates/wlbr/tests/cli.rs`, falha sem o
+conserto.
+
+Três enganos continuam sem aviso no `generate`: sem o `!`, como em `#literal`, ou com um espaço antes dele, a linha é um
+comentário; sem o `#`, `!literal` vira um termo; e, num arquivo que começa com a marca do UTF-8, a diretiva da primeira
+linha também vira. O `verify` só pega o último.
+
+Uma diretiva nova não compila até o `generate` dizer o que ela faz.
+
+**Lição:** quando um texto livre e um comando usam a mesma marca, o que parece comando e não é tem de ser um erro.

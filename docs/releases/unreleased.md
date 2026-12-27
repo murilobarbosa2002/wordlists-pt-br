@@ -25,7 +25,8 @@ minúsculas. Quando um arquivo não abre ou não pode ser gravado, a mensagem di
 rede.
 
 Nas listas deste projeto, o `verify` aponta também um termo com acento, com espaço no meio, com barra no começo ou no
-fim, ou com `://`: ele não serviria para juntar ao endereço de um alvo. Um comentário só é aceito no vocabulário.
+fim, ou com `://`: ele não serviria para juntar ao endereço de um alvo. Um comentário só é aceito no vocabulário. Nele,
+uma linha que começa por `#!` e não é uma diretiva conhecida é um erro no `verify` e no `generate`.
 
 Quando uma lista encolhe, o `generate` apaga a versão `-top1k` ou `-top10k` que ela não alcança mais e diz qual apagou. O
 `generate --check` falha enquanto essa versão existir.

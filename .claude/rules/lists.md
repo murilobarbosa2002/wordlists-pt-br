@@ -17,7 +17,7 @@ Convenções completas em `docs/contributing/lists.md` e `docs/contributing/priv
   ordem: não se edita à mão, e o CI falha se estiver fora de sincronia. `third-party/` não se edita, e nada dali é
   copiado para as listas MIT.
 - A linha `#! no-plural` no início de um arquivo manual desliga o plural dele. A linha `#! literal` desliga todas as
-  variações e mantém as maiúsculas, para caminhos exatos.
+  variações e mantém as maiúsculas, para caminhos exatos. Outra linha que comece por `#!` é um erro.
 - Um termo só entra se for vocabulário genérico, de fonte pública ou de conhecimento geral. **Nada vem de cliente ou de
   teste real**, nem anonimizado: use a skill `review-lists` e o agente `privacy-reviewer` antes de qualquer PR de
   listas.
