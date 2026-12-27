@@ -23,10 +23,11 @@ As regras estão em `docs/contributing/lists.md`. Leia-as antes.
 4. **Fonte registrada.** Uma fonte nova, e a data da consulta, vai em `docs/sources.md`, ou em
    `docs/framework-sources.md` se for de `lists/frameworks/`. Ali o termo é o caminho exato do produto, com fonte
    pública, e entra mesmo que o SecLists já o tenha: rode `wlbr diff` e cite a sobreposição como métrica.
-5. **Utilidade.** O termo faz sentido num sistema brasileiro? Está em português e em minúsculas (as variações são
-   geradas)? Marcas e produtos ficam em arquivo com `#! no-plural`. Plural, hífen e sublinhado são gerados e vão
-   para o fim da lista: um escrito à mão só se justifica se for tão usado quanto o termo. `lists/frameworks/` e os
-   arquivos com `#! literal` não ganham variação.
+5. **Utilidade.** O termo faz sentido num sistema brasileiro? Está em português, ou no inglês que é padrão em sistemas
+   brasileiros? Está em minúsculas, salvo um parâmetro em `camelCase` ou o caminho exato de um produto? Marcas e
+   produtos ficam em arquivo com `#! no-plural`. Plural, hífen e sublinhado são gerados e vão para o fim da lista: um
+   escrito à mão só se justifica se for tão usado quanto o termo. `lists/frameworks/` e os arquivos com `#! literal`
+   não ganham variação.
 6. **Ruído.** Algo que inflaria a lista sem achar nada (variações quase iguais, palavras de uma letra, termos de
    conteúdo como nomes de cidade)? A lista é ordenada por relevância, então entrada fraca tem custo.
 7. **Revisão do mantenedor.** Um PR de listas não é mergeado sem o ok dele. Diga no texto do PR o que foi acrescentado,
