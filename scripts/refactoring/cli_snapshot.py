@@ -12,6 +12,7 @@ COPIED_FOLDERS = ("vocabulary", "lists/frameworks", "third-party")
 SOURCE_FOLDERS = ("vocabulary/sectors", "vocabulary/seeds")
 LIST_FOLDERS = (*SOURCE_FOLDERS, "lists/content", "lists/parameters", "lists/frameworks", "lists/combined")
 TERMS_ABOVE_EVERY_CUT = 4000
+LINES_WITH_TWO_DIGIT_NUMBERS = 12
 EXIT_CODES_FILE = "exit-codes.txt"
 URLS = (
     b"https://loja.exemplo/usuarios/alguem@intranet/nota-fiscal?id_pedido=1\n"
@@ -62,7 +63,7 @@ def write_input(folder: Path) -> None:
     for name in COPIED_FOLDERS:
         shutil.copytree(REPOSITORY / name, folder / name)
     for name in LIST_FOLDERS:
-        write_file(folder / "broken" / name / "list.txt", b"boleto\n" * 12 + b"\n b")
+        write_file(folder / "broken" / name / "list.txt", b"boleto\n" * LINES_WITH_TWO_DIGIT_NUMBERS + b"\n b")
     write_file(folder / "broken/lists/frameworks/br/latin-1.txt", b"relat\xf3rio\n")
     write_file(folder / "broken/lists/frameworks/br/personal-data.txt", b"alguem@exemplo.com.br\r\n")
     many_terms = "".join(f"termo-{number}\n" for number in range(TERMS_ABOVE_EVERY_CUT)).encode()

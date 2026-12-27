@@ -6,6 +6,7 @@ import unicodedata
 from pathlib import Path
 
 TERM_FILES = ("blocked-clients.txt", "bloqueio-clientes.txt")
+CHANGES_WITH_CONTENT = "--diff-filter=ACMR"
 
 
 def fold(text: str) -> str:
@@ -34,8 +35,8 @@ def git(*args: str) -> str:
 
 
 def staged_text() -> str:
-    names = git("diff", "--cached", "--name-only", "--diff-filter=ACMR")
-    diff = git("diff", "--cached", "--no-color", "-U0", "--diff-filter=ACMR")
+    names = git("diff", "--cached", "--name-only", CHANGES_WITH_CONTENT)
+    diff = git("diff", "--cached", "--no-color", "-U0", CHANGES_WITH_CONTENT)
     added = [line[1:] for line in diff.splitlines() if line.startswith("+") and not line.startswith("+++")]
     return names + "\n" + "\n".join(added)
 

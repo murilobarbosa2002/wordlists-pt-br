@@ -7,22 +7,15 @@ from dataclasses import dataclass, field
 from datetime import date as Date
 from pathlib import Path
 
-SECTIONS = (
-    "Adicionado",
-    "Alterado",
-    "Corrigido",
-    "Removido",
-    "Segurança",
-    "Build e publicação",
-    "Testes",
-    "Documentação",
-)
-USER_SECTIONS = SECTIONS[:5]
+USER_SECTIONS = ("Adicionado", "Alterado", "Corrigido", "Removido", "Segurança")
+SECTIONS = (*USER_SECTIONS, "Build e publicação", "Testes", "Documentação")
 STATUS_DEVELOPMENT = "Em desenvolvimento"
 STATUS_RELEASED = "Lançada"
 STATUS_PRERELEASE = "Pré-lançamento"
 UNRELEASED_TITLE = "Não lançado"
 NO_CHANGES_SUMMARY = "Nenhuma mudança ainda."
+EMPTY_CELL = "—"
+MAX_QUOTE_LENGTH = 60
 
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z][0-9A-Za-z.]*))?$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -155,7 +148,7 @@ def check_page(page: Page, label: str, expected_title: str, unreleased: bool) ->
         if not page.fields.get("Base", "").strip():
             fail("falta o campo 'Base'")
     for line in page.stray:
-        fail(f"texto fora de uma entrada ('###'): {line.strip()[:60]}")
+        fail(f"texto fora de uma entrada ('###'): {line.strip()[:MAX_QUOTE_LENGTH]}")
 
     last_index = -1
     seen: set[str] = set()
@@ -198,7 +191,7 @@ def sorted_versions(root: Path) -> list[str]:
 def counts_cell(page: Page) -> str:
     counts = [f"{name}: {len(entries)}" for name, entries in page.sections if entries and name in SECTIONS]
     ordered = sorted(counts, key=lambda c: SECTIONS.index(c.split(":")[0]))
-    return "<br>".join(ordered) if ordered else "—"
+    return "<br>".join(ordered) if ordered else EMPTY_CELL
 
 
 def table_cell(text: str) -> str:
@@ -209,7 +202,7 @@ def build_index(root: Path) -> str:
     rows: list[str] = []
     unreleased = parse(read(root / RELEASES_DIR / UNRELEASED_FILE))
     rows.append(
-        f"| [{UNRELEASED_TITLE}](docs/releases/{UNRELEASED_FILE}) | — | {STATUS_DEVELOPMENT} | "
+        f"| [{UNRELEASED_TITLE}](docs/releases/{UNRELEASED_FILE}) | {EMPTY_CELL} | {STATUS_DEVELOPMENT} | "
         f"{table_cell(unreleased.fields.get('Resumo', ''))} | {counts_cell(unreleased)} |"
     )
     for version in sorted_versions(root):
@@ -269,9 +262,9 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
 
     unreleased = parse(read(root / RELEASES_DIR / UNRELEASED_FILE))
     if not any(entries for _, entries in unreleased.sections):
-        return ["não há mudanças em docs/releases/unreleased.md para fechar"]
+        return [f"não há mudanças em docs/releases/{UNRELEASED_FILE} para fechar"]
     if unreleased.fields.get("Resumo", "") == NO_CHANGES_SUMMARY:
-        return ["escreva o 'Resumo' do unreleased.md antes de fechar a versão"]
+        return [f"escreva o 'Resumo' do {UNRELEASED_FILE} antes de fechar a versão"]
 
     cargo_toml = root / "Cargo.toml"
     cargo_lock = root / "Cargo.lock"
@@ -318,7 +311,7 @@ def main(argv: list[str]) -> int:
 
     if args.command == "index":
         write_index(args.root)
-        print("CHANGELOG.md atualizado")
+        print(f"{INDEX_FILE} atualizado")
         return 0
     if args.command == "check":
         errors = check(args.root)
@@ -334,7 +327,7 @@ def main(argv: list[str]) -> int:
         for error in errors:
             print(error, file=sys.stderr)
         return 1
-    print(f"versão {args.version} fechada: página criada, unreleased.md zerado e índice refeito")
+    print(f"versão {args.version} fechada: página criada, {UNRELEASED_FILE} zerado e índice refeito")
     return 0
 
 

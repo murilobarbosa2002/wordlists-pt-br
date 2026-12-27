@@ -6,6 +6,7 @@ from pathlib import Path
 
 MAX_HEADER_LENGTH = 72
 MIN_BODY_LENGTH = 100
+GIT_WRITTEN_PREFIXES = ("Merge ", "Revert ", "fixup!", "squash!")
 
 FORBIDDEN_PATTERNS = [
     (re.compile(r"^\s*co-authored-by\s*:", re.IGNORECASE | re.MULTILINE), "linha Co-Authored-By"),
@@ -32,7 +33,7 @@ def find_problems(message: str) -> list[str]:
     if not text:
         return ["a mensagem de commit está vazia"]
 
-    if text.startswith(("Merge ", "Revert ", "fixup!", "squash!")):
+    if text.startswith(GIT_WRITTEN_PREFIXES):
         return []
 
     problems: list[str] = []
