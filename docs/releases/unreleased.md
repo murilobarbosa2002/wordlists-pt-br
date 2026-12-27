@@ -1,7 +1,8 @@
 # Não lançado
 
 - **Situação:** Em desenvolvimento
-- **Resumo:** A documentação diz o que fazer com um dado pessoal numa versão publicada.
+- **Resumo:** A documentação diz o que fazer com um dado pessoal numa versão publicada, e a página legal cita a redação
+  vigente da LGPD.
 
 ## Build e publicação
 
@@ -35,3 +36,18 @@ a caso, antes do pull request que tira o dado. Um relato sobre um dado desses é
 limpeza do histórico neste repositório, de hashes SHA-256.
 
 **Referências.** [ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).
+
+### A página legal cita a redação vigente da LGPD
+
+Os trechos da lei citados em `docs/legal.md` foram conferidos na versão compilada do Planalto e no texto atualizado da
+Câmara. Os dois trazem o mesmo texto, e nenhum trecho citado mudou. O resumo do artigo 12 ficou mais exato, e entraram o
+§7º do artigo 7º, sobre outra finalidade para um dado público, e o artigo 48, sobre avisar a pessoa e a autoridade.
+
+**Por quê.** O resumo vinha de um texto com versões empilhadas, e a própria página pedia para conferir a redação vigente
+antes da `0.1.0`.
+
+**Onde está.** `docs/legal.md`, `docs/sources.md`, `SECURITY.md` e a seção "Avisar a pessoa, a autoridade ou o
+cliente", em `docs/contributing/privacy.md`.
+
+**Limites.** É uma leitura do projeto, não um parecer jurídico. O texto da Resolução CD/ANPD nº 15/2024 não foi lido: o
+prazo de três dias úteis vem da página da ANPD.

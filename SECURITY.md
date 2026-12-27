@@ -15,7 +15,7 @@ Não abra issue pública para isso.
 
 ## Prazos
 
-- Confirmação do recebimento em até 7 dias.
+- Confirmação do recebimento em até 7 dias. O prazo da lei para um dado pessoal pode ser mais curto: comece o título do relato por "Dado pessoal".
 - Correção ou plano de correção em até 30 dias, conforme a gravidade.
 - Divulgação coordenada: com o conserto pronto, quem mantém o projeto abre a issue e o pull request dele, e o relato é publicado depois do merge. Um relato sobre dado pessoal, dado de cliente ou credencial é fechado sem ser publicado.
 
