@@ -1,3 +1,4 @@
+use std::num::NonZeroUsize;
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
@@ -52,9 +53,19 @@ pub enum Command {
     Target {
         #[arg(
             long,
-            help = "Arquivo com URLs, como sai do Burp, do httpx ou do katana (sem ele, lê a entrada padrão)"
+            help = "Arquivo com URLs, como sai do Burp, do httpx ou do katana, ou uma pasta com vários; pode se repetir (sem ele, lê a entrada padrão)"
         )]
-        urls: Option<PathBuf>,
+        urls: Vec<PathBuf>,
+        #[arg(
+            long,
+            help = "Só aproveita os nomes deste site e dos subdomínios dele, como `loja.exemplo`; pode se repetir"
+        )]
+        host: Vec<String>,
+        #[arg(
+            long,
+            help = "Grava só os N primeiros nomes de cada lista, que são os mais usados"
+        )]
+        max: Option<NonZeroUsize>,
         #[arg(
             long,
             help = "Arquivo novo para os caminhos; os parâmetros vão para outro, com `-parameters` no nome"

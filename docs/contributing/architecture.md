@@ -50,9 +50,12 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | Que nome entra na lista do alvo | `target.rs`: `clean_name`, os limites no começo do arquivo e `without_split_documents`, para um documento partido em dois pedaços da URL |
 | A ordem da lista do alvo e as variações dela | `target.rs`: `to_list` e `derived_names` |
 | Que URLs saem de uma linha de texto | `target/urls.rs`: `find_urls`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
-| Que URL o `target` manda conferir | `target.rs`: `find_sensitive_data`, com os nomes de senha em `PASSWORD_MARKS`. O texto do aviso está em `bin/wlbr/target.rs`: `describe` |
-| Onde o `target` pode ler e gravar | `bin/wlbr/target.rs`: `choose_files` e `read_urls` |
-| A codificação do arquivo de URLs | `text_decoding.rs`: `decode_file` |
+| Que URL o `target` manda conferir | `target.rs`: `find_sensitive_data`, com os nomes de senha em `PASSWORD_MARKS`. O texto do aviso está em `bin/wlbr/target.rs`: `describe_lines` |
+| O que o `--host` aceita e o que conta como subdomínio | `target/sites.rs`: `Site` |
+| Que nomes o `--max` tira | `target.rs`: `build_target_lists` |
+| Que arquivos o `target` lê, e o que ele pula numa pasta | `bin/wlbr/target/sources.rs`: `visit_sources` |
+| Onde o `target` pode gravar | `bin/wlbr/target.rs`: `choose_files` |
+| A codificação do arquivo de URLs, e o que conta como texto | `text_decoding.rs`: `decode_file` e `looks_like_text` |
 | Um argumento ou um texto de ajuda | `bin/wlbr/cli.rs`: `Cli` e `Command` |
 | A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O `1` de todo erro e o `0` de quem só grava ou mostra (`generate`, `combine`, `target` e `diff`) estão em `bin/wlbr/main.rs`. As mensagens que mais de um comando diz, como a de um erro de leitura ou de gravação, estão em `bin/wlbr/text_files.rs` |
 
@@ -70,7 +73,7 @@ a ordem da mudança estão no [ADR-0019](../adr/0019-the-library-only-has-rules-
 | Camada | Guarda | Pode usar |
 | --- | --- | --- |
 | Regras | A biblioteca, em `src/`: a regra de cada comando (`generate`, `combine`, `verify`, `diff` e `target`) e o que mais de um módulo usa | A biblioteca padrão, sem disco, tela, rede, ambiente nem relógio, e as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) |
-| Programa | `bin/wlbr/`: `main.rs` (o despacho), `cli.rs` (os argumentos), um arquivo para cada comando, com o que ele lê, grava e diz, `repository.rs` (onde cada lista fica) e `text_files.rs` (ler as pastas de listas, comparar, gravar e apagar uma lista) | Tudo |
+| Programa | `bin/wlbr/`: `main.rs` (o despacho), `cli.rs` (os argumentos), um arquivo para cada comando, com o que ele lê, grava e diz (o `target` lê os arquivos em `target/sources.rs`), `repository.rs` (onde cada lista fica) e `text_files.rs` (ler as pastas de listas, comparar, gravar e apagar uma lista) | Tudo |
 
 A biblioteca não consegue importar o programa, porque os dois são crates diferentes. E o `clippy` recusa o disco, a
 tela, a rede, o ambiente e o relógio dentro dela:
@@ -89,8 +92,8 @@ próprio: `pii`, `terms`, `directives`, `variations` e `text_decoding`.
 ### Para onde vai
 
 Os cinco passos do ADR-0019 estão feitos. Falta dividir o resto do `target.rs`, sem data marcada: a leitura da linha já
-está em `target/urls.rs`, e faltam `names.rs` e `sensitive_data.rs`, com o `url_terms.rs`. O pull request que mover algo
-corrige a tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
+está em `target/urls.rs`, a escolha do site, em `target/sites.rs`, e faltam `names.rs` e `sensitive_data.rs`, com o
+`url_terms.rs`. O pull request que mover algo corrige a tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
 
 A regra nasce na biblioteca, mesmo que só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em
 `bin/wlbr/`.

@@ -2,9 +2,10 @@
 
 - **Situação:** Em desenvolvimento
 - **Resumo:** As listas ganham uma seleção de 150 linhas para a primeira passada em cada site. O `wlbr target` lê a
-  saída do `httpx`, do `katana` e de um CSV como ela vem. A documentação ganha um site, com menu e busca. Ela foi
-  revista contra o código, diz o que fazer com um dado pessoal numa versão publicada e resume a redação vigente da LGPD.
-  A release da `0.1.0-rc.0` foi apagada do GitHub, por causa de uma licença.
+  pasta inteira de um teste, com a saída do `httpx`, do `katana` e de um CSV como ela vem, e só aproveita o site
+  escolhido. A documentação ganha um site, com menu e busca. Ela foi revista contra o código, diz o que fazer com um
+  dado pessoal numa versão publicada e resume a redação vigente da LGPD. A release da `0.1.0-rc.0` foi apagada do
+  GitHub, por causa de uma licença.
 
 ## Adicionado
 
@@ -35,6 +36,38 @@ gravada em `crates/wlbr/tests/first_pass.rs`.
 **Para quem usa:** há uma lista nova, `directories-first-pass.txt`, com 150 linhas, para a primeira passada em cada site.
 Ela deixa de fora os nomes que costumam executar uma ação, como `logout` e `excluir`.
 
+### O `wlbr target` lê uma pasta, filtra pelo site e limita a lista
+
+Três opções do `wlbr target`: `--urls` aceita vários arquivos e pastas, `--host` escolhe de que sites saem os nomes, e
+`--max` limita o tamanho de cada lista. Antes, ele lia um arquivo só e aproveitava todos os sites.
+
+**Por quê.** As URLs de um teste vêm de várias ferramentas, em vários arquivos, com sites de terceiros no meio. Era
+preciso juntar e filtrar tudo com outro comando, e cortar a lista depois.
+
+**Como funciona.** O `--host` aceita um domínio ou um IP e vale também para os subdomínios. Um caminho sem o site entra
+sempre, e o comando diz quantos foram. O aviso de senha e de dado pessoal continua valendo para todas as URLs, e diz o
+arquivo e a linha. Numa pasta, um arquivo binário, uma pasta que começa com ponto e uma cópia deste repositório são
+pulados, e um atalho não é seguido. Um arquivo ou uma subpasta que não abre é citado, sem parar o comando. Numa pasta,
+uma palavra sozinha na linha só é lida com a `/` na frente ou com parâmetros, porque pode vir de uma wordlist ou de uma
+lista de usuários. Do nome de um arquivo, a mensagem corta o que vem depois de `?` ou `@` quando há um `=`, porque uma
+cópia do site feita com o `wget` leva os parâmetros no nome.
+
+**Onde está.** `visit_sources`, em `crates/wlbr/src/bin/wlbr/target/sources.rs`, `Site`, em
+`crates/wlbr/src/target/sites.rs`, e `count_names` e `build_target_lists`, em `crates/wlbr/src/target.rs`.
+
+**Limites.** O código de resposta não é lido: um nome que deu 404 entra na lista se a ferramenta o gravou. Uma wordlist
+com `/` na frente de cada linha entra na lista. Um arquivo é tido como binário por um byte zero nos primeiros 8.000, e
+cada arquivo de texto é lido inteiro na memória. O nome de um arquivo não é lido como URL. A ordem dos nomes não foi
+medida contra um alvo.
+
+**Testes.** Unitários em `target.rs`, `target/sites.rs`, `target/urls.rs` e `text_decoding.rs`, e o comando inteiro, com
+uma pasta de teste inventada, um arquivo e uma subpasta que não abrem e um atalho, em `crates/wlbr/tests/target.rs`.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** o `wlbr target` lê de uma vez a pasta inteira do reconhecimento. O `--host` deixa na lista só o site
+do alvo e os subdomínios, e o `--max` limita o tamanho dela.
+
 ## Corrigido
 
 ### O `wlbr target` lê a URL em qualquer parte da linha
@@ -55,9 +88,9 @@ pessoal conta linhas, e não URLs.
 [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md) prevê.
 
 **Limites.** Uma linha sem URL não passa pela busca de senha. Num log, a página de onde a visita veio também entra,
-mesmo de outro site. No JSON do `katana` com o corpo da resposta, os links da página também entram. Num CSV sem aspas
-com a URL na primeira coluna, uma coluna com barra, como `text/html`, ainda pode virar nome. Uma vírgula seguida de
-outra URL separa as duas, mesmo dentro de um parâmetro.
+mesmo de outro site, a não ser com o `--host`. No JSON do `katana` com o corpo da resposta, os links da página também
+entram. Num CSV sem aspas com a URL na primeira coluna, uma coluna com barra, como `text/html`, ainda pode virar nome.
+Uma vírgula seguida de outra URL separa as duas, mesmo dentro de um parâmetro.
 
 **Testes.** Unitários em `target/urls.rs`, e o comando inteiro, com a forma da saída do `httpx`, do `katana` e de um
 CSV, em `crates/wlbr/tests/target.rs`.

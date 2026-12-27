@@ -1,48 +1,84 @@
-use std::fs::{self, OpenOptions};
-use std::io::{IsTerminal, Read, Write, stdin};
+mod sources;
+
+use std::fs::OpenOptions;
+use std::io::Write;
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use wlbr::target::{TargetLists, build_target_lists};
+use wlbr::target::sites::Site;
+use wlbr::target::{NameUsage, TargetLists, TextReport, build_target_lists, count_names};
 use wlbr::terms::to_file_content;
-use wlbr::text_decoding::decode_file;
 
+use crate::target::sources::{LeftOut, describe_source, visit_sources};
 use crate::text_files::{
-    describe_opening, describe_reading, describe_searching, describe_writing, describe_written,
-    exists,
+    describe_opening, describe_searching, describe_writing, describe_written, exists,
 };
 
 const REPOSITORY_MARK: [&str; 3] = ["crates", "wlbr", "Cargo.toml"];
 const PARAMETERS_SUFFIX: &str = "-parameters";
 const MOST_PERSONAL_DATA_LINES: usize = 100;
 const MOST_TOKEN_LINES: usize = 10;
+const MOST_FILES_WITHOUT_A_URL: usize = 10;
 
 struct TargetFiles {
     paths: PathBuf,
     parameters: PathBuf,
 }
 
-pub fn run_target(urls: Option<&Path>, output: &Path) -> Result<()> {
-    eprintln!("{}", create_target_lists(urls, output)?);
+struct SourceReport {
+    path: Option<PathBuf>,
+    found: TextReport,
+}
+
+pub fn run_target(
+    urls: &[PathBuf],
+    hosts: &[String],
+    limit: Option<NonZeroUsize>,
+    output: &Path,
+) -> Result<()> {
+    eprintln!("{}", create_target_lists(urls, hosts, limit, output)?);
     Ok(())
 }
 
-fn create_target_lists(source: Option<&Path>, output: &Path) -> Result<String> {
+fn create_target_lists(
+    urls: &[PathBuf],
+    hosts: &[String],
+    limit: Option<NonZeroUsize>,
+    output: &Path,
+) -> Result<String> {
     let files = choose_files(output)?;
-    let lists = build_target_lists(&read_urls(source)?);
+    let sites = parse_sites(hosts)?;
+    let mut usage = NameUsage::default();
+    let mut reports = Vec::new();
+    let left_out = visit_sources(urls, |source| {
+        reports.push(SourceReport {
+            found: count_names(&source.text, source.lone_word, &sites, &mut usage),
+            path: source.path,
+        });
+    })?;
+    let reading = describe_reading_of(&reports, &left_out, &sites);
+    let lists = build_target_lists(usage, limit);
     if lists.paths.is_empty() && lists.parameters.is_empty() {
-        bail!(
-            "nenhum nome aproveitável em {} URLs ({} linhas sem URL)",
-            lists.urls,
-            lists.lines_without_a_url
-        );
+        bail!("nenhum nome aproveitável; {reading}");
     }
     write_new_file(&files.paths, &lists.paths)?;
     write_new_file(&files.parameters, &lists.parameters)?;
-    Ok(describe(&files, &lists))
+    Ok(format!("{}\n{reading}", describe_lists(&files, &lists)))
 }
 
-fn describe(files: &TargetFiles, lists: &TargetLists) -> String {
+fn parse_sites(hosts: &[String]) -> Result<Vec<Site>> {
+    hosts
+        .iter()
+        .map(|host| {
+            Site::parse(host).with_context(|| {
+                format!("{host:?} não é um site; passe só o domínio ou o IP, como loja.exemplo")
+            })
+        })
+        .collect()
+}
+
+fn describe_lists(files: &TargetFiles, lists: &TargetLists) -> String {
     let mut report = Vec::new();
     for (path, terms) in [
         (&files.paths, &lists.paths),
@@ -52,30 +88,109 @@ fn describe(files: &TargetFiles, lists: &TargetLists) -> String {
             report.push(describe_written(path.display(), terms.len()));
         }
     }
-    report.push(format!(
-        "{} URLs lidas, {} linhas sem URL",
-        lists.urls, lists.lines_without_a_url
-    ));
-    if !lists.lines_with_personal_data.is_empty() {
+    if lists.names_over_the_limit > 0 {
         report.push(format!(
-            "{} linhas com documento, e-mail, conta ou senha numa URL: {}",
-            lists.lines_with_personal_data.len(),
-            first_lines(&lists.lines_with_personal_data, MOST_PERSONAL_DATA_LINES)
-        ));
-    }
-    if !lists.lines_with_token_or_phone.is_empty() {
-        report.push(format!(
-            "{} linhas com cara de token longo ou telefone numa URL: {}",
-            lists.lines_with_token_or_phone.len(),
-            first_lines(&lists.lines_with_token_or_phone, MOST_TOKEN_LINES)
+            "{} nomes ficaram de fora pelo --max",
+            lists.names_over_the_limit
         ));
     }
     report.join("\n")
 }
 
-fn first_lines(lines: &[usize], limit: usize) -> String {
-    let shown: Vec<String> = lines.iter().take(limit).map(ToString::to_string).collect();
-    let rest = if lines.len() > limit { "..." } else { "" };
+fn describe_reading_of(reports: &[SourceReport], left_out: &LeftOut, sites: &[Site]) -> String {
+    let total = |count: fn(&TextReport) -> usize| -> usize {
+        reports.iter().map(|report| count(&report.found)).sum()
+    };
+    let mut description = vec![format!(
+        "{} URLs lidas, {} linhas sem URL",
+        total(|found| found.urls),
+        total(|found| found.lines_without_a_url)
+    )];
+    if !sites.is_empty() {
+        description.push(format!(
+            "{} URLs de outros sites ficaram fora da lista, e {} caminhos sem o site entraram",
+            total(|found| found.urls_of_other_sites),
+            total(|found| found.paths_without_a_site)
+        ));
+    }
+    description.extend(describe_files(reports));
+    if !left_out.not_text.is_empty() {
+        let kinds: Vec<String> = left_out
+            .not_text
+            .iter()
+            .map(|(extension, count)| format!("{count} {extension}"))
+            .collect();
+        description.push(format!("pulados por não serem texto: {}", kinds.join(", ")));
+    }
+    if !left_out.unread.is_empty() {
+        description.push(format!("não lidos:\n  {}", left_out.unread.join("\n  ")));
+    }
+    description.extend(describe_lines(
+        "documento, e-mail, conta ou senha",
+        reports,
+        |found| &found.lines_with_personal_data,
+        MOST_PERSONAL_DATA_LINES,
+    ));
+    description.extend(describe_lines(
+        "cara de token longo ou telefone",
+        reports,
+        |found| &found.lines_with_token_or_phone,
+        MOST_TOKEN_LINES,
+    ));
+    description.join("\n")
+}
+
+fn describe_files(reports: &[SourceReport]) -> Option<String> {
+    let files = reports
+        .iter()
+        .filter(|report| report.path.is_some())
+        .count();
+    let without_a_url: Vec<String> = reports
+        .iter()
+        .filter(|report| report.found.urls == 0)
+        .filter_map(|report| report.path.as_deref().map(describe_source))
+        .collect();
+    if files == 0 {
+        None
+    } else if without_a_url.is_empty() {
+        Some(format!("{files} arquivos lidos"))
+    } else {
+        Some(format!(
+            "{files} arquivos lidos, {} sem nenhuma URL: {}",
+            without_a_url.len(),
+            first_of(&without_a_url, MOST_FILES_WITHOUT_A_URL)
+        ))
+    }
+}
+
+fn describe_lines(
+    finding: &str,
+    reports: &[SourceReport],
+    lines_of: fn(&TextReport) -> &[usize],
+    most_in_a_file: usize,
+) -> Option<String> {
+    let mut total = 0;
+    let mut places = String::new();
+    for report in reports {
+        let lines = lines_of(&report.found);
+        if lines.is_empty() {
+            continue;
+        }
+        total += lines.len();
+        if let Some(path) = &report.path {
+            places.push_str("\n  ");
+            places.push_str(&describe_source(path));
+            places.push(':');
+        }
+        places.push(' ');
+        places.push_str(&first_of(lines, most_in_a_file));
+    }
+    (total > 0).then(|| format!("{total} linhas com {finding} numa URL:{places}"))
+}
+
+fn first_of(items: &[impl ToString], limit: usize) -> String {
+    let shown: Vec<String> = items.iter().take(limit).map(ToString::to_string).collect();
+    let rest = if items.len() > limit { "..." } else { "" };
     format!("{}{rest}", shown.join(", "))
 }
 
@@ -113,17 +228,19 @@ fn choose_files(output: &Path) -> Result<TargetFiles> {
 }
 
 fn is_inside_the_repository(folder: &Path) -> Result<bool> {
-    let mark: PathBuf = REPOSITORY_MARK.iter().collect();
     for ancestor in folder.ancestors() {
-        let marked_file = ancestor.join(&mark);
-        if marked_file
-            .try_exists()
-            .with_context(|| describe_searching(&marked_file))?
-        {
+        if has_the_repository_mark(ancestor)? {
             return Ok(true);
         }
     }
     Ok(false)
+}
+
+fn has_the_repository_mark(folder: &Path) -> Result<bool> {
+    let marked_file: PathBuf = folder.join(REPOSITORY_MARK.iter().collect::<PathBuf>());
+    marked_file
+        .try_exists()
+        .with_context(|| describe_searching(&marked_file))
 }
 
 fn refuse_existing(file: &Path) -> Result<()> {
@@ -131,32 +248,6 @@ fn refuse_existing(file: &Path) -> Result<()> {
         bail!("{} já existe; escolha outro nome", file.display());
     }
     Ok(())
-}
-
-fn read_urls(source: Option<&Path>) -> Result<String> {
-    let bytes = if let Some(path) = source {
-        let real_path = path
-            .canonicalize()
-            .with_context(|| describe_reading(path))?;
-        if is_inside_the_repository(real_path.parent().unwrap_or(&real_path))? {
-            bail!(
-                "o arquivo de URLs tem dados do alvo e está dentro do repositório das listas, que \
-                 é público; mova-o para fora dele"
-            );
-        }
-        fs::read(path).with_context(|| describe_reading(path))?
-    } else {
-        let mut input = stdin();
-        if input.is_terminal() {
-            bail!("passe o arquivo com --urls ou envie as URLs pela entrada padrão");
-        }
-        let mut bytes = Vec::new();
-        input
-            .read_to_end(&mut bytes)
-            .context("lendo a entrada padrão")?;
-        bytes
-    };
-    Ok(decode_file(&bytes))
 }
 
 fn write_new_file(path: &Path, terms: &[String]) -> Result<()> {

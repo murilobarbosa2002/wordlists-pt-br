@@ -4,6 +4,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use url::Url;
 
+use crate::target::LoneWord;
 use crate::url_terms::{has_scheme, parse_url};
 
 const PLACEHOLDER_HOST: &str = "host.invalid";
@@ -44,12 +45,12 @@ const PUNCTUATION_AFTER_AN_ADDRESS: [char; 7] = ['.', ',', ';', ':', '!', '?', '
 
 static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)(?:https?|wss?)://").unwrap());
 
-pub fn find_urls(line: &str) -> Vec<Url> {
+pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<Url> {
     let line = without_escapes(line);
     let mut texts = Vec::from_iter(path_in(&line));
     texts.extend(addresses_in(&line));
     if texts.is_empty() {
-        texts.extend(only_address(&line));
+        texts.extend(only_address(&line, lone_word));
     }
     let mut seen = HashSet::new();
     texts
@@ -57,6 +58,10 @@ pub fn find_urls(line: &str) -> Vec<Url> {
         .filter_map(parse_address)
         .filter(|url| !is_an_xml_namespace(url) && seen.insert(url.clone()))
         .collect()
+}
+
+pub fn has_no_site(url: &Url) -> bool {
+    url.host_str() == Some(PLACEHOLDER_HOST)
 }
 
 fn without_escapes(line: &str) -> String {
@@ -186,15 +191,22 @@ fn without_punctuation(address: &str) -> &str {
     address.trim_end_matches(PUNCTUATION_AFTER_AN_ADDRESS)
 }
 
-fn only_address(line: &str) -> Option<&str> {
+fn only_address(line: &str, lone_word: LoneWord) -> Option<&str> {
     let words: Vec<&str> = line.split_whitespace().collect();
-    if let [only_word] = words[..] {
-        only_word
-            .contains(char::is_alphanumeric)
-            .then_some(only_word)
-    } else {
-        words.into_iter().find(|word| word.contains("://"))
+    match words[..] {
+        [only_word] if is_a_path(only_word, lone_word) => Some(only_word),
+        _ => words.into_iter().find(|word| word.contains("://")),
     }
+}
+
+fn is_a_path(word: &str, lone_word: LoneWord) -> bool {
+    word.contains(char::is_alphanumeric)
+        && match lone_word {
+            LoneWord::IsAPath => true,
+            LoneWord::IsIgnored => {
+                word.starts_with('/') || (word.contains(['?', '&']) && word.contains('='))
+            }
+        }
 }
 
 fn parse_address(text: &str) -> Option<Url> {
@@ -217,7 +229,14 @@ mod tests {
     use super::*;
 
     fn addresses(line: &str) -> Vec<String> {
-        find_urls(line).into_iter().map(String::from).collect()
+        addresses_with(line, LoneWord::IsAPath)
+    }
+
+    fn addresses_with(line: &str, lone_word: LoneWord) -> Vec<String> {
+        find_urls(line, lone_word)
+            .into_iter()
+            .map(String::from)
+            .collect()
     }
 
     #[test]
@@ -371,7 +390,7 @@ mod tests {
             "GET /entrar?retorno=https://outro.exemplo/conta HTTP/1.1",
             "\"Robo/1.0 (+https://outro.exemplo/robo)\" https://loja.exemplo/entrar",
         ] {
-            let found = find_urls(line);
+            let found = find_urls(line, LoneWord::IsAPath);
             assert_eq!(found.len(), 1, "{line}");
             assert_ne!(found[0].host_str(), Some("outro.exemplo"), "{line}");
         }
@@ -411,6 +430,41 @@ mod tests {
                 ["http://host.invalid/admin/painel"],
                 "{line}"
             );
+        }
+    }
+
+    #[test]
+    fn a_word_alone_is_ignored_when_it_can_come_from_any_list() {
+        for line in [
+            "painel",
+            "admin/painel",
+            "loja.exemplo",
+            "maria.silva",
+            "Abc?123",
+            "Abc&123",
+            "Zm9v/YmFyYg==",
+        ] {
+            assert_eq!(addresses(line).len(), 1, "{line}");
+            assert_eq!(
+                addresses_with(line, LoneWord::IsIgnored),
+                Vec::<String>::new(),
+                "{line}"
+            );
+        }
+        for line in [
+            "/admin/painel",
+            "GET /admin/painel",
+            "https://loja.exemplo/admin/painel",
+            "xhttps://loja.exemplo/admin/painel",
+            "loja.exemplo/entrar?senha=Abc123",
+            "usuario=ana&senha=Abc123",
+        ] {
+            assert_eq!(
+                addresses_with(line, LoneWord::IsIgnored),
+                addresses(line),
+                "{line}"
+            );
+            assert_eq!(addresses(line).len(), 1, "{line}");
         }
     }
 

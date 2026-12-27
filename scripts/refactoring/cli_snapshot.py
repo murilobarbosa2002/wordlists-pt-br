@@ -35,6 +35,7 @@ CASES = (
     ("diff --seclists broken --list missing.txt", 1),
     ("target --urls urls.txt --output target.txt", 0),
     ("target --urls urls.txt --output target.txt", 1),
+    ("target --urls recon --urls urls.txt --host loja.exemplo --max 3 --output from-folder.txt", 0),
     ("target --output from-stdin.txt", 1),
     ("target", 2),
     ("--root large generate", 0),
@@ -73,6 +74,8 @@ def write_input(folder: Path) -> None:
         write_file(folder / "large" / name / "list.txt", many_terms)
     (folder / "empty/vocabulary/sectors").mkdir(parents=True)
     write_file(folder / "urls.txt", URLS)
+    write_file(folder / "recon/history.txt", URLS.replace(b"loja.exemplo", b"outro.exemplo"))
+    write_file(folder / "recon/screen.png", b"\0")
 
 
 def find_folder_problem(folder: Path) -> str | None:

@@ -1,3 +1,4 @@
+pub const SAMPLE_LENGTH: usize = 8_000;
 const UTF_8_MARK: [u8; 3] = [0xef, 0xbb, 0xbf];
 const UTF_16_LITTLE_ENDIAN_MARK: [u8; 2] = [0xff, 0xfe];
 const UTF_16_BIG_ENDIAN_MARK: [u8; 2] = [0xfe, 0xff];
@@ -25,6 +26,13 @@ pub fn decode_file(bytes: &[u8]) -> String {
     } else {
         decode_lines(bytes.strip_prefix(&UTF_8_MARK).unwrap_or(bytes))
     }
+}
+
+#[must_use]
+pub fn looks_like_text(start: &[u8]) -> bool {
+    start.starts_with(&UTF_16_LITTLE_ENDIAN_MARK)
+        || start.starts_with(&UTF_16_BIG_ENDIAN_MARK)
+        || !start.iter().take(SAMPLE_LENGTH).any(|byte| *byte == 0)
 }
 
 #[must_use]
@@ -63,5 +71,22 @@ mod tests {
         bytes.extend(b"relat\xf3rio\n");
         assert_eq!(decode_file(&bytes), "gestão\nrelatório\n");
         assert_eq!(decode_file(b""), "");
+    }
+
+    #[test]
+    fn a_zero_byte_tells_a_binary_file_from_a_text() {
+        for text in [
+            b"".as_slice(),
+            b"gest\xc3\xa3o\n",
+            b"relat\xf3rio\n",
+            b"\xff\xfea\0\n\0",
+            b"\xfe\xff\0a\0\n",
+        ] {
+            assert!(looks_like_text(text), "{text:?}");
+        }
+        assert!(!looks_like_text(b"PK\x03\x04\0\0"));
+        let zero_after = |length: usize| [vec![b'a'; length], vec![0]].concat();
+        assert!(!looks_like_text(&zero_after(7_999)));
+        assert!(looks_like_text(&zero_after(8_000)));
     }
 }
