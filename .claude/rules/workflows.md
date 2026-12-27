@@ -11,7 +11,8 @@ paths:
 
 Convenções completas em `docs/contributing/ci.md` e `docs/contributing/setup.md`.
 
-- O CI roda os mesmos comandos do desenvolvimento local: `just check`. Mude o `justfile` e o CI junto.
+- O CI roda os mesmos comandos do desenvolvimento local: `just check`. Uma conferência nova em `just lint`, `just test`
+  ou `just lists` entra também no hook equivalente do `.pre-commit-config.yaml`. O CI a recebe pelo `just check`.
 - O repositório usa o formato de objetos SHA-256: `actions/checkout` na v7 ou mais nova. Confira a versão de uma
   action antes de escrever: o Dependabot mostra as atuais.
 - O macOS não está na matriz: os runners Apple Silicon ficam na fila sem receber runner neste repositório.
