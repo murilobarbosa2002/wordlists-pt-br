@@ -205,9 +205,9 @@ em `.git/blocked-clients.txt`, fora do versionamento, e o hook a lê do `.git` c
 worktree, ele procurava no lugar errado e passava sem checar nada. Sem a lista, ou com ela vazia, ele avisa e não
 bloqueia.
 
-O hook lê os bytes do nome de cada arquivo, das linhas acrescentadas e da mensagem, em UTF-8, UTF-16 ou Latin-1. Antes,
-ele lia o que o Git mostra a pessoas e deixava passar um nome com acento no nome de um arquivo, um arquivo UTF-16 e
-outros casos.
+O hook lê os bytes do nome de cada arquivo, das linhas acrescentadas, da mensagem e da branch, em UTF-8, UTF-16 ou
+Latin-1. Antes, ele lia o que o Git mostra a pessoas e deixava passar um nome com acento no nome de um arquivo, um
+arquivo UTF-16 e outros casos.
 
 **Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/bin/wlbr/target.rs` e `scripts/hooks/block_client_terms.py`.
 

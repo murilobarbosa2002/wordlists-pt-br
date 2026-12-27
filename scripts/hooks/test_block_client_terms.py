@@ -219,6 +219,28 @@ def test_hook_does_not_depend_on_how_git_shows_a_change(repository, configuratio
     assert run_hook(repository).returncode == 1
 
 
+def test_hook_reads_the_name_of_the_branch(repository):
+    run_git("switch", "-q", "-c", "fix/12-rota-da-acme", folder=repository)
+    stage_file(repository, "painel\n")
+
+    result = run_hook(repository)
+
+    assert result.returncode == 1
+    assert "termo bloqueado no nome da branch" in result.stderr
+    assert "no stage" not in result.stderr
+
+
+def test_hook_says_every_place_where_it_found_a_name(repository):
+    run_git("switch", "-q", "-c", "fix/12-rota-da-acme", folder=repository)
+    stage_file(repository, "ZEBÚ\n")
+
+    result = run_hook(repository)
+
+    assert result.returncode == 1
+    assert "no nome da branch (não imprimo o contexto):\n  - acme\n" in result.stderr
+    assert "no stage (não imprimo o contexto):\n  - zebu\n" in result.stderr
+
+
 def test_hook_reads_the_name_of_an_ignored_submodule(repository):
     submodule = repository / "acme"
     submodule.mkdir()

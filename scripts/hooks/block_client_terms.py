@@ -72,6 +72,10 @@ def staged_text() -> str:
     return read_both_ways(b"\n".join([*names, *added]))
 
 
+def current_branch() -> str:
+    return read_both_ways(git("branch", "--show-current"))
+
+
 def existing_term_files() -> list[Path]:
     shared_git = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip())
     return [shared_git / name for name in TERM_FILES if (shared_git / name).exists()]
@@ -88,18 +92,19 @@ def main(argv: list[str]) -> int:
         return os.EX_OK
 
     if argv[1:2] == ["--staged"]:
-        text, origin = staged_text(), "no stage"
+        texts = {"no nome da branch": current_branch(), "no stage": staged_text()}
     elif argv[1:2] == ["--message"] and len(argv) == 3:
-        text, origin = read_both_ways(Path(argv[2]).read_bytes()), "na mensagem de commit"
+        texts = {"na mensagem de commit": read_both_ways(Path(argv[2]).read_bytes())}
     else:
         print("uso: block_client_terms.py --staged | --message <arquivo>", file=sys.stderr)
         return WRONG_USAGE
 
-    found = find_blocked(text, terms)
-    if found:
+    found = {origin: terms_found for origin, text in texts.items() if (terms_found := find_blocked(text, terms))}
+    for origin, terms_found in found.items():
         print(f"Commit recusado: termo bloqueado {origin} (não imprimo o contexto):", file=sys.stderr)
-        for term in found:
+        for term in terms_found:
             print(f"  - {term}", file=sys.stderr)
+    if found:
         print("Remova dados de cliente do repositório público. Mantenha-os em lista privada.", file=sys.stderr)
         return PROBLEMS_FOUND
     return os.EX_OK

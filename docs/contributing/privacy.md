@@ -32,7 +32,7 @@ Não existe filtro automático que reconheça o nome de um cliente. A proteção
   uma cópia dele. Ela fica com os dados do teste, e nada dela vira termo das listas públicas
   ([ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md)).
 - **O hook** `scripts/hooks/block_client_terms.py` recusa um commit que cite um nome de uma lista local. Ele lê o nome
-  de cada arquivo, cada linha acrescentada e a mensagem, em UTF-8, UTF-16 ou Latin-1.
+  de cada arquivo, cada linha acrescentada, a mensagem e o nome da branch, em UTF-8, UTF-16 ou Latin-1.
 
 ### A lista local de nomes bloqueados
 
