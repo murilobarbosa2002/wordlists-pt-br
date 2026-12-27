@@ -8,7 +8,8 @@ use wlbr::terms::to_file_content;
 
 use crate::repository::{COMBINED, CONTENT, DIRECTORIES_NAME, LIST_EXTENSION, native_path};
 use crate::text_files::{
-    describe_outdated, describe_reading, describe_written, is_in_sync, write_list,
+    describe_leftovers, describe_outdated, describe_reading, describe_written, find_leftovers,
+    is_in_sync, write_list,
 };
 
 const RAFT_LIST: &str = "third-party/raft/raft-medium-directories.txt";
@@ -45,10 +46,18 @@ pub fn run_combine(root: &Path) -> Result<()> {
 pub fn run_combine_check(root: &Path) -> Result<ExitCode> {
     let content = build_combined_list(root)?;
     let combined_list = directories_list_in(COMBINED);
-    if is_in_sync(&root.join(native_path(&combined_list)), &content)? {
+    let path = native_path(&combined_list);
+    let in_sync = is_in_sync(&root.join(&path), &content)?;
+    if !in_sync {
+        eprintln!("{}", describe_outdated(&combined_list, "combine"));
+    }
+    let leftovers = find_leftovers(root, &[path.as_path()])?;
+    if !leftovers.is_empty() {
+        eprintln!("{}", describe_leftovers(&leftovers.join(", "), "combine"));
+    }
+    if in_sync && leftovers.is_empty() {
         eprintln!("lista combinada em sincronia");
         return Ok(ExitCode::SUCCESS);
     }
-    eprintln!("{}", describe_outdated(&combined_list, "combine"));
     Ok(ExitCode::FAILURE)
 }
