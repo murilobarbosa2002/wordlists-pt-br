@@ -79,6 +79,42 @@ fn a_missing_or_empty_list_folder_fails_verify() {
 }
 
 #[test]
+fn verify_says_what_is_wrong_with_a_term_but_not_in_the_combined_list() {
+    let terms = "# nota\nrelatório\nmeu painel\nhttps://loja.exemplo\n/admin\n";
+    for (folder, has_comments) in [
+        ("vocabulary/sectors", true),
+        ("vocabulary/seeds", true),
+        ("lists/content", false),
+        ("lists/parameters", false),
+        ("lists/frameworks", false),
+    ] {
+        let root = root_with_a_list_in_every_folder();
+        let list = root.path().join(native(folder)).join("list.txt");
+        fs::write(&list, terms).unwrap();
+        let list = list.display();
+        let (comment, count) = if has_comments {
+            (String::new(), 4)
+        } else {
+            let problem = "linha 1: começa por #, e esta lista não tem comentários";
+            (format!("{list}: {problem}\n"), 5)
+        };
+        run_in(root.path(), &["verify"]).code(1).stderr(format!(
+            "{comment}\
+             {list}: linha 2: tem acento, ou um caractere invisível ou fora do ASCII\n\
+             {list}: linha 3: tem espaço no meio\n\
+             {list}: linha 4: tem ://; escreva só o termo, sem o endereço\n\
+             {list}: linha 5: tem barra no começo ou no fim\n\
+             {count} problema(s) encontrado(s)\n"
+        ));
+    }
+    let root = root_with_a_list_in_every_folder();
+    fs::write(root.path().join("lists/combined/list.txt"), terms).unwrap();
+    run_in(root.path(), &["verify"])
+        .code(0)
+        .stderr("listas ok\n");
+}
+
+#[test]
 fn verify_refuses_what_is_outside_the_list_folders() {
     for parent in ["lists", "vocabulary"] {
         for outside in ["unknown/list.txt", "list.txt", "LIST.TXT"] {

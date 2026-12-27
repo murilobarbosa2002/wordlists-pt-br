@@ -50,16 +50,3 @@ fn index_links_every_list_exactly_once() {
 fn every_list_declares_its_sources() {
     assert_lists_each_file_once("docs/framework-sources.md", "\n| `", "` |");
 }
-
-#[test]
-fn every_term_can_be_appended_to_a_url() {
-    for name in framework_lists() {
-        let path = repository_root().join(format!("lists/frameworks/{name}.txt"));
-        for term in fs::read_to_string(&path).unwrap().lines() {
-            assert!(!term.starts_with(['/', '#']), "{name}: {term}");
-            assert!(!term.ends_with('/'), "{name}: {term}");
-            assert!(!term.contains("://"), "{name}: {term}");
-            assert!(!term.contains(char::is_whitespace), "{name}: {term}");
-        }
-    }
-}

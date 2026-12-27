@@ -33,7 +33,7 @@ pub enum Command {
         check: bool,
     },
     #[command(
-        about = "Checagens de qualidade das listas (duplicadas, vazias, UTF-8, LF, dados pessoais)"
+        about = "Checagens de qualidade das listas (duplicadas, vazias, UTF-8, LF, forma do termo, dados pessoais)"
     )]
     Verify,
     #[command(
