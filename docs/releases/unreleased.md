@@ -18,10 +18,11 @@ está no Git bate com as fontes.
 
 **Como funciona.** `generate --check` e `combine --check` falham se as listas no Git diferem do que seriam geradas. Uma
 pasta que falta ou está vazia é um erro no `generate` e no `verify`, para a conferência nunca passar sem ter conferido.
-Pelo mesmo motivo, o `generate` recusa uma subpasta em `vocabulary/sectors/` e `vocabulary/seeds/`, o `diff` recusa uma
-pasta do SecLists sem nenhuma lista, e os três param num link que não conseguem seguir e leem a extensão `.txt` com
-maiúsculas ou minúsculas. Quando um arquivo não abre ou não pode ser gravado, a mensagem diz qual é e por quê. O
-programa não usa a rede.
+O `verify` recusa também uma pasta que não conhece e uma lista solta em `lists/` e em `vocabulary/`. Pelo mesmo motivo,
+o `generate` recusa uma subpasta em `vocabulary/sectors/` e `vocabulary/seeds/`, o `diff` recusa uma pasta do SecLists
+sem nenhuma lista, e os três param num link que não conseguem seguir e leem a extensão `.txt` com maiúsculas ou
+minúsculas. Quando um arquivo não abre ou não pode ser gravado, a mensagem diz qual é e por quê. O programa não usa a
+rede.
 
 Quando uma lista encolhe, o `generate` apaga a versão `-top1k` ou `-top10k` que ela não alcança mais e diz qual apagou. O
 `generate --check` falha enquanto essa versão existir.

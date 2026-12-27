@@ -48,6 +48,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-26 | Listas | Três comandos ignoravam listas sem avisar | Alta | `eb905bf4` | [lists.md](lists.md) |
 | 2026-12-26 | Listas | Uma versão `-top1k` antiga sobrava quando a lista encolhia | Média | `07d8fd2f` | [lists.md](lists.md) |
 | 2026-12-26 | Hooks e testes | O bloqueio de nomes de clientes não via tudo o que ia no commit | Alta | `ca1f0e7c` | [hooks-and-tests.md](hooks-and-tests.md) |
+| 2026-12-26 | Listas | O `verify` aprovava uma lista fora das pastas que ele conhece | Alta | `312d129a` | [lists.md](lists.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.

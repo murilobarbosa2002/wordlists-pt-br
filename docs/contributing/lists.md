@@ -31,7 +31,7 @@ O CI roda `wlbr generate --check` e `wlbr combine --check`, e falha se o que est
 `--check` falha enquanto ela estiver lá.
 
 Uma pasta de listas nova, renomeada ou removida muda também as opções de `.github/ISSUE_TEMPLATE/new-term.yml`, no mesmo
-pull request. Nada confere isso sozinho.
+pull request. Nada confere essas opções sozinho.
 
 ## Formato
 
@@ -39,8 +39,9 @@ Vale para todas as listas escritas à mão:
 
 - Um termo por linha, em UTF-8, com quebra de linha LF e uma quebra no final do arquivo.
 - Sem linha vazia, sem duplicada, sem espaço nas pontas e sem dado pessoal. `wlbr verify` confere isso em todas as
-  pastas de listas, menos em `third-party/`. Uma pasta que falta ou não tem lista é um erro: uma pasta nova ou renomeada
-  muda também a lista de pastas do comando.
+  pastas de listas, menos em `third-party/`. Uma pasta que falta ou não tem lista é um erro. Uma pasta que ele não
+  conhece em `lists/` ou em `vocabulary/`, e um `.txt` solto numa das duas, também: uma pasta nova ou renomeada muda a
+  lista de pastas do comando, `LIST_FOLDERS`, em `crates/wlbr/src/bin/wlbr/repository.rs`.
 - Sem barra no início, salvo nas listas de endpoints de API, quando existirem.
 - A ordem importa: a lista é lida de cima para baixo, e o que está no topo é o que acha mais coisa nas primeiras
   requisições. Nenhuma lista fica em ordem alfabética.
