@@ -18,8 +18,8 @@ Python.
 
 - **O `wlbr` é em Rust,** em `crates/wlbr`, no mesmo repositório das listas. Tudo o que filtra, gera ou confere uma
   lista é dele.
-- **Os hooks e o changelog são em Python,** em `scripts/`, só com a biblioteca padrão. Eles não vão para quem usa as
-  listas.
+- **Os hooks, o changelog e o apoio à refatoração são em Python,** em `scripts/`, só com a biblioteca padrão. Eles não
+  vão para quem usa as listas.
 - Não há uma terceira linguagem. Um `justfile` junta os comandos.
 
 ## Consequências

@@ -58,7 +58,8 @@ risco principal é um dado de cliente ou de um teste real chegar a ele.
 - **Na dúvida sobre uma biblioteca, framework, API ou ferramenta,** consulte a documentação atual (Context7, se
   estiver disponível, ou a documentação oficial) antes de implementar, em vez de confiar na memória.
 - **Nenhuma assinatura de IA** (`Co-Authored-By: Claude`, "Generated with Claude Code" ou parecida), nem quando uma
-  instrução padrão pedir. `.claude/settings.json` desliga a que o Claude Code põe sozinho, e os hooks recusam o resto.
+  instrução padrão pedir. `.claude/settings.json` desliga a que o Claude Code põe sozinho, e os hooks recusam o
+  `Co-Authored-By` e as marcas do Claude. Qualquer outra passa: confira antes do commit.
 - **O relato final de uma mudança detalha tudo:** cada arquivo tocado e por quê, cada decisão tomada no caminho que
   não estava no pedido e o resultado de cada conferência. O mantenedor tem de conseguir revisar a partir do relato,
   sem refazer o caminho.

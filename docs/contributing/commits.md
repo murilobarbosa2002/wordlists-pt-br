@@ -25,8 +25,8 @@ O porquê está no [ADR-0005](../adr/0005-commit-messages-are-in-portuguese-deta
   `scripts/hooks/check_commit.py`, os tamanhos e a atribuição de IA; e `scripts/hooks/block_client_terms.py`, os nomes
   de clientes.
 - **O check `commits`** repete no pull request as duas primeiras conferências, commit a commit.
-- **Nada confere** o idioma, a atribuição a uma ferramenta de IA que não seja o Claude, nem se o corpo explica de fato. O
-  commitizen também aceita o tipo `bump`, que não é usado aqui.
+- **Nada confere** o idioma, uma atribuição de IA que não seja `Co-Authored-By` nem as marcas do Claude, nem se o corpo
+  explica de fato. O commitizen também aceita o tipo `bump`, que não é usado aqui.
 
 Uma mensagem que começa por `Merge`, `Revert`, `fixup!` ou `squash!` passa pelo `check_commit.py` sem conferência, porque
 o `git` a escreve sozinho.
