@@ -5,7 +5,8 @@ Histórico técnico do `wlbr`, para quem desenvolve e mantém o projeto. Cada ve
 
 | Versão | Data | Situação | Resumo | Mudanças |
 | --- | --- | --- | --- | --- |
-| [Não lançado](docs/releases/unreleased.md) | — | Em desenvolvimento | O projeto ganha as primeiras listas em português do Brasil (caminhos e parâmetros ordenados por uso, uma lista por tecnologia e uma combinada com o `raft` e o SecLists) e o CLI `wlbr`, que gera e confere as listas e monta uma lista sob medida para um teste autorizado, a partir das URLs do alvo. | Adicionado: 6<br>Alterado: 1<br>Segurança: 1<br>Build e publicação: 6<br>Testes: 1<br>Documentação: 5 |
+| [Não lançado](docs/releases/unreleased.md) | — | Em desenvolvimento | Nenhuma mudança ainda. | — |
+| [0.1.0-rc.0](docs/releases/0.1.0-rc.0.md) | 27/12/2026 | Pré-lançamento | O projeto ganha as primeiras listas em português do Brasil (caminhos e parâmetros ordenados por uso, uma lista por tecnologia e uma combinada com o `raft` e o SecLists) e o CLI `wlbr`, que gera e confere as listas e monta uma lista sob medida para um teste autorizado, a partir das URLs do alvo. | Adicionado: 6<br>Alterado: 1<br>Segurança: 1<br>Build e publicação: 6<br>Testes: 1<br>Documentação: 5 |
 
 Este arquivo é gerado por `just changelog-index`; não o edite à mão. Como registrar uma mudança e fechar uma versão
 está no [guia das páginas](docs/releases/README.md). O texto para quem usa o projeto está na linha `Para quem usa` de
