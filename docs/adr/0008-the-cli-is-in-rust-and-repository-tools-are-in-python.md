@@ -4,8 +4,9 @@
 
 Aceito (2026-12-23). Emendado (2026-12-27): a coleta saiu do `wlbr` ([ADR-0018](0018-wlbr-does-not-collect-sites.md)), e
 o texto deixa de citá-la. O empacotamento das versões
-([ADR-0021](0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)) entra nas ferramentas em Python.
-A decisão é a mesma.
+([ADR-0021](0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)) e o site da documentação
+([ADR-0022](0022-the-documentation-site-is-built-from-docs-with-zensical.md)) entram nas ferramentas em Python. A
+decisão é a mesma.
 
 ## Contexto
 
@@ -20,7 +21,7 @@ Python.
 
 - **O `wlbr` é em Rust,** em `crates/wlbr`, no mesmo repositório das listas. Tudo o que filtra, gera ou confere uma
   lista é dele.
-- **Os hooks, o changelog, o empacotamento, a conferência dos textos e o apoio à refatoração são em Python,** em
+- **Os hooks, o changelog, o empacotamento, a conferência dos textos, o site e o apoio à refatoração são em Python,** em
   `scripts/`, só com a biblioteca padrão. Eles não vão para quem usa as listas.
 - Não há uma terceira linguagem. Um `justfile` junta os comandos.
 

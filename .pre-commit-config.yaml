@@ -12,6 +12,8 @@ repos:
         args: [--fix=lf]
         exclude: *verbatim
       - id: check-yaml
+        # Usa uma marca do Python, que só o Zensical entende. Quem confere é a montagem do site.
+        exclude: ^mkdocs\.yml$
       - id: check-toml
       - id: check-merge-conflict
       - id: check-added-large-files
@@ -111,7 +113,7 @@ repos:
         exclude: ^(third-party/|docs/releases/[0-9])
 
       - id: test-python-scripts
-        name: testes dos scripts Python (hooks, changelog, empacotamento, refatoração e escrita)
+        name: testes dos scripts Python (hooks, changelog, empacotamento, refatoração, escrita e site)
         language: python
         additional_dependencies: [pytest]
         entry: pytest -q scripts

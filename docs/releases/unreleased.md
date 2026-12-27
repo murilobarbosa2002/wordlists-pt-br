@@ -1,8 +1,9 @@
 # Não lançado
 
 - **Situação:** Em desenvolvimento
-- **Resumo:** A documentação foi revista contra o código, diz o que fazer com um dado pessoal numa versão publicada e
-  resume a redação vigente da LGPD. A release da `0.1.0-rc.0` foi apagada do GitHub, por causa de uma licença.
+- **Resumo:** A documentação ganha um site, com menu e busca. Ela foi revista contra o código, diz o que fazer com um
+  dado pessoal numa versão publicada e resume a redação vigente da LGPD. A release da `0.1.0-rc.0` foi apagada do
+  GitHub, por causa de uma licença.
 
 ## Build e publicação
 
@@ -17,6 +18,28 @@ changelog](0.1.0-rc.0.md) ficam.
 **Limites.** O zip do código da `0.1.0-rc.0` continua disponível pela tag. Ele não traz o programa.
 
 ## Documentação
+
+### A documentação tem um site
+
+A documentação fica em <https://murilobarbosa2002.github.io/wordlists-pt-br/>, com menu, busca, tema claro e escuro e a
+interface em português, menos a caixa de busca.
+
+**Por quê.** Ela só existia como arquivos no repositório, e quem queria usar as listas abria um `README.md` de cerca de
+2.000 palavras.
+
+**Como funciona.** `scripts/site/build_site.py` copia as páginas do repositório, acerta os links que mudam de lugar e
+chama o Zensical. O workflow `site.yml` faz isso em todo pull request, com erro em link quebrado, e publica no GitHub
+Pages quando a `main` muda. Nenhum texto é escrito só para o site.
+
+**Onde está.** `mkdocs.yml`, `scripts/site/`, `.github/workflows/site.yml` e a página
+[o site da documentação](../contributing/documentation-site.md).
+
+**Limites.** A publicação não foi testada antes do merge, porque só roda num push para a `main`. O Zensical é beta. A
+busca ignora acentos porque a montagem troca uma linha do código dele. O site mostra a `main`, e não a última versão.
+
+**Testes.** `scripts/site/test_prepare_pages.py` e `scripts/site/test_build_site.py`.
+
+**Referências.** [ADR-0022](../adr/0022-the-documentation-site-is-built-from-docs-with-zensical.md).
 
 ### O que fazer com um dado pessoal numa versão publicada
 

@@ -15,6 +15,7 @@ ou com um `clippy` mais novo: o CI instala o último Rust estável, e o da sua m
 | `commits` | Só em PR: `cz check` e `check_commit.py` em cada commit | O hook de mensagem confere cada commit, com o commitizen 4.1.0. O CI instala o mais novo, e os dois podem divergir. O `cz check --rev-range origin/main..HEAD` pede `pip install commitizen` e só faz a primeira metade |
 | `flow` | Só em PR, também quando o título ou o texto muda: `check_flow.py` confere o título, o `Closes #N`, a branch e a issue ([fluxo](issues-branches-and-pull-requests.md#o-que-confere-cada-regra)) | O hook de push confere o nome da branch |
 | `secrets` | `gitleaks-action` nos commits do PR. **Não varre o histórico inteiro** | O hook do gitleaks, em todo commit |
+| `site` | Monta o [site da documentação](documentation-site.md). Falha com um link quebrado em qualquer página que entra nele | `just site` |
 | `analyze` (CodeQL) | Análise de Rust, em push, PR e uma vez por semana | Sem equivalente local |
 
 Outro workflow, o `release.yml`, roda quando uma tag que começa por `v` é enviada, e publica a versão. O `check` recusa
@@ -33,14 +34,17 @@ conferência das licenças e o `sed` do `build`, o número de pacotes que o `pub
 de licença. O `publish` não roda em pull request, então um número errado ali só aparece com a tag já pública. O porquê
 está no [ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).
 
+O `site.yml` monta o site em todo pull request. Num push para a `main`, um segundo job, o `publish`, põe no GitHub Pages o
+que o primeiro montou. Ele é o único que escreve, e não baixa o código do repositório.
+
 A release imutável está ligada: depois de publicados, os arquivos e a tag não mudam. Se um job falha depois de a tag ser
 enviada, corrigir na branch não basta, porque a tag já é pública: veja [o que
 fazer](../releases/README.md#o-que-o-workflow-publica).
 
 ## O que bloqueia o merge
 
-A `main` é protegida: exige pull request e **oito checks verdes** (`analyze`, `commits`, `dependencies`, `flow`, `hooks`,
-`quality (ubuntu-latest)`, `quality (windows-latest)` e `secrets`), vale também para o dono, só aceita merge commit e
+A `main` é protegida: exige pull request e **nove checks verdes** (`analyze`, `commits`, `dependencies`, `flow`, `hooks`,
+`quality (ubuntu-latest)`, `quality (windows-latest)`, `secrets` e `site`), vale também para o dono, só aceita merge commit e
 proíbe force push e exclusão. O `coverage` não é obrigatório.
 
 Um check obrigatório novo exige atualizar a proteção da `main` no GitHub, e um check **renomeado** deixa a `main`
@@ -64,9 +68,9 @@ esperando um que nunca roda. Diga isso no PR.
   o texto do arquivo do evento (`GITHUB_EVENT_PATH`) e não os repete na saída.
 - **Um PR roda a versão dele dos workflows e dos scripts,** então pode mudar o próprio check. Um PR que mexe em `.github/`
   ou em `scripts/` depende de quem revisa.
-- **No `release.yml`, uma action é presa pelo hash do commit,** com a versão num comentário, e só entram as do GitHub:
-  ele publica, e a tag de uma action pode ser movida. O Dependabot atualiza os dois. Os outros workflows, que não
-  publicam nada, usam a versão.
+- **No `release.yml` e no `site.yml`, uma action é presa pelo hash do commit,** com a versão num comentário, e só entram
+  as do GitHub: eles publicam, e a tag de uma action pode ser movida. O Dependabot atualiza o hash e o comentário. Os
+  outros workflows, que não publicam nada, usam a versão.
 - **O que não foi testado num push real não está confirmado.** Diga "não testei" em vez de "deve funcionar".
 
 ## Quando o CI falha
@@ -77,5 +81,5 @@ esperando um que nunca roda. Diga isso no PR.
    como defeito real, e não como instabilidade.
 4. Não use `--no-verify` nem desligue um check para o PR passar.
 
-O Dependabot abre PRs semanais para as dependências do Cargo e para as actions. Eles não têm issue: são a exceção ao
-fluxo, e o `flow` os deixa passar.
+O Dependabot abre PRs semanais para as dependências do Cargo, as do site e as actions. Eles não têm issue: são a exceção
+ao fluxo, e o `flow` os deixa passar.
