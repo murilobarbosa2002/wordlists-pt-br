@@ -29,7 +29,8 @@ uma falha, o [`SECURITY.md`](../../SECURITY.md).
 - O CLI só escreve abaixo da raiz do repositório (`--root`), em pastas fixas, e só lê fora dela o que quem o roda
   escolhe: `--seclists` e `--list`, do `diff`. A exceção é o `wlbr target`, que lê e grava onde quem o roda manda, mas
   nunca dentro do repositório, e só grava em arquivos novos.
-- O CLI só apaga os cortes `-top1k` e `-top10k` das listas que ele mesmo gera, e só quando a lista não os alcança mais.
+- O CLI só apaga os cortes `-top1k` e `-top10k` e a `-first-pass` das listas que ele mesmo gera, e só quando a lista não
+  os alcança mais.
 - Um dado de fora não compõe um caminho. Se um nome lido de um arquivo precisar virar nome de arquivo, valide antes:
   letras sem acento, números e hífen, sem ponto nem barra. Isso [já deu errado](../bugs/collection.md).
 - `data/` é a pasta para o que é só da sua máquina, e o Git a ignora.

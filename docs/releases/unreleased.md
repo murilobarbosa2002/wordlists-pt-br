@@ -1,9 +1,38 @@
 # Não lançado
 
 - **Situação:** Em desenvolvimento
-- **Resumo:** A documentação ganha um site, com menu e busca. Ela foi revista contra o código, diz o que fazer com um
-  dado pessoal numa versão publicada e resume a redação vigente da LGPD. A release da `0.1.0-rc.0` foi apagada do
-  GitHub, por causa de uma licença.
+- **Resumo:** As listas ganham uma seleção de 150 linhas para a primeira passada em cada site, e a documentação, um
+  site, com menu e busca. Ela foi revista contra o código, diz o que fazer com um dado pessoal numa versão publicada e
+  resume a redação vigente da LGPD. A release da `0.1.0-rc.0` foi apagada do GitHub, por causa de uma licença.
+
+## Adicionado
+
+### Uma lista de 150 linhas para a primeira passada
+
+`lists/content/directories-first-pass.txt` junta os nomes mais usados do núcleo e todos os que revelam a tecnologia do
+alvo, como `.git/HEAD` e `wp-login.php`. Os nomes que costumam executar uma ação numa visita ficam de fora.
+
+**Por quê.** Quem testa com cuidado faz de 1 a 5 requisições por segundo, e a `-top1k` leva de 3 a 17 minutos por site.
+Nela, os nomes que revelam a tecnologia só começam na posição 795, e `logout` está na terceira linha.
+
+**Como funciona.** Duas diretivas novas valem para o arquivo inteiro do vocabulário: `#! technology` põe os termos na
+lista, e `#! action` os tira, mesmo que estejam em outro arquivo. O `01-actions.txt` ganhou 96 nomes que já estavam no
+núcleo, como `logout`, `cancel` e `cron`. A lista só é gerada quando a de caminhos passa de 150 linhas. As outras listas
+não mudam.
+
+**Onde está.** `build_first_pass`, em `crates/wlbr/src/generate.rs`, e as diretivas em `directives.rs`.
+
+**Limites.** A ordem dela não foi medida. Um nome de ação que faltar em `01-actions.txt` pode entrar nela, e nada
+confere. `.env` e `actuator/env` podem devolver segredos do alvo, e `backup.zip`,
+`dump.sql` e `storage/logs/laravel.log`, dados pessoais.
+
+**Testes.** Unitários em `generate.rs` e `directives.rs`, o comando inteiro em `crates/wlbr/tests/cli.rs`, e a lista
+gravada em `crates/wlbr/tests/first_pass.rs`.
+
+**Referências.** [ADR-0023](../adr/0023-the-first-pass-list-is-a-separate-selection-without-actions.md).
+
+**Para quem usa:** há uma lista nova, `directories-first-pass.txt`, com 150 linhas, para a primeira passada em cada site.
+Ela deixa de fora os nomes que costumam executar uma ação, como `logout` e `excluir`.
 
 ## Build e publicação
 

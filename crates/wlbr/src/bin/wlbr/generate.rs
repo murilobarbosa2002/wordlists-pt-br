@@ -4,7 +4,8 @@ use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
 use wlbr::generate::{
-    HandwrittenTerm, build_list, parse_handwritten, unused_cuts, versions_by_suffix,
+    HandwrittenTerm, build_first_pass, build_list, parse_handwritten, unused_cuts,
+    versions_by_suffix,
 };
 use wlbr::terms::{TermKind, to_file_content};
 
@@ -17,9 +18,11 @@ use crate::text_files::{
     find_leftovers, is_in_sync, remove_list, text_files_in, write_list,
 };
 
+const FIRST_PASS_SUFFIX: &str = "-first-pass";
+
 struct GeneratedLists {
     files: Vec<(PathBuf, String)>,
-    unused_cuts: Vec<PathBuf>,
+    unused_lists: Vec<PathBuf>,
 }
 
 fn read_handwritten_files(files: &[PathBuf]) -> Result<Vec<HandwrittenTerm>> {
@@ -40,7 +43,8 @@ fn build_generated_lists(root: &Path) -> Result<GeneratedLists> {
     let mut unused = Vec::new();
     for (kind, source_folder, folder, name) in list_sources {
         let sources = text_files_in(&root.join(native_path(source_folder)))?;
-        let list = build_list(&read_handwritten_files(&sources)?, kind);
+        let handwritten = read_handwritten_files(&sources)?;
+        let list = build_list(&handwritten, kind);
         if list.is_empty() {
             bail!("nenhum termo em {source_folder}/; {ROOT_HINT}");
         }
@@ -50,10 +54,20 @@ fn build_generated_lists(root: &Path) -> Result<GeneratedLists> {
             files.push((path_of(suffix), to_file_content(terms)));
         }
         unused.extend(unused_cuts(&list).into_iter().map(path_of));
+        match kind {
+            TermKind::Path => {
+                let first_pass = path_of(FIRST_PASS_SUFFIX);
+                match build_first_pass(&handwritten, &list) {
+                    Some(terms) => files.push((first_pass, to_file_content(&terms))),
+                    None => unused.push(first_pass),
+                }
+            }
+            TermKind::Parameter => {}
+        }
     }
     Ok(GeneratedLists {
         files,
-        unused_cuts: unused,
+        unused_lists: unused,
     })
 }
 
@@ -64,7 +78,7 @@ fn find_outdated(root: &Path, lists: &GeneratedLists) -> Result<Vec<String>> {
             outdated.push(path.display().to_string());
         }
     }
-    for path in &lists.unused_cuts {
+    for path in &lists.unused_lists {
         if exists(&root.join(path))? {
             outdated.push(path.display().to_string());
         }
@@ -77,7 +91,7 @@ fn known_paths(lists: &GeneratedLists) -> Vec<&Path> {
         .files
         .iter()
         .map(|(path, _)| path)
-        .chain(&lists.unused_cuts)
+        .chain(&lists.unused_lists)
         .map(PathBuf::as_path)
         .collect()
 }
@@ -91,12 +105,12 @@ pub fn run_generate(root: &Path) -> Result<()> {
             describe_written(path.display(), content.lines().count())
         );
     }
-    for path in &lists.unused_cuts {
+    for path in &lists.unused_lists {
         let cut = root.join(path);
         if exists(&cut)? {
             remove_list(&cut)?;
             eprintln!(
-                "apagado {} (a lista não alcança esse corte)",
+                "apagado {} (a lista é curta demais para ele)",
                 path.display()
             );
         }

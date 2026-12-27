@@ -13,6 +13,7 @@ para cá.
 | `vocabulary/seeds/*.txt` | Uma pessoa | **Fonte da verdade** dos parâmetros: os comuns (`common-params.txt`) e os de produtos (`product-params.txt`) |
 | `lists/frameworks/**/*.txt` | Uma pessoa | Os caminhos de um framework, produto ou plataforma, um arquivo para cada. Os do Brasil ficam em `br/` |
 | `lists/content/directories.txt` | `wlbr generate` | Caminhos: termos manuais primeiro, depois as variações |
+| `lists/content/directories-first-pass.txt` | `wlbr generate` | Até 150 caminhos para a primeira passada: os que revelam a tecnologia e, antes deles, o começo do núcleo. Os que executam uma ação ficam de fora ([ADR-0023](../adr/0023-the-first-pass-list-is-a-separate-selection-without-actions.md)) |
 | `lists/parameters/parameters.txt` | `wlbr generate` | Parâmetros, na mesma ordem |
 | `third-party/**/*.txt` | Outros projetos | O `raft` e a lista em português do SecLists, sem alteração, cada uma com a sua licença |
 | `lists/combined/directories.txt` | `wlbr combine` | `lists/content/directories.txt`, o `raft` e a do SecLists, nessa ordem e sem repetições |
@@ -27,8 +28,8 @@ cargo run -p wlbr -- combine
 
 O CI roda `wlbr generate --check` e `wlbr combine --check`, e falha se o que está no Git difere do que seria gerado. O
 `generate` também escreve uma versão `-top1k` quando a lista passa de 1.000 linhas, e uma `-top10k` quando passa de
-10.000 (nenhuma passa hoje). Se a lista encolhe e não passa mais de um desses limites, ele apaga a versão antiga, e o
-`--check` falha enquanto ela estiver lá.
+10.000 (nenhuma passa hoje). A de primeira passada é gerada quando a lista de caminhos passa de 150. Se a lista encolhe
+e não passa mais de um desses limites, ele apaga a versão antiga, e o `--check` falha enquanto ela estiver lá.
 
 `lists/content/`, `lists/parameters/` e `lists/combined/` só têm listas geradas. Se uma delas muda de nome ou deixa de
 existir, apague o arquivo antigo: nenhum dos dois comandos o apaga, e o `--check` falha enquanto houver ali um `.txt`
@@ -63,17 +64,23 @@ Vale para todas as listas escritas à mão:
   `usuario` e `usuarios`. Verbos ficam sem plural pela terminação, e anglicismos e siglas lidas como palavra, como
   `banner` e `sefaz`, por uma lista em `variations.rs`.
 - Linhas que começam por `#` são comentários e não viram termo. Só estas duas pastas os têm: o `verify` os recusa em
-  `lists/content/`, `lists/parameters/` e `lists/frameworks/`. Duas delas são diretivas e valem para o arquivo inteiro:
+  `lists/content/`, `lists/parameters/` e `lists/frameworks/`. Quatro delas são diretivas e valem para o arquivo
+  inteiro:
 
 | Diretiva | O que faz | Quem usa |
 | --- | --- | --- |
 | `#! no-plural` | Desliga só o plural: nomes de marcas, ou arquivos em que o plural útil já foi escrito à mão | `infra-br.txt`, `00-core.txt`, `01-actions.txt`, `erp.txt` e `hr.txt` |
 | `#! literal` | Desliga todas as variações e mantém as maiúsculas, para caminhos e parâmetros exatos | `02-stack-markers.txt`, `product-params.txt` |
+| `#! technology` | Põe todos os termos do arquivo na lista de primeira passada. Cada um tira dela o último do núcleo | `02-stack-markers.txt` |
+| `#! action` | Tira os termos do arquivo da lista de primeira passada, mesmo que estejam em outro arquivo | `01-actions.txt` |
 
-- Uma linha que começa por `#!` e não é uma das duas, como `#!literal`, é um erro: o `generate` para antes de gravar, e
-  o `verify` a aponta. Sem o `!`, como em `#literal`, a linha é um comentário, e sem o `#`, `!literal` vira um termo:
+- Uma linha que começa por `#!` e não é uma das quatro, como `#!literal`, é um erro: o `generate` para antes de gravar,
+  e o `verify` a aponta. Sem o `!`, como em `#literal`, a linha é um comentário, e sem o `#`, `!literal` vira um termo:
   nada acusa esses dois.
 - Um termo repetido em dois arquivos segue o menos restrito: se um deles não tem a diretiva, as variações aparecem.
+- **Um termo do núcleo que executa uma ação numa visita,** como `logout`, `cancelar` ou `cron`, entra também em
+  `01-actions.txt`. É o que o tira da primeira passada, e nada confere se faltou. A lista principal não muda, porque o
+  termo repetido fica na posição do primeiro. Não faça isso com um termo de setor: ele subiria na lista principal.
 - As listas de `vocabulary/sectors/` e `vocabulary/seeds/` ficam todas no primeiro nível: o `generate` recusa uma
   subpasta.
 - Os arquivos entram em ordem alfabética, e por isso o núcleo, as ações e os caminhos que revelam a tecnologia têm um

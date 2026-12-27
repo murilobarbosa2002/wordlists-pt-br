@@ -311,6 +311,7 @@ fn generate_check_refuses_a_list_that_generate_does_not_write() {
     for leftover in [
         native("lists/content").join("old-name.txt"),
         native("lists/content").join("directories-top100.txt"),
+        native("lists/parameters").join("parameters-first-pass.txt"),
         native("lists/content").join("parameters.txt"),
         native("lists/content").join("old").join("directories.txt"),
         native("lists/parameters").join("old-name.TXT"),
@@ -428,7 +429,7 @@ fn generate_check_names_the_list_it_could_not_read() {
 
 #[test]
 fn a_misspelled_directive_stops_generate_before_it_writes_and_fails_verify() {
-    let problem = "linha 2: diretiva desconhecida; só existem `#! literal` e `#! no-plural`";
+    let problem = "linha 2: diretiva desconhecida; só existem `#! literal`, `#! no-plural`, `#! technology` e `#! action`";
     for folder in SOURCE_FOLDERS {
         let root = root_with_a_list_in_every_folder();
         let list = root.path().join(native(folder)).join("list.txt");
@@ -845,7 +846,7 @@ fn a_cut_that_the_list_no_longer_reaches_is_outdated_and_removed() {
             .success()
             .stdout("")
             .stderr(predicate::str::ends_with(format!(
-                "\napagado {} (a lista não alcança esse corte)\n",
+                "\napagado {} (a lista é curta demais para ele)\n",
                 unused.display()
             )));
         assert!(!root.path().join(&unused).exists());
@@ -854,11 +855,62 @@ fn a_cut_that_the_list_no_longer_reaches_is_outdated_and_removed() {
 }
 
 #[test]
+fn a_first_pass_that_the_list_no_longer_needs_is_outdated_and_removed() {
+    let root = tempfile::tempdir().unwrap();
+    let first_pass = native("lists/content").join("directories-first-pass.txt");
+    write_sources(root.path(), 151);
+    run_in(root.path(), &["generate"]).success();
+    assert!(root.path().join(&first_pass).exists());
+    write_sources(root.path(), 150);
+    run_in(root.path(), &["generate", "--check"])
+        .code(1)
+        .stderr(predicate::str::ends_with(format!(
+            ", {}\n",
+            first_pass.display()
+        )));
+    run_in(root.path(), &["generate"])
+        .success()
+        .stderr(predicate::str::ends_with(format!(
+            "\napagado {} (a lista é curta demais para ele)\n",
+            first_pass.display()
+        )));
+    assert!(!root.path().join(&first_pass).exists());
+    run_in(root.path(), &["generate", "--check"]).success();
+}
+
+#[test]
+fn the_first_pass_follows_the_marks_of_each_file() {
+    let root = tempfile::tempdir().unwrap();
+    write_sources(root.path(), 200);
+    let sectors = root.path().join(native("vocabulary/sectors"));
+    fs::write(
+        sectors.join("1-actions.txt"),
+        "#! no-plural\n#! action\nlogout\n",
+    )
+    .unwrap();
+    fs::write(
+        sectors.join("2-technology.txt"),
+        "#! literal\n#! technology\nlogout\n.env\n",
+    )
+    .unwrap();
+    run_in(root.path(), &["generate"]).success();
+    let read = |name: &str| {
+        fs::read_to_string(root.path().join(native("lists/content")).join(name)).unwrap()
+    };
+    let first_pass = read("directories-first-pass.txt");
+    assert_eq!(first_pass.lines().count(), 150);
+    assert_eq!(first_pass.lines().last(), Some(".env"));
+    assert!(!first_pass.lines().any(|term| term == "logout"));
+    assert!(read("directories.txt").lines().any(|term| term == "logout"));
+}
+
+#[test]
 fn generate_removes_nothing_but_its_own_cuts() {
     let root = root_with_a_list_in_every_folder();
     let content = root.path().join(native("lists/content"));
     for name in [
         "directories-top1k.txt",
+        "directories-first-pass.txt",
         "directories-top100.txt",
         "notes.md",
     ] {
@@ -903,15 +955,31 @@ fn generate_names_the_cut_it_could_not_remove() {
 
 #[test]
 fn generate_writes_a_cut_only_when_the_list_passes_its_limit() {
-    let cases: [(usize, &[(&str, usize)]); 4] = [
-        (1_000, &[("directories", 1_000)]),
+    let cases: [(usize, &[(&str, usize)]); 6] = [
+        (150, &[("directories", 150)]),
+        (
+            151,
+            &[("directories", 151), ("directories-first-pass", 150)],
+        ),
+        (
+            1_000,
+            &[("directories", 1_000), ("directories-first-pass", 150)],
+        ),
         (
             1_001,
-            &[("directories", 1_001), ("directories-top1k", 1_000)],
+            &[
+                ("directories", 1_001),
+                ("directories-top1k", 1_000),
+                ("directories-first-pass", 150),
+            ],
         ),
         (
             10_000,
-            &[("directories", 10_000), ("directories-top1k", 1_000)],
+            &[
+                ("directories", 10_000),
+                ("directories-top1k", 1_000),
+                ("directories-first-pass", 150),
+            ],
         ),
         (
             10_001,
@@ -919,6 +987,7 @@ fn generate_writes_a_cut_only_when_the_list_passes_its_limit() {
                 ("directories", 10_001),
                 ("directories-top10k", 10_000),
                 ("directories-top1k", 1_000),
+                ("directories-first-pass", 150),
             ],
         ),
     ];

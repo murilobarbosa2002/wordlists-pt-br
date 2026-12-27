@@ -5,6 +5,7 @@ use crate::terms::{TermKind, parse_terms};
 use crate::variations::{Plural, variations};
 
 const CUTS: [(&str, usize); 2] = [("-top10k", 10_000), ("-top1k", 1_000)];
+const MOST_FIRST_PASS_TERMS: usize = 150;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Expansion {
@@ -12,23 +13,49 @@ pub enum Expansion {
     Variations(Plural),
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Role {
+    Common,
+    Technology,
+    Action,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HandwrittenTerm {
     pub term: String,
     pub expansion: Expansion,
+    pub role: Role,
+}
+
+impl HandwrittenTerm {
+    fn as_path(&self) -> String {
+        match self.expansion {
+            Expansion::Variations(_) => self.term.to_lowercase(),
+            Expansion::Literal => self.term.clone(),
+        }
+    }
 }
 
 pub fn parse_handwritten(text: &str) -> Result<Vec<HandwrittenTerm>, UnknownDirective> {
     let mut expansion = Expansion::Variations(Plural::Add);
+    let mut role = Role::Common;
     for directive in directives_in(text)? {
-        expansion = match (directive, expansion) {
-            (Directive::Literal, _) | (_, Expansion::Literal) => Expansion::Literal,
-            (Directive::NoPlural, Expansion::Variations(_)) => Expansion::Variations(Plural::Skip),
-        };
+        match directive {
+            Directive::Literal => expansion = Expansion::Literal,
+            Directive::NoPlural if expansion == Expansion::Literal => {}
+            Directive::NoPlural => expansion = Expansion::Variations(Plural::Skip),
+            Directive::Action => role = Role::Action,
+            Directive::Technology if role == Role::Action => {}
+            Directive::Technology => role = Role::Technology,
+        }
     }
     Ok(parse_terms(text)
         .into_iter()
-        .map(|term| HandwrittenTerm { term, expansion })
+        .map(|term| HandwrittenTerm {
+            term,
+            expansion,
+            role,
+        })
         .collect())
 }
 
@@ -43,9 +70,9 @@ pub fn build_list(handwritten: &[HandwrittenTerm], kind: TermKind) -> Vec<String
         }
     };
     for entry in handwritten {
-        add(match (kind, entry.expansion) {
-            (TermKind::Path, Expansion::Variations(_)) => entry.term.to_lowercase(),
-            (TermKind::Path, Expansion::Literal) | (TermKind::Parameter, _) => entry.term.clone(),
+        add(match kind {
+            TermKind::Path => entry.as_path(),
+            TermKind::Parameter => entry.term.clone(),
         });
     }
     for entry in handwritten {
@@ -56,6 +83,34 @@ pub fn build_list(handwritten: &[HandwrittenTerm], kind: TermKind) -> Vec<String
         }
     }
     list
+}
+
+#[must_use]
+pub fn build_first_pass(handwritten: &[HandwrittenTerm], list: &[String]) -> Option<Vec<String>> {
+    if list.len() <= MOST_FIRST_PASS_TERMS {
+        return None;
+    }
+    let actions: HashSet<String> = terms_with(handwritten, Role::Action)
+        .map(|term| term.to_lowercase())
+        .collect();
+    let mut seen = HashSet::new();
+    let mut new_terms = |role: Role, limit: usize| -> Vec<String> {
+        terms_with(handwritten, role)
+            .filter(|term| !actions.contains(&term.to_lowercase()) && seen.insert(term.clone()))
+            .take(limit)
+            .collect()
+    };
+    let technology = new_terms(Role::Technology, MOST_FIRST_PASS_TERMS);
+    let mut first_pass = new_terms(Role::Common, MOST_FIRST_PASS_TERMS - technology.len());
+    first_pass.extend(technology);
+    Some(first_pass)
+}
+
+fn terms_with(handwritten: &[HandwrittenTerm], role: Role) -> impl Iterator<Item = String> + '_ {
+    handwritten
+        .iter()
+        .filter(move |entry| entry.role == role)
+        .map(HandwrittenTerm::as_path)
 }
 
 #[must_use]
@@ -87,8 +142,96 @@ mod tests {
             .map(|term| HandwrittenTerm {
                 term: (*term).to_owned(),
                 expansion: Expansion::Variations(plural),
+                role: Role::Common,
             })
             .collect()
+    }
+
+    fn vocabulary(files: &[&str]) -> Vec<HandwrittenTerm> {
+        files
+            .iter()
+            .flat_map(|text| parse_handwritten(text).unwrap())
+            .collect()
+    }
+
+    fn first_pass(files: &[&str]) -> Vec<String> {
+        let handwritten = vocabulary(files);
+        let list = build_list(&handwritten, TermKind::Path);
+        build_first_pass(&handwritten, &list).unwrap()
+    }
+
+    fn numbered(name: &str, total: usize) -> String {
+        let terms: Vec<String> = (1..=total)
+            .map(|number| format!("{name}{number}"))
+            .collect();
+        terms.join("\n")
+    }
+
+    #[test]
+    fn the_first_pass_ends_with_every_technology_name() {
+        let core = format!("#! no-plural\n{}", numbered("nucleo", 200));
+        let technology = format!("#! literal\n#! technology\n{}", numbered("Marca", 95));
+        let list = first_pass(&[&core, &technology]);
+        assert_eq!(list.len(), 150);
+        assert_eq!(list[..2], ["nucleo1", "nucleo2"]);
+        assert_eq!(list[54..56], ["nucleo55", "Marca1"]);
+        assert_eq!(list[149], "Marca95");
+    }
+
+    #[test]
+    fn the_first_pass_never_has_an_action() {
+        let core = format!("#! no-plural\nlogin\nLogout\n{}", numbered("nucleo", 200));
+        let technology = "#! literal\n#! technology\nwp-admin\nlogout\nLogout.aspx\n";
+        let actions = "#! literal\n#! action\nLogout\nexcluir\nlogout.aspx\n";
+        let list = first_pass(&[&core, actions, technology]);
+        assert_eq!(list[..2], ["login", "nucleo1"]);
+        assert_eq!(list[149], "wp-admin");
+        for action in ["logout", "Logout", "excluir", "Logout.aspx"] {
+            assert!(!list.iter().any(|term| term == action), "{action}");
+        }
+    }
+
+    #[test]
+    fn the_first_pass_never_repeats_a_term() {
+        let core = format!(
+            "#! no-plural\nadmin\nAdmin\nswagger\n{}",
+            numbered("nucleo", 200)
+        );
+        let technology = "#! literal\n#! technology\nswagger\n.env\n";
+        let list = first_pass(&[&core, technology]);
+        assert_eq!(list.len(), 150);
+        assert_eq!(list[..2], ["admin", "nucleo1"]);
+        assert_eq!(list[148..], ["swagger", ".env"]);
+    }
+
+    #[test]
+    fn too_many_technology_names_fill_the_first_pass() {
+        let core = format!("#! no-plural\n{}", numbered("nucleo", 200));
+        let technology = format!("#! literal\n#! technology\n{}", numbered("Marca", 151));
+        let list = first_pass(&[&core, &technology]);
+        assert_eq!(list.len(), 150);
+        assert_eq!(
+            (list[0].as_str(), list[149].as_str()),
+            ("Marca1", "Marca150")
+        );
+    }
+
+    #[test]
+    fn a_short_list_has_no_first_pass() {
+        for (terms, exists) in [(150, false), (151, true)] {
+            let handwritten = vocabulary(&[&format!("#! literal\n{}", numbered("nucleo", terms))]);
+            let list = build_list(&handwritten, TermKind::Path);
+            assert_eq!(list.len(), terms);
+            assert_eq!(build_first_pass(&handwritten, &list).is_some(), exists);
+        }
+    }
+
+    #[test]
+    fn an_action_file_stays_out_even_when_it_is_also_marked_as_technology() {
+        for directives in ["#! action\n#! technology", "#! technology\n#! action"] {
+            let source = parse_handwritten(&format!("{directives}\nexcluir\n")).unwrap();
+            assert_eq!(source[0].role, Role::Action);
+        }
     }
 
     #[test]

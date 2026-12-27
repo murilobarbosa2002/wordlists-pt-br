@@ -21,7 +21,7 @@ Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de
 
 | Pasta | O que tem | Situação |
 | --- | --- | --- |
-| `lists/content/` | A lista de caminhos deste projeto, gerada: a completa e a `-top1k.txt` | Existe |
+| `lists/content/` | A lista de caminhos deste projeto, gerada: a completa, a `-top1k.txt` e a `-first-pass.txt`, de 150 linhas | Existe |
 | `lists/parameters/` | A lista de parâmetros, gerada (`cpf`, `id_cliente`, `idCliente`...): a completa e a `-top1k.txt` | Existe |
 | [`lists/frameworks/`](lists/frameworks/README.md) | Uma lista por tecnologia (`laravel.txt`, `spring-boot.txt`, `wordpress.txt`...), com os sistemas e as integrações do Brasil em `lists/frameworks/br/` (`totvs-rm.txt`, `sei.txt`, `pix-api.txt`...) | Existe |
 | `lists/combined/` | A lista deste projeto, o [`raft`](third-party/raft/README.md) (lista geral de nomes de diretório, quase toda em inglês) e a [lista em português do SecLists](third-party/seclists/README.md) num arquivo só, sem repetições. **GPL-3.0 ou posterior** | Existe |
@@ -31,6 +31,8 @@ Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de
 | `lists/api/`, `lists/subdomains/` | Endpoints de API e subdomínios | Planejado |
 
 A lista de caminhos sai nesta ordem: o núcleo, as ações, os caminhos que revelam a tecnologia, os setores e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
+
+A `directories-first-pass.txt` é outra seleção, para a primeira passada em cada site: os nomes mais usados do núcleo e todos os que revelam a tecnologia do alvo, como `.git/HEAD`, `wp-login.php` e `swagger.json`. Os que costumam executar uma ação numa visita, como `logout` e `excluir`, ficam de fora. Os de formulário, como `edit` e `new`, não. A 3 requisições por segundo, leva menos de um minuto. A ordem dela não foi medida.
 
 ## Uso das listas
 
@@ -43,12 +45,15 @@ cd wordlists-pt-br
 
 O repositório usa o formato SHA-256 do Git, que um Git anterior ao 2.29 não lê. Nesse caso, baixe o [zip da `main`](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/heads/main.zip).
 
-Para citar num relatório a lista que você usou, fixe a versão: o [zip do código da 0.1.0-rc.1](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.1.zip) traz as listas dela, e no clone o comando é `git switch --detach v0.1.0-rc.1`.
+Para citar num relatório a lista que você usou, fixe a versão: o [zip do código da 0.1.0-rc.1](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.1.zip) traz as listas dela, e no clone o comando é `git switch --detach v0.1.0-rc.1`. A `directories-first-pass.txt` é mais nova que ela e só está na `main`.
 
-**Antes de rodar em produção:** as listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`, e eles já aparecem entre as primeiras linhas. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Tire esses nomes antes, ou combine o uso deles com o responsável pelo sistema. As listas de `lists/frameworks/` pedem mais cuidado ainda: leia os [avisos delas](lists/frameworks/README.md#cuidados).
+**Antes de rodar em produção:** as listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`, e eles já aparecem entre as primeiras linhas. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Tire esses nomes antes, ou combine o uso deles com o responsável pelo sistema. A `directories-first-pass.txt` já vem sem os que conhecemos. As listas de `lists/frameworks/` pedem mais cuidado ainda: leia os [avisos delas](lists/frameworks/README.md#cuidados).
 
 ```bash
-# As linhas mais prováveis primeiro
+# Primeira passada: 150 linhas
+ffuf -w lists/content/directories-first-pass.txt -u https://alvo.exemplo/FUZZ
+
+# Depois, as linhas mais prováveis
 ffuf -w lists/content/directories-top1k.txt -u https://alvo.exemplo/FUZZ
 
 # PHP antigo: sem a extensão, nomes como conexao e cadastro não são encontrados
@@ -132,7 +137,7 @@ cargo install --locked --path crates/wlbr
 Os outros comandos só interessam a quem mantém as listas, e rodam na pasta do repositório:
 
 ```bash
-wlbr generate     # vocabulary/ -> lists/content/ e lists/parameters/ (completa e top1k)
+wlbr generate     # vocabulary/ -> lists/content/ e lists/parameters/ (completa, top1k e first-pass)
 wlbr verify       # duplicadas, linhas vazias, UTF-8, LF, forma do termo e dados pessoais
 wlbr combine      # lists/content/ + raft + SecLists -> lists/combined/directories.txt (GPL-3.0 ou posterior)
 wlbr diff --seclists <pasta> --list <arquivo>   # sobreposição com o SecLists

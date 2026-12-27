@@ -35,3 +35,4 @@ assunto antes de propor uma mudança que vá contra ele.
 | [0020](0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md) | As listas prontas ficam em lists/, e o vocabulário escrito à mão, em vocabulary/ | Aceito | 2026-12-26 |
 | [0021](0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md) | Uma tag assinada publica a versão, com hashes e atestado | Emendado (2026-12-27) | 2026-12-27 |
 | [0022](0022-the-documentation-site-is-built-from-docs-with-zensical.md) | O site da documentação é montado a partir de docs/, com o Zensical, no GitHub Pages | Aceito | 2026-12-27 |
+| [0023](0023-the-first-pass-list-is-a-separate-selection-without-actions.md) | A primeira passada tem uma lista própria, curta e sem os nomes que executam uma ação | Aceito | 2026-12-27 |
