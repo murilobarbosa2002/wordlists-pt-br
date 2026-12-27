@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::fmt::Display;
 use std::fs;
 use std::io::ErrorKind;
@@ -52,6 +53,30 @@ pub fn visit_text_files(
         }
     }
     Ok(visited)
+}
+
+pub fn entries_outside(list_folders: &[PathBuf]) -> Result<Vec<PathBuf>> {
+    let parents: BTreeSet<&Path> = list_folders
+        .iter()
+        .filter_map(|folder| folder.parent())
+        .collect();
+    let mut outside = Vec::new();
+    for parent in parents {
+        let describe = || describe_list_folder(parent);
+        for entry in fs::read_dir(parent).with_context(describe)? {
+            let path = entry.with_context(describe)?.path();
+            let details = fs::metadata(&path).with_context(|| describe_reading(&path))?;
+            let is_unknown = if details.is_dir() {
+                !list_folders.contains(&path)
+            } else {
+                is_text_file(&path)
+            };
+            if is_unknown {
+                outside.push(path);
+            }
+        }
+    }
+    Ok(outside)
 }
 
 pub fn is_in_sync(list: &Path, content: &str) -> Result<bool> {

@@ -79,6 +79,48 @@ fn a_missing_or_empty_list_folder_fails_verify() {
 }
 
 #[test]
+fn verify_refuses_what_is_outside_the_list_folders() {
+    for parent in ["lists", "vocabulary"] {
+        for outside in ["unknown/list.txt", "list.txt", "LIST.TXT"] {
+            let root = root_with_a_list_in_every_folder();
+            let parent = root.path().join(parent);
+            let list = parent.join(native(outside));
+            fs::create_dir_all(list.parent().unwrap()).unwrap();
+            fs::write(&list, "boleto\n").unwrap();
+            let refused = parent.join(native(outside).components().next().unwrap());
+            run_in(root.path(), &["verify"])
+                .code(1)
+                .stdout("")
+                .stderr(format!(
+                    "{}: o verify não conhece este caminho; mova-o para uma das pastas de listas ou \
+                     cadastre a pasta nova (veja docs/contributing/lists.md)\n\
+                     1 problema(s) encontrado(s)\n",
+                    refused.display()
+                ));
+        }
+    }
+}
+
+#[test]
+fn verify_accepts_another_file_beside_the_list_folders() {
+    let root = root_with_a_list_in_every_folder();
+    fs::write(root.path().join("lists").join("README.md"), "# Listas\n").unwrap();
+    run_in(root.path(), &["verify"])
+        .code(0)
+        .stderr("listas ok\n");
+}
+
+#[test]
+fn verify_names_the_link_beside_the_list_folders_it_could_not_follow() {
+    let root = root_with_a_list_in_every_folder();
+    let link = root.path().join("lists").join("unknown");
+    link_folder(&link, &root.path().join("missing"));
+    run_in(root.path(), &["verify"])
+        .code(1)
+        .stderr(error_about("lendo", &link));
+}
+
+#[test]
 fn generate_writes_the_lists_and_checks_sync() {
     let root = tempfile::tempdir().unwrap();
     for folder in SOURCE_FOLDERS {
