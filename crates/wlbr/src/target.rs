@@ -1,3 +1,5 @@
+mod urls;
+
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
@@ -9,15 +11,15 @@ use crate::pii::{
     SHORTEST_TOKEN, contains_cnpj, contains_document_or_email, is_personal_data_in_curated_list,
 };
 use crate::terms::TermKind;
-use crate::url_terms::{has_scheme, names_in, parse_url};
+use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
+use urls::find_url;
 
 const MAX_LENGTH: usize = 100;
 const MAX_WORDS: usize = 5;
 const MAX_DIGITS: usize = 4;
 const LONGEST_NUMBER: usize = 3;
 const SHORTEST_HASH: usize = 8;
-const PLACEHOLDER_HOST: &str = "host.invalid";
 const SYMBOLS_IN_A_PATH: &str = "-_.~+:$";
 const SYMBOLS_IN_A_PARAMETER: &str = "-_.[]:$";
 const PASSWORD_MARKS: [&str; 4] = ["password", "passwd", "pwd", "senha"];
@@ -100,30 +102,6 @@ pub fn build_target_lists(text: &str) -> TargetLists {
 
 fn count_use(usage: &mut HashMap<String, usize>, name: String) {
     *usage.entry(name).or_insert(0) += 1;
-}
-
-fn find_url(line: &str) -> Option<Url> {
-    let line = line.replace("&amp;", "&");
-    let words: Vec<&str> = line.split_whitespace().collect();
-    let text = if let [only_word] = words[..] {
-        only_word
-    } else {
-        words
-            .into_iter()
-            .find(|word| word.contains("://") || word.starts_with('/'))?
-    };
-    let first_part = text.split(['/', '?']).next().unwrap_or_default();
-    if first_part.contains(['<', ',', '"']) {
-        return None;
-    }
-    if has_scheme(text) || text.starts_with("//") || first_part.contains(['.', ':']) {
-        parse_url(text)
-    } else {
-        parse_url(&format!(
-            "{PLACEHOLDER_HOST}/{}",
-            text.trim_start_matches('/')
-        ))
-    }
 }
 
 fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
