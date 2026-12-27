@@ -130,7 +130,30 @@ def status_of(version: str) -> str:
     return STATUS_PRERELEASE if "-" in version else STATUS_RELEASED
 
 
-def check_page(page: Page, label: str, expected_title: str, unreleased: bool) -> list[str]:
+def find_unreleased_problems(page: Page) -> list[str]:
+    if page.fields.get(STATUS_FIELD) != STATUS_DEVELOPMENT:
+        return [f"a situação deveria ser '{STATUS_DEVELOPMENT}'"]
+    return []
+
+
+def find_version_problems(page: Page, version: str) -> list[str]:
+    problems = []
+    release_date = page.fields.get(DATE_FIELD, "")
+    if not ISO_DATE.match(release_date):
+        problems.append(f"o campo '{DATE_FIELD}' precisa estar no formato AAAA-MM-DD")
+    else:
+        try:
+            Date.fromisoformat(release_date)
+        except ValueError:
+            problems.append(f"o campo '{DATE_FIELD}' não é uma data válida")
+    if page.fields.get(STATUS_FIELD) != status_of(version):
+        problems.append(f"a situação deveria ser '{status_of(version)}'")
+    if not page.fields.get(BASE_FIELD, "").strip():
+        problems.append(f"falta o campo '{BASE_FIELD}'")
+    return problems
+
+
+def check_page(page: Page, label: str, expected_title: str, own_problems: list[str]) -> list[str]:
     errors: list[str] = []
 
     def fail(message: str) -> None:
@@ -140,22 +163,8 @@ def check_page(page: Page, label: str, expected_title: str, unreleased: bool) ->
         fail(f"o título deveria ser '# {expected_title}', mas é '# {page.title}'")
     if not page.fields.get(SUMMARY_FIELD, "").strip():
         fail(f"falta o campo '{SUMMARY_FIELD}'")
-    if unreleased:
-        if page.fields.get(STATUS_FIELD) != STATUS_DEVELOPMENT:
-            fail(f"a situação deveria ser '{STATUS_DEVELOPMENT}'")
-    else:
-        if not ISO_DATE.match(page.fields.get(DATE_FIELD, "")):
-            fail(f"o campo '{DATE_FIELD}' precisa estar no formato AAAA-MM-DD")
-        else:
-            try:
-                Date.fromisoformat(page.fields[DATE_FIELD])
-            except ValueError:
-                fail(f"o campo '{DATE_FIELD}' não é uma data válida")
-        expected_status = status_of(expected_title)
-        if page.fields.get(STATUS_FIELD) != expected_status:
-            fail(f"a situação deveria ser '{expected_status}'")
-        if not page.fields.get(BASE_FIELD, "").strip():
-            fail(f"falta o campo '{BASE_FIELD}'")
+    for problem in own_problems:
+        fail(problem)
     for line in page.stray:
         fail(f"texto fora de uma entrada ('###'): {line.strip()[:MAX_QUOTE_LENGTH]}")
 
@@ -230,15 +239,16 @@ def check(root: Path) -> list[str]:
     unreleased_path = root / RELEASES_DIR / UNRELEASED_FILE
     if not unreleased_path.exists():
         return [f"{RELEASES_DIR / UNRELEASED_FILE}: o arquivo não existe"]
-    errors += check_page(
-        parse(read(unreleased_path)), f"{RELEASES_DIR}/{UNRELEASED_FILE}", UNRELEASED_TITLE, True
-    )
+    unreleased = parse(read(unreleased_path))
+    unreleased_label = f"{RELEASES_DIR}/{UNRELEASED_FILE}"
+    errors += check_page(unreleased, unreleased_label, UNRELEASED_TITLE, find_unreleased_problems(unreleased))
     for path in version_pages(root):
         label = f"{RELEASES_DIR}/{path.name}"
         if not VERSION.match(path.stem):
             errors.append(f"{label}: o nome não é uma versão (X.Y.Z ou X.Y.Z-sufixo)")
             continue
-        errors += check_page(parse(read(path)), label, path.stem, False)
+        page = parse(read(path))
+        errors += check_page(page, label, path.stem, find_version_problems(page, path.stem))
     index_path = root / INDEX_FILE
     if not errors:
         if not index_path.exists() or read(index_path) != build_index(root):
