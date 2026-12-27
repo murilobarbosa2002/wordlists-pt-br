@@ -265,13 +265,13 @@ exclusão. Nenhum workflow escreve nela.
 
 O `pre-commit` roda formatação, `clippy`, testes, `gitleaks` e os hooks do projeto em todo commit. A mensagem de commit
 é recusada se não segue o commitizen, se o corpo tem menos de 100 caracteres, se o cabeçalho passa de 72 ou se traz
-`Co-Authored-By` ou atribuição a ferramenta de IA. O CI repete a checagem das mensagens em cada pull request.
+`Co-Authored-By` ou uma das marcas do Claude. O CI repete a checagem das mensagens em cada pull request.
 
 **Onde está.** `.pre-commit-config.yaml` e `scripts/hooks/`.
 
-**Limites.** São locais e contornáveis. O CI só pega uma mensagem fora do padrão em pull request. Apagar uma branch do
-GitHub com `git push --delete` falha, porque o `pre-commit` não reconhece o hash zero de um repositório SHA-256: a página
-do fluxo traz o comando que funciona.
+**Limites.** São locais e contornáveis. Uma atribuição de IA escrita de outro jeito passa. O CI só pega uma mensagem fora
+do padrão em pull request. Apagar uma branch do GitHub com `git push --delete` falha, porque o `pre-commit` não
+reconhece o hash zero de um repositório SHA-256: a página do fluxo traz o comando que funciona.
 
 ### O fluxo de issue, branch e pull request é conferido sozinho
 
@@ -378,11 +378,11 @@ lista do `clippy.toml`.
 
 **Onde está.** `docs/README.md` e `docs/contributing/`.
 
-**Limites.** Nada confere sozinho se uma página ficou desatualizada, só a revisão. A lista do `clippy.toml` é função por
-função, e uma função nova passa até entrar nela. Um caso novo de um `enum` também passa sem aviso por um `==`, um
-`matches!`, um `if let` ou um `_` num `Option`, num `Result` ou num par de valores. Uma regra escrita dentro de um
-comando e um valor sem nome também só a revisão vê. A divisão do `target.rs` na pasta `target/`, prevista no ADR-0019,
-não foi feita.
+**Limites.** Nada confere sozinho se uma página ficou desatualizada, nem quem a repete em outro arquivo: só a revisão. A
+lista do `clippy.toml` é função por função, e uma função nova passa até entrar nela. Um caso novo de um `enum` também
+passa sem aviso por um `==`, um `matches!`, um `if let` ou um `_` num `Option`, num `Result` ou num par de valores. Uma
+regra escrita dentro de um comando e um valor sem nome também só a revisão vê. A divisão do `target.rs` na pasta
+`target/`, prevista no ADR-0019, não foi feita.
 
 **Referências.** [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md).
 

@@ -16,10 +16,9 @@ Quem mantém o repositório usa um hook local (`scripts/hooks/block_client_terms
 
 ## O que aceitamos
 
-- Termos novos para `vocabulary/sectors/`, em português do Brasil.
+- Termos novos para `vocabulary/sectors/` e nomes de parâmetro para `vocabulary/seeds/`, em português do Brasil ou no inglês que é padrão em sistemas brasileiros.
 - Caminhos e arquivos de frameworks, produtos e plataformas para `lists/frameworks/` (os do Brasil em `lists/frameworks/br/`).
 - Correções nos scripts, nos testes e na documentação.
-- Novos alvos de teste em `tests/targets/`.
 
 ## Regras das listas
 
@@ -51,8 +50,13 @@ O que você envia (código, documentação, `vocabulary/sectors/`, `vocabulary/s
 
 A `main` é protegida: não aceita push direto, nem de quem mantém o repositório. Toda mudança entra por pull request, e o merge só é liberado com o CI verde (`just check` em Linux e Windows, hooks, `gitleaks`, `cargo-deny`, `cargo-audit`, CodeQL e a validação dos commits e do PR). O único tipo de merge permitido é o merge commit, que preserva os commits e suas assinaturas.
 
+Cada issue tem a sua branch, numa pasta própria e a partir da `main` atualizada ([uma worktree por issue](docs/contributing/setup.md#uma-worktree-por-issue)). Num fork, sincronize antes a `main` dele com a deste repositório, no botão "Sync fork" do GitHub.
+
 ```bash
-git switch -c tipo/N-descricao        # N é o número da issue: fix/42-plural-errado
+git fetch origin
+# N é o número da issue: fix/42-plural-errado
+git worktree add --no-track -b tipo/N-descricao ../wordlists-pt-br-N origin/main
+cd ../wordlists-pt-br-N
 # ... commits ...
 git push -u origin tipo/N-descricao
 gh pr create                          # o texto começa por "Closes #N"
@@ -62,7 +66,7 @@ gh pr create                          # o texto começa por "Closes #N"
 - Uma issue e um assunto por PR. O título segue o mesmo padrão, e o texto começa por `Closes #N` e diz o que muda e por quê. O passo a passo e as exceções estão em [issues, branches e pull requests](docs/contributing/issues-branches-and-pull-requests.md).
 - Se o PR vem de um fork, o nome da branch fora do padrão é só um aviso.
 - O porquê das regras do projeto está nos [ADRs](docs/adr/README.md).
-- Mensagem de commit: cabeçalho de até 72 caracteres, corpo explicativo de pelo menos 100, sem `Co-Authored-By` e sem atribuição a ferramentas de IA. Os hooks e o CI recusam o que fugir disso.
+- Mensagem de commit: cabeçalho de até 72 caracteres, corpo explicativo de pelo menos 100, sem `Co-Authored-By` e sem atribuição a ferramentas de IA. Os hooks e o CI conferem os tamanhos, o `Co-Authored-By` e as marcas do Claude. Qualquer outra atribuição, só quem revisa vê.
 
 ## Reportar problemas e propor mudanças
 

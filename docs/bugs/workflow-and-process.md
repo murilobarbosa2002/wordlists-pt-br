@@ -136,3 +136,49 @@ Um comando só, com `--no-track`: a branch já nasce sem ligação
 
 Uma worktree criada pelo comando da página nasceu sem ligação com nenhuma branch do GitHub, e a `main` local manteve a
 dela.
+
+## Os guias contradiziam as páginas das convenções
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `8f85f807`
+
+### O que aconteceu
+
+Seis trechos diziam algo que outra página já dizia de outro jeito:
+
+- o `CONTRIBUTING.md` pedia alvos de teste em `tests/targets/`, uma pasta que nunca existiu;
+- ele criava a branch na pasta aberta, e as páginas do fluxo, numa pasta própria;
+- ele e a skill `review-lists` só aceitavam termo em português, e as listas aceitam também o inglês comum aqui;
+- ele prometia que os hooks recusam toda atribuição a ferramenta de IA, e eles só veem o `Co-Authored-By` e as marcas do
+  Claude;
+- o ADR-0008 ainda dava ao `wlbr` a coleta, que tinha saído;
+- o agente `privacy-reviewer` só conhecia `docs/sources.md`, e não a página de fontes de `lists/frameworks/`.
+
+### Causa raiz
+
+Em quatro deles, a regra mudou e a troca não chegou a todos os lugares que a repetiam. O commit que tirou a coleta das
+páginas corrigiu quatro ADRs e deixou o 0008, e o que criou a página de fontes de `lists/frameworks/` corrigiu a skill e
+deixou o agente. Os outros dois nunca foram verdade: a pasta era um plano, e a promessa sobre os hooks foi escrita sem
+comparar com o que eles procuram.
+
+### Como foi encontrado
+
+Na revisão da documentação, ao comparar os guias com as páginas de `docs/contributing` e com os scripts.
+
+### Impacto
+
+Quem seguisse o `CONTRIBUTING.md` trocaria a branch de uma pasta em que outra pessoa pode estar trabalhando, ou confiaria
+num hook que não pega toda assinatura de IA. O registro não diz se isso aconteceu.
+
+### Correção
+
+Os seis trechos dizem o mesmo que as páginas. O [índice das convenções](../contributing/README.md) manda procurar, no
+mesmo trabalho, onde mais está escrita a regra que mudou.
+
+### Verificação
+
+Cada trecho foi comparado com a página ou com o script de que ele fala, e os comandos do `CONTRIBUTING.md` que criam a
+branch foram rodados num clone. Nada confere isso sozinho.
+
+**Lição:** quem muda uma regra procura com `git grep` todos os lugares que a repetem.
