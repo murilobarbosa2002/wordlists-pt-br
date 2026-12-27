@@ -102,8 +102,16 @@ repos:
         pass_filenames: false
         verbose: true
 
+      - id: check-writing
+        name: frase de estoque, emoji, seta, aspas curvas e travessão nos textos
+        language: python
+        entry: python scripts/writing/check_writing.py
+        types: [markdown]
+        # A página de uma versão fechada não se edita, então uma frase nova na lista não pode recusá-la.
+        exclude: ^(third-party/|docs/releases/[0-9])
+
       - id: test-python-scripts
-        name: testes dos scripts Python (hooks, changelog, empacotamento e refatoração)
+        name: testes dos scripts Python (hooks, changelog, empacotamento, refatoração e escrita)
         language: python
         additional_dependencies: [pytest]
         entry: pytest -q scripts

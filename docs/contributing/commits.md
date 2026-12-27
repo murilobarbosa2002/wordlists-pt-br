@@ -11,7 +11,8 @@ terminada em "m" troca a letra por "ns", como em "cupons".
 - **Tipos:** `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `style`, `perf`, `build`, `ci` e `revert`.
 - **Português,** no cabeçalho e no corpo. Nome de arquivo, comando e código ficam como são.
 - **Corpo obrigatório,** com pelo menos 100 caracteres, depois de uma linha em branco: o que estava errado ou faltava, o
-  que muda e por quê. "Ajustes" não diz nada a quem procurar o motivo daqui a um ano.
+  que muda e por quê. "Ajustes" não diz nada a quem procurar o motivo daqui a um ano. Como escrevê-lo está em
+  [escrita](writing.md).
 - **Sem atribuição de IA:** nenhum `Co-Authored-By`, de ninguém, e nenhum "Generated with". Quem faz o commit responde
   por ele.
 - **Nenhum dado de cliente,** também na mensagem ([privacidade](privacy.md)).

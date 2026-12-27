@@ -13,7 +13,8 @@ O `CHANGELOG.md` da raiz é só a tabela de índice, **gerada**: nunca o edite �
    de criar outra.
 2. Escreva a entrada, em português, na seção dela, **na ordem das seções**: Adicionado, Alterado, Corrigido, Removido,
    Segurança, Build e publicação, Testes, Documentação. Diga o que muda, por quê, como funciona, onde está, os limites e
-   os testes. O que não foi verificado vai em **Limites**: diga que não foi, em vez de omitir.
+   os testes. O que não foi verificado vai em **Limites**: diga que não foi, em vez de omitir. O jeito de escrever está
+   em `docs/contributing/writing.md`.
 3. Nas cinco primeiras seções, a entrada termina com `**Para quem usa:**`, o que a pessoa que usa as listas ou o CLI
    percebe, em palavras simples. Se não muda nada para ela, comece por "não aparece, porque": só assim a linha fica fora
    da GitHub Release. As outras são publicadas: um parágrafo só, sem caminhos, nomes de código, commits, endereços nem
