@@ -103,7 +103,7 @@ repos:
         verbose: true
 
       - id: test-python-scripts
-        name: testes dos scripts Python (hooks, changelog e refatoração)
+        name: testes dos scripts Python (hooks, changelog, empacotamento e refatoração)
         language: python
         additional_dependencies: [pytest]
         entry: pytest -q scripts

@@ -3,7 +3,7 @@
 - **Situação:** Em desenvolvimento
 - **Resumo:** O projeto ganha as primeiras listas em português do Brasil (caminhos e parâmetros ordenados por uso, uma
   lista por tecnologia e uma combinada com o `raft` e o SecLists) e o CLI `wlbr`, que gera e confere as listas e monta uma
-  lista sob medida para um teste autorizado, a partir das URLs do alvo. Ainda não há versão lançada.
+  lista sob medida para um teste autorizado, a partir das URLs do alvo.
 
 ## Adicionado
 
@@ -42,8 +42,30 @@ nunca rodaram contra o serviço real e saíram antes da primeira versão.
 
 **Referências.** [ADR-0018](../adr/0018-wlbr-does-not-collect-sites.md).
 
-**Para quem usa:** o `wlbr` ainda não foi lançado. Quando for, traz `target`, para quem testa, e `generate`, `combine`,
-`verify` e `diff`, para quem mantém as listas.
+**Para quem usa:** o `wlbr` traz o `target`, para quem testa, e o `generate`, o `combine`, o `verify` e o `diff`, para
+quem mantém as listas.
+
+### O `wlbr` pronto para Windows e Linux
+
+Uma tag de versão publica o programa compilado, para quem não tem o Rust instalado.
+
+**Por quê.** Quem testa quer baixar e rodar, e precisa saber de onde veio o arquivo que vai rodar ao lado dos dados de
+um cliente.
+
+**Como funciona.** O workflow confere a tag, roda os testes, compila para Windows e Linux de 64 bits e publica os dois
+pacotes, os hashes SHA-256 e um atestado do GitHub, que liga cada arquivo ao commit e ao workflow. O programa leva a
+biblioteca de C dentro: não pede a glibc, no Linux, nem o Visual C++ Redistributable, no Windows. Cada pacote leva as
+licenças do código de terceiros que vai dentro do programa.
+
+**Onde está.** `.github/workflows/release.yml` e `scripts/release/package.py`.
+
+**Limites.** O caminho inteiro ainda não rodou com uma tag de verdade, e não se sabe se o atestado funciona num
+repositório SHA-256. O programa não tem a assinatura de código da Microsoft. Não há binário para macOS nem para ARM.
+
+**Referências.** [ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).
+
+**Para quem usa:** o `wlbr` vem pronto para Windows e Linux de 64 bits, sem precisar instalar o Rust. Cada versão traz
+os hashes e um atestado do GitHub, para conferir de onde o arquivo veio.
 
 ### Uma lista sob medida para o alvo: `wlbr target`
 
@@ -308,16 +330,15 @@ com a página da versão. Depois de um pré-lançamento, a versão final pode se
 
 **Onde está.** `scripts/changelog/release_notes.py`, `scripts/changelog/release_tag.py` e `docs/releases/README.md`.
 
-**Limites.** Nada publica a release, os binários nem os checksums. Nenhuma tag foi enviada ao GitHub: o caminho só foi
-ensaiado num repositório temporário.
+**Limites.** Nenhuma tag foi enviada ao GitHub: a criação e a conferência só foram ensaiadas num repositório temporário.
 
 ## Testes
 
 ### Três níveis de teste, e nenhum usa a rede
 
 Funções puras testadas ao lado do código, propriedades com `proptest` (todo CPF e CNPJ válido é detectado, todo caminho
-da lista do alvo cabe numa URL) e o CLI inteiro com `assert_cmd` contra uma pasta temporária. Os scripts dos hooks e do
-changelog têm testes em `pytest`.
+da lista do alvo cabe numa URL) e o CLI inteiro com `assert_cmd` contra uma pasta temporária. Os scripts Python têm
+testes em `pytest`.
 
 **Limites.** Nenhum teste roda o `ffuf` nem fala com um alvo.
 

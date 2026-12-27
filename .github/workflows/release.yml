@@ -1,0 +1,156 @@
+name: Release
+
+# Uma tag de versão publica a release. Um PR que mexe no empacotamento ou nas dependências só compila e empacota.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/release/**
+      - Cargo.lock
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+
+defaults:
+  run:
+    shell: bash
+
+# As actions ficam presas pelo hash do commit, e não pela versão, porque este workflow publica: uma tag de action pode
+# ser movida. O Dependabot atualiza o hash e o comentário.
+jobs:
+  check:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # O histórico inteiro diz se o commit da tag está na main.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python scripts/changelog/release_tag.py check "$GITHUB_REF_NAME"
+      - name: A tag tem uma assinatura que o GitHub reconhece
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repository="repos/$GITHUB_REPOSITORY/git"
+          tag=$(gh api "$repository/ref/tags/$GITHUB_REF_NAME" --jq '.object | select(.type == "tag") | .sha')
+          [ -n "$tag" ] || { echo "::error::a tag não é assinada: crie-a com just tag"; exit 1; }
+          verified=$(gh api "$repository/tags/$tag" --jq .verification.verified)
+          [ "$verified" = true ] || { echo "::error::o GitHub não reconhece a assinatura da tag"; exit 1; }
+      - run: python scripts/changelog/release_notes.py "${GITHUB_REF_NAME#v}" > notes.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    needs: check
+    if: ${{ !cancelled() && (needs.check.result == 'success' || github.event_name == 'pull_request') }}
+    strategy:
+      matrix:
+        include:
+          # Os dois levam a biblioteca de C dentro. Sem isso, o de Windows pede o Visual C++ Redistributable, e o de
+          # Linux, uma glibc tão nova quanto a do runner.
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            flags: -C target-feature=+crt-static
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            flags: ""
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      TARGET: ${{ matrix.target }}
+      RUSTFLAGS: ${{ matrix.flags }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # Sem cache de propósito: o que é publicado sai de uma compilação limpa.
+      - run: rustup update stable --no-self-update && rustup target add "$TARGET"
+      - run: cargo test --workspace --locked --target "$TARGET"
+      - run: cargo build --release --locked --package wlbr --target "$TARGET"
+      - name: Aviso de licença da musl, que vai dentro do binário
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes musl
+      - run: python scripts/release/package.py --target "$TARGET" --output dist
+      - name: O pacote abre, traz as licenças, e o programa roda e diz a versão certa
+        run: |
+          python -c "import glob, shutil; shutil.unpack_archive(glob.glob('dist/*')[0], 'unpacked')"
+          folder=$(echo unpacked/*)
+          version=$(basename "$folder" | cut -d- -f2- | sed 's/-\(windows\|linux\)-x86_64$//')
+          [ "$("$folder/wlbr" --version | tr -d '\r')" = "wlbr $version" ]
+          test -f "$folder/LICENSE"
+          test -f "$folder/licenses/rust/COPYRIGHT-library.html"
+          [ "$RUNNER_OS" != Linux ] || test -f "$folder/licenses/musl/copyright"
+          ls "$folder" "$folder/licenses"
+      - name: O binário de Linux não depende de nenhuma biblioteca
+        if: runner.os == 'Linux'
+        run: |
+          readelf --dynamic unpacked/*/wlbr > dynamic.txt
+          if grep NEEDED dynamic.txt; then exit 1; fi
+      - name: O binário de Windows não depende do Visual C++ Redistributable
+        if: runner.os == 'Windows'
+        run: python -c "import glob, sys; sys.exit(b'VCRUNTIME' in open(glob.glob('unpacked/*/wlbr.exe')[0], 'rb').read())"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  # Só este job escreve no GitHub, e ele não baixa nem roda o código do repositório.
+  publish:
+    needs: [check, build]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+      - name: Hashes
+        working-directory: dist
+        run: |
+          [ "$(ls | wc -l)" = 2 ]
+          sha256sum -- * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          cat SHA256SUMS
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*
+      # O gh cria um rascunho, envia os arquivos e só então publica.
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          options=(--verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md)
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then options+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "${options[@]}" dist/*

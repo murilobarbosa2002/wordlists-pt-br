@@ -75,6 +75,10 @@ O repositório distribui duas listas que não são dele, em `third-party/`, e um
 
 Continuam em aberto: se uma lista de nomes de diretório tem proteção de direito autoral, e a origem exata da `common_pt-br.txt`. Esta é uma leitura das licenças, não um parecer jurídico.
 
+## Código de terceiros no programa
+
+O `wlbr` publicado leva dentro código de bibliotecas sob licenças permissivas (MIT, Apache-2.0, Unicode-3.0 e Zlib, as que o `deny.toml` aceita), a biblioteca padrão do Rust e, no Linux, a musl. Elas pedem que o aviso acompanhe a cópia: os textos vão na pasta `licenses/` de cada pacote, e a publicação para se um deles não trouxer nenhum texto de licença.
+
 ## Uso permitido
 
 Testes de segurança em sistemas próprios ou com autorização por escrito. Veja o aviso no [README](../README.md).

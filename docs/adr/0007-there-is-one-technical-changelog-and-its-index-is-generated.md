@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-23)
+Aceito (2026-12-23). Emendado (2026-12-27): a GitHub Release passa a sair da página da versão sozinha
+([ADR-0021](0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)). A decisão é a mesma.
 
 ## Contexto
 
@@ -26,7 +27,6 @@ O guia está em [`docs/releases/README.md`](../releases/README.md).
 - Quem abre o `CHANGELOG.md` precisa de mais um clique para ler as mudanças.
 - O `just check` passa a exigir Python ([ADR-0008](0008-the-cli-is-in-rust-and-repository-tools-are-in-python.md)).
 - A conferência olha o formato, não se uma mudança deixou de ser registrada.
-- Publicar a GitHub Release a partir da página ainda não está automatizado.
 
 ## Rever quando
 

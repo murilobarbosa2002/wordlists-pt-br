@@ -21,7 +21,7 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | Uma propriedade que vale para toda entrada | `proptest`: todo CPF e CNPJ válido é detectado, todo caminho da lista do alvo cabe numa URL |
 | O CLI inteiro | `assert_cmd` contra uma pasta temporária (`tempfile`): `crates/wlbr/tests/cli.rs` e `tests/target.rs` |
 | Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice e fontes) e `tests/third_party.rs` (hash e licença) |
-| Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/`, `scripts/changelog/` e `scripts/refactoring/` |
+| Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/`, `scripts/changelog/`, `scripts/release/` e `scripts/refactoring/` |
 
 Faça mock só do que é lento, pago ou aleatório. Hoje, só a API do GitHub é simulada, por um servidor local em
 `scripts/hooks/test_check_flow.py`. Um mock de um módulo nosso testa o que imaginamos que ele faz.
@@ -156,7 +156,7 @@ todos num commit só: o compilador acha cada um.
 ```bash
 just test                           # cargo test --workspace
 cargo test -p wlbr nome_do_teste    # um teste só
-python -m pytest scripts            # os scripts dos hooks, do changelog e da refatoração
+python -m pytest scripts            # todos os scripts de scripts/
 just check                          # o job quality do CI: lint, testes, listas e changelog
 ```
 
