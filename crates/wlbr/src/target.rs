@@ -645,10 +645,11 @@ mod tests {
 
     #[test]
     fn a_line_with_a_token_and_a_password_is_reported_once_as_personal_data() {
-        let token = "https://loja.exemplo/abcdefghijklmnopqrstuvwxyzabcdefghij";
-        let password = "https://loja.exemplo/entrar?senha=Abc123";
-        for line in [format!("{token} {password}"), format!("{password} {token}")] {
-            let lists = lists_from(&[&line]);
+        for line in [
+            "https://loja.exemplo/abcdefghijklmnopqrstuvwxyzabcdefghij https://loja.exemplo/entrar?senha=Abc123",
+            "https://loja.exemplo/entrar?senha=Abc123 https://loja.exemplo/abcdefghijklmnopqrstuvwxyzabcdefghij",
+        ] {
+            let lists = lists_from(&[line]);
             assert_eq!(lists.lines_with_personal_data, [1], "{line}");
             assert_eq!(
                 lists.lines_with_token_or_phone,
