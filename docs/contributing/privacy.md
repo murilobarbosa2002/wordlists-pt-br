@@ -105,6 +105,63 @@ apaga não o tira do anterior. Nada disso reescreve o que está no GitHub.
   pedido ao suporte do GitHub.
 - Um segredo (chave, token, senha) vazado se **troca**, mesmo depois de limpar o histórico: assuma que foi lido.
 
+### Numa versão publicada
+
+O zip do código de cada versão leva as listas, e uma versão publicada não se troca. O que fazer depende do dado:
+
+| O dado | O que acontece com as versões que o trazem |
+| --- | --- |
+| Identifica uma pessoa ou um cliente (documento, contato, nome, domínio), ou é uma credencial | São apagadas, com a tag, pelos passos abaixo |
+| Um nome próprio que já estava na lista de terceiros, como ela foi publicada | Ficam. O nome sai da `main` e da próxima versão, como diz o [`SECURITY.md`](../../SECURITY.md#dado-pessoal-nas-listas) |
+
+Na dúvida, siga o primeiro caso. Os passos são de quem mantém o projeto:
+
+1. **Uma credencial se troca antes de tudo.** Quem troca é o dono dela: avise-o.
+2. **Trate o caso em particular.** Se ninguém fez um relato privado, abra um rascunho na aba **Security** do GitHub, com
+   o arquivo e a linha, sem copiar o dado. Fora dali, não escreva o dado nem que tipo de dado é: vale para issue, nome
+   de branch, commit, pull request, changelog e `docs/bugs`. Um título que serve é
+   `fix(listas): retira termos que não são vocabulário geral`.
+3. **Ache as versões que o trazem.** Escreva o dado num arquivo fora do repositório, com uma grafia por linha: como está
+   na lista, sem acento, com hífen, com `_` e com as palavras juntas. Apague o arquivo no fim.
+
+   ```bash
+   git fetch --tags
+   git grep -l -F -i -f <arquivo> origin/main $(git tag)
+   ```
+
+   Cada linha da resposta é uma versão e um arquivo dela. Sem resposta, nenhum arquivo traz essas grafias. O comando não lê o
+   nome dos arquivos, as mensagens de commit, o texto da release, nem a issue e o pull request que trouxeram o termo:
+   confira-os à parte.
+4. **Apague cada versão, com a tag,** no GitHub e neste computador:
+
+   ```bash
+   gh release delete <tag> --cleanup-tag
+   git tag -d <tag>
+   ```
+
+   O `--cleanup-tag` não foi testado numa versão imutável. Se a tag continuar em `git ls-remote --tags origin`, ou se ela
+   já não tinha release, apague-a com `gh api -X DELETE "repos/{owner}/{repo}/git/refs/tags/<tag>"`. O `gh` preenche
+   `{owner}` e `{repo}`, e não pede confirmação.
+5. **Decida sobre o histórico antes de enviar a mudança que tira o dado,** porque ela mostra o que saiu.
+   - **Sem limpar,** o dado continua ao alcance de quem procurar: o zip do código abre também pelo hash do commit, que é
+     público.
+   - **Limpar** troca todos os hashes e tira a assinatura de todos os commits, inclusive dos anteriores ao dado. Toda
+     versão publicada depois dele tem de ser apagada, porque a tag de uma versão imutável não se move. As cópias que o
+     GitHub guarda dos pull requests só saem se o suporte aceitar o pedido. Siga o [guia do
+     GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository),
+     sem abrir pull request com o dado. Ele não foi testado neste repositório, de hashes SHA-256.
+6. **Tire o termo da origem,** que é `vocabulary/`, `lists/frameworks/` ou `third-party/`, e gere as listas de novo. Se
+   ele sair só da lista gerada, o `wlbr generate` o traz de volta. Numa cópia de terceiros, mude também o README da
+   pasta e o `SHA256SUMS` ([listas](lists.md#licenças)). Se o dado está na página de uma versão, em `docs/releases`,
+   tire-o dela, porque o texto da versão final repete linhas dos pré-lançamentos. Depois do merge, repita a busca do
+   passo 3.
+7. **Publique outra versão** ([como fechar e publicar](../releases/README.md#fechar-uma-versão)). O número da apagada não
+   se usa de novo. O changelog diz que ela foi retirada e qual usar. Se o histórico não foi limpo, não diga o motivo:
+   comparar as duas versões mostra o termo. Feche o relato sem publicá-lo.
+
+Não dá para apagar o que alguém já baixou, um fork ou a cópia de outro site. Esta página também não diz quando a lei
+obriga a avisar a pessoa ou a autoridade: o projeto não fez essa leitura.
+
 ## Checklist do PR
 
 - [ ] Nenhum nome, domínio, IP ou rota de um sistema real

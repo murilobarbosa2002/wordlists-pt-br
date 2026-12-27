@@ -12,7 +12,8 @@ O projeto tem **um** histórico, o técnico, feito para quem desenvolve e manté
 delas, e a conferência recusa uma edição à mão.
 
 Toda mudança é registrada no mesmo trabalho que a fez, no `unreleased.md`. Uma versão lançada nunca é editada: o que
-mudou depois vai para o `unreleased.md` e sai na próxima.
+mudou depois vai para o `unreleased.md` e sai na próxima. A exceção é tirar da página [um dado que não devia estar
+nela](../contributing/privacy.md#numa-versão-publicada).
 
 ## Os arquivos
 
@@ -101,7 +102,8 @@ request. Nada escreve direto na `main`.
 
 **Enviar a tag publica a versão, e ela não se troca depois:** um erro sai em outra versão. Antes, leia o texto que vai
 sair, com `just release-notes 0.1.0`, e veja se o `build` do pull request que fecha a versão está verde: ele não é
-obrigatório para o merge. Depois do merge, na `main` atualizada:
+obrigatório para o merge. Uma versão publicada com um dado de uma pessoa ou de um cliente, ou com uma credencial, tem
+[outro caminho](../contributing/privacy.md#numa-versão-publicada). Depois do merge, na `main` atualizada:
 
 ```bash
 git pull --ff-only

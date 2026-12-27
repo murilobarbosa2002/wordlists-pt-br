@@ -2,7 +2,7 @@
 
 ## Versões com suporte
 
-As correções entram na `main` e saem na próxima versão. Uma versão já publicada não é refeita.
+As correções entram na `main` e saem na próxima versão. Uma versão já publicada não é refeita. Se trouxer um dado de uma pessoa ou de um cliente, ou uma credencial, ela pode ser apagada ([os casos](#dado-pessoal-nas-listas)).
 
 ## Como reportar uma falha
 
@@ -17,11 +17,13 @@ Não abra issue pública para isso.
 
 - Confirmação do recebimento em até 7 dias.
 - Correção ou plano de correção em até 30 dias, conforme a gravidade.
-- Divulgação coordenada: com o conserto pronto, quem mantém o projeto abre a issue e o pull request dele, e o relato é publicado depois do merge.
+- Divulgação coordenada: com o conserto pronto, quem mantém o projeto abre a issue e o pull request dele, e o relato é publicado depois do merge. Um relato sobre dado pessoal, dado de cliente ou credencial é fechado sem ser publicado.
 
 ## Dado pessoal nas listas
 
-Se achar CPF, CNPJ, e-mail, telefone, credencial ou qualquer dado que identifique uma pessoa em uma lista, reporte pelo canal acima. O termo sai das listas da `main`. Limpar o histórico é decidido caso a caso, e o GitHub pode guardar uma cópia nas referências dos pull requests. Uma versão já publicada continua com o termo no zip do código. Isso vale também para `third-party/` e `lists/combined/`. Nesse caso o termo sai da cópia em `third-party/`, o README da pasta passa a dizer que ela foi modificada e quando, e a combinada é gerada de novo.
+Se achar CPF, CNPJ, e-mail, telefone, credencial ou qualquer dado que identifique uma pessoa em uma lista, reporte pelo canal acima, com o arquivo e a linha, sem copiar o dado. O termo sai das listas da `main`. Limpar o histórico é decidido caso a caso, e o GitHub pode guardar uma cópia nas referências dos pull requests. Isso vale também para `third-party/` e `lists/combined/`. Nesse caso o termo sai da cópia em `third-party/`, o README da pasta passa a dizer que ela foi modificada e quando, e a combinada é gerada de novo.
+
+**Nas versões já publicadas:** se o dado identifica uma pessoa ou um cliente, ou é uma credencial, as versões que o trazem são apagadas, e sai outra sem ele. Um nome próprio que já estava na lista de terceiros, como ela foi publicada, sai na próxima versão, e as anteriores ficam. Enquanto o histórico não for limpo, o código de uma versão apagada ainda abre pelo hash do commit. Não dá para apagar o que alguém já baixou nem um fork.
 
 ## Fora de escopo
 
