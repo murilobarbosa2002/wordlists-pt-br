@@ -66,8 +66,8 @@ Duas palavras em linhas vizinhas contam como um nome, porque um texto quebra a l
 ### O que o hook não vê
 
 - O que está dentro de uma imagem, de um PDF ou de um arquivo compactado, como `.zip`, `.docx` e `.xlsx`. Abra cada um
-  antes de acrescentá-lo. Um nome de até quatro letras também pode aparecer por acaso nos bytes de uma imagem e recusar
-  o commit.
+  antes de acrescentá-lo. Um nome de até quatro letras também pode aparecer por acaso nos bytes de uma imagem, ou na
+  assinatura de um commit, e recusar o commit.
 - Um nome escrito com códigos, como `%C3%AD` numa URL ou `&iacute;` numa página, e um nome partido por um sinal, como o
   `>` de uma citação em duas linhas.
 - Um nome com aspas curvas, travessão ou uma letra que o português não usa, num arquivo UTF-16. Em Latin-1, um que

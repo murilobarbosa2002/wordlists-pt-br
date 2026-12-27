@@ -499,8 +499,8 @@ def test_push_reads_the_first_commit_even_if_git_hides_it(repository):
 
 
 def test_push_reads_a_message_with_the_wrong_declared_encoding(repository):
-    run_git("config", "i18n.commitEncoding", "ISO-8859-1", folder=repository)
-    commit_file(repository, message="rota da Fictícia Ação")
+    wrong_encoding = ("-c", "i18n.commitEncoding=ISO-8859-1")
+    run_git(*wrong_encoding, "commit", "-q", "--allow-empty", "-m", "rota da Fictícia Ação", folder=repository)
 
     assert run_push_hook(repository).returncode == 1
 

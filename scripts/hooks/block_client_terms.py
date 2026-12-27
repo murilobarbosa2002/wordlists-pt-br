@@ -14,9 +14,9 @@ from exit_codes import PROBLEMS_FOUND, WRONG_USAGE
 TERM_FILES = ("blocked-clients.txt", "bloqueio-clientes.txt")
 CHANGED_FILES = ("--diff-filter=d", "--ignore-submodules=none")
 FULL_PATCH = ("--patch", "--text", "--no-color", "--no-ext-diff", "--no-textconv")
-PEOPLE_AND_MESSAGE = "--format=%an%n%ae%n%cn%n%ce%n%B"
 STAGED = ("diff", "--cached", *CHANGED_FILES)
-HISTORY = ("log", "--root", "--encoding=none")
+COMMITTED = ("log", "--root", "--format=", "--remerge-diff", *CHANGED_FILES)
+RAW_COMMITS = ("rev-list", "--header", "--encoding=none")
 PUSHED_REVISION = "PRE_COMMIT_LOCAL_BRANCH"
 NAME_ON_GITHUB = "PRE_COMMIT_REMOTE_BRANCH"
 REMOTE_NAME = "PRE_COMMIT_REMOTE_NAME"
@@ -89,9 +89,8 @@ def staged_text() -> str:
 
 
 def committed_text(*revisions: str) -> str:
-    people_and_messages = git(*HISTORY, "--no-patch", PEOPLE_AND_MESSAGE, *revisions)
-    changes = read_changes(*HISTORY, "--format=", "--remerge-diff", *CHANGED_FILES, *revisions)
-    return f"{read_both_ways(people_and_messages)}\n{changes}"
+    people_and_messages = read_both_ways(git(*RAW_COMMITS, *revisions))
+    return f"{people_and_messages}\n{read_changes(*COMMITTED, *revisions)}"
 
 
 def texts_by_commit(*revisions: str) -> dict[str, str]:
