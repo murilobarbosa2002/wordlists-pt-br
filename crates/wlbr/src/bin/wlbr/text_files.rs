@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 use std::fmt::Display;
-use std::fs;
+use std::fs::{self, Metadata};
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
@@ -10,12 +10,22 @@ use crate::repository::LIST_EXTENSION;
 
 pub const ROOT_HINT: &str = "confira a opção --root";
 
-pub fn text_files_in(folder: &Path) -> Result<Vec<PathBuf>> {
-    let describe = || describe_list_folder(folder);
-    let mut files = Vec::new();
-    for entry in fs::read_dir(folder).with_context(describe)? {
-        let path = entry.with_context(describe)?.path();
+fn entries_in(
+    folder: &Path,
+    description: String,
+) -> Result<impl Iterator<Item = Result<(PathBuf, Metadata)>>> {
+    let entries = fs::read_dir(folder).with_context(|| description.clone())?;
+    Ok(entries.map(move |entry| {
+        let path = entry.with_context(|| description.clone())?.path();
         let details = fs::metadata(&path).with_context(|| describe_reading(&path))?;
+        Ok((path, details))
+    }))
+}
+
+pub fn text_files_in(folder: &Path) -> Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    for entry in entries_in(folder, describe_list_folder(folder))? {
+        let (path, details) = entry?;
         if details.is_dir() {
             bail!(
                 "{} é uma subpasta, que o generate não lê; ponha as listas direto em {}",
@@ -39,10 +49,8 @@ pub fn visit_text_files(
     let mut visited = 0;
     let mut pending = vec![root.to_path_buf()];
     while let Some(folder) = pending.pop() {
-        let describe = || describe_folder(&folder);
-        for entry in fs::read_dir(&folder).with_context(describe)? {
-            let path = entry.with_context(describe)?.path();
-            let details = fs::metadata(&path).with_context(|| describe_reading(&path))?;
+        for entry in entries_in(&folder, describe_folder(&folder))? {
+            let (path, details) = entry?;
             if details.is_dir() {
                 pending.push(path);
             } else if is_text_file(&path) {
@@ -62,10 +70,8 @@ pub fn entries_outside(list_folders: &[PathBuf]) -> Result<Vec<PathBuf>> {
         .collect();
     let mut outside = Vec::new();
     for parent in parents {
-        let describe = || describe_list_folder(parent);
-        for entry in fs::read_dir(parent).with_context(describe)? {
-            let path = entry.with_context(describe)?.path();
-            let details = fs::metadata(&path).with_context(|| describe_reading(&path))?;
+        for entry in entries_in(parent, describe_list_folder(parent))? {
+            let (path, details) = entry?;
             let is_unknown = if details.is_dir() {
                 !list_folders.contains(&path)
             } else {

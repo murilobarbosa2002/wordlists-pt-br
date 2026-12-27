@@ -28,9 +28,10 @@ cliente: pare e avise o mantenedor.
 - **`generate --check` e `combine --check`:** os dois comparam uma lista do mesmo jeito, mas só o primeiro acusa um
   corte que sobrou, e as mensagens de fora de sincronia diferem: a do primeiro mostra o caminho com o separador do
   sistema, e a do segundo, sempre com `/`.
-- **As duas leituras de pasta, em `text_files.rs`:** `text_files_in` recusa uma subpasta e ordena. `visit_text_files`
-  entra nela, não ordena e lê um arquivo por vez. As duas param num link que não conseguem seguir. A frase de uma pasta
-  que não abre também muda: a do `diff` é outra.
+- **As três leituras de pasta, em `text_files.rs`:** todas usam `entries_in`, que para num link que não consegue seguir.
+  Uma regra mudada ali vale para o `generate`, o `verify` e o `diff`. O resto difere: `text_files_in` recusa uma subpasta
+  e ordena, `visit_text_files` entra nela, não ordena e lê um arquivo por vez, e `entries_outside` só olha o primeiro
+  nível. A frase de uma pasta que não abre também muda: a do `diff` é outra.
 - **O `diff` aceita um arquivo que não é UTF-8,** com `from_utf8_lossy`, em `read_seclists_terms`. Uma leitura comum com
   `read_to_string` o faria falhar nele.
 - **Dois valores iguais:** só junte numa constante os que mudam pelo mesmo motivo. O 4 de `MAX_DIGITS` e o do ano, em
