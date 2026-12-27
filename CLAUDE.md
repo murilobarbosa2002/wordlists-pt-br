@@ -88,10 +88,11 @@ uma página sobre o assunto.
 ## Como usar o que está em `.claude`
 
 - **`settings.json` recusa** `git stash`, `git gc`, `git worktree prune` (as worktrees dividem o mesmo `.git`), todo
-  comando com `--no-verify` e o `git push` com `--force` ou `-f` logo depois; e **pede confirmação** antes de
-  `git push`, `gh issue create`, `gh pr create`, `gh pr merge` e de apagar algo pelo `gh api`, com `DELETE` ou `delete`
-  no comando. As regras olham o texto do comando: escapam `git -C pasta push` e `git push origin branch --force`, que só
-  pede confirmação. Elas pegam um engano, não são barreira de segurança, e as regras de comportamento acima continuam
+  comando com `--no-verify` e o envio forçado: um `git push` com `--force`, `-f`, `--mirror` ou `+branch`, em qualquer
+  posição; e **pede confirmação** antes de `git push`, `gh issue create`, `gh pr create` (e do apelido `new` dos dois),
+  `gh pr merge`, de criar, mudar ou apagar uma release pelo `gh release` e de apagar algo pelo `gh api`, com `DELETE` ou
+  `delete` no comando. As regras olham o texto do comando: `git -C pasta push` escapa, e `git push -uf` só pede
+  confirmação. Elas pegam um engano, não são barreira de segurança, e as regras de comportamento acima continuam
   valendo.
 - **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md`, `scripts.md`,
   `workflows.md` e, para todo `.md` e os modelos de issue, `writing.md`. Cada uma aponta para a página de

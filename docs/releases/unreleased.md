@@ -52,3 +52,21 @@ a escrita, e o agente `writing-reviewer` faz a segunda leitura.
 medem documentação técnica.
 
 **Testes.** `scripts/writing/test_check_writing.py`.
+
+### O Claude Code recusa o envio forçado em qualquer posição
+
+O `settings.json` só recusava `--force`, `--force-with-lease` e `-f` logo depois de `git push`. Em outra posição, ou
+como `+branch` e `--mirror`, o envio só pedia confirmação. Agora as cinco formas são recusadas em qualquer posição, no
+Bash e no PowerShell.
+
+**Por quê.** Um envio forçado reescreve o que outra pessoa já pode ter baixado.
+
+**Como funciona.** Ele também pede confirmação antes de criar, mudar ou apagar uma release pelo `gh release`, porque uma
+versão sai pela tag. Ver uma release não entra na regra. O apelido `new`, do `gh issue`, do `gh pr` e do `gh release`,
+escapava, e agora vale como `create`.
+
+**Onde está.** `.claude/settings.json` e a nota no `CLAUDE.md`.
+
+**Limites.** As regras olham o texto do comando: `git -C pasta push` escapa, e `git push -uf` só pede confirmação. As
+formas foram medidas no Claude Code 2.1.358: todas no Bash, e no PowerShell o envio forçado e a criação de uma release.
+Outra versão pode ler as regras de outro jeito.
