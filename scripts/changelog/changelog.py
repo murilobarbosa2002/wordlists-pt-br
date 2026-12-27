@@ -9,6 +9,11 @@ from pathlib import Path
 
 USER_SECTIONS = ("Adicionado", "Alterado", "Corrigido", "Removido", "Segurança")
 SECTIONS = (*USER_SECTIONS, "Build e publicação", "Testes", "Documentação")
+SUMMARY_FIELD = "Resumo"
+STATUS_FIELD = "Situação"
+DATE_FIELD = "Data"
+BASE_FIELD = "Base"
+USER_LINE_LABEL = "Para quem usa"
 STATUS_DEVELOPMENT = "Em desenvolvimento"
 STATUS_RELEASED = "Lançada"
 STATUS_PRERELEASE = "Pré-lançamento"
@@ -20,7 +25,7 @@ MAX_QUOTE_LENGTH = 60
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z][0-9A-Za-z.]*))?$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FIELD_LINE = re.compile(r"^- \*\*([^:*]+):\*\* ?(.*)$")
-USER_LINE = re.compile(r"^\*\*Para quem usa:\*\* ?(\S.*)$", re.MULTILINE)
+USER_LINE = re.compile(rf"^\*\*{USER_LINE_LABEL}:\*\* ?(\S.*)$", re.MULTILINE)
 
 RELEASES_DIR = Path("docs") / "releases"
 UNRELEASED_FILE = "unreleased.md"
@@ -34,15 +39,15 @@ Histórico técnico do `wlbr`, para quem desenvolve e mantém o projeto. Cada ve
 | Versão | Data | Situação | Resumo | Mudanças |
 | --- | --- | --- | --- | --- |
 """
-INDEX_FOOTER = """
+INDEX_FOOTER = f"""
 Este arquivo é gerado por `just changelog-index`; não o edite à mão. Como registrar uma mudança e fechar uma versão
-está no [guia das páginas](docs/releases/README.md). O texto para quem usa o projeto está na linha `Para quem usa` de
+está no [guia das páginas](docs/releases/README.md). O texto para quem usa o projeto está na linha `{USER_LINE_LABEL}` de
 cada entrada e na GitHub Release.
 """
 UNRELEASED_TEMPLATE = f"""# {UNRELEASED_TITLE}
 
-- **Situação:** {STATUS_DEVELOPMENT}
-- **Resumo:** {NO_CHANGES_SUMMARY}
+- **{STATUS_FIELD}:** {STATUS_DEVELOPMENT}
+- **{SUMMARY_FIELD}:** {NO_CHANGES_SUMMARY}
 """
 
 
@@ -121,6 +126,10 @@ def version_key(version: str) -> tuple:
     return (int(major), int(minor), int(patch), 1 if pre is None else 0, pre or "")
 
 
+def status_of(version: str) -> str:
+    return STATUS_PRERELEASE if "-" in version else STATUS_RELEASED
+
+
 def check_page(page: Page, label: str, expected_title: str, unreleased: bool) -> list[str]:
     errors: list[str] = []
 
@@ -129,24 +138,24 @@ def check_page(page: Page, label: str, expected_title: str, unreleased: bool) ->
 
     if page.title != expected_title:
         fail(f"o título deveria ser '# {expected_title}', mas é '# {page.title}'")
-    if not page.fields.get("Resumo", "").strip():
-        fail("falta o campo 'Resumo'")
+    if not page.fields.get(SUMMARY_FIELD, "").strip():
+        fail(f"falta o campo '{SUMMARY_FIELD}'")
     if unreleased:
-        if page.fields.get("Situação") != STATUS_DEVELOPMENT:
+        if page.fields.get(STATUS_FIELD) != STATUS_DEVELOPMENT:
             fail(f"a situação deveria ser '{STATUS_DEVELOPMENT}'")
     else:
-        if not ISO_DATE.match(page.fields.get("Data", "")):
-            fail("o campo 'Data' precisa estar no formato AAAA-MM-DD")
+        if not ISO_DATE.match(page.fields.get(DATE_FIELD, "")):
+            fail(f"o campo '{DATE_FIELD}' precisa estar no formato AAAA-MM-DD")
         else:
             try:
-                Date.fromisoformat(page.fields["Data"])
+                Date.fromisoformat(page.fields[DATE_FIELD])
             except ValueError:
-                fail("o campo 'Data' não é uma data válida")
-        expected_status = STATUS_PRERELEASE if "-" in expected_title else STATUS_RELEASED
-        if page.fields.get("Situação") != expected_status:
+                fail(f"o campo '{DATE_FIELD}' não é uma data válida")
+        expected_status = status_of(expected_title)
+        if page.fields.get(STATUS_FIELD) != expected_status:
             fail(f"a situação deveria ser '{expected_status}'")
-        if not page.fields.get("Base", "").strip():
-            fail("falta o campo 'Base'")
+        if not page.fields.get(BASE_FIELD, "").strip():
+            fail(f"falta o campo '{BASE_FIELD}'")
     for line in page.stray:
         fail(f"texto fora de uma entrada ('###'): {line.strip()[:MAX_QUOTE_LENGTH]}")
 
@@ -171,7 +180,7 @@ def check_page(page: Page, label: str, expected_title: str, unreleased: bool) ->
             if not entry.body.strip():
                 fail(f"a entrada '{entry.title}' está sem texto")
             if name in USER_SECTIONS and not USER_LINE.search(entry.body):
-                fail(f"a entrada '{entry.title}' ({name}) precisa da linha '**Para quem usa:**'")
+                fail(f"a entrada '{entry.title}' ({name}) precisa da linha '**{USER_LINE_LABEL}:**'")
     return errors
 
 
@@ -203,15 +212,15 @@ def build_index(root: Path) -> str:
     unreleased = parse(read(root / RELEASES_DIR / UNRELEASED_FILE))
     rows.append(
         f"| [{UNRELEASED_TITLE}](docs/releases/{UNRELEASED_FILE}) | {EMPTY_CELL} | {STATUS_DEVELOPMENT} | "
-        f"{table_cell(unreleased.fields.get('Resumo', ''))} | {counts_cell(unreleased)} |"
+        f"{table_cell(unreleased.fields.get(SUMMARY_FIELD, ''))} | {counts_cell(unreleased)} |"
     )
     for version in sorted_versions(root):
         page = parse(read(root / RELEASES_DIR / f"{version}.md"))
-        iso = page.fields.get("Data", "")
+        iso = page.fields.get(DATE_FIELD, "")
         shown = f"{iso[8:10]}/{iso[5:7]}/{iso[0:4]}" if ISO_DATE.match(iso) else iso
         rows.append(
-            f"| [{version}](docs/releases/{version}.md) | {shown} | {page.fields.get('Situação', '')} | "
-            f"{table_cell(page.fields.get('Resumo', ''))} | {counts_cell(page)} |"
+            f"| [{version}](docs/releases/{version}.md) | {shown} | {page.fields.get(STATUS_FIELD, '')} | "
+            f"{table_cell(page.fields.get(SUMMARY_FIELD, ''))} | {counts_cell(page)} |"
         )
     return INDEX_HEADER + "\n".join(rows) + "\n" + INDEX_FOOTER
 
@@ -263,8 +272,8 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
     unreleased = parse(read(root / RELEASES_DIR / UNRELEASED_FILE))
     if not any(entries for _, entries in unreleased.sections):
         return [f"não há mudanças em docs/releases/{UNRELEASED_FILE} para fechar"]
-    if unreleased.fields.get("Resumo", "") == NO_CHANGES_SUMMARY:
-        return [f"escreva o 'Resumo' do {UNRELEASED_FILE} antes de fechar a versão"]
+    if unreleased.fields.get(SUMMARY_FIELD, "") == NO_CHANGES_SUMMARY:
+        return [f"escreva o '{SUMMARY_FIELD}' do {UNRELEASED_FILE} antes de fechar a versão"]
 
     cargo_toml = root / "Cargo.toml"
     cargo_lock = root / "Cargo.lock"
@@ -275,7 +284,6 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
     if new_toml is None or new_lock is None:
         return ["não encontrei a versão do workspace em Cargo.toml ou do wlbr em Cargo.lock"]
 
-    status = STATUS_PRERELEASE if "-" in version else STATUS_RELEASED
     base = f"[{existing[0]}]({existing[0]}.md)" if existing else "primeira versão do projeto"
     blocks = []
     for name in SECTIONS:
@@ -286,8 +294,10 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
                     parts.append(f"### {entry.title}\n\n{entry.body}")
                 blocks.append("\n\n".join(parts))
     page = (
-        f"# {version}\n\n- **Data:** {release_date}\n- **Situação:** {status}\n"
-        f"- **Resumo:** {unreleased.fields['Resumo']}\n- **Base:** {base}\n\n" + "\n\n".join(blocks) + "\n"
+        f"# {version}\n\n- **{DATE_FIELD}:** {release_date}\n- **{STATUS_FIELD}:** {status_of(version)}\n"
+        f"- **{SUMMARY_FIELD}:** {unreleased.fields[SUMMARY_FIELD]}\n- **{BASE_FIELD}:** {base}\n\n"
+        + "\n\n".join(blocks)
+        + "\n"
     )
 
     write(root / RELEASES_DIR / f"{version}.md", page)
