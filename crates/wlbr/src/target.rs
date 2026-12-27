@@ -1,6 +1,8 @@
+pub mod sites;
 mod urls;
 
 use std::collections::{HashMap, HashSet};
+use std::num::NonZeroUsize;
 use std::sync::LazyLock;
 
 use percent_encoding::{CONTROLS, percent_decode_str, utf8_percent_encode};
@@ -13,7 +15,8 @@ use crate::pii::{
 use crate::terms::TermKind;
 use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
-use urls::find_urls;
+use sites::Site;
+use urls::{find_urls, has_no_site};
 
 const MAX_LENGTH: usize = 100;
 const MAX_WORDS: usize = 5;
@@ -42,14 +45,34 @@ static VEHICLE_PLATE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(^|[^a-z0-9])[a-z]{3}-?[0-9][a-z][0-9]{2}($|[^a-z0-9])").unwrap()
 });
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoneWord {
+    IsAPath,
+    IsIgnored,
+}
+
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct TextReport {
+    pub urls: usize,
+    pub urls_of_other_sites: usize,
+    pub paths_without_a_site: usize,
+    pub lines_without_a_url: usize,
+    pub lines_with_personal_data: Vec<usize>,
+    pub lines_with_token_or_phone: Vec<usize>,
+}
+
+#[derive(Debug, Default)]
+pub struct NameUsage {
+    paths: HashMap<String, usize>,
+    parameters: HashMap<String, usize>,
+    names_by_page: HashMap<String, HashSet<(TermKind, String)>>,
+}
+
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct TargetLists {
     pub paths: Vec<String>,
     pub parameters: Vec<String>,
-    pub urls: usize,
-    pub lines_without_a_url: usize,
-    pub lines_with_personal_data: Vec<usize>,
-    pub lines_with_token_or_phone: Vec<usize>,
+    pub names_over_the_limit: usize,
 }
 
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
@@ -59,52 +82,79 @@ enum SensitiveData {
 }
 
 #[must_use]
-pub fn build_target_lists(text: &str) -> TargetLists {
-    let mut lists = TargetLists::default();
-    let mut path_usage = HashMap::new();
-    let mut parameter_usage = HashMap::new();
-    let mut names_by_page: HashMap<String, HashSet<(TermKind, String)>> = HashMap::new();
+pub fn count_names(
+    text: &str,
+    lone_word: LoneWord,
+    sites: &[Site],
+    usage: &mut NameUsage,
+) -> TextReport {
+    let mut report = TextReport::default();
     for (index, line) in text.lines().enumerate() {
         if line.trim().is_empty() {
             continue;
         }
-        let urls = find_urls(line);
+        let urls = find_urls(line, lone_word);
         if urls.is_empty() {
-            lists.lines_without_a_url += 1;
+            report.lines_without_a_url += 1;
         }
-        lists.urls += urls.len();
+        report.urls += urls.len();
         match urls.iter().filter_map(find_sensitive_data).max() {
             Some(SensitiveData::DocumentOrAccount) => {
-                lists.lines_with_personal_data.push(index + 1);
+                report.lines_with_personal_data.push(index + 1);
             }
-            Some(SensitiveData::TokenOrPhone) => lists.lines_with_token_or_phone.push(index + 1),
+            Some(SensitiveData::TokenOrPhone) => report.lines_with_token_or_phone.push(index + 1),
             None => {}
         }
         for url in &urls {
-            let known_names = names_by_page.entry(page_key(url)).or_default();
-            for (kind, raw_name) in without_split_documents(names_in(url)) {
-                let Some(name) = clean_name(&raw_name, kind) else {
-                    continue;
-                };
-                if known_names.insert((kind, name.clone())) {
-                    count_use(
-                        match kind {
-                            TermKind::Path => &mut path_usage,
-                            TermKind::Parameter => &mut parameter_usage,
-                        },
-                        name,
-                    );
-                }
+            if has_no_site(url) {
+                report.paths_without_a_site += 1;
+            }
+            if is_of_another_site(url, sites) {
+                report.urls_of_other_sites += 1;
+            } else {
+                usage.add(url);
             }
         }
     }
-    lists.paths = to_list(path_usage, TermKind::Path);
-    lists.parameters = to_list(parameter_usage, TermKind::Parameter);
+    report
+}
+
+#[must_use]
+pub fn build_target_lists(usage: NameUsage, limit: Option<NonZeroUsize>) -> TargetLists {
+    let mut lists = TargetLists {
+        paths: to_list(usage.paths, TermKind::Path),
+        parameters: to_list(usage.parameters, TermKind::Parameter),
+        names_over_the_limit: 0,
+    };
+    if let Some(limit) = limit {
+        for list in [&mut lists.paths, &mut lists.parameters] {
+            lists.names_over_the_limit += list.len().saturating_sub(limit.get());
+            list.truncate(limit.get());
+        }
+    }
     lists
 }
 
-fn count_use(usage: &mut HashMap<String, usize>, name: String) {
-    *usage.entry(name).or_insert(0) += 1;
+impl NameUsage {
+    fn add(&mut self, url: &Url) {
+        let known_names = self.names_by_page.entry(page_key(url)).or_default();
+        for (kind, raw_name) in without_split_documents(names_in(url)) {
+            let Some(name) = clean_name(&raw_name, kind) else {
+                continue;
+            };
+            if known_names.insert((kind, name.clone())) {
+                let usage = match kind {
+                    TermKind::Path => &mut self.paths,
+                    TermKind::Parameter => &mut self.parameters,
+                };
+                *usage.entry(name).or_insert(0) += 1;
+            }
+        }
+    }
+}
+
+fn is_of_another_site(url: &Url, sites: &[Site]) -> bool {
+    !sites.is_empty() && !has_no_site(url) && !sites.iter().any(|site| site.contains(url))
 }
 
 fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
@@ -288,8 +338,18 @@ fn derived_names(name: &str, kind: TermKind) -> Vec<String> {
 mod tests {
     use super::*;
 
+    fn read(urls: &[&str]) -> (TargetLists, TextReport) {
+        let mut usage = NameUsage::default();
+        let report = count_names(&urls.join("\n"), LoneWord::IsAPath, &[], &mut usage);
+        (build_target_lists(usage, None), report)
+    }
+
     fn lists_from(urls: &[&str]) -> TargetLists {
-        build_target_lists(&urls.join("\n"))
+        read(urls).0
+    }
+
+    fn report_from(urls: &[&str]) -> TextReport {
+        read(urls).1
     }
 
     fn has(list: &[String], name: &str) -> bool {
@@ -320,7 +380,7 @@ mod tests {
 
     #[test]
     fn a_page_counts_once_whatever_its_query() {
-        let lists = lists_from(&[
+        let (lists, report) = read(&[
             "https://loja.exemplo/zebra?pagina=1",
             "https://loja.exemplo/zebra?pagina=2",
             "http://loja.exemplo/zebra?ordem=nome",
@@ -329,12 +389,12 @@ mod tests {
         ]);
         assert_eq!(lists.paths[0], "abelha");
         assert_eq!(lists.parameters, ["ordem", "pagina"]);
-        assert_eq!(lists.urls, 5);
+        assert_eq!(report.urls, 5);
     }
 
     #[test]
     fn personal_data_leaves_and_the_rest_of_the_url_stays() {
-        let lists = lists_from(&[
+        let (lists, report) = read(&[
             "https://loja.exemplo/cliente/529.982.247-25/boleto?token=abc&cpf=52998224725",
             "https://loja.exemplo/convite/joao@exemplo.com.br/aceitar",
             "https://loja.exemplo/empresa/11.222.333/0001-81/ficha",
@@ -351,7 +411,7 @@ mod tests {
         for data in ["529", "joao", "222", "0001", "abc", "345", "01de"] {
             assert!(!everything.to_lowercase().contains(data), "{data}");
         }
-        assert_eq!(lists.lines_with_personal_data, [1, 2, 3, 4]);
+        assert_eq!(report.lines_with_personal_data, [1, 2, 3, 4]);
     }
 
     #[test]
@@ -380,9 +440,9 @@ mod tests {
             "dois%20termos",
             "%7B%7Burl%7D%7D",
         ] {
-            let lists = lists_from(&[&format!("https://loja.exemplo/{name}")]);
+            let (lists, report) = read(&[&format!("https://loja.exemplo/{name}")]);
             assert_eq!(lists.paths, Vec::<String>::new(), "{name}");
-            assert_eq!(lists.urls, 1, "{name}");
+            assert_eq!(report.urls, 1, "{name}");
         }
     }
 
@@ -440,7 +500,7 @@ mod tests {
 
     #[test]
     fn an_account_without_a_public_domain_leaves_and_is_reported() {
-        let lists = lists_from(&[
+        let (lists, report) = read(&[
             "https://loja.exemplo/usuarios/joao@intranet/perfil",
             "https://loja.exemplo/usuarios/joao.souza@cl%C3%ADnica.exemplo/perfil",
             "https://loja.exemplo/entrar?joao@intranet=1",
@@ -448,7 +508,7 @@ mod tests {
         ]);
         let everything = [lists.paths, lists.parameters].concat().join("\n");
         assert!(!everything.contains("joao"), "{everything}");
-        assert_eq!(lists.lines_with_personal_data, [1, 2, 3]);
+        assert_eq!(report.lines_with_personal_data, [1, 2, 3]);
     }
 
     #[test]
@@ -494,13 +554,13 @@ mod tests {
 
     #[test]
     fn a_url_in_a_table_is_read_and_the_header_is_not() {
-        let lists = lists_from(&[
+        let (lists, report) = read(&[
             "FUZZ,url,redirectlocation",
             "admin,https://loja.exemplo/admin,301",
             "</item>",
             "\"https://loja.exemplo/a\",\"200\"",
         ]);
-        assert_eq!((lists.urls, lists.lines_without_a_url), (2, 2));
+        assert_eq!((report.urls, report.lines_without_a_url), (2, 2));
         assert_eq!(lists.paths[..2], ["a", "admin"]);
     }
 
@@ -536,9 +596,9 @@ mod tests {
             "https://loja.exemplo/busca?documento=529.982.247-25",
             "https://admin:segredo@10.0.0.5/painel",
         ] {
-            let lists = lists_from(&[url]);
-            assert_eq!(lists.lines_with_personal_data, [1], "{url}");
-            assert!(lists.lines_with_token_or_phone.is_empty(), "{url}");
+            let report = report_from(&[url]);
+            assert_eq!(report.lines_with_personal_data, [1], "{url}");
+            assert!(report.lines_with_token_or_phone.is_empty(), "{url}");
         }
     }
 
@@ -566,9 +626,9 @@ mod tests {
             "retorno=/entrar?senha=Abc123",
             "retorno=%2Fentrar%3Fsenha%3DAbc123",
         ] {
-            let lists = lists_from(&[&format!("https://loja.exemplo/entrar?{query}")]);
-            assert_eq!(lists.lines_with_personal_data, [1], "{query}");
-            assert!(lists.lines_with_token_or_phone.is_empty(), "{query}");
+            let (lists, report) = read(&[&format!("https://loja.exemplo/entrar?{query}")]);
+            assert_eq!(report.lines_with_personal_data, [1], "{query}");
+            assert!(report.lines_with_token_or_phone.is_empty(), "{query}");
             let mut terms = lists.paths.iter().chain(&lists.parameters);
             assert!(!terms.any(|term| term.contains("123")), "{query}");
         }
@@ -588,7 +648,7 @@ mod tests {
             "https://loja.exemplo/viagem?passagem=ida&passo=2&compass=norte&bypass=1",
         ] {
             assert!(
-                lists_from(&[url]).lines_with_personal_data.is_empty(),
+                report_from(&[url]).lines_with_personal_data.is_empty(),
                 "{url}"
             );
         }
@@ -596,7 +656,7 @@ mod tests {
 
     #[test]
     fn both_halves_of_a_document_split_by_a_slash_leave() {
-        let lists = lists_from(&[
+        let (lists, report) = read(&[
             "https://loja.exemplo/empresa/AB.CDE.FGH/0001-95/ficha",
             "https://loja.exemplo/cliente/52998224725/boleto",
         ]);
@@ -606,7 +666,7 @@ mod tests {
             .filter(|name| !name.ends_with('s'))
             .collect();
         assert_eq!(from_the_urls, ["boleto", "cliente", "empresa", "ficha"]);
-        assert_eq!(lists.lines_with_personal_data, [1, 2]);
+        assert_eq!(report.lines_with_personal_data, [1, 2]);
     }
 
     #[test]
@@ -624,7 +684,7 @@ mod tests {
     fn a_word_as_long_as_a_token_keeps_the_name_out() {
         let has_the_name = |length: usize| {
             let name = format!("um-dois-tres-{}", "k".repeat(length));
-            let lists = build_target_lists(&format!("https://exemplo.com.br/{name}\n"));
+            let lists = lists_from(&[&format!("https://exemplo.com.br/{name}")]);
             lists.paths.contains(&name)
         };
         assert!(has_the_name(31));
@@ -637,9 +697,9 @@ mod tests {
             "https://loja.exemplo/app.js?id=9f86d081884c7d659a2feaa0c55ad015",
             "https://loja.exemplo/contato?telefone=%2811%29+91234-5678",
         ] {
-            let lists = lists_from(&[url]);
-            assert_eq!(lists.lines_with_token_or_phone, [1], "{url}");
-            assert!(lists.lines_with_personal_data.is_empty(), "{url}");
+            let report = report_from(&[url]);
+            assert_eq!(report.lines_with_token_or_phone, [1], "{url}");
+            assert!(report.lines_with_personal_data.is_empty(), "{url}");
         }
     }
 
@@ -649,10 +709,10 @@ mod tests {
             "https://loja.exemplo/abcdefghijklmnopqrstuvwxyzabcdefghij https://loja.exemplo/entrar?senha=Abc123",
             "https://loja.exemplo/entrar?senha=Abc123 https://loja.exemplo/abcdefghijklmnopqrstuvwxyzabcdefghij",
         ] {
-            let lists = lists_from(&[line]);
-            assert_eq!(lists.lines_with_personal_data, [1], "{line}");
+            let report = report_from(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
             assert_eq!(
-                lists.lines_with_token_or_phone,
+                report.lines_with_token_or_phone,
                 Vec::<usize>::new(),
                 "{line}"
             );
@@ -661,13 +721,13 @@ mod tests {
 
     #[test]
     fn the_address_of_the_target_is_not_personal_data() {
-        let lists = lists_from(&[
+        let report = report_from(&[
             "https://192.168.1.100/painel",
             "http://192.168.10.25:8080/usuarios",
             "https://loja.exemplo/sobre",
         ]);
-        assert_eq!(lists.lines_with_personal_data, Vec::<usize>::new());
-        assert_eq!(lists.lines_with_token_or_phone, Vec::<usize>::new());
+        assert_eq!(report.lines_with_personal_data, Vec::<usize>::new());
+        assert_eq!(report.lines_with_token_or_phone, Vec::<usize>::new());
     }
 
     #[test]
@@ -725,7 +785,7 @@ mod tests {
 
     #[test]
     fn a_path_without_a_host_is_read_and_junk_is_counted() {
-        let lists = lists_from(&[
+        let (lists, report) = read(&[
             "/admin/usuarios",
             "loja.exemplo/painel",
             "",
@@ -735,13 +795,90 @@ mod tests {
         for name in ["admin", "usuarios", "painel"] {
             assert!(has(&lists.paths, name), "{name}");
         }
-        assert_eq!((lists.urls, lists.lines_without_a_url), (3, 1));
+        assert_eq!((report.urls, report.lines_without_a_url), (3, 1));
+    }
+
+    fn sites(names: &[&str]) -> Vec<Site> {
+        names.iter().filter_map(|name| Site::parse(name)).collect()
+    }
+
+    #[test]
+    fn names_of_another_site_stay_out_and_its_passwords_are_still_reported() {
+        let text = "https://loja.exemplo/pedidos?ordem=1\n\
+                    https://api.loja.exemplo/clientes\n\
+                    https://outro.exemplo/coleta?senha=Abc123\n\
+                    https://minhaloja.exemplo/anuncios\n\
+                    /painel\n";
+        let mut usage = NameUsage::default();
+        let report = count_names(
+            text,
+            LoneWord::IsAPath,
+            &sites(&["loja.exemplo"]),
+            &mut usage,
+        );
+        assert_eq!((report.urls, report.urls_of_other_sites), (5, 2));
+        assert_eq!(report.paths_without_a_site, 1);
+        assert_eq!(report.lines_with_personal_data, [3]);
+        let lists = build_target_lists(usage, None);
+        assert_eq!(lists.paths[..3], ["clientes", "painel", "pedidos"]);
+        assert_eq!(lists.parameters, ["ordem"]);
+        assert!(!has(&lists.paths, "coleta") && !has(&lists.paths, "anuncios"));
+    }
+
+    #[test]
+    fn a_name_of_any_chosen_site_is_kept() {
+        let text = "https://loja.exemplo/a\nhttps://blog.exemplo/b\nhttps://outro.exemplo/c\n";
+        for (chosen, expected, others) in [
+            (vec![], vec!["a", "b", "c"], 0),
+            (vec!["loja.exemplo"], vec!["a"], 2),
+            (vec!["loja.exemplo", "blog.exemplo"], vec!["a", "b"], 1),
+        ] {
+            let mut usage = NameUsage::default();
+            let report = count_names(text, LoneWord::IsAPath, &sites(&chosen), &mut usage);
+            assert_eq!(report.urls_of_other_sites, others, "{chosen:?}");
+            assert_eq!(build_target_lists(usage, None).paths, expected);
+        }
+    }
+
+    #[test]
+    fn the_same_page_in_two_texts_counts_once_and_each_text_has_its_lines() {
+        let mut usage = NameUsage::default();
+        let mut read = |text| count_names(text, LoneWord::IsAPath, &[], &mut usage);
+        let first = read("https://loja.exemplo/zebra\nhttps://loja.exemplo/zebra?senha=Abc123\n");
+        let second = read(
+            "https://loja.exemplo/zebra?senha=Abc123\n\
+             https://loja.exemplo/abelha/a\nhttps://loja.exemplo/abelha/b\n",
+        );
+        assert_eq!(first.lines_with_personal_data, [2]);
+        assert_eq!(second.lines_with_personal_data, [1]);
+        assert_eq!(build_target_lists(usage, None).paths[0], "abelha");
+    }
+
+    #[test]
+    fn the_limit_keeps_the_first_names_of_each_list() {
+        let text = "https://loja.exemplo/a/painel?ordem=1&pagina=2&x=3\n\
+                    https://loja.exemplo/b/painel?ordem=1\n";
+        let lists_with = |limit: usize| {
+            let mut usage = NameUsage::default();
+            let _ = count_names(text, LoneWord::IsAPath, &[], &mut usage);
+            build_target_lists(usage, NonZeroUsize::new(limit))
+        };
+        let all = lists_with(0);
+        assert_eq!(all.paths, ["painel", "a", "b", "paineis"]);
+        assert_eq!(all.parameters, ["ordem", "pagina", "x"]);
+        assert_eq!(all.names_over_the_limit, 0);
+        for (limit, over) in [(1, 5), (2, 3), (3, 1), (4, 0), (5, 0)] {
+            let lists = lists_with(limit);
+            assert_eq!(lists.paths, all.paths[..limit.min(4)], "{limit}");
+            assert_eq!(lists.parameters, all.parameters[..limit.min(3)], "{limit}");
+            assert_eq!(lists.names_over_the_limit, over, "{limit}");
+        }
     }
 
     proptest::proptest! {
         #[test]
         fn every_path_can_be_appended_to_a_url(text in "(https?://a\\.b/)?\\PC{0,60}") {
-            for name in build_target_lists(&text).paths {
+            for name in lists_from(&[&text]).paths {
                 proptest::prop_assert!(name.is_ascii() && !name.is_empty(), "{}", name);
                 proptest::prop_assert!(
                     !name.contains(['/', '?', '#', '&', ' ', '\\', '"']),
@@ -756,9 +893,9 @@ mod tests {
             number in "[0-9]{11,14}",
             prefix in "[a-z]{0,5}",
         ) {
-            let lists = build_target_lists(&format!(
+            let lists = lists_from(&[&format!(
                 "https://loja.exemplo/{prefix}{number}/{prefix}-{number}.pdf?{prefix}{number}=1"
-            ));
+            )]);
             proptest::prop_assert!(lists.paths.is_empty(), "{:?}", lists.paths);
             proptest::prop_assert!(lists.parameters.is_empty(), "{:?}", lists.parameters);
         }

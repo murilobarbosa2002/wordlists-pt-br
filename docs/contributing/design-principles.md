@@ -29,20 +29,21 @@ comum é uma regra escrita dentro de um comando: só a revisão pega.
 Uma função pura recebe valores e devolve valores. Um comando tem três passos: ler, decidir e agir. Só o do meio é
 regra.
 
-O modelo é `create_target_lists`, em `bin/wlbr/target.rs`. `choose_files` e `read_urls` falam com o disco,
-`build_target_lists` decide a partir de um texto, e `write_new_file` grava. Os testes de `src/target.rs` não criam
-nenhuma pasta.
+O modelo é `create_target_lists`, em `bin/wlbr/target.rs`. `choose_files` e `visit_sources` falam com o disco,
+`count_names` e `build_target_lists` decidem a partir de textos, e `write_new_file` grava. Os testes de `src/target.rs`
+não criam nenhuma pasta.
 
 Ao escrever ou rever, pergunte:
 
 - **Este `if` decide uma regra do projeto ou olha para o mundo?** A regra vai para o núcleo. "O arquivo já existe?", em
-  `refuse_existing`, e "a entrada é um terminal?", em `read_urls`, olham para o mundo e ficam no programa. Uma regra
-  sobre o próprio disco também fica: `is_inside_the_repository` impede que a lista do alvo entre no repositório.
+  `refuse_existing`, e "a entrada é um terminal?", em `read_standard_input`, olham para o mundo e ficam no programa. Uma
+  regra sobre o próprio disco também fica: `is_inside_the_repository` impede que a lista do alvo entre no repositório.
 - **O teste desta regra precisa de uma pasta temporária?** Então ela está presa ao disco.
 - **A função pura recebe outra que lê?** Passe o que já foi lido.
 
 Não leia tudo de uma vez só para caber no molde. O SecLists é grande, e por isso `visit_text_files` entrega um arquivo
-por vez. A regra, `seclists_terms`, recebe o texto de cada um.
+por vez. A regra, `seclists_terms`, recebe o texto de cada um. No `target`, `visit_sources` faz o mesmo com a pasta de
+um teste, e a regra é `count_names`.
 
 ## SOLID
 
@@ -75,8 +76,8 @@ qualquer contrato, e não só para herança.
 
 **I, segregação de interfaces.** Mantenha a interface pequena, para ninguém depender do que não usa.
 
-- Segue: `build_target_lists` recebe um texto, e não o caminho nem os argumentos. O `TermKind` fica em `terms.rs`, e
-  por isso `generate.rs` não depende de um módulo que lê URL.
+- Segue: `count_names` recebe um texto, e não o caminho nem os argumentos. O `TermKind` fica em `terms.rs`, e por isso
+  `generate.rs` não depende de um módulo que lê URL.
 - Confere: a revisão. O sinal é importar um módulo de outro assunto só por causa de um tipo.
 - Não crie um arquivo por função nem uma `trait` por método.
 
@@ -108,8 +109,8 @@ entende um `true` solto sem abrir a função.
 
 Não divida:
 
-- **O que só faz sentido junto.** O laço de `build_target_lists` atualiza o resultado, dois mapas de uso e os nomes de
-  cada página. O corpo dele viraria uma função com quatro argumentos mutáveis, e quem lê teria de ir e voltar.
+- **O que só faz sentido junto.** O laço de `count_names` acha as URLs da linha, conta, aponta a senha e escolhe o site.
+  Um laço para cada tarefa leria a mesma linha de novo, e quem lê teria de ir e voltar.
 - **Regras em que a ordem importa.** Em `pluralize`, a primeira condição que casa vence. Em pedaços, a ordem some.
 
 ### O que o debate concluiu
@@ -126,8 +127,8 @@ de orientação, e não de lei. O limite de 100 linhas que o `just lint` cobra �
 ### Um nível de detalhe
 
 A regra está em [estilo](code-style.md#funções). `create_target_lists` se lê como uma lista de passos: escolhe os
-arquivos, monta as listas, grava e relata. `run_diff` lê o SecLists e a lista, compara e escreve cada linha da tabela no
-mesmo corpo.
+arquivos, conta os nomes de cada texto, monta as listas, grava e relata. `run_diff` lê o SecLists e a lista, compara e
+escreve cada linha da tabela no mesmo corpo.
 
 Só a revisão confere isso, porque o `clippy` conta linhas e não níveis. Tente dizer os passos da função numa frase. Se a
 frase precisa de um detalhe, como o cabeçalho da tabela, ele pede uma função. Uma função com um passo só não precisa
@@ -157,7 +158,7 @@ De *The Clean Coder* e dos textos de Martin sobre o mesmo tema, o que já tem re
 
 - **Uma `trait` com uma implementação só.** Quando ela se paga está em [design patterns](design-patterns.md).
 - **Quatro camadas.** O próprio Martin diz que os círculos são um esquema e que o número pode ser outro. A direção é que
-  não muda. Para menos de 2.000 linhas sem os testes, dois lados bastam.
+  não muda. Para cerca de 2.500 linhas sem os testes, dois lados bastam.
 - **Função de duas linhas.** Martin conta que as de 2 a 4 linhas do livro vinham de um programa de exemplo, e não de
   um limite.
 - **Teste antes de todo código.** Para Martin, é o mínimo de um profissional. Aqui, o teste vem primeiro no

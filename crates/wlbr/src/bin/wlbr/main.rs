@@ -38,7 +38,12 @@ fn run(cli: Cli) -> Result<ExitCode> {
         Command::Verify => return run_verify(&root),
         Command::Combine { check: true } => return run_combine_check(&root),
         Command::Combine { check: false } => run_combine(&root)?,
-        Command::Target { urls, output } => run_target(urls.as_deref(), &output)?,
+        Command::Target {
+            urls,
+            host,
+            max,
+            output,
+        } => run_target(&urls, &host, max, &output)?,
         Command::Diff { seclists, list } => run_diff(&seclists, &list)?,
     }
     Ok(ExitCode::SUCCESS)

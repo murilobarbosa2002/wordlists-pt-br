@@ -28,7 +28,8 @@ uma falha, o [`SECURITY.md`](../../SECURITY.md).
 
 - O CLI só escreve abaixo da raiz do repositório (`--root`), em pastas fixas, e só lê fora dela o que quem o roda
   escolhe: `--seclists` e `--list`, do `diff`. A exceção é o `wlbr target`, que lê e grava onde quem o roda manda, mas
-  nunca dentro do repositório, e só grava em arquivos novos.
+  nunca dentro do repositório, e só grava em arquivos novos. Numa pasta, ele não segue atalhos, para não ler o que está
+  fora dela.
 - O CLI só apaga os cortes `-top1k` e `-top10k` e a `-first-pass` das listas que ele mesmo gera, e só quando a lista não
   os alcança mais.
 - Um dado de fora não compõe um caminho. Se um nome lido de um arquivo precisar virar nome de arquivo, valide antes:

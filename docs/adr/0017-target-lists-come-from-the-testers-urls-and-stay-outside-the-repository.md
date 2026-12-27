@@ -4,7 +4,8 @@
 
 Aceito (2026-12-26). Emendado (2026-12-26): o `collect` e a pasta `config/`, citados no texto, saíram do `wlbr`
 ([ADR-0018](0018-wlbr-does-not-collect-sites.md)), e com eles a consequência que tratava do `collect`. Emendado
-(2026-12-27): um número só passa dentro de um nome com letras, e o comando passa a apontar uma senha num parâmetro. A
+(2026-12-27): um número só passa dentro de um nome com letras, e o comando passa a apontar uma senha num parâmetro.
+Emendado (2026-12-27): ele lê também vários arquivos e uma pasta, e o `--host` escolhe de que sites saem os nomes. A
 decisão é a mesma.
 
 ## Contexto
@@ -24,13 +25,15 @@ Foram descartados dois caminhos:
 
 ## Decisão
 
-- **`wlbr target` lê URLs de um arquivo ou da entrada padrão** e não usa a rede. De onde elas vêm é escolha de quem
-  testa.
+- **`wlbr target` lê URLs de arquivos, de uma pasta ou da entrada padrão** e não usa a rede. De onde elas vêm é escolha
+  de quem testa.
 - **O filtro age em cada nome, e não na URL inteira.** Um CPF, um e-mail, um token longo ou um número de identificação
   sai, e os nomes em volta ficam. Um valor assim nunca seria uma palavra útil. O comando diz em que linhas havia dado
-  pessoal ou senha, sem mostrá-los.
+  pessoal ou senha, sem mostrá-los. O `--host` tira os nomes de outros sites, e não esse aviso: uma senha do alvo na URL
+  de um terceiro também é um achado.
 - **Nada do alvo fica dentro deste repositório,** nem numa cópia dele: o comando recusa gravar a lista ali e ler dali o
-  arquivo de `--urls`. Ele também nunca substitui um arquivo.
+  que o `--urls` aponta. Se a pasta apontada tem uma cópia do repositório no meio, ele pula a cópia e diz. Ele também
+  nunca substitui um arquivo.
 - **Nada do alvo volta para as listas públicas.** O
   [ADR-0012](0012-client-and-real-test-data-never-enter-the-repository.md) continua valendo inteiro.
 - As regras de corte ficam no código, e não em `config/`, para o binário funcionar sozinho, fora do repositório.

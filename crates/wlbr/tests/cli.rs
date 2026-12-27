@@ -1,3 +1,5 @@
+mod links;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -5,6 +7,8 @@ use assert_cmd::cargo_bin_cmd;
 use predicates::prelude::*;
 use predicates::str::StartsWithPredicate;
 use tempfile::TempDir;
+
+use links::link_folder;
 
 const SOURCE_FOLDERS: [&str; 2] = ["vocabulary/sectors", "vocabulary/seeds"];
 const LIST_FOLDERS: [&str; 6] = [
@@ -255,22 +259,6 @@ fn while_unreadable(file: &Path, check: impl FnOnce()) {
     fs::remove_file(file).unwrap();
     std::os::unix::fs::symlink("/proc/self/mem", file).unwrap();
     check();
-}
-
-#[cfg(windows)]
-fn link_folder(link: &Path, target: &Path) {
-    let output = std::process::Command::new("cmd")
-        .args(["/C", "mklink", "/J"])
-        .arg(link.components().collect::<PathBuf>())
-        .arg(target.components().collect::<PathBuf>())
-        .output()
-        .unwrap();
-    assert!(output.status.success());
-}
-
-#[cfg(unix)]
-fn link_folder(link: &Path, target: &Path) {
-    std::os::unix::fs::symlink(target, link).unwrap();
 }
 
 fn remove_link(link: &Path) {
@@ -1155,6 +1143,8 @@ fn help_describes_every_option() {
             "--urls ",
             "Arquivo com URLs, como sai do Burp, do httpx ou do katana",
         ),
+        ("target", "--host ", "Só aproveita os nomes deste site"),
+        ("target", "--max ", "Grava só os N primeiros nomes"),
         ("target", "--output ", "Arquivo novo para os caminhos"),
         ("diff", "--seclists ", "Pasta local do SecLists"),
         ("diff", "--list ", "Arquivo de lista a comparar"),

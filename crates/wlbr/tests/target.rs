@@ -1,10 +1,47 @@
+mod links;
+
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use assert_cmd::cargo_bin_cmd;
 use predicates::prelude::*;
 
+use links::link_folder;
+
 const URLS: &str = "https://loja.exemplo/cliente/529.982.247-25/boleto?id_pedido=1\n";
+
+#[cfg(windows)]
+fn while_closed(path: &Path, check: impl FnOnce()) {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const OPENS_A_FOLDER_TOO: u32 = 0x0200_0000;
+    let lock = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .custom_flags(OPENS_A_FOLDER_TOO)
+        .open(path)
+        .unwrap();
+    check();
+    drop(lock);
+}
+
+#[cfg(unix)]
+fn while_closed(path: &Path, check: impl FnOnce()) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let set_mode = |mode| fs::set_permissions(path, fs::Permissions::from_mode(mode)).unwrap();
+    set_mode(0o000);
+    assert!(
+        fs::File::open(path).is_err(),
+        "o root abre qualquer arquivo: rode os testes com outro usuário"
+    );
+    check();
+    set_mode(0o700);
+}
+
+fn shown(path: &str) -> String {
+    path.split('/').collect::<PathBuf>().display().to_string()
+}
 
 fn read_lines(path: &Path) -> Vec<String> {
     fs::read_to_string(path)
@@ -29,7 +66,7 @@ fn target_writes_paths_and_parameters_side_by_side() {
         .success()
         .stderr(
             predicate::str::contains("1 linhas com documento")
-                .and(predicate::str::contains("numa URL: 1"))
+                .and(predicate::str::contains(format!("{}: 1", source.display())))
                 .and(predicate::str::contains("529").not()),
         );
     assert_eq!(
@@ -208,19 +245,284 @@ fn target_reads_a_file_in_latin_1() {
 #[test]
 fn target_names_the_file_of_urls_it_could_not_read() {
     let folder = tempfile::tempdir().unwrap();
-    fs::create_dir(folder.path().join("folder")).unwrap();
-    for source in ["missing.txt", "folder"] {
-        cargo_bin_cmd!("wlbr")
-            .current_dir(folder.path())
-            .args(["target", "--output", "alvo.txt", "--urls", source])
-            .assert()
-            .code(1)
-            .stdout("")
-            .stderr(predicate::str::starts_with(format!(
-                "erro: lendo {source}: "
-            )));
-    }
+    fs::write(folder.path().join("urls.txt"), URLS).unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt"])
+        .args(["--urls", "urls.txt", "--urls", "missing.txt"])
+        .assert()
+        .code(1)
+        .stdout("")
+        .stderr(predicate::str::starts_with("erro: lendo missing.txt: "));
     assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
+}
+
+#[test]
+fn target_turns_a_folder_of_the_test_into_a_list_ready_to_use() {
+    let folder = tempfile::tempdir().unwrap();
+    let recon = folder.path().join("recon");
+    for name in ["crawl/burp", ".git"] {
+        fs::create_dir_all(recon.join(name)).unwrap();
+    }
+    for (name, content) in [
+        (
+            "crawl/katana.jsonl",
+            b"{\"endpoint\":\"https://loja.exemplo/pedidos?ordem=1\"}\n\
+              {\"endpoint\":\"https://api.loja.exemplo/pedidos/novo?senha=Abc123\"}\n"
+                .as_slice(),
+        ),
+        (
+            "crawl/burp/history",
+            b"https://loja.exemplo/pedidos/lista\nhttps://outro.exemplo/coleta?senha=Abc123\n",
+        ),
+        ("usuarios.txt", b"maria.silva\npainel\nadmin/painel\n"),
+        ("robots.txt", b"Disallow: /interno\n/privado\n"),
+        ("tela.png", b"\x89PNG\0\0 https://loja.exemplo/imagem\n"),
+        (".git/config", b"url = https://loja.exemplo/escondido\n"),
+    ] {
+        fs::write(recon.join(name), content).unwrap();
+    }
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--urls", "recon", "--host", "loja.exemplo"])
+        .args(["--max", "5", "--output", "alvo.txt"])
+        .assert()
+        .success()
+        .stdout("")
+        .stderr(format!(
+            "escrito alvo.txt (5 linhas)\n\
+             escrito alvo-parameters.txt (2 linhas)\n\
+             4 nomes ficaram de fora pelo --max\n\
+             6 URLs lidas, 3 linhas sem URL\n\
+             1 URLs de outros sites ficaram fora da lista, e 2 caminhos sem o site entraram\n\
+             4 arquivos lidos, 1 sem nenhuma URL: {}\n\
+             pulados por não serem texto: 1 .png\n\
+             não lidos:\n  {}: o nome começa com ponto\n\
+             2 linhas com documento, e-mail, conta ou senha numa URL:\n  {}: 2\n  {}: 2\n",
+            shown("recon/usuarios.txt"),
+            shown("recon/.git"),
+            shown("recon/crawl/burp/history"),
+            shown("recon/crawl/katana.jsonl"),
+        ));
+    assert_eq!(
+        read_lines(&folder.path().join("alvo.txt")),
+        ["pedidos", "interno", "lista", "novo", "privado"]
+    );
+    assert_eq!(
+        read_lines(&folder.path().join("alvo-parameters.txt")),
+        ["ordem", "senha"]
+    );
+}
+
+#[test]
+fn target_reads_each_file_once_and_a_chosen_file_with_every_word() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir(folder.path().join("recon")).unwrap();
+    fs::write(
+        folder.path().join("recon").join("urls.txt"),
+        "admin/painel\nhttps://loja.exemplo/a?senha=Abc123\n",
+    )
+    .unwrap();
+    let chosen = Path::new("recon").join("urls.txt");
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt", "--urls", "recon"])
+        .arg("--urls")
+        .arg(&chosen)
+        .arg("--urls")
+        .arg(folder.path().join("recon").join("urls.txt"))
+        .assert()
+        .success()
+        .stderr(predicate::str::ends_with(format!(
+            "2 URLs lidas, 0 linhas sem URL\n1 arquivos lidos\n\
+             1 linhas com documento, e-mail, conta ou senha numa URL:\n  {}: 2\n",
+            chosen.display()
+        )));
+    assert!(read_lines(&folder.path().join("alvo.txt")).contains(&"painel".to_owned()));
+}
+
+#[test]
+fn target_skips_a_copy_of_the_repository_inside_the_folder() {
+    let folder = tempfile::tempdir().unwrap();
+    let copy = folder.path().join("recon").join("listas");
+    fs::create_dir_all(copy.join("crates").join("wlbr")).unwrap();
+    for (path, content) in [
+        (copy.join("crates").join("wlbr").join("Cargo.toml"), ""),
+        (copy.join("urls.txt"), "https://loja.exemplo/da-copia\n"),
+        (
+            folder.path().join("recon").join("urls.txt"),
+            "https://loja.exemplo/do-teste\n",
+        ),
+    ] {
+        fs::write(path, content).unwrap();
+    }
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt", "--urls", "recon"])
+        .assert()
+        .success()
+        .stderr(predicate::str::contains(format!(
+            "não lidos:\n  {}: é o repositório das listas\n",
+            Path::new("recon").join("listas").display()
+        )));
+    assert_eq!(read_lines(&folder.path().join("alvo.txt"))[0], "do-teste");
+}
+
+#[test]
+fn target_goes_on_without_what_it_cannot_read_and_names_it() {
+    for closed in ["recon/projeto.burp", "recon/restrita"] {
+        let folder = tempfile::tempdir().unwrap();
+        let recon = folder.path().join("recon");
+        fs::create_dir_all(recon.join("restrita")).unwrap();
+        for name in ["projeto.burp", "restrita/urls.txt"] {
+            fs::write(recon.join(name), "https://loja.exemplo/fechado\n").unwrap();
+        }
+        fs::write(recon.join("urls.txt"), "https://loja.exemplo/painel\n").unwrap();
+        link_folder(&recon.join("volta"), &recon);
+        while_closed(&folder.path().join(closed), || {
+            cargo_bin_cmd!("wlbr")
+                .current_dir(folder.path())
+                .args(["target", "--output", "alvo.txt", "--urls", "recon"])
+                .assert()
+                .success()
+                .stderr(
+                    predicate::str::contains("2 URLs lidas, 0 linhas sem URL\n2 arquivos lidos\n")
+                        .and(predicate::str::contains(format!("\n  {}: ", shown(closed))))
+                        .and(predicate::str::contains(format!(
+                            "\n  {}: é um atalho",
+                            shown("recon/volta")
+                        ))),
+                );
+        });
+        assert!(read_lines(&folder.path().join("alvo.txt")).contains(&"painel".to_owned()));
+    }
+}
+
+#[test]
+fn target_says_that_a_folder_is_empty_and_which_files_have_no_url() {
+    let folder = tempfile::tempdir().unwrap();
+    for name in ["recon", "evidencias"] {
+        fs::create_dir(folder.path().join(name)).unwrap();
+    }
+    fs::write(folder.path().join("recon").join("urls.txt"), URLS).unwrap();
+    for number in 10..21 {
+        let notes = folder
+            .path()
+            .join("recon")
+            .join(format!("nota-{number}.md"));
+        fs::write(notes, "sem acesso\n").unwrap();
+    }
+    let names: Vec<String> = (10..20)
+        .map(|number| shown(&format!("recon/nota-{number}.md")))
+        .collect();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt"])
+        .args(["--urls", "recon", "--urls", "evidencias"])
+        .assert()
+        .success()
+        .stderr(predicate::str::contains(format!(
+            "12 arquivos lidos, 11 sem nenhuma URL: {}...\n\
+             não lidos:\n  evidencias: nenhum arquivo para ler\n",
+            names.join(", ")
+        )));
+}
+
+#[test]
+fn target_never_shows_the_query_in_the_name_of_a_file() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir(folder.path().join("espelho")).unwrap();
+    let page = folder.path().join("espelho").join("entrar@senha=Abc123");
+    fs::write(page, "https://loja.exemplo/entrar?senha=Abc123\n").unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt", "--urls", "espelho"])
+        .assert()
+        .success()
+        .stderr(
+            predicate::str::contains(format!("\n  {}...: 1\n", shown("espelho/entrar")))
+                .and(predicate::str::contains("Abc123").not()),
+        );
+}
+
+#[test]
+fn target_reads_a_long_file_of_a_folder_to_the_end() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir(folder.path().join("recon")).unwrap();
+    let mut urls = "https://loja.exemplo/painel\n".repeat(1_000);
+    urls.push_str("https://loja.exemplo/ultimo\n");
+    fs::write(folder.path().join("recon").join("urls.txt"), urls).unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt", "--urls", "recon"])
+        .assert()
+        .success()
+        .stderr(predicate::str::contains("1001 URLs lidas"));
+    assert!(read_lines(&folder.path().join("alvo.txt")).contains(&"ultimo".to_owned()));
+}
+
+#[test]
+fn target_limits_the_lines_of_each_file_and_names_every_file() {
+    let folder = tempfile::tempdir().unwrap();
+    let token = "https://loja.exemplo/app.js?id=9f86d081884c7d659a2feaa0c55ad015\n";
+    for (name, lines) in [("a.txt", 10), ("b.txt", 11), ("c.txt", 1)] {
+        fs::write(folder.path().join(name), token.repeat(lines)).unwrap();
+    }
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt"])
+        .args(["--urls", "a.txt", "--urls", "b.txt", "--urls", "c.txt"])
+        .assert()
+        .success()
+        .stderr(predicate::str::ends_with(
+            "22 linhas com cara de token longo ou telefone numa URL:\n  \
+             a.txt: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\n  \
+             b.txt: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10...\n  \
+             c.txt: 1\n",
+        ));
+}
+
+#[test]
+fn target_refuses_a_host_that_is_not_only_a_site() {
+    let folder = tempfile::tempdir().unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt"])
+        .args(["--host", "loja.exemplo", "--host", "https://loja.exemplo/"])
+        .write_stdin(URLS)
+        .assert()
+        .code(1)
+        .stdout("")
+        .stderr(predicate::str::contains(
+            "\"https://loja.exemplo/\" não é um site",
+        ));
+    assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 0);
+}
+
+#[test]
+fn target_says_what_it_read_when_nothing_is_left_for_the_list() {
+    let folder = tempfile::tempdir().unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt", "--host", "loja.exemplo"])
+        .write_stdin("https://outro.exemplo/entrar?senha=Abc123\n")
+        .assert()
+        .code(1)
+        .stderr(
+            "erro: nenhum nome aproveitável; 1 URLs lidas, 0 linhas sem URL\n\
+             1 URLs de outros sites ficaram fora da lista, e 0 caminhos sem o site entraram\n\
+             1 linhas com documento, e-mail, conta ou senha numa URL: 1\n",
+        );
+    assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 0);
+}
+
+#[test]
+fn target_with_a_limit_of_zero_is_a_usage_error() {
+    cargo_bin_cmd!("wlbr")
+        .args(["target", "--output", "alvo.txt", "--max", "0"])
+        .assert()
+        .code(2)
+        .stderr(predicate::str::contains("--max"));
 }
 
 #[test]
@@ -242,17 +544,20 @@ fn target_refuses_to_read_urls_kept_inside_the_repository() {
     let package = repository.path().join("crates").join("wlbr");
     fs::create_dir_all(&package).unwrap();
     fs::write(package.join("Cargo.toml"), "").unwrap();
-    let source = repository.path().join("urls.txt");
-    fs::write(&source, URLS).unwrap();
+    let recon = repository.path().join("recon");
+    fs::create_dir(&recon).unwrap();
+    fs::write(recon.join("urls.txt"), URLS).unwrap();
     let folder = tempfile::tempdir().unwrap();
-    cargo_bin_cmd!("wlbr")
-        .current_dir(folder.path())
-        .args(["target", "--output", "alvo.txt", "--urls"])
-        .arg(&source)
-        .assert()
-        .code(1)
-        .stderr(predicate::str::contains("mova-o para fora"));
-    assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 0);
+    for source in [recon.join("urls.txt"), recon] {
+        cargo_bin_cmd!("wlbr")
+            .current_dir(folder.path())
+            .args(["target", "--output", "alvo.txt", "--urls"])
+            .arg(&source)
+            .assert()
+            .code(1)
+            .stderr(predicate::str::contains("mova para fora"));
+        assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 0);
+    }
 }
 
 #[test]

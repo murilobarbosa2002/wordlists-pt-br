@@ -55,10 +55,11 @@ teste, como a de assinar todo commit. `scripts/changelog/test_release_tag.py` a 
 - Para simular um arquivo que não abre, ponha uma pasta no lugar dele: a leitura e a gravação falham no Windows e no
   Linux. O `verify` e o `diff` entrariam nessa pasta, e o `generate` a recusa em `vocabulary/sectors/` e
   `vocabulary/seeds/`. Para esses casos há `while_unreadable`, em `tests/cli.rs`: o arquivo existe, e só a leitura dele
-  falha.
-- Para simular um link que o sistema não consegue seguir, use `link_folder`, no mesmo arquivo, com um link para si mesmo.
-  É o caso em que `Path::exists` e `Path::is_dir` respondem "não" sem ter descoberto, e uma pasta no lugar do arquivo não
-  o mostra.
+  falha. O `target` não segue um atalho, então `while_closed`, em `tests/target.rs`, trava um arquivo ou uma pasta de
+  verdade.
+- Para simular um link que o sistema não consegue seguir, use `link_folder`, em `tests/links/mod.rs`, com um link para
+  si mesmo. É o caso em que `Path::exists` e `Path::is_dir` respondem "não" sem ter descoberto, e uma pasta no lugar do
+  arquivo não o mostra.
 - Um teste que só faz sentido num sistema é pulado nos outros pelo nome (`#[cfg(windows)]` ou `#[ignore = "motivo"]`),
   nunca com um `return` antecipado, que conta como sucesso.
 
@@ -89,14 +90,14 @@ No caminho:
   ou de cliente numa saída: pare e avise quem mantém.
 - **Uma função extraída não ganha um teste só por existir,** se um teste do mesmo arquivo [já passa por
   ela](https://blog.cleancoder.com/uncle-bob/2017/10/03/TestContravariance.html). Os de `target.rs` entram todos por
-  `build_target_lists`: dividir o arquivo não pode mudar nenhum. Uma regra que só um teste do CLI alcança, como era a
-  dos cortes, ganha o dela.
+  `count_names` e `build_target_lists`: dividir o arquivo não pode mudar nenhum. Uma regra que só um teste do CLI
+  alcança, como era a dos cortes, ganha o dela.
 - **Um teste que lê o código não acompanha a mudança.** `the_binary_never_embeds_list_files`, em `tests/third_party.rs`,
   lê `crates/wlbr/src` com as subpastas. Se o código sair dessa pasta, o teste continua verde sem ler o que saiu.
 
 ### Gravar e comparar a saída
 
-`scripts/refactoring/cli_snapshot.py` roda 30 casos, com sucessos, erros e ajudas dos cinco comandos, numa pasta com
+`scripts/refactoring/cli_snapshot.py` roda 31 casos, com sucessos, erros e ajudas dos cinco comandos, numa pasta com
 cópias das listas e URLs inventadas. Ele guarda tudo o que sai, e acusa um caso que termina com um código de saída
 diferente do esperado. A pasta fica fora do repositório, porque o `target` recusa gravar dentro dele.
 

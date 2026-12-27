@@ -28,9 +28,9 @@ Leia antes `docs/contributing/architecture.md`, `docs/contributing/security.md` 
 
 3. **Escreva de dentro para fora:** a regra com o teste no mesmo arquivo, a leitura e a gravação, a variante em
    `Command` e o braço em `run`, que o compilador cobra. Por fim, o teste do comando inteiro.
-4. **Siga a forma de `create_target_lists`:** confere o que pode impedir a gravação, lê, chama a função pura
-   `build_target_lists`, grava e monta o relato. Se a regra precisa abrir um arquivo no meio, leia-o antes e passe o
-   texto.
+4. **Siga a forma de `create_target_lists`:** confere o que pode impedir a gravação, lê, chama a regra (`count_names`,
+   um texto por vez, e `build_target_lists`), grava e monta o relato. Se a regra precisa abrir um arquivo no meio,
+   leia-o antes e passe o texto.
 5. **Cumpra o contrato do CLI:**
    - Código de saída, stdout e stderr seguem `docs/contributing/code-style.md`, seção Erros. Um erro sobe com `?` e
      `with_context`.

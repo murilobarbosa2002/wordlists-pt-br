@@ -65,7 +65,8 @@ Um newtype é uma `struct` com um campo só, privado, criada por uma função qu
   [`Deref`](https://rust-unofficial.github.io/patterns/anti_patterns/deref.html), que abre todos os métodos do tipo de
   dentro.
 
-Hoje o código não tem nenhum. O `compare` ganharia com um, mas é só uma sugestão:
+Hoje o código tem um: `Site`, em `target/sites.rs`, um domínio ou IP que `Site::parse` já conferiu. O `compare` ganharia
+com outro, mas é só uma sugestão:
 
 | Hoje | O que passa sem aviso | O tipo que resolve |
 | --- | --- | --- |
@@ -87,12 +88,12 @@ of Responsibility e Factory Method, a ligação com o nome do padrão é nossa, 
 | --- | --- | --- |
 | Strategy | [Uma função ou closure como parâmetro](https://rust-unofficial.github.io/patterns/patterns/behavioural/strategy.html). Com casos fixos, um `match` | `has_number`, em `pii.rs`, recebe a regra que aplica a cada número. `variations`, em `variations.rs`, escolhe pelo `TermKind` |
 | Command | [Um `enum` de subcomandos e um `match`](https://docs.rs/clap/latest/clap/_derive/_tutorial/index.html) | `Command`, em `cli.rs`, e `run`, em `main.rs`. Um comando novo é uma variante, um braço do `match` e um arquivo. Sem `trait` com `execute`: o `wlbr` não enfileira nem desfaz nada |
-| Iterator | [Adaptadores em cadeia](https://doc.rust-lang.org/book/ch13-02-iterators.html) | `combine`, em `combine.rs`. Com vários acumuladores, o `for` se lê melhor, como em `build_target_lists` |
+| Iterator | [Adaptadores em cadeia](https://doc.rust-lang.org/book/ch13-02-iterators.html) | `combine`, em `combine.rs`. Com vários acumuladores, o `for` se lê melhor, como em `count_names` |
 | Decorator | [Um adaptador em volta de outro iterador](https://doc.rust-lang.org/std/iter/index.html) | Cada `.filter(...)` de `combine`. Um filtro a mais é uma linha a mais, com uma função que tem nome |
 | Adapter | Uma função pura que converte o formato de fora no nosso | `decode_file`, em `text_decoding.rs`: UTF-8, UTF-16 e Latin-1 viram `String`, e a regra só conhece texto |
-| Facade | O que o módulo deixa `pub` | `target.rs` só expõe `build_target_lists` e `TargetLists`. Não use `pub use` para isso: num código que não é publicado como biblioteca, ele só [cria dois caminhos para o mesmo item](https://rust-analyzer.github.io/book/contributing/style.html) |
+| Facade | O que o módulo deixa `pub` | `target.rs` só expõe `count_names`, `build_target_lists`, os tipos que elas usam e `sites::Site`. Não use `pub use` para isso: num código que não é publicado como biblioteca, ele só [cria dois caminhos para o mesmo item](https://rust-analyzer.github.io/book/contributing/style.html) |
 | Chain of Responsibility | Uma sequência de `if` com saída cedo, ou [`find_map`](https://doc.rust-lang.org/std/iter/trait.Iterator.html) | `pluralize`, em `variations.rs`: a primeira regra que serve responde. Uma regra nova tem de entrar na ordem certa |
-| Factory Method | [Uma função associada ao tipo](https://rust-lang.github.io/api-guidelines/predictability.html#c-ctor), como `new`, ou `TryFrom` quando a conversão pode falhar | Nenhum tipo nosso tem uma hoje. O mais perto é a função livre `parse_handwritten`, em `generate.rs`, que cria os `HandwrittenTerm` a partir do texto |
+| Factory Method | [Uma função associada ao tipo](https://rust-lang.github.io/api-guidelines/predictability.html#c-ctor), como `new`, ou `TryFrom` quando a conversão pode falhar | `Site::parse`, em `target/sites.rs`. A função livre `parse_handwritten`, em `generate.rs`, faz o mesmo papel: cria os `HandwrittenTerm` a partir do texto |
 | Singleton | [`LazyLock`](https://doc.rust-lang.org/std/sync/struct.LazyLock.html), só para uma constante | As regex de `pii.rs`, de `target.rs` e de `target/urls.rs`. A pasta raiz é um argumento (`root: &Path`), nunca um `static` |
 
 Estes três não entram hoje:
@@ -100,7 +101,7 @@ Estes três não entram hoje:
 | Padrão | Por que não | O que fazer se o problema aparecer |
 | --- | --- | --- |
 | Builder | Nossas `struct` têm poucos campos. Basta o literal com os nomes ou, em `TargetLists`, o `Default`. O que usamos é o da biblioteca padrão: `OpenOptions`, em `write_new_file` | Criar um só com [muitos campos opcionais ou uma construção com efeito](https://rust-lang.github.io/api-guidelines/type-safety.html) |
-| State | Um comando roda uma vez e termina: nenhum objeto muda de estado | [Um tipo por estado](https://doc.rust-lang.org/book/ch18-03-oo-design-patterns.html), para a transição errada não compilar |
+| State | Um comando roda uma vez e termina. `NameUsage`, em `target.rs`, só acumula contagens: nenhum objeto passa de um estado a outro | [Um tipo por estado](https://doc.rust-lang.org/book/ch18-03-oo-design-patterns.html), para a transição errada não compilar |
 | Template Method | [Rust não tem herança de `struct`](https://doc.rust-lang.org/book/ch18-01-what-is-oo.html) | Uma função para a parte comum, que recebe pronto o que varia. Não uma `trait` com método padrão só para dividir código |
 
 Os comandos `generate` e `combine`, em `bin/wlbr/`, parecem pedir um Template Method, porque os dois geram, comparam ou

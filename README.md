@@ -89,25 +89,30 @@ No Burp Intruder, carregue o arquivo como lista de payloads simples.
 O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir das URLs que você já tem do teste: do Burp, com "Copy URLs", do `gau`, do `katana` ou do `httpx`. Elas podem vir uma por linha, no JSON dessas ferramentas (`katana -jsonl` e `httpx -json`), num CSV, no XML do Burp, num `robots.txt`, num `sitemap.xml`, num log ou no meio de uma nota. Ele não usa a rede e aceita qualquer domínio. Veja [como instalar](#instalar).
 
 ```bash
-# Na pasta do teste, fora deste repositório
-wlbr target --urls urls.txt --output alvo.txt
+# Na pasta do teste, fora deste repositório: lê tudo o que está em recon/ e só aproveita o site do alvo
+wlbr target --urls recon --host alvo.exemplo --max 500 --output alvo.txt
 
 ffuf -w alvo.txt -u https://alvo.exemplo/FUZZ
 ffuf -w alvo-parameters.txt -u "https://alvo.exemplo/pagina?FUZZ=1" -ac
 
-# As URLs também podem vir direto de outro comando
-gau alvo.exemplo | wlbr target --output alvo-2.txt
-katana -u https://alvo.exemplo -jsonl -omit-raw -omit-body | wlbr target --output alvo-3.txt
+# As URLs também podem vir de um arquivo só ou direto de outro comando
+wlbr target --urls urls.txt --output alvo-2.txt
+gau alvo.exemplo | wlbr target --output alvo-3.txt
+katana -u https://alvo.exemplo -jsonl -omit-raw -omit-body | wlbr target --output alvo-4.txt
 ```
 
+- **De onde ele lê:** o `--urls` pode se repetir, com arquivos e pastas. Numa pasta, ele lê também as subpastas, menos as que começam com ponto, como a `.git`, e pula o que não é texto, como uma imagem. Ele não segue atalhos. No fim, diz quantos arquivos leu, quais não tinham nenhuma URL e o que não conseguiu abrir.
+- **De que site:** com `--host alvo.exemplo`, só entram os nomes desse site e dos subdomínios dele. A opção pode se repetir. Um caminho sem o site, como `/painel` num log, entra sempre, e o comando diz quantos foram. Uma wordlist com `/` na frente de cada linha entra do mesmo jeito: deixe-a fora da pasta. Sem o `--host`, entram também os nomes dos sites de terceiros que o histórico do Burp e os logs trazem.
+- **O tamanho:** o `--max 500` grava só os 500 primeiros nomes de cada lista, e as variações são as primeiras a sair. O comando diz quantos ficaram de fora.
 - **A ordem:** primeiro os nomes que aparecem em mais páginas do alvo, como estão lá. Depois as variações: plural em português, hífen e sublinhado, minúsculas, sem acento e, nas páginas como `login.php`, sem a extensão. Um parâmetro como `id_cliente` ganha `idCliente` e `idcliente`, sem plural.
 - **O que sai:** números de identificação, datas, hashes, imagens, áudio, vídeo, fontes, folhas de estilo e nomes com espaço, com símbolos como `!` ou com mais de cinco palavras. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado.
 - **O que pode passar:** o nome de uma pessoa, como `/maria-silva`, um nome com um número de até três dígitos ou com cara de ano, como `pedido-104`, e alguns tokens com menos de 32 caracteres seguidos. Leia a lista antes de entregá-la a alguém.
-- **Dado pessoal na URL:** o comando diz em que linhas do seu arquivo há documento, e-mail, conta ou senha (as 100 primeiras) e, à parte, token longo ou telefone (as 10 primeiras). Confira-as, porque isso pode ser um achado do teste. Uma senha é reconhecida antes do `@` e num parâmetro com nome de senha, como `?senha=` ou `?newpassword=`. Com outro nome, como `?pin=`, ela não é apontada. O valor de um parâmetro não vai para a lista, a não ser que tenha um `&` sem codificar: o que vem depois dele é lido como outro nome.
+- **Dado pessoal na URL:** o comando diz em que linhas do seu arquivo há documento, e-mail, conta ou senha (as 100 primeiras de cada arquivo) e, à parte, token longo ou telefone (as 10 primeiras). Confira-as, porque isso pode ser um achado do teste. A busca vale para todas as URLs, inclusive as que o `--host` deixa fora da lista. Uma senha é reconhecida antes do `@` e num parâmetro com nome de senha, como `?senha=` ou `?newpassword=`. Com outro nome, como `?pin=`, ela não é apontada. O valor de um parâmetro não vai para a lista, a não ser que tenha um `&` sem codificar: o que vem depois dele é lido como outro nome.
 - **Como ele lê uma linha:** aproveita toda URL `http`, `https`, `ws` ou `wss` que achar nela, e um caminho que esteja sozinho, no começo, no fim depois de colunas ou depois de um método, como em `GET /painel` e em `Disallow: /painel`. Um caminho no meio de uma frase não vira nome.
-- **O que ele não lê:** uma linha sem URL **não passa pela busca de dado pessoal nem de senha**, e o comando diz quantas foram. O que vem depois do `#` não vira nome, e com ele as rotas de muitas SPAs. Ponha uma `/` na frente de um caminho sozinho que comece por um nome com ponto: `login.php` é tomado pelo nome de um site.
+- **O que ele não lê:** uma linha sem URL **não passa pela busca de dado pessoal nem de senha**, e o comando diz quantas foram. O que vem depois do `#` não vira nome, e com ele as rotas de muitas SPAs. Ponha uma `/` na frente de um caminho sozinho que comece por um nome com ponto: `login.php` é tomado pelo nome de um site. Numa pasta, uma palavra sozinha na linha só é lida com a `/` na frente ou com parâmetros, como `entrar?id=1`, porque pode vir de uma wordlist ou de uma lista de usuários: para ler esse arquivo inteiro, passe-o direto no `--urls`.
+- **Páginas que não existem:** o código de resposta não é lido. Se a ferramenta grava também o que deu 404, esses nomes entram na lista.
 - **O corpo da página no JSON:** sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela também entram na lista.
-- **Outros sites:** o histórico do Burp traz URLs de terceiros, e um log, a página de onde a visita veio. Os nomes delas também entram. Filtre o arquivo pelo domínio do alvo antes.
+- **Um site novo do mesmo cliente:** sem URLs dele ainda, a lista pode sair das URLs dos outros sites do cliente. Use-as só se o contrato permitir levar dados de um teste para outro.
 - **Onde grava:** só em arquivos novos, e nunca dentro deste repositório, que é público. A lista tem nomes do alvo: guarde-a com os dados do teste.
 
 O cuidado com `excluir`, `delete` e `logout` vale ainda mais aqui, porque são ações que existem no alvo. Para continuar com a lista geral, junte as duas como acima, com a do alvo na frente. O ganho sobre a lista geral ainda não foi medido.
