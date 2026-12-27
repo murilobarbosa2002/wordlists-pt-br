@@ -79,6 +79,9 @@ um `unreleased.md` vazio, e impede fechar a versão, menos a final de um pré-la
 
 ## Fechar uma versão
 
+Antes, leia o `README.md`, o `CONTRIBUTING.md` e as páginas de `docs/contributing` contra o código
+([documentação em dia](../contributing/documentation-upkeep.md#antes-de-fechar-uma-versão)). Depois:
+
 ```bash
 just release 0.1.0
 ```

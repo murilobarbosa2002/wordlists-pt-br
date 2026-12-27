@@ -9,8 +9,9 @@ porquê está no [ADR-0004](../adr/0004-every-change-starts-as-an-issue-and-reac
 2. **Crie a branch da issue** a partir da `main` atualizada, numa pasta própria:
    [uma worktree por issue](setup.md#uma-worktree-por-issue). Sem permissão de escrita, comece por um
    [fork](setup.md#a-partir-de-um-fork).
-3. **Faça os commits** como diz a página de [commits](commits.md), com os testes e a entrada em
-   [`unreleased.md`](../releases/README.md#registrar-uma-mudança).
+3. **Faça os commits** como diz a página de [commits](commits.md), com os testes, a entrada em
+   [`unreleased.md`](../releases/README.md#registrar-uma-mudança) e o conserto das páginas que a mudança deixou erradas
+   ([documentação em dia](documentation-upkeep.md)).
 4. **Rode `just check` e `just hooks`,** e revise o diff.
 5. **Envie a branch:** `git push -u origin fix/42-plural-errado`.
 6. **Abra o pull request** com `gh pr create`. A primeira linha do texto é `Closes #42`.
@@ -45,6 +46,7 @@ porquê está no [ADR-0004](../adr/0004-every-change-starts-as-an-issue-and-reac
 - **O título** segue o mesmo padrão da issue, com até 110 caracteres.
 - **O texto começa por `Closes #N`,** com o número da issue da branch. `Closes` fica em inglês porque é a palavra que o
   GitHub entende para fechar a issue. O resto segue o modelo.
+- **A seção "Documentação"** diz que páginas mudaram ou por que nenhuma precisou mudar.
 - **Sem assinatura de IA,** como nos commits.
 
 ## O que confere cada regra
@@ -66,7 +68,8 @@ reabri-la, rode o job de novo. Se ele não consegue ler a issue, falha e pede o 
 
 - o idioma, se a issue tem um assunto só e se o texto explica a mudança;
 - um segundo `Closes #M` no texto;
-- a entrada que faltou em `docs/releases/unreleased.md` ou em `docs/bugs`;
+- a entrada que faltou em `docs/releases/unreleased.md` ou em `docs/bugs`, a página que ficou errada e a seção
+  "Documentação" vazia;
 - uma atribuição de IA que não seja `Co-Authored-By` nem as marcas do Claude;
 - **uma mudança no próprio check.** O pull request roda a versão dele do workflow e do script, então um que mexe em
   `.github/` ou em `scripts/hooks/` pode se aprovar sozinho. Vale para todos os checks.
@@ -80,6 +83,8 @@ de nomes de clientes tem os mesmos dois limites para o nome da branch, mas lê o
 
 - **Os pull requests do Dependabot** não têm issue, e o `flow` passa sem conferir nada, mesmo se outra pessoa enviar um
   commit para a branch dele. Ele os reconhece pelo autor, e não pelo nome da branch, que qualquer um pode escolher.
+  Quem conserta a documentação deles está em
+  [documentação em dia](documentation-upkeep.md#quem-conserta-num-pull-request-de-fora).
 - **Num pull request vindo de um fork,** o nome da branch errado é só um aviso, porque trocá-lo fecharia o pull request.
   O título, o `Closes #N` e a issue continuam obrigatórios. Se o erro está no título de uma issue que não é sua, peça a
   quem mantém para corrigi-lo.

@@ -112,6 +112,23 @@ changelog](0.1.0-rc.0.md) ficam.
 
 ## Documentação
 
+### Toda mudança passa a trazer a documentação em dia
+
+Um pull request agora conserta toda página que ele deixou errada, e diz na seção "Documentação" que páginas mudaram ou
+por que nenhuma precisou mudar. Antes, a regra estava em partes, e só a skill `add-command` dizia que páginas abrir.
+
+**Por quê.** As páginas citam o código pelo nome, e nenhum teste quebra quando uma delas fica para trás.
+
+**Como funciona.** A página nova diz como procurar quem cita o que mudou e que páginas abrir para cada tipo de mudança.
+Antes de fechar uma versão, as páginas são lidas contra o código.
+
+**Onde está.** `docs/contributing/documentation-upkeep.md`, com ponteiros no `CONTRIBUTING.md`, no `CLAUDE.md`, no
+modelo de pull request e na skill `pr-self-review`.
+
+**Limites.** Nenhuma ferramenta confere se um texto ainda é verdade.
+
+**Referências.** [ADR-0024](../adr/0024-every-change-ships-with-its-documentation-up-to-date.md).
+
 ### A documentação tem um site
 
 A documentação fica em <https://murilobarbosa2002.github.io/wordlists-pt-br/>, com menu, busca, tema claro e escuro e a
