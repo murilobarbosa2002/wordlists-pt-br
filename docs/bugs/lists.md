@@ -334,3 +334,43 @@ listas, e diz qual apagou. Só avisar deixaria alguém com a tarefa de apagar à
 `crates/wlbr/src/generate.rs`. Os três do CLI falham sem o conserto. Uma pasta com o nome de um corte é acusada pelo
 `--check`, e o `generate` não a apaga: ele para e diz qual é. Uma lista que troca de nome ou deixa de existir continua
 deixando o arquivo antigo, e nada acusa.
+
+## O `verify` aprovava uma lista fora das pastas que ele conhece
+
+- **Data:** 2026-12-26
+- **Severidade:** alta
+- **Commit:** `312d129a`
+
+### O que aconteceu
+
+O `verify` respondia "listas ok" com uma pasta nova em `lists/` ou em `vocabulary/`, ou com um `.txt` solto direto numa das
+duas, mesmo que a lista tivesse um e-mail e linhas repetidas. O CI ficava verde.
+
+### Causa raiz
+
+As seis pastas conferidas estão escritas uma a uma em `repository.rs`, e o `verify` só abria essas. Ele não olhava o que
+havia ao lado delas, e não tinha como dizer que deixou algo de fora.
+
+### Como foi encontrado
+
+Na revisão da mudança que juntou as pastas em `lists/` e `vocabulary/`, e confirmado com uma lista ruim em `lists/api/`.
+
+### Impacto
+
+Nenhum conhecido. O repositório nunca teve outra pasta de listas nem uma lista solta. O caso ia acontecer na primeira
+categoria nova, que o [ADR-0020](../adr/0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md) manda
+criar em `lists/`.
+
+### Correção
+
+O `verify` lista o que há em `lists/` e em `vocabulary/`. Uma pasta que não está entre as seis e um `.txt` solto viram um
+problema, com o caminho e o que fazer. Outro arquivo, como um `README.md`, continua aceito. A recusa vale também para uma
+pasta vazia ou que o Git ignora, como a que um editor cria: isentá-la deixaria uma lista escondida nela passar.
+
+### Verificação
+
+`verify_refuses_what_is_outside_the_list_folders` e
+`verify_names_the_link_beside_the_list_folders_it_could_not_follow`, em `crates/wlbr/tests/cli.rs`. Os dois falham sem o
+conserto. Uma lista numa pasta nova da raiz, fora de `lists/` e de `vocabulary/`, continua sem conferência.
+
+**Lição:** uma lista fixa do que conferir precisa de alguém que diga o que ficou fora dela.
