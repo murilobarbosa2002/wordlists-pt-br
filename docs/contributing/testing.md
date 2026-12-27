@@ -46,7 +46,8 @@ principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um
 - Um caminho é montado com `Path` e `PathBuf`, também no valor esperado: no Windows o separador é outro. O nome de uma
   pasta de listas, como `lists/content`, tem uma `/`. No programa, ele passa por `native_path` antes de abrir ou gravar.
   Em `tests/cli.rs`, passa por `native` quando o caminho aparece na mensagem esperada. Ficam com `/` nos dois sistemas o
-  nome relativo que o `combine` mostra e o da pasta sem termos que o `generate` recusa.
+  nome da lista combinada, nas mensagens de gravada e de fora de sincronia, e o da pasta sem termos que o `generate`
+  recusa.
 - Quebra de linha é LF, em arquivo gerado e em fixture (`.gitattributes` garante isso no Git).
 - Não dependa do fuso horário, do idioma do sistema nem da ordem dos arquivos numa pasta.
 - Para simular um arquivo que não abre, ponha uma pasta no lugar dele: a leitura e a gravação falham no Windows e no
@@ -122,7 +123,7 @@ número da issue no nome.
 | Comando | Prova | Não prova |
 | --- | --- | --- |
 | `generate --check` | Cada lista que o código de agora gera é igual, byte a byte, à que está em `lists/content/` ou `lists/parameters/`, e não sobrou um corte que a lista não alcança nem outro `.txt` que ele não gera | A gravação, que ele não executa, e o corte `-top10k`, que nenhuma lista alcança. Se o código esquece a `-top1k`, ele acusa o arquivo que ficou, e aprova assim que alguém o apaga. Quem prova os cortes são `a_cut_exists_only_above_its_limit` e `a_cut_is_either_written_or_unused`, em `generate.rs` |
-| `combine --check` | O código de agora produz, byte a byte, `lists/combined/directories.txt` a partir das três fontes | A gravação, e se `lists/content/directories.txt`, uma das fontes, está em dia. O filtro de dado pessoal quase não aparece: nas fontes de hoje ele só tira uma linha, por token longo. Que o `combine` tira CPF e e-mail, quem prova é `drops_terms_with_inner_whitespace_or_personal_data`, em `combine.rs` |
+| `combine --check` | O código de agora produz, byte a byte, `lists/combined/directories.txt` a partir das três fontes, e não sobrou em `lists/combined/` outro `.txt` | A gravação, e se `lists/content/directories.txt`, uma das fontes, está em dia. O filtro de dado pessoal quase não aparece: nas fontes de hoje ele só tira uma linha, por token longo. Que o `combine` tira CPF e e-mail, quem prova é `drops_terms_with_inner_whitespace_or_personal_data`, em `combine.rs` |
 
 Nenhum dos dois diz algo sobre o `verify`, o `diff`, o `target` nem sobre as mensagens ao gravar. Quem confere isso são
 os testes do CLI e a gravação acima.

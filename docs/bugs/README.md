@@ -53,6 +53,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-26 | Listas | O filtro de dados pessoais não reconhecia o CNPJ com letras | Alta | `c567f12a` | [lists.md](lists.md) |
 | 2026-12-27 | Listas | Uma diretiva escrita errada mudava a lista em silêncio | Média | `6135a68c` | [lists.md](lists.md) |
 | 2026-12-27 | Listas | Uma lista que mudava de nome deixava o arquivo antigo | Média | `cb813f27` | [lists.md](lists.md) |
+| 2026-12-27 | Listas | A lista combinada que mudava de nome deixava o arquivo antigo | Média | `ab3866ab` | [lists.md](lists.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.

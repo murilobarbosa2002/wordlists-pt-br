@@ -105,8 +105,8 @@ Estes três não entram hoje:
 
 Os comandos `generate` e `combine`, em `bin/wlbr/`, parecem pedir um Template Method, porque os dois geram, comparam ou
 gravam e avisam. O que têm em comum coube em `text_files.rs`: `is_in_sync` compara uma lista com o texto esperado,
-`write_list` a grava, com a pasta dela, e as mensagens iguais saem de `describe_written` e `describe_outdated`. O resto
-é de cada um.
+`write_list` a grava, com a pasta dela, `find_leftovers` acha a que sobrou, e as mensagens iguais saem de
+`describe_written`, `describe_outdated` e `describe_leftovers`. O resto é de cada um.
 
 ## Quando não usar
 

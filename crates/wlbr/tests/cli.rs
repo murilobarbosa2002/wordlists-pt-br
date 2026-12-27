@@ -17,6 +17,7 @@ const LIST_FOLDERS: [&str; 6] = [
 ];
 
 const NOT_GENERATED: &str = "o `wlbr generate` não gera (apague, ou mova para a pasta certa): ";
+const NOT_COMBINED: &str = "o `wlbr combine` não gera (apague, ou mova para a pasta certa): ";
 
 fn native(path: &str) -> PathBuf {
     Path::new(path).components().collect()
@@ -671,6 +672,69 @@ fn combine_check_calls_a_missing_or_different_list_outdated() {
 }
 
 #[test]
+fn combine_check_refuses_a_list_that_combine_does_not_write() {
+    let root = root_with_three_lists();
+    run_in(root.path(), &["combine"]).success();
+    let folder = native("lists/combined");
+    for leftover in [
+        folder.join("old-name.txt"),
+        folder.join("old").join("directories.txt"),
+    ] {
+        let list = root.path().join(&leftover);
+        fs::create_dir_all(list.parent().unwrap()).unwrap();
+        fs::write(&list, "boleto\n").unwrap();
+        run_in(root.path(), &["combine"]).success();
+        run_in(root.path(), &["combine", "--check"])
+            .code(1)
+            .stdout("")
+            .stderr(format!("{NOT_COMBINED}{}\n", leftover.display()));
+        fs::remove_file(&list).unwrap();
+        run_in(root.path(), &["combine", "--check"])
+            .success()
+            .stderr("lista combinada em sincronia\n");
+    }
+}
+
+#[test]
+fn combine_check_says_that_a_renamed_list_is_outdated_and_left_over() {
+    let root = root_with_three_lists();
+    run_in(root.path(), &["combine"]).success();
+    let folder = native("lists/combined");
+    let old_name = folder.join("old-name.txt");
+    fs::rename(
+        root.path().join(&folder).join("directories.txt"),
+        root.path().join(&old_name),
+    )
+    .unwrap();
+    run_in(root.path(), &["combine", "--check"])
+        .code(1)
+        .stderr(format!(
+            "fora de sincronia (rode `wlbr combine`): lists/combined/directories.txt\n\
+             {NOT_COMBINED}{}\n",
+            old_name.display()
+        ));
+}
+
+#[test]
+fn combine_check_says_what_is_outdated_before_a_leftover_it_could_not_read() {
+    let root = root_with_three_lists();
+    run_in(root.path(), &["combine"]).success();
+    let folder = root.path().join(native("lists/combined"));
+    fs::write(folder.join("directories.txt"), "editado\n").unwrap();
+    let broken = folder.join("old-name.txt");
+    link_folder(&broken, &root.path().join("missing"));
+    run_in(root.path(), &["combine", "--check"]).code(1).stderr(
+        predicate::str::starts_with(
+            "fora de sincronia (rode `wlbr combine`): lists/combined/directories.txt\n",
+        )
+        .and(predicate::str::contains(format!(
+            "erro: lendo {}",
+            broken.display()
+        ))),
+    );
+}
+
+#[test]
 fn combine_check_names_the_list_it_could_not_read() {
     let root = root_with_three_lists();
     let list = root.path().join(native("lists/combined/directories.txt"));
@@ -896,10 +960,7 @@ fn generate_writes_a_cut_only_when_the_list_passes_its_limit() {
 #[test]
 fn every_check_says_that_it_passed() {
     let root = root_with_three_lists();
-    for folder in SOURCE_FOLDERS
-        .into_iter()
-        .chain(["lists/frameworks", "lists/combined"])
-    {
+    for folder in SOURCE_FOLDERS.into_iter().chain(["lists/frameworks"]) {
         fs::create_dir_all(root.path().join(native(folder))).unwrap();
         fs::write(
             root.path().join(native(folder)).join("list.txt"),

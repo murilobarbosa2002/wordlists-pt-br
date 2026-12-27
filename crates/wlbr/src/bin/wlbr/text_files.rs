@@ -85,6 +85,25 @@ pub fn entries_outside(list_folders: &[PathBuf]) -> Result<Vec<PathBuf>> {
     Ok(outside)
 }
 
+pub fn find_leftovers(root: &Path, known: &[&Path]) -> Result<Vec<String>> {
+    let folders: BTreeSet<&Path> = known.iter().filter_map(|path| path.parent()).collect();
+    let mut leftovers = Vec::new();
+    for folder in folders {
+        let folder = root.join(folder);
+        if !exists(&folder)? {
+            continue;
+        }
+        visit_text_files(&folder, describe_list_folder, |path, _| {
+            let path = path.strip_prefix(root).unwrap_or(path);
+            if !known.contains(&path) {
+                leftovers.push(path.display().to_string());
+            }
+        })?;
+    }
+    leftovers.sort();
+    Ok(leftovers)
+}
+
 pub fn is_in_sync(list: &Path, content: &str) -> Result<bool> {
     match fs::read(list) {
         Ok(current) => Ok(current == content.as_bytes()),
@@ -143,6 +162,10 @@ pub fn describe_reading(path: &Path) -> String {
 
 pub fn describe_outdated(lists: &str, command: &str) -> String {
     format!("fora de sincronia (rode `wlbr {command}`): {lists}")
+}
+
+pub fn describe_leftovers(lists: &str, command: &str) -> String {
+    format!("o `wlbr {command}` não gera (apague, ou mova para a pasta certa): {lists}")
 }
 
 fn is_text_file(path: &Path) -> bool {

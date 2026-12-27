@@ -28,7 +28,7 @@ pub enum Command {
     Generate {
         #[arg(
             long,
-            help = "Não escreve: falha se os arquivos commitados diferirem do que seria gerado"
+            help = "Não escreve: falha se os arquivos commitados diferirem do que seria gerado, ou se sobrar uma lista que ele não gera"
         )]
         check: bool,
     },
@@ -42,7 +42,7 @@ pub enum Command {
     Combine {
         #[arg(
             long,
-            help = "Não escreve: falha se o arquivo commitado diferir do que seria gerado"
+            help = "Não escreve: falha se o arquivo commitado diferir do que seria gerado, ou se sobrar outra lista na pasta"
         )]
         check: bool,
     },
