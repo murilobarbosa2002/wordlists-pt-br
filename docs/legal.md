@@ -14,7 +14,7 @@ O `wlbr target` não consulta nenhum serviço: ele lê as URLs que quem testa j�
 
 ## Dados pessoais
 
-- O `wlbr verify` recusa uma lista com cara de CPF (com dígito verificador válido), CNPJ, e-mail, telefone ou token longo, e roda no CI. O `wlbr combine` tira das listas de terceiros o que tem essa cara.
+- O `wlbr verify` recusa uma lista com cara de CPF ou de CNPJ (com dígito verificador válido, e o CNPJ também com letras), e-mail, telefone ou token longo, e roda no CI. O `wlbr combine` tira das listas de terceiros o que tem essa cara.
 - O `wlbr target` tira esses dados da lista do alvo e aponta as primeiras linhas do arquivo de URLs em que eles estavam. O arquivo de URLs continua com eles, e a guarda é de quem testa.
 - Dados vazados (senhas, e-mails, listas de usuários) nunca são usados.
 

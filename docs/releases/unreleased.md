@@ -202,10 +202,11 @@ envio, ele relê os commits que ainda não estão no GitHub.
 
 **Por quê.** O repositório é público: um dado que chegue a ele não se desfaz.
 
-**Como funciona.** `contains_personal_data` valida o dígito verificador de CPF e CNPJ. A lista de nomes de clientes fica
-em `.git/blocked-clients.txt`, fora do versionamento, e o hook a lê do `.git` comum a todas as worktrees: antes, numa
-worktree, ele procurava no lugar errado e passava sem checar nada. Sem a lista, ou com ela vazia, ele avisa e não
-bloqueia.
+**Como funciona.** `contains_personal_data` valida o dígito verificador de CPF e CNPJ, inclusive o do CNPJ com letras,
+que a Receita Federal adota a partir de julho de 2026. Na lista do alvo, um documento partido pela barra em dois pedaços
+da URL sai inteiro. A lista de nomes de clientes fica em `.git/blocked-clients.txt`, fora do versionamento, e o hook a
+lê do `.git` comum a todas as worktrees: antes, numa worktree, ele procurava no lugar errado e passava sem checar nada.
+Sem a lista, ou com ela vazia, ele avisa e não bloqueia.
 
 O hook lê os bytes do nome de cada arquivo, das linhas acrescentadas, da mensagem e da branch, em UTF-8, UTF-16 ou
 Latin-1. Antes, ele lia o que o Git mostra a pessoas e deixava passar um nome com acento no nome de um arquivo, um
@@ -214,10 +215,11 @@ um nome cadastrado depois do commit, ou um commit que veio de um `rebase`, tamb�
 
 **Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/bin/wlbr/target.rs` e `scripts/hooks/block_client_terms.py`.
 
-**Limites.** O filtro é uma heurística e não reconhece o nome de uma pessoa num caminho. Nas listas escritas à mão, o
-`verify` aceita um nome comprido feito de quatro ou mais palavras, que poderia ser um token. Os hooks são locais e dá
-para contorná-los. A lista de clientes só existe na máquina de quem a criou, e o hook não vê o que está dentro de uma
-imagem, de um PDF ou de um arquivo compactado, nem a mensagem de uma tag.
+**Limites.** O filtro é uma heurística e não reconhece o nome de uma pessoa num caminho nem um CNPJ com letras colado a
+outra palavra. Nas listas escritas à mão, o `verify` aceita um nome comprido feito de quatro ou mais palavras, que
+poderia ser um token. Os hooks são locais e dá para contorná-los. A lista de clientes só existe na máquina de quem a
+criou, e o hook não vê o que está dentro de uma imagem, de um PDF ou de um arquivo compactado, nem a mensagem de uma
+tag.
 
 **Testes.** Propriedades (todo CPF e CNPJ válido é detectado, e um com o último dígito trocado é recusado) e testes dos
 hooks que montam repositórios temporários, inclusive com uma worktree.

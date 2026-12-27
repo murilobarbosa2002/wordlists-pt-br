@@ -16,6 +16,7 @@ A data é a do dia em que a fonte foi de fato lida.
 | Documentação oficial e código público de frameworks, produtos e integrações | Caminhos de `02-stack-markers.txt` e nomes de `product-params.txt`. Só o nome do caminho ou do parâmetro, nenhum código. A licença de cada projeto não foi verificada | Não se aplica | 2026-12-24 |
 | Documentação e código público dos produtos em `lists/frameworks/` | Caminhos e nomes de arquivo de cada produto. Todos foram lidos, e 87% das citações que apontam uma página foram confirmadas nela. Quem mantém o repositório aceitou essa conferência no lugar da leitura termo a termo. As fontes de cada arquivo, e os termos sem fonte pública, estão em [framework-sources.md](framework-sources.md). A licença de cada uma não foi verificada | Não se aplica | 2026-12-24 |
 | LGPD, Lei 13.709/2018 (Planalto) | Referência legal | Texto oficial | 2026-12-23 |
+| Receita Federal, [perguntas e respostas sobre o CNPJ alfanumérico](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf) | O formato e a conta do dígito verificador, para o filtro de dados pessoais | Texto oficial | 2026-12-26 |
 | Common Crawl, Terms of Use | Termos de uso | Atualizado em 2024-03-07 | 2026-12-23 |
 | Wayback CDX Server, README | Documentação da API | Repositório `internetarchive/wayback` | 2026-12-23 |
 | Internet Archive, Terms of Use e Privacy Policy | Termos de uso (31/12/2014) e privacidade (10/03/2001) | Termos do Internet Archive | 2026-12-23 |

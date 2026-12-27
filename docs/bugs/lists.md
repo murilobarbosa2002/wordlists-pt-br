@@ -411,3 +411,56 @@ comandos: um `--root C:/raiz` ainda aparece com `/`.
 `combine_check_names_the_list_it_could_not_read` e `combine_check_names_the_list_it_could_not_reach`, em
 `crates/wlbr/tests/cli.rs`, comparam o começo da mensagem com o caminho do sistema. Os quatro falham no Windows sem o
 conserto. No Linux eles passam dos dois jeitos, porque lá o separador já é `/`.
+
+## O filtro de dados pessoais não reconhecia o CNPJ com letras
+
+- **Data:** 2026-12-26
+- **Severidade:** alta
+- **Commit:** `c567f12a`
+
+### O que aconteceu
+
+O `verify` aceitava uma lista com um CNPJ com letras, o `combine` não o tirava das listas de terceiros, e o `target` não
+apontava a linha em que ele estava. Na lista do alvo, um CNPJ com poucos números entrava, inteiro ou em pedaços.
+
+Ao revisar o conserto apareceu outro caso, mais antigo: o `verify` e a lista do alvo aceitavam um e-mail cujo nome antes
+do `@` tinha quatro ou mais palavras e 32 ou mais caracteres.
+
+### Causa raiz
+
+O filtro procurava só sequências de números. A partir de julho de 2026, as 12 primeiras posições de um CNPJ novo podem
+ter letras. O `target` também contava com isso: ele confere um nome por vez, e um documento partido pela barra só saía
+da lista porque nenhum pedaço dele tinha letras.
+
+O e-mail passava porque, numa lista escrita à mão, um nome comprido feito de palavras é retirado antes da conferência,
+para não ser tomado por um token. O começo do e-mail saía junto, e o resto não parecia mais um.
+
+### Como foi encontrado
+
+Numa revisão do filtro, ao comparar o que ele reconhece com o formato em vigor. A parte do `target` apareceu num teste
+escrito para o conserto, e a do e-mail, na revisão dele.
+
+### Impacto
+
+Nenhum conhecido. Nenhuma lista do repositório tem um CNPJ com letras nem um e-mail desses.
+
+### Correção
+
+A conta do dígito verificador vale para os dois formatos, com o valor que a Receita dá a cada letra: o código ASCII
+menos 48. O filtro procura as 14 posições em maiúsculas ou minúsculas, todas juntas ou com a barra e o hífen, e no
+`target` dois pedaços da URL que juntos formam um CNPJ saem os dois. O documento e o e-mail são procurados no termo
+inteiro, antes de um nome comprido ser retirado.
+
+### Verificação
+
+`validates_the_example_of_a_cnpj_with_letters` usa o exemplo do [documento da
+Receita](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf),
+e `every_valid_cnpj_with_letters_is_detected` confere números gerados ao acaso, em `pii.rs`.
+`both_halves_of_a_document_split_by_a_slash_leave`, em `target.rs`, confere a lista do alvo, e
+`curated_list_rejects_an_email_with_a_long_name`, o e-mail. Os quatro falham sem o conserto.
+
+O filtro deixa de fora, por escolha, o que acusaria nomes comuns: um CNPJ com letras colado a outra palavra, como em
+`cnpj12ABC34501DE35`, e um com a barra e sem o hífen. Com eles, `/produtos/104705` e um código comprido qualquer teriam
+uma chance em cem de ser tomados por um CNPJ. Essa chance continua num código solto de 14 posições que termina em dois
+números e em `/noticias/2024-02`, uma palavra de oito letras com o ano e o mês. Em 12.000 URLs comuns inventadas, só
+esse último caso apareceu, 17 vezes, e nenhum nome saiu da lista por isso.
