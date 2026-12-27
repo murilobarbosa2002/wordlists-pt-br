@@ -6,12 +6,24 @@ import re
 import subprocess
 import sys
 import unicodedata
+from collections.abc import Mapping
 from pathlib import Path
 
 from exit_codes import PROBLEMS_FOUND, WRONG_USAGE
 
 TERM_FILES = ("blocked-clients.txt", "bloqueio-clientes.txt")
-STAGED_DIFF = ("diff", "--cached", "--diff-filter=d", "--ignore-submodules=none")
+CHANGED_FILES = ("--diff-filter=d", "--ignore-submodules=none")
+FULL_PATCH = ("--patch", "--text", "--no-color", "--no-ext-diff", "--no-textconv")
+PEOPLE_AND_MESSAGE = "--format=%an%n%ae%n%cn%n%ce%n%B"
+STAGED = ("diff", "--cached", *CHANGED_FILES)
+HISTORY = ("log", "--root", "--encoding=none")
+PUSHED_REVISION = "PRE_COMMIT_LOCAL_BRANCH"
+NAME_ON_GITHUB = "PRE_COMMIT_REMOTE_BRANCH"
+REMOTE_NAME = "PRE_COMMIT_REMOTE_NAME"
+PUSH_VARIABLES = (PUSHED_REVISION, NAME_ON_GITHUB, REMOTE_NAME)
+SHORT_HASH_LENGTH = 8
+HOW_TO_FIX_A_COMMIT = "Remova dados de cliente do repositório público. Mantenha-os em lista privada."
+HOW_TO_FIX_A_PUSH = "Como tirar o nome de um commit ou de uma branch: docs/contributing/privacy.md"
 UTF_16_LEFTOVERS = (b"\0", codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)
 INVISIBLE_CATEGORY = "Cf"
 LATIN_LETTER_IN_UTF_8 = re.compile(rb"[\xc2\xc3][\x80-\xbf]")
@@ -62,14 +74,37 @@ def find_blocked(text: str, terms: list[str]) -> list[str]:
 
 
 def git(*args: str) -> bytes:
-    return subprocess.run(["git", *args], check=True, stdout=subprocess.PIPE).stdout
+    return subprocess.run(["git", "--no-replace-objects", *args], check=True, stdout=subprocess.PIPE).stdout
+
+
+def read_changes(*command: str) -> str:
+    names = git(*command, "--name-only", "-z").split(b"\0")
+    patch = git(*command, *FULL_PATCH)
+    added = [line[1:] for line in patch.split(b"\n") if line.startswith(b"+")]
+    return read_both_ways(b"\n".join([*names, *added]))
 
 
 def staged_text() -> str:
-    names = git(*STAGED_DIFF, "--name-only", "-z").split(b"\0")
-    diff = git(*STAGED_DIFF, "--text", "--no-color", "--no-ext-diff", "--no-textconv")
-    added = [line[1:] for line in diff.split(b"\n") if line.startswith(b"+")]
-    return read_both_ways(b"\n".join([*names, *added]))
+    return read_changes(*STAGED)
+
+
+def committed_text(*revisions: str) -> str:
+    people_and_messages = git(*HISTORY, "--no-patch", PEOPLE_AND_MESSAGE, *revisions)
+    changes = read_changes(*HISTORY, "--format=", "--remerge-diff", *CHANGED_FILES, *revisions)
+    return f"{read_both_ways(people_and_messages)}\n{changes}"
+
+
+def texts_by_commit(*revisions: str) -> dict[str, str]:
+    commits = git("rev-list", *revisions).decode().split()
+    return {f"no commit {commit[:SHORT_HASH_LENGTH]}": committed_text("--max-count=1", commit) for commit in commits}
+
+
+def texts_to_push(terms: list[str], environment: Mapping[str, str]) -> dict[str, str]:
+    unsent = (environment[PUSHED_REVISION], "--branches", "--not", f"--remotes={environment[REMOTE_NAME]}")
+    destination = {"no nome que a branch ou a tag vai ter no GitHub": environment[NAME_ON_GITHUB]}
+    if not find_blocked(committed_text(*unsent), terms):
+        return destination
+    return destination | texts_by_commit(*unsent)
 
 
 def current_branch() -> str:
@@ -92,20 +127,28 @@ def main(argv: list[str]) -> int:
         return os.EX_OK
 
     if argv[1:2] == ["--staged"]:
+        action, advice = "Commit", HOW_TO_FIX_A_COMMIT
         texts = {"no nome da branch": current_branch(), "no stage": staged_text()}
     elif argv[1:2] == ["--message"] and len(argv) == 3:
+        action, advice = "Commit", HOW_TO_FIX_A_COMMIT
         texts = {"na mensagem de commit": read_both_ways(Path(argv[2]).read_bytes())}
+    elif argv[1:] == ["--push"] and all(name in os.environ for name in PUSH_VARIABLES):
+        action, advice = "Envio", HOW_TO_FIX_A_PUSH
+        texts = texts_to_push(terms, os.environ)
+    elif argv[1:] == ["--push"]:
+        print("block_client_terms.py --push só funciona no hook de push do pre-commit", file=sys.stderr)
+        return WRONG_USAGE
     else:
-        print("uso: block_client_terms.py --staged | --message <arquivo>", file=sys.stderr)
+        print("uso: block_client_terms.py --staged | --message <arquivo> | --push", file=sys.stderr)
         return WRONG_USAGE
 
     found = {origin: terms_found for origin, text in texts.items() if (terms_found := find_blocked(text, terms))}
     for origin, terms_found in found.items():
-        print(f"Commit recusado: termo bloqueado {origin} (não imprimo o contexto):", file=sys.stderr)
+        print(f"{action} recusado: termo bloqueado {origin} (não imprimo o contexto):", file=sys.stderr)
         for term in terms_found:
             print(f"  - {term}", file=sys.stderr)
     if found:
-        print("Remova dados de cliente do repositório público. Mantenha-os em lista privada.", file=sys.stderr)
+        print(advice, file=sys.stderr)
         return PROBLEMS_FOUND
     return os.EX_OK
 
