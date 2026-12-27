@@ -66,7 +66,7 @@ O histórico técnico do projeto. O [`CHANGELOG.md`](../CHANGELOG.md) da raiz é
 | [`releases/README.md`](releases/README.md) | Como registrar uma mudança, fechar uma versão e publicá-la |
 | [`releases/unreleased.md`](releases/unreleased.md) | O que mudou e ainda não saiu numa versão |
 
-Cada versão fechada ganha uma página `X.Y.Z.md`. Ainda não há nenhuma.
+Cada versão fechada ganha uma página `X.Y.Z.md`, com a linha dela no `CHANGELOG.md`.
 
 ## Base legal e fontes: arquivos soltos
 

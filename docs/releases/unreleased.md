@@ -104,7 +104,7 @@ leia a lista antes de compartilhá-la.
 
 `lists/content/directories.txt` tem 2.043 caminhos e `lists/parameters/parameters.txt`, 1.272 nomes de parâmetro, cada
 um com uma versão `-top1k.txt`. Saem de arquivos escritos à mão: `vocabulary/sectors/` (um núcleo comum a todo sistema,
-ações, caminhos que revelam a tecnologia do alvo, oito setores e as marcas de integração do Brasil) e
+ações, caminhos que revelam a tecnologia do alvo, sete setores e as marcas de integração do Brasil) e
 `vocabulary/seeds/` (parâmetros comuns e de produtos).
 
 **Por quê.** A lista em português do SecLists é traduzida do inglês e não traz o vocabulário de negócio brasileiro. A
