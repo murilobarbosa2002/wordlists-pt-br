@@ -16,6 +16,8 @@ const LIST_FOLDERS: [&str; 6] = [
     "lists/combined",
 ];
 
+const NOT_GENERATED: &str = "o `wlbr generate` não gera (apague, ou mova para a pasta certa): ";
+
 fn native(path: &str) -> PathBuf {
     Path::new(path).components().collect()
 }
@@ -280,7 +282,8 @@ fn remove_link(link: &Path) {
 
 #[test]
 fn generate_check_calls_a_missing_or_different_list_outdated() {
-    let root = root_with_a_list_in_every_folder();
+    let root = tempfile::tempdir().unwrap();
+    write_sources(root.path(), 1);
     let relative = native("lists/content").join("directories.txt");
     let list = root.path().join(&relative);
     let outdated = format!(
@@ -297,6 +300,114 @@ fn generate_check_calls_a_missing_or_different_list_outdated() {
             .code(1)
             .stderr(outdated.clone());
     }
+}
+
+#[test]
+fn generate_check_refuses_a_list_that_generate_does_not_write() {
+    let root = tempfile::tempdir().unwrap();
+    write_sources(root.path(), 1);
+    run_in(root.path(), &["generate"]).success();
+    for leftover in [
+        native("lists/content").join("old-name.txt"),
+        native("lists/content").join("directories-top100.txt"),
+        native("lists/content").join("parameters.txt"),
+        native("lists/content").join("old").join("directories.txt"),
+        native("lists/parameters").join("old-name.TXT"),
+    ] {
+        let list = root.path().join(&leftover);
+        fs::create_dir_all(list.parent().unwrap()).unwrap();
+        fs::write(&list, "boleto\n").unwrap();
+        run_in(root.path(), &["generate"]).success();
+        run_in(root.path(), &["generate", "--check"])
+            .code(1)
+            .stdout("")
+            .stderr(format!("{NOT_GENERATED}{}\n", leftover.display()));
+        fs::remove_file(&list).unwrap();
+        run_in(root.path(), &["generate", "--check"]).success();
+    }
+}
+
+#[test]
+fn generate_check_says_what_is_outdated_and_what_is_left_over() {
+    let root = tempfile::tempdir().unwrap();
+    write_sources(root.path(), 1);
+    run_in(root.path(), &["generate"]).success();
+    let content = native("lists/content");
+    let parameters = native("lists/parameters");
+    for (from, to) in [
+        (
+            content.join("directories.txt"),
+            content.join("old-name.txt"),
+        ),
+        (
+            parameters.join("parameters.txt"),
+            parameters.join("old-name.txt"),
+        ),
+    ] {
+        fs::rename(root.path().join(from), root.path().join(to)).unwrap();
+    }
+    let in_subfolder = content.join("a").join("list.txt");
+    fs::create_dir(root.path().join(content.join("a"))).unwrap();
+    fs::write(root.path().join(&in_subfolder), "boleto\n").unwrap();
+    run_in(root.path(), &["generate", "--check"])
+        .code(1)
+        .stderr(format!(
+            "fora de sincronia (rode `wlbr generate`): {}, {}\n{NOT_GENERATED}{}, {}, {}\n",
+            content.join("directories.txt").display(),
+            parameters.join("parameters.txt").display(),
+            in_subfolder.display(),
+            content.join("old-name.txt").display(),
+            parameters.join("old-name.txt").display()
+        ));
+}
+
+#[test]
+fn generate_check_says_what_is_outdated_before_a_leftover_it_could_not_read() {
+    let root = tempfile::tempdir().unwrap();
+    write_sources(root.path(), 1);
+    run_in(root.path(), &["generate"]).success();
+    let list = native("lists/content").join("directories.txt");
+    fs::write(root.path().join(&list), "editado\n").unwrap();
+    let broken = root
+        .path()
+        .join(native("lists/content"))
+        .join("old-name.txt");
+    link_folder(&broken, &root.path().join("missing"));
+    run_in(root.path(), &["generate", "--check"])
+        .code(1)
+        .stderr(
+            predicate::str::starts_with(format!(
+                "fora de sincronia (rode `wlbr generate`): {}\n",
+                list.display()
+            ))
+            .and(predicate::str::contains(format!(
+                "erro: lendo {}",
+                broken.display()
+            ))),
+        );
+}
+
+#[test]
+fn generate_check_accepts_another_file_beside_the_generated_lists() {
+    let root = tempfile::tempdir().unwrap();
+    write_sources(root.path(), 1);
+    run_in(root.path(), &["generate"]).success();
+    fs::write(root.path().join("lists/content/README.md"), "notas\n").unwrap();
+    run_in(root.path(), &["generate", "--check"]).success();
+}
+
+#[test]
+fn generate_check_calls_the_lists_of_a_missing_folder_outdated() {
+    let root = tempfile::tempdir().unwrap();
+    write_sources(root.path(), 1);
+    run_in(root.path(), &["generate"]).success();
+    fs::remove_dir_all(root.path().join("lists/content")).unwrap();
+    run_in(root.path(), &["generate", "--check"])
+        .code(1)
+        .stderr(format!(
+            "fora de sincronia (rode `wlbr generate`): {}\n",
+            native("lists/content").join("directories.txt").display()
+        ));
 }
 
 #[test]
@@ -785,7 +896,10 @@ fn generate_writes_a_cut_only_when_the_list_passes_its_limit() {
 #[test]
 fn every_check_says_that_it_passed() {
     let root = root_with_three_lists();
-    for folder in LIST_FOLDERS {
+    for folder in SOURCE_FOLDERS
+        .into_iter()
+        .chain(["lists/frameworks", "lists/combined"])
+    {
         fs::create_dir_all(root.path().join(native(folder))).unwrap();
         fs::write(
             root.path().join(native(folder)).join("list.txt"),
