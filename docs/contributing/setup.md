@@ -7,6 +7,7 @@ O projeto roda em Windows e Linux; o CI testa nos dois. O macOS não é testado.
 | Ferramenta | Para quê | Como |
 | --- | --- | --- |
 | Rust | Compilar o `wlbr`. O `rust-toolchain.toml` escolhe a versão e traz `clippy` e `rustfmt` | [rustup.rs](https://rustup.rs), ou `winget install Rustlang.Rustup` no Windows |
+| Git 2.36 ou mais novo | O hook de envio lê os merges com o `--remerge-diff`, que surgiu nessa versão | [git-scm.com](https://git-scm.com) |
 | `just` | Rodar os mesmos comandos do CI | `winget install Casey.Just`, ou `cargo install just` |
 | Python 3.12 ou mais novo | O `just check` (confere o changelog com `scripts/changelog`) e os hooks. O comando tem de responder como `python` | [python.org](https://www.python.org) |
 | `pre-commit` | Instalar os hooks de commit | `python -m pip install --user pre-commit pytest` (o `pytest` é para rodar os testes dos scripts à mão) |

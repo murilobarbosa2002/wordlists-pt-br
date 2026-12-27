@@ -33,6 +33,9 @@ Não existe filtro automático que reconheça o nome de um cliente. A proteção
   ([ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md)).
 - **O hook** `scripts/hooks/block_client_terms.py` recusa um commit que cite um nome de uma lista local. Ele lê o nome
   de cada arquivo, cada linha acrescentada, a mensagem e o nome da branch, em UTF-8, UTF-16 ou Latin-1.
+- **No envio, o hook relê** o que está sendo enviado e todo commit das branches desta máquina que ainda não está no
+  GitHub, com o autor. Assim ele pega um commit feito antes de o nome entrar na lista, e um que veio de um
+  `cherry-pick`, um `revert` ou um `rebase`, em que o Git não chama o hook de commit.
 
 ### A lista local de nomes bloqueados
 
@@ -63,22 +66,34 @@ Duas palavras em linhas vizinhas contam como um nome, porque um texto quebra a l
 ### O que o hook não vê
 
 - O que está dentro de uma imagem, de um PDF ou de um arquivo compactado, como `.zip`, `.docx` e `.xlsx`. Abra cada um
-  antes de acrescentá-lo. Um nome de até quatro letras também pode aparecer por acaso nos bytes de uma imagem e recusar
-  o commit.
+  antes de acrescentá-lo. Um nome de até quatro letras também pode aparecer por acaso nos bytes de uma imagem, ou na
+  assinatura de um commit, e recusar o commit.
 - Um nome escrito com códigos, como `%C3%AD` numa URL ou `&iacute;` numa página, e um nome partido por um sinal, como o
   `>` de uma citação em duas linhas.
 - Um nome com aspas curvas, travessão ou uma letra que o português não usa, num arquivo UTF-16. Em Latin-1, um que
   termina em `Ã` ou `Â` maiúsculo antes de um símbolo.
 - Uma parte do nome que já estava no arquivo: o hook só lê as linhas acrescentadas.
-- O nome e o e-mail do autor do commit.
-- **Um commit que já existe.** Nada o relê no envio, nem quando o nome entra na lista depois dele, nem quando ele chega
-  por `cherry-pick`, `revert` ou `rebase`. Ao cadastrar um cliente, confira antes os commits que ainda não foram
-  enviados.
+- **Uma tag:** a mensagem dela e quem a criou nunca são lidos, e o nome só é lido quando ela leva um commit novo.
+  Confira tudo antes de enviá-la.
+- **Uma branch nova sem nenhum commit novo:** o `pre-commit` não chama os hooks nesse envio, e o nome dela fica público.
+  E, num envio de várias, ele só passa ao hook a primeira: das outras, o hook não vê o nome que vão ter no GitHub, e lê
+  só os commits que estão numa branch desta máquina.
+- **Um merge de três branches ou mais de uma vez:** o hook lê a mensagem, e não o que foi acrescentado no próprio merge.
+- **O que já está no GitHub.** Ao cadastrar um cliente, procure o nome também no histórico.
 
 ## Se um dado vazar
 
-**Antes do push:** não faça o commit. Se já fez e ainda não enviou, desfaça o commit local (`git reset --soft HEAD~1`),
-tire o dado, e faça de novo. Nada disso reescreve o que está no GitHub.
+**Antes do push:** não faça o commit. Se já fez e ainda não enviou, tire o dado do próprio commit: outro commit que o
+apaga não o tira do anterior. Nada disso reescreve o que está no GitHub.
+
+- **No último commit:** desfaça-o com `git reset --soft HEAD~1`, tire o dado, e faça de novo.
+- **Num commit mais antigo:** o hook de envio diz qual é. Veja a branch dele com `git branch --contains <commit>` e vá à
+  pasta dela, porque pode não ser a branch que você ia enviar. Lá, `git reset --soft <commit>~1` desfaz esse commit e os
+  seguintes, e deixa tudo no stage. Se há um merge da `main` depois dele, crie outra branch a partir da `origin/main`,
+  refaça nela as mudanças e apague a antiga: enquanto ela existir, o envio continua recusado.
+- **Numa branch que não serve mais:** apague-a, com `git branch -D <branch>`. Se ela está aberta numa pasta, antes
+  remova a pasta, com `git worktree remove <pasta>`.
+- **No nome da branch:** troque-o, com `git branch -m <nome-novo>`.
 
 **Depois do push:** pare e avise quem mantém. Não tente consertar sozinho:
 

@@ -9,16 +9,18 @@ import pytest
 from block_client_terms import TERM_FILES, find_blocked, fold, parse_terms
 
 SCRIPT = Path(__file__).parent / "block_client_terms.py"
-CLEAN_ENVIRONMENT = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+CLEAN_ENVIRONMENT = {
+    name: value for name, value in os.environ.items() if not name.startswith(("GIT_", "PRE_COMMIT_"))
+}
 GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
 
 
-def run_git(*arguments, folder):
+def run_git(*arguments, folder, environment=None):
     return subprocess.run(
         [*GIT, *arguments],
         cwd=folder,
         check=True,
-        env=CLEAN_ENVIRONMENT,
+        env={**CLEAN_ENVIRONMENT, **(environment or {})},
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
@@ -36,11 +38,11 @@ def create_repository_with_worktree(base):
     return main_folder, worktree
 
 
-def run_hook(folder, *arguments):
+def run_hook(folder, *arguments, environment=None):
     return subprocess.run(
         [sys.executable, "-X", "utf8", str(SCRIPT), *(arguments or ["--staged"])],
         cwd=folder,
-        env=CLEAN_ENVIRONMENT,
+        env={**CLEAN_ENVIRONMENT, **(environment or {})},
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
@@ -345,6 +347,184 @@ def test_hook_refuses_an_unknown_argument_instead_of_passing(tmp_path):
     (main_folder / ".git" / "blocked-clients.txt").write_text("acme\n", encoding="utf-8")
 
     assert run_hook(main_folder, "--mensagem", "x").returncode == 2
+
+
+def commit_file(folder, content="painel\n", name="list.txt", message="inicio"):
+    stage_file(folder, content, name=name)
+    run_git("commit", "-q", "--allow-empty", "-m", message, folder=folder)
+    return run_git("rev-parse", "--short=8", "HEAD", folder=folder).stdout.strip()
+
+
+def mark_as_sent(folder):
+    run_git("update-ref", "refs/remotes/origin/main", "HEAD", folder=folder)
+
+
+def run_push_hook(folder, revision="HEAD", name_on_github="refs/heads/fix/12-rota"):
+    environment = {
+        "PRE_COMMIT_LOCAL_BRANCH": revision,
+        "PRE_COMMIT_REMOTE_BRANCH": name_on_github,
+        "PRE_COMMIT_REMOTE_NAME": "origin",
+    }
+    return run_hook(folder, "--push", environment=environment)
+
+
+def test_push_accepts_clean_commits_in_silence(repository):
+    commit_file(repository)
+
+    result = run_push_hook(repository)
+
+    assert (result.returncode, result.stdout, result.stderr) == (0, "", "")
+
+
+def test_push_says_which_commit_has_the_name(repository):
+    commit_file(repository)
+    guilty = commit_file(repository, "acme\n")
+    commit_file(repository)
+
+    result = run_push_hook(repository)
+
+    assert result.returncode == 1
+    assert result.stderr.startswith(f"Envio recusado: termo bloqueado no commit {guilty} (não imprimo o contexto):\n  - acme\n")
+    assert result.stderr.count("Envio recusado") == 1
+
+
+@pytest.mark.parametrize(
+    "commit",
+    [
+        {"content": "fictícia ação\n".encode("utf-16")},
+        {"name": "fictícia ação.txt"},
+        {"message": "rota da Fictícia\nAção"},
+    ],
+    ids=["content", "file-name", "message"],
+)
+def test_push_reads_what_the_commit_hook_reads(repository, commit):
+    commit_file(repository, **commit)
+
+    assert run_push_hook(repository).returncode == 1
+
+
+@pytest.mark.parametrize("role", ["AUTHOR", "COMMITTER"])
+@pytest.mark.parametrize("field,value", [("NAME", "Acme"), ("EMAIL", "someone@acme.example")])
+def test_push_reads_who_made_the_commit(repository, role, field, value):
+    run_git(
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "inicio",
+        folder=repository,
+        environment={f"GIT_{role}_{field}": value},
+    )
+
+    assert run_push_hook(repository).returncode == 1
+
+
+def test_push_reads_a_commit_that_only_deletes(repository):
+    commit_file(repository)
+    mark_as_sent(repository)
+    run_git("rm", "-q", "list.txt", folder=repository)
+    run_git("commit", "-q", "-m", "tira a rota da Acme", folder=repository)
+
+    assert run_push_hook(repository).returncode == 1
+
+
+def test_push_reads_the_message_of_a_merge_without_conflict(repository):
+    commit_file(repository)
+    run_git("switch", "-q", "-c", "fix/13-outra", folder=repository)
+    commit_file(repository, name="other.txt")
+    run_git("switch", "-q", "-", folder=repository)
+    run_git("merge", "-q", "--no-ff", "-m", "junta a rota da Acme", "fix/13-outra", folder=repository)
+
+    assert run_push_hook(repository).returncode == 1
+
+
+def test_push_ignores_what_is_already_on_github(repository):
+    commit_file(repository, "acme\n")
+    mark_as_sent(repository)
+    commit_file(repository, "acme\npainel\n")
+
+    assert run_push_hook(repository).returncode == 0
+
+
+def test_push_reads_every_local_branch(repository):
+    commit_file(repository)
+    run_git("switch", "-q", "-c", "fix/13-outra", folder=repository)
+    commit_file(repository, "acme\n")
+    run_git("switch", "-q", "-", folder=repository)
+
+    assert run_push_hook(repository).returncode == 1
+
+
+def merge_with_a_conflict(folder, on_this_branch, on_the_other):
+    commit_file(folder)
+    run_git("switch", "-q", "-c", "fix/13-outra", folder=folder)
+    commit_file(folder, on_the_other)
+    run_git("switch", "-q", "-", folder=folder)
+    commit_file(folder, on_this_branch)
+    with pytest.raises(subprocess.CalledProcessError):
+        run_git("merge", "-q", "fix/13-outra", folder=folder)
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
+def test_push_reads_how_a_merge_conflict_was_solved(repository, encoding):
+    merge_with_a_conflict(repository, on_this_branch="nota\n", on_the_other="boleto\n")
+    commit_file(repository, "acme\n".encode(encoding))
+
+    assert run_push_hook(repository).returncode == 1
+
+
+def test_push_accepts_a_merge_that_only_brings_what_is_on_github(repository):
+    merge_with_a_conflict(repository, on_this_branch="nota\n", on_the_other="boleto\nacme\n")
+    run_git("update-ref", "refs/remotes/origin/main", "fix/13-outra", folder=repository)
+    commit_file(repository, "nota\nboleto\nacme\n")
+
+    assert run_push_hook(repository).returncode == 0
+
+
+def test_push_reads_a_commit_that_is_in_no_branch(repository):
+    commit_file(repository)
+    lost = commit_file(repository, "acme\n")
+    run_git("reset", "-q", "--hard", "HEAD~1", folder=repository)
+
+    assert run_push_hook(repository).returncode == 0
+    assert run_push_hook(repository, revision=lost).returncode == 1
+
+
+def test_push_reads_the_first_commit_even_if_git_hides_it(repository):
+    run_git("switch", "-q", "--orphan", "fix/13-outra", folder=repository)
+    run_git("config", "log.showRoot", "false", folder=repository)
+    commit_file(repository, "acme\n")
+
+    assert run_push_hook(repository).returncode == 1
+
+
+def test_push_reads_a_message_with_the_wrong_declared_encoding(repository):
+    wrong_encoding = ("-c", "i18n.commitEncoding=ISO-8859-1")
+    run_git(*wrong_encoding, "commit", "-q", "--allow-empty", "-m", "rota da Fictícia Ação", folder=repository)
+
+    assert run_push_hook(repository).returncode == 1
+
+
+def test_push_reads_the_commit_that_git_sends_and_not_its_replacement(repository):
+    guilty = commit_file(repository, "acme\n")
+    clean = run_git("commit-tree", "-m", "limpo", "HEAD~1^{tree}", folder=repository).stdout.strip()
+    run_git("replace", guilty, clean, folder=repository)
+
+    assert run_push_hook(repository).returncode == 1
+
+
+def test_push_reads_the_name_on_github(repository):
+    result = run_push_hook(repository, name_on_github="refs/heads/fix/12-rota-da-acme")
+
+    assert result.returncode == 1
+    assert "termo bloqueado no nome que a branch ou a tag vai ter no GitHub" in result.stderr
+
+
+def test_push_does_not_pass_outside_the_push_hook(repository):
+    result = run_hook(repository, "--push", environment={"PRE_COMMIT_REMOTE_NAME": "origin"})
+
+    assert result.returncode == 2
+    assert "só funciona no hook de push" in result.stderr
 
 
 def test_hook_warns_when_the_list_has_no_name(repository):

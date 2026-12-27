@@ -196,7 +196,8 @@ baixou o projeto antes precisa trocar os nomes nos seus scripts, e as listas tra
 
 O `verify` recusa uma lista com CPF ou CNPJ válidos, e-mail, telefone brasileiro ou token longo, e o `combine` tira isso
 das listas de terceiros. O `target` tira esses dados da lista do alvo e recusa gravá-la no repositório. Um hook de
-commit recusa qualquer arquivo em `data/`, e outro recusa um commit que cite um nome de uma lista local de clientes.
+commit recusa qualquer arquivo em `data/`, e outro recusa um commit que cite um nome de uma lista local de clientes. No
+envio, ele relê os commits que ainda não estão no GitHub.
 
 **Por quê.** O repositório é público: um dado que chegue a ele não se desfaz.
 
@@ -207,14 +208,15 @@ bloqueia.
 
 O hook lê os bytes do nome de cada arquivo, das linhas acrescentadas, da mensagem e da branch, em UTF-8, UTF-16 ou
 Latin-1. Antes, ele lia o que o Git mostra a pessoas e deixava passar um nome com acento no nome de um arquivo, um
-arquivo UTF-16 e outros casos.
+arquivo UTF-16 e outros casos. No envio, relê os commits das branches locais que ainda não estão no GitHub, com o autor:
+um nome cadastrado depois do commit, ou um commit que veio de um `rebase`, também é pego.
 
 **Onde está.** `crates/wlbr/src/pii.rs`, `crates/wlbr/src/bin/wlbr/target.rs` e `scripts/hooks/block_client_terms.py`.
 
 **Limites.** O filtro é uma heurística e não reconhece o nome de uma pessoa num caminho. Nas listas escritas à mão, o
 `verify` aceita um nome comprido feito de quatro ou mais palavras, que poderia ser um token. Os hooks são locais e dá
 para contorná-los. A lista de clientes só existe na máquina de quem a criou, e o hook não vê o que está dentro de uma
-imagem, de um PDF ou de um arquivo compactado, nem o autor do commit.
+imagem, de um PDF ou de um arquivo compactado, nem a mensagem de uma tag.
 
 **Testes.** Propriedades (todo CPF e CNPJ válido é detectado, e um com o último dígito trocado é recusado) e testes dos
 hooks que montam repositórios temporários, inclusive com uma worktree.
@@ -270,10 +272,10 @@ issue, que precisa existir, estar aberta e ter o título no padrão.
 
 **Por quê.** Isso dependia de quem revisa lembrar de cada regra.
 
-**Como funciona.** `check_flow.py` tem as regras do hook de push e do `flow`. O `flow` lê a issue pela API do GitHub e
-falha se não conseguir. O título e o texto do pull request vêm do arquivo do evento, e não de variáveis de ambiente, que
-o GitHub imprime no log público. Os pull requests do Dependabot passam sem conferência, e num fork o nome da branch só
-gera um aviso.
+**Como funciona.** `check_flow.py` tem as regras do `flow` e do hook de push que confere a branch. O `flow` lê a issue
+pela API do GitHub e falha se não conseguir. O título e o texto do pull request vêm do arquivo do evento, e não de
+variáveis de ambiente, que o GitHub imprime no log público. Os pull requests do Dependabot passam sem conferência, e num
+fork o nome da branch só gera um aviso.
 
 **Onde está.** `scripts/hooks/check_flow.py`, `.github/workflows/flow.yml`, `.pre-commit-config.yaml` e
 `docs/contributing/issues-branches-and-pull-requests.md`.

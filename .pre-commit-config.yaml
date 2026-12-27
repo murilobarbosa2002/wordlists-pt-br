@@ -84,12 +84,23 @@ repos:
         entry: python scripts/hooks/block_client_terms.py --staged
         always_run: true
         pass_filenames: false
+        # Sem isto, o pre-commit esconde o aviso de que a lista não existe.
+        verbose: true
 
       - id: block-client-terms-in-message
         name: bloquear nomes de clientes na mensagem de commit
         language: python
         entry: python scripts/hooks/block_client_terms.py --message
         stages: [commit-msg]
+
+      - id: block-client-terms-in-push
+        name: bloquear nomes de clientes nos commits que ainda não estão no GitHub
+        language: python
+        entry: python scripts/hooks/block_client_terms.py --push
+        stages: [pre-push]
+        always_run: true
+        pass_filenames: false
+        verbose: true
 
       - id: test-python-scripts
         name: testes dos scripts Python (hooks, changelog e refatoração)
