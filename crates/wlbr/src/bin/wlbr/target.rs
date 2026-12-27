@@ -32,9 +32,9 @@ fn create_target_lists(source: Option<&Path>, output: &Path) -> Result<String> {
     let lists = build_target_lists(&read_urls(source)?);
     if lists.paths.is_empty() && lists.parameters.is_empty() {
         bail!(
-            "nenhum nome aproveitável em {} URLs ({} linhas ignoradas); passe uma URL por linha",
+            "nenhum nome aproveitável em {} URLs ({} linhas sem URL)",
             lists.urls,
-            lists.ignored_lines
+            lists.lines_without_a_url
         );
     }
     write_new_file(&files.paths, &lists.paths)?;
@@ -53,19 +53,19 @@ fn describe(files: &TargetFiles, lists: &TargetLists) -> String {
         }
     }
     report.push(format!(
-        "{} URLs lidas, {} linhas ignoradas",
-        lists.urls, lists.ignored_lines
+        "{} URLs lidas, {} linhas sem URL",
+        lists.urls, lists.lines_without_a_url
     ));
     if !lists.lines_with_personal_data.is_empty() {
         report.push(format!(
-            "{} URLs com documento, e-mail, conta ou senha; confira as linhas {}",
+            "{} linhas com documento, e-mail, conta ou senha numa URL: {}",
             lists.lines_with_personal_data.len(),
             first_lines(&lists.lines_with_personal_data, MOST_PERSONAL_DATA_LINES)
         ));
     }
     if !lists.lines_with_token_or_phone.is_empty() {
         report.push(format!(
-            "{} URLs com cara de token longo ou telefone; confira as linhas {}",
+            "{} linhas com cara de token longo ou telefone numa URL: {}",
             lists.lines_with_token_or_phone.len(),
             first_lines(&lists.lines_with_token_or_phone, MOST_TOKEN_LINES)
         ));

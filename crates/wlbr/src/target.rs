@@ -13,7 +13,7 @@ use crate::pii::{
 use crate::terms::TermKind;
 use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
-use urls::find_url;
+use urls::find_urls;
 
 const MAX_LENGTH: usize = 100;
 const MAX_WORDS: usize = 5;
@@ -47,14 +47,15 @@ pub struct TargetLists {
     pub paths: Vec<String>,
     pub parameters: Vec<String>,
     pub urls: usize,
-    pub ignored_lines: usize,
+    pub lines_without_a_url: usize,
     pub lines_with_personal_data: Vec<usize>,
     pub lines_with_token_or_phone: Vec<usize>,
 }
 
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum SensitiveData {
-    DocumentOrAccount,
     TokenOrPhone,
+    DocumentOrAccount,
 }
 
 #[must_use]
@@ -67,31 +68,33 @@ pub fn build_target_lists(text: &str) -> TargetLists {
         if line.trim().is_empty() {
             continue;
         }
-        let Some(url) = find_url(line) else {
-            lists.ignored_lines += 1;
-            continue;
-        };
-        lists.urls += 1;
-        match find_sensitive_data(&url) {
+        let urls = find_urls(line);
+        if urls.is_empty() {
+            lists.lines_without_a_url += 1;
+        }
+        lists.urls += urls.len();
+        match urls.iter().filter_map(find_sensitive_data).max() {
             Some(SensitiveData::DocumentOrAccount) => {
                 lists.lines_with_personal_data.push(index + 1);
             }
             Some(SensitiveData::TokenOrPhone) => lists.lines_with_token_or_phone.push(index + 1),
             None => {}
         }
-        let known_names = names_by_page.entry(page_key(&url)).or_default();
-        for (kind, raw_name) in without_split_documents(names_in(&url)) {
-            let Some(name) = clean_name(&raw_name, kind) else {
-                continue;
-            };
-            if known_names.insert((kind, name.clone())) {
-                count_use(
-                    match kind {
-                        TermKind::Path => &mut path_usage,
-                        TermKind::Parameter => &mut parameter_usage,
-                    },
-                    name,
-                );
+        for url in &urls {
+            let known_names = names_by_page.entry(page_key(url)).or_default();
+            for (kind, raw_name) in without_split_documents(names_in(url)) {
+                let Some(name) = clean_name(&raw_name, kind) else {
+                    continue;
+                };
+                if known_names.insert((kind, name.clone())) {
+                    count_use(
+                        match kind {
+                            TermKind::Path => &mut path_usage,
+                            TermKind::Parameter => &mut parameter_usage,
+                        },
+                        name,
+                    );
+                }
             }
         }
     }
@@ -490,15 +493,15 @@ mod tests {
     }
 
     #[test]
-    fn a_table_or_a_markup_line_is_ignored() {
+    fn a_url_in_a_table_is_read_and_the_header_is_not() {
         let lists = lists_from(&[
             "FUZZ,url,redirectlocation",
             "admin,https://loja.exemplo/admin,301",
             "</item>",
             "\"https://loja.exemplo/a\",\"200\"",
         ]);
-        assert_eq!((lists.urls, lists.ignored_lines), (0, 4));
-        assert_eq!(lists.paths, Vec::<String>::new());
+        assert_eq!((lists.urls, lists.lines_without_a_url), (2, 2));
+        assert_eq!(lists.paths[..2], ["a", "admin"]);
     }
 
     #[test]
@@ -641,6 +644,21 @@ mod tests {
     }
 
     #[test]
+    fn a_line_with_a_token_and_a_password_is_reported_once_as_personal_data() {
+        let token = "https://loja.exemplo/abcdefghijklmnopqrstuvwxyzabcdefghij";
+        let password = "https://loja.exemplo/entrar?senha=Abc123";
+        for line in [format!("{token} {password}"), format!("{password} {token}")] {
+            let lists = lists_from(&[&line]);
+            assert_eq!(lists.lines_with_personal_data, [1], "{line}");
+            assert_eq!(
+                lists.lines_with_token_or_phone,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
     fn the_address_of_the_target_is_not_personal_data() {
         let lists = lists_from(&[
             "https://192.168.1.100/painel",
@@ -716,7 +734,7 @@ mod tests {
         for name in ["admin", "usuarios", "painel"] {
             assert!(has(&lists.paths, name), "{name}");
         }
-        assert_eq!((lists.urls, lists.ignored_lines), (2, 2));
+        assert_eq!((lists.urls, lists.lines_without_a_url), (3, 1));
     }
 
     proptest::proptest! {

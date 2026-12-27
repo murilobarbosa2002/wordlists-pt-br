@@ -1,19 +1,203 @@
+use std::collections::HashSet;
+use std::sync::LazyLock;
+
+use regex::Regex;
 use url::Url;
 
 use crate::url_terms::{has_scheme, parse_url};
 
 const PLACEHOLDER_HOST: &str = "host.invalid";
+const XML_NAMESPACE_HOSTS: [&str; 2] = ["www.sitemaps.org", "www.w3.org"];
+const REQUEST_METHODS: [&str; 16] = [
+    "COPY",
+    "DELETE",
+    "GET",
+    "HEAD",
+    "LOCK",
+    "MKCOL",
+    "MOVE",
+    "OPTIONS",
+    "PATCH",
+    "POST",
+    "PROPFIND",
+    "PROPPATCH",
+    "PUT",
+    "REPORT",
+    "TRACE",
+    "UNLOCK",
+];
+const SCHEMES: [&str; 4] = ["http://", "https://", "ws://", "wss://"];
+const ESCAPES: [(&str, &str); 11] = [
+    (r"\/", "/"),
+    ("\\\"", "\""),
+    (r"\n", " "),
+    (r"\t", " "),
+    (r"\u0026", "&"),
+    (r"\u003d", "="),
+    (r"\u003e", ">"),
+    ("&quot;", "\""),
+    ("&#38;", "&"),
+    ("&#038;", "&"),
+    ("&amp;", "&"),
+];
+const PUNCTUATION_AFTER_AN_ADDRESS: [char; 7] = ['.', ',', ';', ':', '!', '?', '*'];
 
-pub fn find_url(line: &str) -> Option<Url> {
-    let line = line.replace("&amp;", "&");
+static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)(?:https?|wss?)://").unwrap());
+
+pub fn find_urls(line: &str) -> Vec<Url> {
+    let line = without_escapes(line);
+    let mut texts = Vec::from_iter(path_in(&line));
+    texts.extend(addresses_in(&line));
+    if texts.is_empty() {
+        texts.extend(only_address(&line));
+    }
+    let mut seen = HashSet::new();
+    texts
+        .into_iter()
+        .filter_map(parse_address)
+        .filter(|url| !is_an_xml_namespace(url) && seen.insert(url.clone()))
+        .collect()
+}
+
+fn without_escapes(line: &str) -> String {
+    ESCAPES
+        .iter()
+        .fold(line.to_owned(), |text, (escaped, plain)| {
+            text.replace(escaped, plain)
+        })
+}
+
+fn is_an_xml_namespace(url: &Url) -> bool {
+    url.host_str()
+        .is_some_and(|host| XML_NAMESPACE_HOSTS.contains(&host))
+}
+
+fn path_in(line: &str) -> Option<&str> {
     let words: Vec<&str> = line.split_whitespace().collect();
-    let text = if let [only_word] = words[..] {
-        only_word
-    } else {
-        words
-            .into_iter()
-            .find(|word| word.contains("://") || word.starts_with('/'))?
+    let [first, .., last] = words[..] else {
+        return None;
     };
+    let path = if first.starts_with('/') {
+        first
+    } else if let Some(pair) = words
+        .windows(2)
+        .find(|pair| ends_with_a_method(pair[0]) && pair[1].starts_with('/'))
+    {
+        pair[1]
+    } else if last.starts_with('/') && !words.iter().any(|word| is_a_word_of_text(word)) {
+        last
+    } else {
+        return None;
+    };
+    Some(without_punctuation(address_at(path, 0)))
+}
+
+fn ends_with_a_method(word: &str) -> bool {
+    word.rsplit(|character: char| !character.is_ascii_alphabetic())
+        .next()
+        .is_some_and(|ending| REQUEST_METHODS.contains(&ending))
+}
+
+fn is_a_word_of_text(word: &str) -> bool {
+    word.chars().all(char::is_alphabetic) && word.chars().any(char::is_lowercase)
+}
+
+fn addresses_in(line: &str) -> Vec<&str> {
+    let mut addresses = Vec::new();
+    let mut position = 0;
+    while let Some(scheme) = ADDRESS.find_at(line, position) {
+        let address = address_at(line, scheme.start());
+        if can_start_an_address(&line[..scheme.start()]) {
+            addresses.push(without_punctuation(address));
+        }
+        position = scheme.start() + address.len();
+    }
+    addresses
+}
+
+fn can_start_an_address(before: &str) -> bool {
+    before
+        .chars()
+        .next_back()
+        .is_none_or(|character| match character {
+            '"' | '\'' | '`' | '(' | '[' | '{' | '<' | '>' | '|' | '*' | ',' | ';' | '\u{201c}'
+            | '\u{2018}' => true,
+            '=' => ends_with_an_attribute(&before[..before.len() - 1]),
+            _ => character.is_whitespace(),
+        })
+}
+
+fn ends_with_an_attribute(text: &str) -> bool {
+    let before_the_name =
+        text.trim_end_matches(|character: char| character.is_alphanumeric() || character == '_');
+    before_the_name.len() < text.len()
+        && before_the_name
+            .chars()
+            .next_back()
+            .is_none_or(char::is_whitespace)
+}
+
+fn address_at(line: &str, start: usize) -> &str {
+    let opening = line[..start].chars().next_back();
+    let rest = &line[start..];
+    let mut open_pairs = Vec::new();
+    for (position, character) in rest.char_indices() {
+        let is_the_end = match character {
+            '(' | '[' | '{' => {
+                open_pairs.push(character);
+                false
+            }
+            ')' | ']' | '}' => open_pairs.pop().and_then(closing_of) != Some(character),
+            '"' => open_pairs.is_empty(),
+            '\\' | '`' | '<' | '>' => true,
+            ',' | ';' | '|' if open_pairs.is_empty() => {
+                opening == Some(character) || starts_with_a_scheme(&rest[position + 1..])
+            }
+            _ if character.is_whitespace() => true,
+            _ => open_pairs.is_empty() && opening.and_then(closing_of) == Some(character),
+        };
+        if is_the_end {
+            return &rest[..position];
+        }
+    }
+    rest
+}
+
+fn closing_of(opening: char) -> Option<char> {
+    match opening {
+        '(' => Some(')'),
+        '[' => Some(']'),
+        '{' => Some('}'),
+        '\'' | '*' => Some(opening),
+        '\u{201c}' => Some('\u{201d}'),
+        '\u{2018}' => Some('\u{2019}'),
+        _ => None,
+    }
+}
+
+fn starts_with_a_scheme(text: &str) -> bool {
+    SCHEMES.iter().any(|scheme| {
+        text.get(..scheme.len())
+            .is_some_and(|start| start.eq_ignore_ascii_case(scheme))
+    })
+}
+
+fn without_punctuation(address: &str) -> &str {
+    address.trim_end_matches(PUNCTUATION_AFTER_AN_ADDRESS)
+}
+
+fn only_address(line: &str) -> Option<&str> {
+    let words: Vec<&str> = line.split_whitespace().collect();
+    if let [only_word] = words[..] {
+        only_word
+            .contains(char::is_alphanumeric)
+            .then_some(only_word)
+    } else {
+        words.into_iter().find(|word| word.contains("://"))
+    }
+}
+
+fn parse_address(text: &str) -> Option<Url> {
     let first_part = text.split(['/', '?']).next().unwrap_or_default();
     if first_part.contains(['<', ',', '"']) {
         return None;
@@ -25,5 +209,235 @@ pub fn find_url(line: &str) -> Option<Url> {
             "{PLACEHOLDER_HOST}/{}",
             text.trim_start_matches('/')
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn addresses(line: &str) -> Vec<String> {
+        find_urls(line).into_iter().map(String::from).collect()
+    }
+
+    #[test]
+    fn a_url_is_found_anywhere_in_the_line() {
+        for line in [
+            "https://loja.exemplo/admin/painel",
+            "https://loja.exemplo/admin/painel [200] [Entrar]",
+            "[INF] https://loja.exemplo/admin/painel",
+            "GET,https://loja.exemplo/admin/painel",
+            "GET;https://loja.exemplo/admin/painel;200",
+            "\"https://loja.exemplo/admin/painel\",\"200\"",
+            "admin\thttps://loja.exemplo/admin/painel\t301",
+            "| https://loja.exemplo/admin/painel | 200 |",
+            "|https://loja.exemplo/admin/painel|200|",
+            "<loc>https://loja.exemplo/admin/painel</loc>",
+            "<https://loja.exemplo/admin/painel>",
+            "<a href='https://loja.exemplo/admin/painel'>Entrar</a>",
+            "<a href=https://loja.exemplo/admin/painel>Entrar</a>",
+            "url=https://loja.exemplo/admin/painel status=200",
+            "<url><![CDATA[https://loja.exemplo/admin/painel]]></url>",
+            "[https://loja.exemplo/admin/painel]",
+            "{https://loja.exemplo/admin/painel}",
+            "\u{201c}https://loja.exemplo/admin/painel\u{201d}",
+            "\u{2018}https://loja.exemplo/admin/painel\u{2019}",
+            "- [painel](https://loja.exemplo/admin/painel), sem login.",
+            "Veja https://loja.exemplo/admin/painel.",
+            "Existe https://loja.exemplo/admin/painel?",
+            "Achei https://loja.exemplo/admin/painel!",
+            "Em https://loja.exemplo/admin/painel: 200",
+            "O painel (em https://loja.exemplo/admin/painel) abre.",
+            "**https://loja.exemplo/admin/painel**",
+            "`https://loja.exemplo/admin/painel`",
+            r#"{"url":"https:\/\/loja.exemplo\/admin\/painel"}"#,
+            r#"{"texto":"Veja https://loja.exemplo/admin/painel"}"#,
+            r#"{"body":"<a href=\"https://loja.exemplo/admin/painel\">Entrar</a>"}"#,
+            r#"{"body":"a\r\nhttps://loja.exemplo/admin/painel\r\nb"}"#,
+            r#"{"body":"a\thttps://loja.exemplo/admin/painel\tb"}"#,
+            r#"{"body":"\u003ca href=x\u003ehttps://loja.exemplo/admin/painel\u003c/a\u003e"}"#,
+            "&quot;https://loja.exemplo/admin/painel&quot;",
+        ] {
+            assert_eq!(
+                addresses(line),
+                ["https://loja.exemplo/admin/painel"],
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_line_can_have_more_than_one_url() {
+        for line in [
+            "https://loja.exemplo/a https://loja.exemplo/b",
+            "https://loja.exemplo/a,https://loja.exemplo/b",
+            "https://loja.exemplo/a;https://loja.exemplo/b",
+            "https://loja.exemplo/a|https://loja.exemplo/b",
+            r#"["https://loja.exemplo/a","https://loja.exemplo/b"]"#,
+            "https://loja.exemplo/a, https://loja.exemplo/b e https://loja.exemplo/a",
+        ] {
+            assert_eq!(
+                addresses(line),
+                ["https://loja.exemplo/a", "https://loja.exemplo/b"],
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_json_line_gives_the_url_with_every_parameter() {
+        for line in [
+            r#"{"port":"443","url":"https://loja.exemplo/pedidos?pagina=1&ordem=nome","input":"loja.exemplo","path":"/pedidos","status_code":200}"#,
+            r#"{"request":{"method":"GET","endpoint":"https://loja.exemplo/pedidos?pagina=1\u0026ordem=nome","tag":"a"}}"#,
+            r#"{"url":"https://loja.exemplo/pedidos?pagina\u003d1\u0026ordem\u003dnome"}"#,
+            "<a href=\"https://loja.exemplo/pedidos?pagina=1&amp;ordem=nome\">",
+            "<a href=\"https://loja.exemplo/pedidos?pagina=1&#38;ordem=nome\">",
+            "<a href=\"https://loja.exemplo/pedidos?pagina=1&#038;ordem=nome\">",
+        ] {
+            assert_eq!(
+                addresses(line),
+                ["https://loja.exemplo/pedidos?pagina=1&ordem=nome"],
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_pair_inside_the_url_does_not_end_it() {
+        for (line, expected) in [
+            (
+                "<url><![CDATA[https://loja.exemplo/busca?filtro[nome]=a&senha=Abc123]]></url>",
+                "https://loja.exemplo/busca?filtro[nome]=a&senha=Abc123",
+            ),
+            (
+                "[painel](https://loja.exemplo/Clientes(1)/Pedidos?senha=Abc123)",
+                "https://loja.exemplo/Clientes(1)/Pedidos?senha=Abc123",
+            ),
+            (
+                "Veja https://loja.exemplo/painel(1).",
+                "https://loja.exemplo/painel(1)",
+            ),
+            (
+                "(https://loja.exemplo/modelo/{id}/itens)",
+                "https://loja.exemplo/modelo/%7Bid%7D/itens",
+            ),
+            ("[http://[::1]:8080/admin]", "http://[::1]:8080/admin"),
+            (
+                "https://loja.exemplo/a?u=[https://outro.exemplo/y]&senha=Abc123",
+                "https://loja.exemplo/a?u=[https://outro.exemplo/y]&senha=Abc123",
+            ),
+            (
+                "https://loja.exemplo/a?u=[https://outro.exemplo/y,https://outro.exemplo/z]&senha=Abc123",
+                "https://loja.exemplo/a?u=[https://outro.exemplo/y,https://outro.exemplo/z]&senha=Abc123",
+            ),
+            (
+                "https://loja.exemplo/a?f={\"url\":\"https://outro.exemplo/y\"}&senha=Abc123",
+                "https://loja.exemplo/a?f={%22url%22:%22https://outro.exemplo/y%22}&senha=Abc123",
+            ),
+            (
+                "https://loja.exemplo/busca?q=copo's&ordem=1",
+                "https://loja.exemplo/busca?q=copo%27s&ordem=1",
+            ),
+            ("WSS://loja.exemplo/chat", "wss://loja.exemplo/chat"),
+        ] {
+            assert_eq!(addresses(line), [expected], "{line}");
+        }
+    }
+
+    #[test]
+    fn the_next_columns_of_a_table_are_not_part_of_the_url() {
+        for (line, expected) in [
+            (
+                "admin,https://loja.exemplo/admin,,1,200,1234,text/html; charset=utf-8,12ms",
+                "https://loja.exemplo/admin",
+            ),
+            (
+                "admin,https://ana:segredo@loja.exemplo:8443,200,/interno/x",
+                "https://ana:segredo@loja.exemplo:8443/",
+            ),
+        ] {
+            assert_eq!(addresses(line), [expected], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_url_inside_another_address_is_not_a_second_url() {
+        for line in [
+            "https://loja.exemplo/entrar?retorno=https://outro.exemplo/conta",
+            "https://loja.exemplo/entrar?retorno=https://outro.exemplo/conta [200]",
+            "https://web.exemplo/2020/https://outro.exemplo/conta",
+            "loja.exemplo/entrar?retorno=https://outro.exemplo/conta",
+            "loja.exemplo/entrar?retorno=https://outro.exemplo/conta [200]",
+            "GET /entrar?retorno=https://outro.exemplo/conta HTTP/1.1",
+            "\"Robo/1.0 (+https://outro.exemplo/robo)\" https://loja.exemplo/entrar",
+        ] {
+            let found = find_urls(line);
+            assert_eq!(found.len(), 1, "{line}");
+            assert_ne!(found[0].host_str(), Some("outro.exemplo"), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_log_line_gives_the_path_and_the_page_it_came_from() {
+        let log = "10.0.0.1 - - [27/Dec/2026:13:55:36 -0300] \"GET /admin/painel HTTP/1.1\" 200 512 \"https://loja.exemplo/entrar\" \"Navegador\"";
+        assert_eq!(
+            addresses(log),
+            [
+                "http://host.invalid/admin/painel",
+                "https://loja.exemplo/entrar"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_path_is_read_alone_or_in_a_column() {
+        for line in [
+            "/admin/painel",
+            "admin/painel",
+            "/admin/painel        (Status: 200) [Size: 10]",
+            "/admin/painel: 200",
+            "POST /admin/painel",
+            "PROPFIND /admin/painel HTTP/1.1",
+            "request='GET /admin/painel HTTP/1.1' status=200",
+            r#"{"request":"GET /admin/painel HTTP/1.1","status":200}"#,
+            "\"GET /admin/painel\"",
+            "Disallow: /admin/painel",
+            "[13:55:36] 200 -    1KB - /admin/painel",
+            "     15 /admin/painel",
+            "Location: /admin/painel",
+        ] {
+            assert_eq!(
+                addresses(line),
+                ["http://host.invalid/admin/painel"],
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_redirect_gives_the_path_and_the_destination() {
+        assert_eq!(
+            addresses("/conta (Status: 302) [Size: 0] [--> https://loja.exemplo/entrar]"),
+            ["http://host.invalid/conta", "https://loja.exemplo/entrar"]
+        );
+    }
+
+    #[test]
+    fn a_line_without_an_address_gives_nothing() {
+        for line in [
+            "A rota /admin/painel pede login.",
+            "Veja /admin/painel",
+            "- [ ] conferir o /api/usuarios amanhã",
+            "| GET | 200 | sem acesso |",
+            "FUZZ,url,redirectlocation",
+            "</item>",
+            "{",
+            "],",
+            r#"{"path":"/admin/painel","status_code":200}"#,
+            "https://",
+            "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">",
+        ] {
+            assert_eq!(addresses(line), Vec::<String>::new(), "{line}");
+        }
     }
 }

@@ -86,7 +86,7 @@ No Burp Intruder, carregue o arquivo como lista de payloads simples.
 
 ### Uma lista sob medida para o alvo
 
-O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir das URLs que você já tem do teste (do Burp, com "Copy URLs", do `katana` ou do `gau`), uma por linha. Ele não usa a rede e aceita qualquer domínio. Veja [como instalar](#instalar).
+O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir das URLs que você já tem do teste: do Burp, com "Copy URLs", do `gau`, do `katana` ou do `httpx`. Elas podem vir uma por linha, no JSON dessas ferramentas (`katana -jsonl` e `httpx -json`), num CSV, no XML do Burp, num `robots.txt`, num `sitemap.xml`, num log ou no meio de uma nota. Ele não usa a rede e aceita qualquer domínio. Veja [como instalar](#instalar).
 
 ```bash
 # Na pasta do teste, fora deste repositório
@@ -97,14 +97,17 @@ ffuf -w alvo-parameters.txt -u "https://alvo.exemplo/pagina?FUZZ=1" -ac
 
 # As URLs também podem vir direto de outro comando
 gau alvo.exemplo | wlbr target --output alvo-2.txt
+katana -u https://alvo.exemplo -jsonl -omit-raw -omit-body | wlbr target --output alvo-3.txt
 ```
 
 - **A ordem:** primeiro os nomes que aparecem em mais páginas do alvo, como estão lá. Depois as variações: plural em português, hífen e sublinhado, minúsculas, sem acento e, nas páginas como `login.php`, sem a extensão. Um parâmetro como `id_cliente` ganha `idCliente` e `idcliente`, sem plural.
 - **O que sai:** números de identificação, datas, hashes, imagens, áudio, vídeo, fontes, folhas de estilo e nomes com espaço, com símbolos como `!` ou com mais de cinco palavras. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado.
 - **O que pode passar:** o nome de uma pessoa, como `/maria-silva`, um nome com um número de até três dígitos ou com cara de ano, como `pedido-104`, e alguns tokens com menos de 32 caracteres seguidos. Leia a lista antes de entregá-la a alguém.
 - **Dado pessoal na URL:** o comando diz em que linhas do seu arquivo há documento, e-mail, conta ou senha (as 100 primeiras) e, à parte, token longo ou telefone (as 10 primeiras). Confira-as, porque isso pode ser um achado do teste. Uma senha é reconhecida antes do `@` e num parâmetro com nome de senha, como `?senha=` ou `?newpassword=`. Com outro nome, como `?pin=`, ela não é apontada. O valor de um parâmetro não vai para a lista, a não ser que tenha um `&` sem codificar: o que vem depois dele é lido como outro nome.
-- **O que ele não lê:** uma linha em que a URL vem entre aspas ou depois de outra coluna, como num CSV, é ignorada, e **não passa pela busca de dado pessoal nem de senha**. O comando diz quantas foram. O que vem depois do `#` não vira nome, e com ele as rotas de muitas SPAs. Um caminho sem o site é lido, mas ponha uma `/` na frente se o começo dele tem ponto: `login.php` sozinho é tomado pelo nome de um site.
-- **Outros sites:** o histórico do Burp traz URLs de terceiros, e os nomes delas também entram. Filtre o arquivo pelo domínio do alvo antes.
+- **Como ele lê uma linha:** aproveita toda URL `http`, `https`, `ws` ou `wss` que achar nela, e um caminho que esteja sozinho, no começo, no fim depois de colunas ou depois de um método, como em `GET /painel` e em `Disallow: /painel`. Um caminho no meio de uma frase não vira nome.
+- **O que ele não lê:** uma linha sem URL **não passa pela busca de dado pessoal nem de senha**, e o comando diz quantas foram. O que vem depois do `#` não vira nome, e com ele as rotas de muitas SPAs. Ponha uma `/` na frente de um caminho sozinho que comece por um nome com ponto: `login.php` é tomado pelo nome de um site.
+- **O corpo da página no JSON:** sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela também entram na lista.
+- **Outros sites:** o histórico do Burp traz URLs de terceiros, e um log, a página de onde a visita veio. Os nomes delas também entram. Filtre o arquivo pelo domínio do alvo antes.
 - **Onde grava:** só em arquivos novos, e nunca dentro deste repositório, que é público. A lista tem nomes do alvo: guarde-a com os dados do teste.
 
 O cuidado com `excluir`, `delete` e `logout` vale ainda mais aqui, porque são ações que existem no alvo. Para continuar com a lista geral, junte as duas como acima, com a do alvo na frente. O ganho sobre a lista geral ainda não foi medido.

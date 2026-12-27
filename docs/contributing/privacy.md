@@ -19,7 +19,7 @@ o que fazer se vazar.
   domínio público, como `usuario@intranet`. De uma senha num parâmetro, como em `?senha=`, o comando só diz a linha. O
   valor não entra na lista, a não ser o que vem depois de um `&` sem codificar. Passam um nome com um número de até três
   dígitos ou com cara de ano (de 1900 a 2099), como `pedido-104`, e alguns tokens com menos de 32 caracteres seguidos.
-  Uma linha que o comando ignora, por não ser uma URL, não passa por essa busca.
+  Uma linha sem URL não passa por essa busca.
 - O filtro é uma heurística e tem pontos cegos conhecidos, como o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).
 

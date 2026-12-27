@@ -1150,7 +1150,11 @@ fn help_describes_every_option() {
         ("generate", "--root ", "Raiz do repositório das listas"),
         ("generate", "--check ", "arquivos commitados"),
         ("combine", "--check ", "arquivo commitado"),
-        ("target", "--urls ", "Arquivo com uma URL por linha"),
+        (
+            "target",
+            "--urls ",
+            "Arquivo com URLs, como sai do Burp, do httpx ou do katana",
+        ),
         ("target", "--output ", "Arquivo novo para os caminhos"),
         ("diff", "--seclists ", "Pasta local do SecLists"),
         ("diff", "--list ", "Arquivo de lista a comparar"),

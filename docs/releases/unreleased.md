@@ -1,9 +1,10 @@
 # Não lançado
 
 - **Situação:** Em desenvolvimento
-- **Resumo:** As listas ganham uma seleção de 150 linhas para a primeira passada em cada site, e a documentação, um
-  site, com menu e busca. Ela foi revista contra o código, diz o que fazer com um dado pessoal numa versão publicada e
-  resume a redação vigente da LGPD. A release da `0.1.0-rc.0` foi apagada do GitHub, por causa de uma licença.
+- **Resumo:** As listas ganham uma seleção de 150 linhas para a primeira passada em cada site. O `wlbr target` lê a
+  saída do `httpx`, do `katana` e de um CSV como ela vem. A documentação ganha um site, com menu e busca. Ela foi
+  revista contra o código, diz o que fazer com um dado pessoal numa versão publicada e resume a redação vigente da LGPD.
+  A release da `0.1.0-rc.0` foi apagada do GitHub, por causa de uma licença.
 
 ## Adicionado
 
@@ -33,6 +34,36 @@ gravada em `crates/wlbr/tests/first_pass.rs`.
 
 **Para quem usa:** há uma lista nova, `directories-first-pass.txt`, com 150 linhas, para a primeira passada em cada site.
 Ela deixa de fora os nomes que costumam executar uma ação, como `logout` e `excluir`.
+
+## Corrigido
+
+### O `wlbr target` lê a URL em qualquer parte da linha
+
+O comando só lia a URL que estava sozinha ou no começo da linha. Uma linha de JSON, uma URL entre aspas ou em outra
+coluna de um CSV era ignorada, e a senha que estivesse nela não era apontada.
+
+**Por quê.** O `httpx` e o `katana` gravam JSON, e quem os usa tinha de extrair as URLs antes. E o aviso de senha não
+olhava o arquivo inteiro.
+
+**Como funciona.** De cada linha saem todas as URLs `http`, `https`, `ws` e `wss`, menos a que está dentro de um
+parâmetro de outra. Sai também um caminho que esteja sozinho, no começo, no fim depois de colunas ou depois de um método
+HTTP. Um caminho no meio de uma frase, que antes virava nome, não vira mais. A URL acaba no fechamento sem par, e por
+isso `filtro[nome]` e `Clientes(1)` ficam inteiros. A mensagem diz quantas linhas não tinham URL, e o aviso de dado
+pessoal conta linhas, e não URLs.
+
+**Onde está.** `find_urls`, em `crates/wlbr/src/target/urls.rs`, o primeiro arquivo da pasta que o
+[ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md) prevê.
+
+**Limites.** Uma linha sem URL não passa pela busca de senha. Num log, a página de onde a visita veio também entra,
+mesmo de outro site. No JSON do `katana` com o corpo da resposta, os links da página também entram. Num CSV sem aspas
+com a URL na primeira coluna, uma coluna com barra, como `text/html`, ainda pode virar nome. Uma vírgula seguida de
+outra URL separa as duas, mesmo dentro de um parâmetro.
+
+**Testes.** Unitários em `target/urls.rs`, e o comando inteiro, com a forma da saída do `httpx`, do `katana` e de um
+CSV, em `crates/wlbr/tests/target.rs`.
+
+**Para quem usa:** o `wlbr target` agora lê direto o JSON do `httpx` e do `katana`, um CSV, o XML do Burp, um
+log, um `sitemap.xml` ou uma nota, e aponta uma senha em qualquer URL da linha. As mensagens dele mudaram.
 
 ## Build e publicação
 
