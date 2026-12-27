@@ -28,7 +28,7 @@ MAX_QUOTE_LENGTH = 60
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z][0-9A-Za-z.]*))?$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FIELD_LINE = re.compile(r"^- \*\*([^:*]+):\*\* ?(.*)$")
-USER_LINE = re.compile(rf"^\*\*{USER_LINE_LABEL}:\*\* ?(\S.*)$", re.MULTILINE)
+USER_LINE = re.compile(rf"^\*\*{USER_LINE_LABEL}:\*\* ?(\S.*(?:\n.*\S.*)*)$", re.MULTILINE)
 
 RELEASES_DIR = Path("docs") / "releases"
 UNRELEASED_FILE = "unreleased.md"
