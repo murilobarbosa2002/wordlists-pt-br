@@ -4,7 +4,8 @@
 
 Aceito (2026-12-26). Emendado (2026-12-26): o `collect` e a pasta `config/`, citados no texto, saíram do `wlbr`
 ([ADR-0018](0018-wlbr-does-not-collect-sites.md)), e com eles a consequência que tratava do `collect`. Emendado
-(2026-12-27): um número só passa dentro de um nome com letras. A decisão é a mesma.
+(2026-12-27): um número só passa dentro de um nome com letras, e o comando passa a apontar uma senha num parâmetro. A
+decisão é a mesma.
 
 ## Contexto
 
@@ -27,7 +28,7 @@ Foram descartados dois caminhos:
   testa.
 - **O filtro age em cada nome, e não na URL inteira.** Um CPF, um e-mail, um token longo ou um número de identificação
   sai, e os nomes em volta ficam. Um valor assim nunca seria uma palavra útil. O comando diz em que linhas havia dado
-  pessoal, sem mostrá-lo.
+  pessoal ou senha, sem mostrá-los.
 - **Nada do alvo fica dentro deste repositório,** nem numa cópia dele: o comando recusa gravar a lista ali e ler dali o
   arquivo de `--urls`. Ele também nunca substitui um arquivo.
 - **Nada do alvo volta para as listas públicas.** O
@@ -39,7 +40,8 @@ Foram descartados dois caminhos:
 - Quem testa precisa de outra ferramenta para obter as URLs.
 - A lista tem nomes do alvo e tem de ser guardada com os dados do teste. O comando não a protege depois de gravada.
 - O filtro é uma heurística. Passam o nome de uma pessoa num caminho, um nome com um número de até três dígitos ou com
-  cara de ano e um token sem 32 caracteres seguidos.
+  cara de ano e um token sem 32 caracteres seguidos. Uma senha só é apontada antes do `@` ou num parâmetro com `senha`,
+  `password`, `passwd` ou `pwd` no nome, ou com `pass` como palavra inteira.
 - A trava do repositório procura o arquivo `crates/wlbr/Cargo.toml` nas pastas acima. Um teste a confere contra este
   repositório, para ela não morrer se a pasta mudar de nome.
 

@@ -588,3 +588,39 @@ conserto. Um comando novo que grave listas precisa chamar `find_leftovers` no `-
 mas nenhuma conferência obriga.
 
 **Lição:** quando dois comandos têm a mesma promessa, um defeito achado num deles se procura no outro no mesmo dia.
+
+## O `wlbr target` prometia apontar senha e só via a que vem antes do `@`
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `3d9ff868`
+
+### O que aconteceu
+
+O aviso dizia "URLs com documento, e-mail, conta ou senha". Uma URL como `https://loja.exemplo/entrar?senha=abc123` não
+era contada, e a linha dela não aparecia.
+
+### Causa raiz
+
+A conferência olha o texto da URL atrás de um documento, de uma conta ou de um token, e uma senha não tem forma própria. O
+único caso tratado era o de `usuario:senha@`. O nome do parâmetro, que diz o que o valor é, não era consultado.
+
+### Como foi encontrado
+
+Numa leitura de toda a documentação, ao comparar a frase do `README.md` com o código.
+
+### Impacto
+
+Quem confiou no aviso pode ter perdido um achado. A senha não ia para a lista, a não ser o que vem depois de um `&` sem
+codificar, um limite que continua.
+
+### Correção
+
+Um parâmetro com nome de senha e com valor aponta a linha, também depois do `#` e numa URL dentro de outro parâmetro. A
+primeira versão do conserto só via a palavra separada e deixava passar doze nomes de senha da própria lista de
+parâmetros, como `newpassword`: a revisão os achou.
+
+### Verificação
+
+`a_password_in_a_parameter_is_reported_and_its_value_goes_nowhere`, em `crates/wlbr/src/target.rs`, falha sem o conserto.
+O teste do comando inteiro confere que a senha não aparece na mensagem.
