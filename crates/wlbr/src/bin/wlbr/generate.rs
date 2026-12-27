@@ -1,4 +1,3 @@
-use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -14,8 +13,8 @@ use crate::repository::{
     native_path,
 };
 use crate::text_files::{
-    ROOT_HINT, describe_list_folder, describe_outdated, describe_reading, describe_written, exists,
-    is_in_sync, remove_list, text_files_in, visit_text_files, write_list,
+    ROOT_HINT, describe_leftovers, describe_outdated, describe_reading, describe_written, exists,
+    find_leftovers, is_in_sync, remove_list, text_files_in, write_list,
 };
 
 struct GeneratedLists {
@@ -73,30 +72,14 @@ fn find_outdated(root: &Path, lists: &GeneratedLists) -> Result<Vec<String>> {
     Ok(outdated)
 }
 
-fn find_leftovers(root: &Path, lists: &GeneratedLists) -> Result<Vec<String>> {
-    let known: HashSet<&Path> = lists
+fn known_paths(lists: &GeneratedLists) -> Vec<&Path> {
+    lists
         .files
         .iter()
         .map(|(path, _)| path)
         .chain(&lists.unused_cuts)
         .map(PathBuf::as_path)
-        .collect();
-    let folders: BTreeSet<&Path> = known.iter().filter_map(|path| path.parent()).collect();
-    let mut leftovers = Vec::new();
-    for folder in folders {
-        let folder = root.join(folder);
-        if !exists(&folder)? {
-            continue;
-        }
-        visit_text_files(&folder, describe_list_folder, |path, _| {
-            let path = path.strip_prefix(root).unwrap_or(path);
-            if !known.contains(path) {
-                leftovers.push(path.display().to_string());
-            }
-        })?;
-    }
-    leftovers.sort();
-    Ok(leftovers)
+        .collect()
 }
 
 pub fn run_generate(root: &Path) -> Result<()> {
@@ -127,12 +110,9 @@ pub fn run_generate_check(root: &Path) -> Result<ExitCode> {
     if !outdated.is_empty() {
         eprintln!("{}", describe_outdated(&outdated.join(", "), "generate"));
     }
-    let leftovers = find_leftovers(root, &lists)?;
+    let leftovers = find_leftovers(root, &known_paths(&lists))?;
     if !leftovers.is_empty() {
-        eprintln!(
-            "o `wlbr generate` não gera (apague, ou mova para a pasta certa): {}",
-            leftovers.join(", ")
-        );
+        eprintln!("{}", describe_leftovers(&leftovers.join(", "), "generate"));
     }
     if outdated.is_empty() && leftovers.is_empty() {
         eprintln!("listas geradas em sincronia");
