@@ -315,6 +315,28 @@ fn generate_check_names_the_list_it_could_not_read() {
 }
 
 #[test]
+fn a_misspelled_directive_stops_generate_before_it_writes_and_fails_verify() {
+    let problem = "linha 2: diretiva desconhecida; só existem `#! literal` e `#! no-plural`";
+    for folder in SOURCE_FOLDERS {
+        let root = root_with_a_list_in_every_folder();
+        let list = root.path().join(native(folder)).join("list.txt");
+        fs::write(&list, "# marcas\n#!literal\nCorpore.Net\n").unwrap();
+        for arguments in [vec!["generate"], vec!["generate", "--check"]] {
+            run_in(root.path(), &arguments)
+                .code(1)
+                .stdout("")
+                .stderr(format!("erro: {}: {problem}\n", list.display()));
+        }
+        assert!(!root.path().join("lists/content/directories.txt").exists());
+        assert!(!root.path().join("lists/parameters/parameters.txt").exists());
+        run_in(root.path(), &["verify"]).code(1).stderr(format!(
+            "{}: {problem}\n1 problema(s) encontrado(s)\n",
+            list.display()
+        ));
+    }
+}
+
+#[test]
 fn generate_refuses_a_subfolder_in_the_sources() {
     for folder in SOURCE_FOLDERS {
         let root = root_with_a_list_in_every_folder();

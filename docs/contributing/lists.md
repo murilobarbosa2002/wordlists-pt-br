@@ -66,6 +66,9 @@ Vale para todas as listas escritas à mão:
 | `#! no-plural` | Desliga só o plural: nomes de marcas, ou arquivos em que o plural útil já foi escrito à mão | `infra-br.txt`, `00-core.txt`, `01-actions.txt`, `erp.txt` e `hr.txt` |
 | `#! literal` | Desliga todas as variações e mantém as maiúsculas, para caminhos e parâmetros exatos | `02-stack-markers.txt`, `product-params.txt` |
 
+- Uma linha que começa por `#!` e não é uma das duas, como `#!literal`, é um erro: o `generate` para antes de gravar, e
+  o `verify` a aponta. Sem o `!`, como em `#literal`, a linha é um comentário, e sem o `#`, `!literal` vira um termo:
+  nada acusa esses dois.
 - Um termo repetido em dois arquivos segue o menos restrito: se um deles não tem a diretiva, as variações aparecem.
 - As listas de `vocabulary/sectors/` e `vocabulary/seeds/` ficam todas no primeiro nível: o `generate` recusa uma
   subpasta.

@@ -33,7 +33,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | As variações (hífen, sublinhado, `camelCase`, acento) | `variations.rs`: `variations`. Vale também para a lista do alvo |
 | O que conta como termo em `vocabulary/sectors/`, `vocabulary/seeds/` e no `--list` do `diff` | `terms.rs`: `parse_terms`. O `combine` e o `seclists_terms`, de `diff.rs`, têm cada um a sua regra |
 | A quebra de linha de uma lista gravada | `terms.rs`: `to_file_content` |
-| As diretivas `#! no-plural` e `#! literal` | `generate.rs`: `parse_handwritten` |
+| As diretivas `#! no-plural` e `#! literal`, e a frase de uma desconhecida | `directives.rs`. O que cada uma faz está em `generate.rs`: `parse_handwritten` |
 | A ordem das listas geradas | `generate.rs`: `build_list` |
 | Os cortes `-top1k` e `-top10k` | `generate.rs`: `CUTS`, com os limites, `versions_by_suffix`, para os que a lista alcança, e `unused_cuts`, para os que o `generate` apaga |
 | Que pasta gera que lista | `bin/wlbr/generate.rs`: `build_generated_lists` |
@@ -82,7 +82,7 @@ tela, a rede, o ambiente e o relógio dentro dela:
 - Um `println!` dentro de uma `macro_rules!` da própria biblioteca também passa. Ela não tem nenhuma hoje.
 
 A regra de um comando também não usa a de outro, e isso só a revisão confere. O que mais de um módulo usa fica num módulo
-próprio: `pii`, `terms`, `variations` e `text_decoding`.
+próprio: `pii`, `terms`, `directives`, `variations` e `text_decoding`.
 
 ### Para onde vai
 

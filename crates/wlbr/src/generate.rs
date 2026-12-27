@@ -1,10 +1,9 @@
 use std::collections::HashSet;
 
+use crate::directives::{Directive, UnknownDirective, directives_in};
 use crate::terms::{TermKind, parse_terms};
 use crate::variations::{Plural, variations};
 
-const LITERAL_DIRECTIVE: &str = "#! literal";
-const NO_PLURAL_DIRECTIVE: &str = "#! no-plural";
 const CUTS: [(&str, usize); 2] = [("-top10k", 10_000), ("-top1k", 1_000)];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,20 +18,18 @@ pub struct HandwrittenTerm {
     pub expansion: Expansion,
 }
 
-#[must_use]
-pub fn parse_handwritten(text: &str) -> Vec<HandwrittenTerm> {
-    let has_directive = |directive: &str| text.lines().any(|line| line.trim() == directive);
-    let expansion = if has_directive(LITERAL_DIRECTIVE) {
-        Expansion::Literal
-    } else if has_directive(NO_PLURAL_DIRECTIVE) {
-        Expansion::Variations(Plural::Skip)
-    } else {
-        Expansion::Variations(Plural::Add)
-    };
-    parse_terms(text)
+pub fn parse_handwritten(text: &str) -> Result<Vec<HandwrittenTerm>, UnknownDirective> {
+    let mut expansion = Expansion::Variations(Plural::Add);
+    for directive in directives_in(text)? {
+        expansion = match (directive, expansion) {
+            (Directive::Literal, _) | (_, Expansion::Literal) => Expansion::Literal,
+            (Directive::NoPlural, Expansion::Variations(_)) => Expansion::Variations(Plural::Skip),
+        };
+    }
+    Ok(parse_terms(text)
         .into_iter()
         .map(|term| HandwrittenTerm { term, expansion })
-        .collect()
+        .collect())
 }
 
 #[must_use]
@@ -96,13 +93,13 @@ mod tests {
 
     #[test]
     fn brands_get_no_plural() {
-        let brands = parse_handwritten("#! no-plural\ncielo\ngetnet\n");
+        let brands = parse_handwritten("#! no-plural\ncielo\ngetnet\n").unwrap();
         let without_plural = Expansion::Variations(Plural::Skip);
         assert!(brands.iter().all(|entry| entry.expansion == without_plural));
         let list = build_list(&brands, TermKind::Path);
         assert_eq!(list, ["cielo", "getnet"]);
         assert_eq!(
-            parse_handwritten("boleto\n")[0].expansion,
+            parse_handwritten("boleto\n").unwrap()[0].expansion,
             Expansion::Variations(Plural::Add)
         );
     }
@@ -140,7 +137,8 @@ mod tests {
     #[test]
     fn literal_files_keep_case_and_get_no_variations() {
         let source =
-            parse_handwritten("#! literal\n_next/static\nswagger/v1/Swagger.json\nwp-admin\n");
+            parse_handwritten("#! literal\n_next/static\nswagger/v1/Swagger.json\nwp-admin\n")
+                .unwrap();
         let list = build_list(&source, TermKind::Path);
         assert_eq!(
             list,
@@ -150,22 +148,22 @@ mod tests {
 
     #[test]
     fn a_literal_parameter_gets_no_variations() {
-        let source = parse_handwritten("#! literal\npedido_id\n");
+        let source = parse_handwritten("#! literal\npedido_id\n").unwrap();
         assert_eq!(build_list(&source, TermKind::Parameter), ["pedido_id"]);
     }
 
     #[test]
     fn literal_wins_when_a_file_has_both_directives() {
         for directives in ["#! no-plural\n#! literal", "#! literal\n#! no-plural"] {
-            let source = parse_handwritten(&format!("{directives}\nwp-Admin\n"));
+            let source = parse_handwritten(&format!("{directives}\nwp-Admin\n")).unwrap();
             assert_eq!(build_list(&source, TermKind::Path), ["wp-Admin"]);
         }
     }
 
     #[test]
     fn term_repeated_outside_a_literal_file_still_gets_variations() {
-        let mut source = parse_handwritten("#! literal\nminha-conta\n");
-        source.extend(parse_handwritten("minha-conta\n"));
+        let mut source = parse_handwritten("#! literal\nminha-conta\n").unwrap();
+        source.extend(parse_handwritten("minha-conta\n").unwrap());
         let list = build_list(&source, TermKind::Path);
         assert_eq!(list, ["minha-conta", "minha_conta", "minhaconta"]);
     }

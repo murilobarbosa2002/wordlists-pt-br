@@ -36,7 +36,7 @@ num lugar e fica velho no outro.
 | --- | --- | --- |
 | Diz em qual de poucos casos se está, e o código decide por ele | Um `enum`, com um `match` sem `_ =>` que engula um caso novo | `TermKind`, `SensitiveData` |
 | É um limite, um tamanho, um nome ou um caminho | Uma `const` | `MAX_WORDS`, `RAFT_LIST` |
-| É uma marca: um texto que um arquivo, outro ponto do código ou quem usa tem de reconhecer, como uma extensão ou um sufixo | Uma `const`, mesmo com um uso só | `LITERAL_DIRECTIVE`, `LIST_EXTENSION` |
+| É uma marca: um texto que um arquivo, outro ponto do código ou quem usa tem de reconhecer, como uma extensão ou um sufixo | Uma `const`, mesmo com um uso só | `COMMENT_MARK`, `LIST_EXTENSION` |
 | São vários do mesmo tipo, e alguém percorre todos ou usa a ordem | Uma `const` com a lista ou a tabela | `PAGE_EXTENSIONS`, `CUTS` |
 | É uma frase com um dado dentro, dita em mais de um lugar | Uma função que a monta | `describe_reading`, `describe_written` |
 | Já tem nome na biblioteca padrão | O nome de lá | `ErrorKind::NotFound`, e `ExitCode::FAILURE` em vez de `ExitCode::from(1)` |
@@ -84,7 +84,8 @@ divisor da conta do CPF são 11: juntar os dois faria um mudar quando só o outr
   com a constante, como em `LONG_TOKEN`.
 - Um limite e uma marca escrita dentro de uma lista são regra e ficam na biblioteca. Um caminho do repositório, com o
   nome e a extensão do arquivo, e a mensagem de um comando ficam no programa ([arquitetura](architecture.md#camadas)). A
-  frase que descreve um problema de uma lista é da regra que o acha, em `verify.rs`.
+  frase que descreve um problema de uma lista é da regra que o acha, em `verify.rs`. Se outra regra também a diz, ela
+  fica no módulo do assunto, como a de uma diretiva desconhecida, em `directives.rs`.
 
 ### Nos testes
 
