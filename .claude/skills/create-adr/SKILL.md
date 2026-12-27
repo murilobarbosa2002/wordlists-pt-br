@@ -41,7 +41,8 @@ pergunte primeiro. Nunca invente uma decisão para registrá-la.
 
 4. Acrescente a linha ao índice em `docs/adr/README.md`, no mesmo commit. Um ADR que substitui outro muda o
    status do antigo para `Substituído pelo ADR-NNNN`, e um ajuste que mantém a decisão, para `Emendado (AAAA-MM-DD)`.
-5. Uma decisão nova que contraria uma convenção em `docs/contributing/` atualiza a página no mesmo trabalho.
+5. Atualize no mesmo trabalho a página da área e quem repete a regra: é a linha "Uma regra ou uma decisão", na tabela de
+   `docs/contributing/documentation-upkeep.md`.
 6. Escreva como pede `docs/contributing/writing.md`, com o contexto nos termos do projeto, para quem nunca viu a
    conversa. Nada de "o mantenedor pediu".
 

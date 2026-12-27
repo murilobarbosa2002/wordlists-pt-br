@@ -20,6 +20,8 @@ Quem mantém o repositório usa um hook local (`scripts/hooks/block_client_terms
 - Caminhos e arquivos de frameworks, produtos e plataformas para `lists/frameworks/` (os do Brasil em `lists/frameworks/br/`).
 - Correções nos scripts, nos testes e na documentação. Para os textos, siga a página de [escrita](docs/contributing/writing.md).
 
+Toda mudança conserta, no mesmo pull request, as páginas que deixou erradas: veja [documentação em dia](docs/contributing/documentation-upkeep.md).
+
 ## Regras das listas
 
 As regras completas (onde cada termo entra, formato, diretivas, fontes e licenças) estão em [docs/contributing/lists.md](docs/contributing/lists.md). Leia essa página antes de mexer numa lista. O essencial:
@@ -57,7 +59,7 @@ git fetch origin
 # N é o número da issue: fix/42-plural-errado
 git worktree add --no-track -b tipo/N-descricao ../wordlists-pt-br-N origin/main
 cd ../wordlists-pt-br-N
-# ... mudança, entrada em docs/releases/unreleased.md, just check, just hooks e commits ...
+# ... mudança, documentação em dia, entrada em docs/releases/unreleased.md, just check, just hooks e commits ...
 git push -u origin tipo/N-descricao
 gh pr create                          # o texto começa por "Closes #N"
 ```

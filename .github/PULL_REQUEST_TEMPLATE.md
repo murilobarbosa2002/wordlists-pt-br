@@ -6,6 +6,10 @@ Closes #
 
 <!-- Descreva a mudança e o motivo. -->
 
+## Documentação
+
+<!-- Que páginas mudaram com esta mudança? Se nenhuma, diga por quê. Se ela tira um dado de alguém, não escreva o motivo. O que abrir está em docs/contributing/documentation-upkeep.md. -->
+
 ## Checklist
 
 - [ ] Se mudei `vocabulary/` ou uma regra que altera as listas, rodei `cargo run -p wlbr -- generate` e depois `cargo run -p wlbr -- combine` (nada de arquivo gerado editado à mão). Numa refatoração, não

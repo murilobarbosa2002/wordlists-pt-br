@@ -96,7 +96,7 @@ Não ponha erro de propósito para o texto parecer humano.
 2. **Corte** o que está na tabela acima. Se a frase só existia para soar bem, ela sai inteira.
 3. **Compare com o original,** se reescreveu: nenhum fato, número, nome, data ou limite pode sumir ou mudar.
 4. **Leia em voz alta.** Se você não diria aquilo a um colega, reescreva.
-5. **Procure quem repete a regra** que mudou, com `git grep`, como pede o [índice desta pasta](README.md).
+5. **Procure quem repete a regra** que mudou, com `git grep`, como pede [documentação em dia](documentation-upkeep.md).
 
 **O que confere sozinho:** o hook `check-writing`, no commit e no CI, recusa um `.md` com emoji, seta, aspas curvas,
 travessão ou uma das frases de estoque que ele conhece. Elas cobrem só parte da tabela. Passam, por exemplo, um adjetivo

@@ -1,0 +1,80 @@
+# Documentação em dia
+
+Toda mudança entra na `main` com a documentação dela em dia, no mesmo pull request. A página que a mudança deixou errada
+é parte da mudança: sem o conserto dela, o trabalho não terminou. O porquê está no
+[ADR-0024](../adr/0024-every-change-ships-with-its-documentation-up-to-date.md).
+
+- **Vale para toda mudança:** código, lista, script, hook, CI, dependência, configuração do GitHub, decisão e versão.
+- **Vale para todo texto do projeto:** o `README.md` da raiz e os das pastas, os outros arquivos da raiz, `docs/`,
+  `.claude`, os modelos de `.github` e a ajuda do programa.
+
+## Antes de dizer que terminou
+
+1. **Procure quem cita o que mudou,** pelo nome antigo e por um trecho do texto antigo: a função, o arquivo, o comando,
+   a opção, o job, o número, a mensagem.
+
+    ```bash
+    git grep -n -e nome_antigo -e "trecho da mensagem antiga" -- "*.md" "*.yml" "*/cli.rs" justfile
+    ```
+
+2. **Abra as páginas da tabela abaixo** que valem para a sua mudança. Uma página pode ficar errada sem citar nenhum
+   nome.
+3. **Corrija tudo o que a mudança deixou errado na página,** e não só a linha que o `git grep` achou: a tabela, o
+   exemplo e o limite que dependem dela.
+4. **Diga no pull request,** na seção "Documentação", que páginas mudaram ou por que nenhuma precisou mudar. Num pull
+   request só de texto, diga quem repetia o fato ou a regra e foi acertado junto. Se a mudança tira um dado de uma
+   pessoa, de um cliente ou uma credencial, cite só as páginas, sem o motivo
+   ([privacidade](privacy.md#numa-versão-publicada)).
+
+## O que abrir para cada mudança
+
+| Mudou | Abra |
+| --- | --- |
+| Um comando, uma opção ou uma mensagem do `wlbr` | O `README.md`, a ajuda em `cli.rs`, [arquitetura](architecture.md), com a tabela e o fluxo, os códigos de saída em [estilo](code-style.md#erros) e o número de comandos e de casos em [testes](testing.md). [Segurança](security.md), se ele lê ou grava fora da raiz, e [listas](lists.md), se mexe em listas. Para o `target`, também [privacidade](privacy.md) e [aspectos legais](../legal.md) |
+| Uma função, um tipo, um teste ou um arquivo que mudou de nome ou de lugar | [Arquitetura](architecture.md), [princípios](design-principles.md), [design patterns](design-patterns.md), [estilo](code-style.md), [testes](testing.md) e `.claude` |
+| O que um script de `scripts/` faz | A página do assunto: [escrita](writing.md), [o fluxo](issues-branches-and-pull-requests.md), [commits](commits.md), [privacidade](privacy.md), [versões](../releases/README.md), [CI](ci.md), [o site](documentation-site.md) ou [testes](testing.md) |
+| Uma lista, um termo ou uma diretiva | O `README.md`, com a tabela das pastas e os tamanhos, [listas](lists.md), o `README.md` da pasta da lista e as fontes: [`docs/sources.md`](../sources.md) ou [`docs/framework-sources.md`](../framework-sources.md) |
+| O que conta como dado pessoal ou de cliente | [Privacidade](privacy.md), os pontos fracos em [segurança](security.md#pontos-fracos-conhecidos), [aspectos legais](../legal.md#dados-pessoais) e os limites do `wlbr target` no `README.md` |
+| Um job, um hook, um comando do `justfile` ou uma configuração do GitHub | [CI](ci.md), [montar a máquina](setup.md), [o fluxo](issues-branches-and-pull-requests.md), a página do assunto, `CONTRIBUTING.md`, `CLAUDE.md` e `.claude/rules/workflows.md` |
+| Uma dependência ou a versão de uma ferramenta | [Montar a máquina](setup.md), [segurança](security.md), [CI](ci.md), [o site](documentation-site.md), as [licenças do programa](../legal.md#código-de-terceiros-no-programa) e os requisitos no `README.md` e no `CONTRIBUTING.md` |
+| Uma licença, uma fonte ou o uso de um dado | [Aspectos legais](../legal.md), as páginas de fontes, [listas](lists.md#licenças), o `README.md` da raiz, o de `third-party/` e o de `lists/combined/`, e o `REUSE.toml` |
+| Uma regra ou uma decisão | O [ADR](../adr/README.md), a página da área e quem repete a regra: `CONTRIBUTING.md`, `CLAUDE.md`, `.claude` e `.github` |
+| Um bug corrigido | O [registro de bugs](../bugs/README.md) e a página da área, se a lição vale para outros lugares |
+| Um arquivo de `docs` criado, movido ou apagado | O mapa em [`docs/README.md`](../README.md), o índice da pasta e, fora das pastas do menu, o [`mkdocs.yml`](documentation-site.md#o-menu) |
+| `.claude/settings.json`, uma skill ou um agente | O `CLAUDE.md` |
+| A versão fechada ou publicada | Os passos em [fechar uma versão](../releases/README.md#fechar-uma-versão) |
+
+Toda mudança entra também em [`unreleased.md`](../releases/README.md#registrar-uma-mudança).
+
+## Quem conserta num pull request de fora
+
+- **Num fork,** quem revisa aponta a página que faltou, e quem abriu o pull request a conserta.
+- **No do Dependabot,** que não tem a seção "Documentação", quem mantém abre as páginas da linha das dependências antes
+  do merge. Se uma ficou errada, envia o conserto para a branch dele.
+
+## O que não se corrige
+
+- **A página de uma versão fechada** conta o que ela trouxe, e só muda para tirar um dado que
+  [não podia estar ali](privacy.md#numa-versão-publicada).
+- **Uma entrada antiga do registro de bugs e o texto de um ADR** contam o que valia na data. Um nome ou um caminho que
+  mudou é dito no status do ADR, com `Emendado`. O destino de um link que quebrou se acerta também neles, porque o check
+  `site` reprova.
+- **Uma página que já estava errada antes da sua mudança** vira outra issue. Se ela mostra uma falha de segurança ou um
+  dado de alguém, o caminho é o [relatório privado](../../SECURITY.md).
+
+## Antes de fechar uma versão
+
+Leia o `README.md`, o `CONTRIBUTING.md` e as páginas de `docs/contributing` contra o código, inclusive as que nenhuma
+mudança tocou. Um texto errado achado aí vira uma issue, e o conserto entra na `main` antes do `just release`.
+
+## O que confere cada parte
+
+| O que | Quem confere |
+| --- | --- |
+| Link quebrado numa página que entra no site | O check `site`, com `just site`. Os links de `CLAUDE.md`, `.claude` e `.github`, nada confere |
+| Formato do changelog e índice em dia | `just changelog-check` |
+| A ajuda dos comandos e das opções | `help_describes_every_command` e `help_describes_every_option`, em `tests/cli.rs`. Uma opção nova só é conferida depois de entrar na lista do teste |
+| Frase de estoque e símbolo recusado | O hook `check-writing` |
+| Se o texto ainda é verdade, e se faltou uma página | Nada. É a revisão, com a seção "Documentação" do pull request |
+
+No Claude Code, a skill `pr-self-review` pede estes passos e diz quando chamar o agente `writing-reviewer`.

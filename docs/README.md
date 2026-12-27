@@ -25,7 +25,8 @@ Tudo aqui aparece também no [site da documentação](https://murilobarbosa2002.
 ## Convenções de código: `contributing/`
 
 Como o código e as listas são escritos aqui, por área. Leia a página da área antes de uma mudança que não seja trivial.
-Em português. Quem muda uma convenção atualiza a página no mesmo trabalho, e página nova entra no índice da pasta.
+Em português. Toda mudança entra com a [documentação dela em dia](contributing/documentation-upkeep.md), e página nova
+entra no índice da pasta.
 
 | Arquivo | O que é |
 | --- | --- |
@@ -34,6 +35,7 @@ Em português. Quem muda uma convenção atualiza a página no mesmo trabalho, e
 | [`contributing/issues-branches-and-pull-requests.md`](contributing/issues-branches-and-pull-requests.md) | **Fluxo.** Issue, branch e pull request, as exceções e o que confere cada regra |
 | [`contributing/commits.md`](contributing/commits.md) | **Commits.** Cabeçalho, corpo, tipos e o que recusa uma mensagem |
 | [`contributing/writing.md`](contributing/writing.md) | **Escrita.** Como escrever páginas, ADRs, issues e commits, o que cortar e como revisar um texto |
+| [`contributing/documentation-upkeep.md`](contributing/documentation-upkeep.md) | **Documentação em dia.** Que páginas abrir para cada tipo de mudança, e o que dizer no pull request |
 | [`contributing/architecture.md`](contributing/architecture.md) | **Arquitetura.** Que arquivo abrir para cada mudança, núcleo puro e efeitos, fluxo de dados |
 | [`contributing/code-style.md`](contributing/code-style.md) | **Estilo de código.** Nomes, quando usar `enum` ou constante, tipos, funções, erros, sem comentários |
 | [`contributing/design-principles.md`](contributing/design-principles.md) | **Princípios.** Regra da dependência, núcleo puro, SOLID, código limpo e quando não aplicar |

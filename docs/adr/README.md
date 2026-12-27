@@ -36,3 +36,4 @@ assunto antes de propor uma mudança que vá contra ele.
 | [0021](0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md) | Uma tag assinada publica a versão, com hashes e atestado | Emendado (2026-12-27) | 2026-12-27 |
 | [0022](0022-the-documentation-site-is-built-from-docs-with-zensical.md) | O site da documentação é montado a partir de docs/, com o Zensical, no GitHub Pages | Aceito | 2026-12-27 |
 | [0023](0023-the-first-pass-list-is-a-separate-selection-without-actions.md) | A primeira passada tem uma lista própria, curta e sem os nomes que executam uma ação | Aceito | 2026-12-27 |
+| [0024](0024-every-change-ships-with-its-documentation-up-to-date.md) | Toda mudança entra com a documentação dela em dia | Aceito | 2026-12-27 |

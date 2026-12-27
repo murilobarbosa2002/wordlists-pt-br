@@ -31,6 +31,10 @@ risco principal é um dado de cliente ou de um teste real chegar a ele.
   dela na branch.
 - **Leia a página de `docs/contributing` da área antes de mudar o código dela.** Quando uma convenção muda ou surge
   uma armadilha que pode se repetir, atualize a página no mesmo trabalho, nunca "depois".
+- **Toda mudança entra com a documentação dela em dia, no mesmo pull request.** Vale para toda mudança e para todo texto
+  do projeto. Antes de dizer que terminou, siga [documentação em dia](./docs/contributing/documentation-upkeep.md):
+  procure com `git grep` quem cita o que mudou, abra as páginas da tabela e diga, no relato e na seção "Documentação" do
+  pull request, o que mudou ou por que nada mudou.
 - **Em trabalho dividido em etapas, faça uma por vez e pare para confirmar antes da próxima**, mesmo no modo
   automático. Uma etapa só termina depois de testada e revisada.
 - **Fluxo de toda mudança que não seja trivial: planejar, implementar, rodar `just check` e `just hooks`, revisar o diff
