@@ -3,7 +3,9 @@
 ## Status
 
 Aceito (2026-12-27). Emendado (2026-12-27): o programa de Windows passa a ser montado com o MinGW-w64. Até a
-`0.1.0-rc.0`, ele levava dentro a biblioteca de C da Microsoft. A decisão de publicar pela tag é a mesma.
+`0.1.0-rc.0`, ele levava dentro a biblioteca de C da Microsoft, e por isso essa release foi apagada, e a tag ficou. Uma
+versão publicada pode ser apagada, se trouxer um dado de uma pessoa ou de um cliente, ou uma credencial. A decisão de
+publicar pela tag é a mesma.
 
 ## Contexto
 
@@ -33,15 +35,20 @@ legais](../legal.md#código-de-terceiros-no-programa)).
   fizeram.
 - **Só o job que publica pode escrever,** e ele não baixa nem roda o código do repositório. No workflow só entram actions
   do GitHub, presas pelo hash do commit.
-- **Uma versão publicada não se troca.** Um erro sai em outra versão. A release imutável do GitHub garante isso, e é
-  ligada depois do primeiro ensaio completo, com um pré-lançamento.
+- **Uma versão publicada não se troca.** Um erro sai em outra versão. A release imutável do GitHub garante isso, e está
+  ligada desde a `0.1.0-rc.1`. A exceção é um dado que identifica uma pessoa ou um cliente, ou uma credencial: as
+  versões que o trazem são apagadas com a tag, e sai outra sem ele ([os
+  passos](../contributing/privacy.md#numa-versão-publicada)). Um nome próprio que já estava na lista de terceiros sai na
+  próxima versão, e as anteriores ficam.
 
 ## Consequências
 
 - Quem baixa confere a origem com `gh attestation verify`, sem confiar na página de download.
 - O workflow e os scripts que rodam são os do commit da tag. Um commit fora da `main` que mudasse a conferência aprovaria
   a si mesmo: ela pega um engano, e quem barra o resto é a permissão de enviar uma tag.
-- Com a release imutável ligada, o nome de uma tag publicada não se usa de novo, nem depois de apagar a release.
+- Com a release imutável ligada, o nome de uma tag publicada não se usa de novo, nem depois de apagar a release. E a tag
+  não se move: limpar um dado do histórico obriga a apagar toda versão publicada depois dele. Por isso a limpeza é
+  decidida caso a caso.
 - O Rust testa menos o alvo com a musl que os outros, e o programa de Windows usa um alvo que não é o de quem
   desenvolve. Por isso os testes do projeto rodam nos dois alvos antes de publicar. O alvo de Windows é do nível mais
   alto de suporte, mas a [página dele](https://doc.rust-lang.org/rustc/platform-support/windows-gnu.html) diz que está
