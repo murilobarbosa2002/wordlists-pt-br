@@ -374,3 +374,40 @@ pasta vazia ou que o Git ignora, como a que um editor cria: isentá-la deixaria 
 conserto. Uma lista numa pasta nova da raiz, fora de `lists/` e de `vocabulary/`, continua sem conferência.
 
 **Lição:** uma lista fixa do que conferir precisa de alguém que diga o que ficou fora dela.
+
+## No Windows, os erros do `combine` misturavam os separadores
+
+- **Data:** 2026-12-26
+- **Severidade:** baixa
+- **Commit:** `b211b125`
+
+### O que aconteceu
+
+No Windows, um erro do `combine` ao ler ou gravar uma lista, ou ao criar a pasta dela, mostrava os dois separadores no
+mesmo caminho, como em `C:\raiz\lists/content/directories.txt`. O `generate` e o `verify` já convertiam o nome da pasta.
+
+### Causa raiz
+
+O nome de uma lista é escrito com `/`, porque aparece assim na tela, e o `combine` o juntava à raiz sem convertê-lo. Os
+outros dois comandos já convertiam o nome das pastas.
+
+### Como foi encontrado
+
+Na revisão da mudança que juntou as pastas em `lists/` e `vocabulary/`.
+
+### Impacto
+
+Só na leitura da mensagem: o Windows abre um caminho com os dois separadores.
+
+### Correção
+
+O `combine` monta cada caminho que abre com `native_path`, a mesma função dos outros comandos. O nome relativo que ele
+mostra, como em `escrito lists/combined/directories.txt`, continua com `/`. A raiz sai como foi digitada, nos três
+comandos: um `--root C:/raiz` ainda aparece com `/`.
+
+### Verificação
+
+`combine_names_each_source_it_could_not_read`, `combine_names_the_list_or_the_folder_it_could_not_write`,
+`combine_check_names_the_list_it_could_not_read` e `combine_check_names_the_list_it_could_not_reach`, em
+`crates/wlbr/tests/cli.rs`, comparam o começo da mensagem com o caminho do sistema. Os quatro falham no Windows sem o
+conserto. No Linux eles passam dos dois jeitos, porque lá o separador já é `/`.
