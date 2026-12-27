@@ -31,12 +31,12 @@ As regras completas (onde cada termo entra, formato, diretivas, fontes e licenç
 
 ## Preparar o ambiente
 
-Requisitos: Git 2.36 ou mais novo, [Rust](https://rustup.rs) (o `rust-toolchain.toml` escolhe o canal estável), [`just`](https://just.systems), Python 3.12 ou mais novo, [`pre-commit`](https://pre-commit.com) e [`gh`](https://cli.github.com). O passo a passo está em [montar a máquina](docs/contributing/setup.md), e as convenções de código, por área, em [docs/contributing](docs/contributing/README.md).
+Requisitos: Git 2.36 ou mais novo, [Rust](https://rustup.rs) (o `rust-toolchain.toml` escolhe o canal estável) e um linker de C, [`just`](https://just.systems), Python 3.12 ou mais novo, [`pre-commit`](https://pre-commit.com) e [`gh`](https://cli.github.com). O passo a passo está em [montar a máquina](docs/contributing/setup.md), e as convenções de código, por área, em [docs/contributing](docs/contributing/README.md).
 
 ```bash
 pre-commit install   # hooks de commit (fmt, clippy, testes), de mensagem e de push
-just check           # formatação, clippy, testes, listas e changelog: o mesmo que o CI roda
-just hooks           # todos os hooks do pre-commit em todos os arquivos
+just check           # formatação, clippy, testes, listas e changelog: o que o job quality do CI roda
+just hooks           # todos os hooks do pre-commit: textos, testes dos scripts e o resto do job hooks
 just audit           # cargo-deny e cargo-audit (opcional, se instalados)
 ```
 
@@ -50,18 +50,20 @@ O que você envia (código, documentação, `vocabulary/sectors/`, `vocabulary/s
 
 A `main` é protegida: não aceita push direto, nem de quem mantém o repositório. Toda mudança entra por pull request, e o merge só é liberado com o CI verde (`just check` em Linux e Windows, hooks, `gitleaks`, `cargo-deny`, `cargo-audit`, CodeQL e a validação dos commits e do PR). O único tipo de merge permitido é o merge commit, que preserva os commits e suas assinaturas.
 
-Cada issue tem a sua branch, numa pasta própria e a partir da `main` atualizada ([uma worktree por issue](docs/contributing/setup.md#uma-worktree-por-issue)). Num fork, sincronize antes a `main` dele com a deste repositório, no botão "Sync fork" do GitHub.
+Cada issue tem a sua branch, numa pasta própria e a partir da `main` atualizada ([uma worktree por issue](docs/contributing/setup.md#uma-worktree-por-issue)). **Sem permissão de escrita aqui,** trabalhe num fork: o caminho muda um pouco e está em [a partir de um fork](docs/contributing/setup.md#a-partir-de-um-fork).
 
 ```bash
 git fetch origin
 # N é o número da issue: fix/42-plural-errado
 git worktree add --no-track -b tipo/N-descricao ../wordlists-pt-br-N origin/main
 cd ../wordlists-pt-br-N
-# ... commits ...
+# ... mudança, entrada em docs/releases/unreleased.md, just check, just hooks e commits ...
 git push -u origin tipo/N-descricao
 gh pr create                          # o texto começa por "Closes #N"
 ```
 
+- **Registre a mudança** em `docs/releases/unreleased.md` e rode `just changelog-index` ([como](docs/releases/README.md#registrar-uma-mudança)). Um bug corrigido entra também em [`docs/bugs`](docs/bugs/README.md). O CI acusa um índice velho, mas não uma entrada que falta.
+- **Um PR de listas espera o ok de quem mantém,** mesmo com o CI verde ([listas](docs/contributing/lists.md#revisão)).
 - Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português: `feat(listas): adiciona termos de saúde`. As regras estão em [commits](docs/contributing/commits.md).
 - Uma issue e um assunto por PR. O título segue o mesmo padrão, e o texto começa por `Closes #N` e diz o que muda e por quê. O passo a passo e as exceções estão em [issues, branches e pull requests](docs/contributing/issues-branches-and-pull-requests.md).
 - Se o PR vem de um fork, o nome da branch fora do padrão é só um aviso.

@@ -80,7 +80,8 @@ todas.
 
 ### Causa raiz
 
-A instrução era o contorno para o hook que não checava nada numa worktree ([hooks e testes](hooks-and-tests.md)). O
+A instrução era o contorno para o hook que não checava nada numa worktree ([hooks e
+testes](hooks-and-tests.md#o-bloqueio-de-nomes-de-clientes-não-checava-nada-numa-worktree)). O
 conserto do hook deixou a troca do texto para outra mudança, e ela só veio no dia seguinte.
 
 ### Como foi encontrado

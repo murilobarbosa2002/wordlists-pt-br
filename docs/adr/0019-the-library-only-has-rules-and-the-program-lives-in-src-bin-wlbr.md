@@ -2,9 +2,10 @@
 
 ## Status
 
-Aceito (2026-12-26). Emendado (2026-12-26): o passo 4 ligou as travas, e cada linha do `clippy.toml` foi vista recusar um
-uso proibido. Uma quinta trava recusa o `dbg!`, que as quatro previstas deixavam passar. A decisão é a mesma. O que já
-foi feito está em [arquitetura](../contributing/architecture.md#camadas).
+Aceito (2026-12-26). Emendado (2026-12-26): o passo 4 ligou as travas, e cada linha do `clippy.toml` foi vista recusar
+um uso proibido. Uma quinta trava recusa o `dbg!`, que as quatro previstas deixavam passar. Emendado (2026-12-27): os
+cinco passos estão feitos, e falta só a pasta `target/`. A árvore abaixo é a prevista na decisão: a de hoje está em
+[arquitetura](../contributing/architecture.md#camadas). A decisão é a mesma.
 
 ## Contexto
 

@@ -18,7 +18,8 @@ o que fazer se vazar.
   aproveita os nomes em volta. Ele usa a mesma folga do `verify` para nomes compridos e recusa também uma conta sem
   domínio público, como `usuario@intranet`. De uma senha num parâmetro, como em `?senha=`, o comando só diz a linha. O
   valor não entra na lista, a não ser o que vem depois de um `&` sem codificar. Passam um nome com um número de até três
-  dígitos ou com cara de ano (de 1900 a 2099), como `pedido-104`, e um token sem 32 caracteres seguidos.
+  dígitos ou com cara de ano (de 1900 a 2099), como `pedido-104`, e alguns tokens com menos de 32 caracteres seguidos.
+  Uma linha que o comando ignora, por não ser uma URL, não passa por essa busca.
 - O filtro é uma heurística e tem pontos cegos conhecidos, como o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).
 
@@ -51,7 +52,8 @@ printf 'nome-do-cliente\n' >> "$(git rev-parse --git-common-dir)/blocked-clients
 
 O hook lê o `.git` comum a todas as worktrees, então a lista vale em qualquer uma. Se o arquivo não existe ou não tem
 nenhum nome, o hook **avisa e não bloqueia**: quem clona o repositório não tem a lista, e quem mantém sabe que está sem
-proteção. Não copie o arquivo para a pasta da worktree: ali ele não serve para nada e pode acabar num commit.
+proteção. No CI a lista também não existe: o bloqueio de nomes de clientes não tem garantia no servidor. Não copie o
+arquivo para a pasta da worktree: ali ele não serve para nada e pode acabar num commit.
 
 A lista pode ser escrita também pelo PowerShell, que usa outra codificação: o hook a lê, mesmo com mais de uma no mesmo
 arquivo.

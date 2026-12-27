@@ -3,7 +3,8 @@
 ## Status
 
 Aceito (2026-12-24). Emendado (2026-12-25): o contexto dizia que a falha bloqueava qualquer merge, e ela só atingiu dois
-pull requests. A decisão é a mesma.
+pull requests. Emendado (2026-12-27): o texto diz que a varredura completa ainda não existe e quem testa a versão nova
+do hook. A decisão é a mesma.
 
 ## Contexto
 
@@ -26,9 +27,10 @@ O gitleaks também roda em outros dois lugares: no commit local e no job `secret
 - O job `secrets` lê só os commits de cada pull request. No push do merge para a `main`, ele não lê nenhum, porque pula
   merges.
 - **Nada varre o histórico inteiro nem todos os arquivos.** Um segredo que uma regra nova do gitleaks passaria a
-  reconhecer não é procurado no que já entrou. Isso pede uma varredura completa e periódica, em outra issue.
+  reconhecer não é procurado no que já entrou. Isso pede uma varredura completa e periódica, que ainda não existe.
 - Um segredo encontrado é tratado como exposto e trocado, mesmo que o merge tenha sido barrado.
 
 ## Rever quando
 
-Uma versão nova do hook rodar no CI sem travar, ou a varredura completa passar a existir.
+Uma versão nova do hook rodar no CI sem travar, ou a varredura completa passar a existir. O Dependabot não atualiza os
+hooks: quem mantém testa a versão nova.

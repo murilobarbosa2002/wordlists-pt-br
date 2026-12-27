@@ -1,4 +1,4 @@
-# Mesmos comandos localmente e no CI: `just check` é o que o CI roda.
+# Mesmos comandos localmente e no CI: `just check` é o que o job `quality` roda.
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 
 default: check

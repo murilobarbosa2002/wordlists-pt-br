@@ -1,15 +1,15 @@
 # wordlists-pt-br
 
-Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos e parâmetros de sistemas brasileiros, mais os caminhos típicos de mais de 250 frameworks, produtos e plataformas.
+Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos e parâmetros de sistemas brasileiros, mais 263 listas por tecnologia, com os caminhos típicos de frameworks, produtos e plataformas.
 
-> **Status: em desenvolvimento.** Cada versão, quando sai, fica na [página de versões](https://github.com/murilobarbosa2002/wordlists-pt-br/releases).
+> **Status: em desenvolvimento.** A versão atual é a [0.1.0-rc.1](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.1), um pré-lançamento de 27/12/2026.
 > As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`lists/content/`, `lists/parameters/` e `lists/frameworks/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
 
 ## Por que existe
 
 As listas mais usadas são quase todas em inglês. Para conteúdo web, o SecLists tem uma em português, a `common_pt-br.txt`, traduzida da `common.txt`, e ela não traz o vocabulário de negócio brasileiro: `cpf`, `boleto`, `pix`, `nfe`, `painel-administrativo`.
 
-Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de um sistema brasileiro no topo da lista, em português e em inglês, o vocabulário de cada setor, as integrações nacionais (pagamento, nota fiscal, ERPs, órgãos), nomes de parâmetro e uma lista por tecnologia, inclusive dos sistemas mais usados no Brasil.
+Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de um sistema brasileiro no topo da lista, em português e em inglês, o vocabulário de cada setor, as integrações nacionais (pagamento, nota fiscal, ERPs, órgãos), nomes de parâmetro e uma lista por tecnologia, 79 delas de sistemas e integrações do Brasil.
 
 ## Conteúdo
 
@@ -39,6 +39,10 @@ cd wordlists-pt-br
 
 O repositório usa o formato SHA-256 do Git, que um Git anterior ao 2.29 não lê. Nesse caso, baixe o [zip da `main`](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/heads/main.zip).
 
+Para citar num relatório a lista que você usou, fixe a versão: o [zip do código da 0.1.0-rc.1](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.1.zip) traz as listas dela, e no clone o comando é `git switch --detach v0.1.0-rc.1`.
+
+**Antes de rodar em produção:** as listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`, e eles já aparecem entre as primeiras linhas. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Tire esses nomes antes, ou combine o uso deles com o responsável pelo sistema. As listas de `lists/frameworks/` pedem mais cuidado ainda: leia os [avisos delas](lists/frameworks/README.md#cuidados).
+
 ```bash
 # As linhas mais prováveis primeiro
 ffuf -w lists/content/directories-top1k.txt -u https://alvo.exemplo/FUZZ
@@ -56,8 +60,6 @@ ffuf -w lists/frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
 # feroxbuster
 feroxbuster -u https://alvo.exemplo -w lists/content/directories-top1k.txt
 ```
-
-As listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Em produção, tire esses nomes antes de rodar, ou combine o uso deles com o responsável pelo sistema. As listas de `lists/frameworks/` pedem mais cuidado ainda: leia os [avisos delas](lists/frameworks/README.md#cuidados) antes.
 
 Para cobertura máxima, use a lista combinada. Ela começa por esta lista e continua com o `raft` e com a do SecLists. São cerca de 32.900 linhas, contra cerca de 2.000 da lista deste projeto, então ela faz cerca de 16 vezes mais requisições. Ela não inclui os arquivos de `lists/frameworks/`:
 
@@ -90,8 +92,9 @@ gau alvo.exemplo | wlbr target --output alvo-2.txt
 
 - **A ordem:** primeiro os nomes que aparecem em mais páginas do alvo, como estão lá. Depois as variações: plural em português, hífen e sublinhado, minúsculas, sem acento e, nas páginas como `login.php`, sem a extensão. Um parâmetro como `id_cliente` ganha `idCliente` e `idcliente`, sem plural.
 - **O que sai:** números de identificação, datas, hashes, imagens, áudio, vídeo, fontes, folhas de estilo e nomes com espaço, com símbolos como `!` ou com mais de cinco palavras. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado.
-- **O que pode passar:** o nome de uma pessoa, como `/maria-silva`, um nome com um número de até três dígitos ou com cara de ano, como `pedido-104`, e um token sem 32 caracteres seguidos. Leia a lista antes de entregá-la a alguém.
+- **O que pode passar:** o nome de uma pessoa, como `/maria-silva`, um nome com um número de até três dígitos ou com cara de ano, como `pedido-104`, e alguns tokens com menos de 32 caracteres seguidos. Leia a lista antes de entregá-la a alguém.
 - **Dado pessoal na URL:** o comando diz em que linhas do seu arquivo há documento, e-mail, conta ou senha (as 100 primeiras) e, à parte, token longo ou telefone (as 10 primeiras). Confira-as, porque isso pode ser um achado do teste. Uma senha é reconhecida antes do `@` e num parâmetro com nome de senha, como `?senha=` ou `?newpassword=`. Com outro nome, como `?pin=`, ela não é apontada. O valor de um parâmetro não vai para a lista, a não ser que tenha um `&` sem codificar: o que vem depois dele é lido como outro nome.
+- **O que ele não lê:** uma linha em que a URL vem entre aspas ou depois de outra coluna, como num CSV, é ignorada, e **não passa pela busca de dado pessoal nem de senha**. O comando diz quantas foram. O que vem depois do `#` não vira nome, e com ele as rotas de muitas SPAs. Um caminho sem o site é lido, mas ponha uma `/` na frente se o começo dele tem ponto: `login.php` sozinho é tomado pelo nome de um site.
 - **Outros sites:** o histórico do Burp traz URLs de terceiros, e os nomes delas também entram. Filtre o arquivo pelo domínio do alvo antes.
 - **Onde grava:** só em arquivos novos, e nunca dentro deste repositório, que é público. A lista tem nomes do alvo: guarde-a com os dados do teste.
 
@@ -103,7 +106,7 @@ Para usar as listas prontas, você não precisa do `wlbr`. Ele serve para montar
 
 ### Instalar
 
-Cada [versão publicada](https://github.com/murilobarbosa2002/wordlists-pt-br/releases) traz o programa pronto para Windows 10 ou mais novo e para Linux, os dois de 64 bits (x86_64). Nenhum pede que você instale algo antes. O pacote só tem o programa e as licenças: as listas ficam neste repositório. Baixe o arquivo do seu sistema e o `SHA256SUMS`, e confira o que veio. O segundo comando usa o [`gh`](https://cli.github.com):
+Cada [versão publicada](https://github.com/murilobarbosa2002/wordlists-pt-br/releases) traz o programa pronto para Windows 10 ou mais novo e para Linux, os dois de 64 bits (x86_64). Nenhum pede que você instale algo antes. O de Windows foi aberto na máquina do GitHub e num Windows 11 de desenvolvimento, e não num Windows 10. O pacote só tem o programa e as licenças: as listas ficam neste repositório. Baixe o arquivo do seu sistema e o `SHA256SUMS`, e confira o que veio. O segundo comando usa o [`gh`](https://cli.github.com):
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS                                           # o arquivo chegou inteiro
@@ -112,9 +115,9 @@ gh attestation verify wlbr-*-linux-x86_64.tar.gz --repo murilobarbosa2002/wordli
 
 No Windows, `Get-FileHash <arquivo>` mostra o hash para comparar com o do `SHA256SUMS`, e o segundo comando é o mesmo, com o nome do `.zip`. O sistema pode avisar que o autor é desconhecido, porque o programa não tem a assinatura de código da Microsoft.
 
-Depois, descompacte. O programa fica numa pasta com o nome da versão, como `wlbr-0.1.0-linux-x86_64`: ponha essa pasta no `PATH`, ou chame o `wlbr` pelo caminho dele.
+Depois, descompacte. O programa fica numa pasta com o nome da versão, como `wlbr-0.1.0-rc.1-linux-x86_64`: ponha essa pasta no `PATH`, ou chame o `wlbr` pelo caminho dele.
 
-Enquanto não houver uma versão publicada, ou para usar o código de agora, compile com o [Rust](https://rustup.rs), na pasta deste repositório:
+Para usar o código de agora, ou num sistema sem pacote, compile com o [Rust](https://rustup.rs) e um linker de C ([o que instalar](docs/contributing/setup.md#o-que-instalar)), na pasta deste repositório:
 
 ```bash
 cargo install --locked --path crates/wlbr
@@ -133,7 +136,7 @@ wlbr diff --seclists <pasta> --list <arquivo>   # sobreposição com o SecLists
 
 ## Resultados
 
-Medição de dezembro de 2026, com as rotas de 1.089 projetos brasileiros públicos no GitHub, em PHP, JavaScript, C#, Python, Java, Go e Ruby. Metade deles serviu para escolher e ordenar os termos. Os números abaixo vêm da outra metade, 545 projetos que não participaram da escolha: quanto das rotas de cada projeto a lista contém, em média.
+Medição de dezembro de 2026, com as rotas de 1.089 projetos brasileiros públicos no GitHub, em PHP, JavaScript, C#, Python, Java, Go e Ruby. Metade deles serviu para escolher e ordenar os termos. Os números abaixo vêm da outra metade, 545 projetos que não participaram da escolha: quanto das rotas de cada projeto a lista contém, em média. A amostra não é publicada, então ninguém de fora refaz a conta.
 
 | Primeiras linhas | Esta lista | `raft-medium-directories` |
 | --- | --- | --- |
@@ -152,7 +155,7 @@ O que esses números **não** dizem:
 
 ## Aviso legal
 
-Use apenas em sistemas seus ou com autorização por escrito de quem os administra. Testar sistemas de terceiros sem permissão é crime. Os autores não se responsabilizam pelo uso indevido. Detalhes sobre como as listas deste projeto são construídas, sem dados pessoais e sem tocar em sistemas de terceiros, e sobre as listas de terceiros, estão em [`docs/legal.md`](docs/legal.md).
+Use apenas em sistemas seus ou com autorização por escrito de quem os administra. Testar um sistema de terceiros sem permissão pode ser crime ([artigo 154-A do Código Penal](docs/legal.md#uso-permitido)). Os autores não se responsabilizam pelo uso indevido. Detalhes sobre como as listas deste projeto são construídas, sem dados pessoais e sem tocar em sistemas de terceiros, e sobre as listas de terceiros, estão em [`docs/legal.md`](docs/legal.md).
 
 ## Contribuir
 

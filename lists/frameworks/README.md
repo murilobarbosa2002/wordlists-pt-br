@@ -1,8 +1,8 @@
 # Listas por tecnologia
 
-Um arquivo por stack, produto ou plataforma, para quando você já sabe o que o alvo usa. Cada um traz os caminhos reais do produto (painéis, API, documentação, instaladores, arquivos de configuração e de log), dos mais prováveis para os menos. Os sistemas e as integrações do Brasil ficam em `br/`.
+Um arquivo por stack, produto ou plataforma, para quando você já sabe o que o alvo usa. Cada um traz os caminhos reais do produto (painéis, API, documentação, instaladores, arquivos de configuração e de log), na ordem que o projeto julgou mais provável, sem medição. Os sistemas e as integrações do Brasil ficam em `br/`.
 
-Todos são [MIT](../../LICENSE), escritos a partir de documentação oficial e de código público, mais uns poucos termos de conhecimento geral. As fontes de cada arquivo estão em [docs/framework-sources.md](../../docs/framework-sources.md).
+Todos são [MIT](../../LICENSE), escritos a partir de documentação oficial e de código público, mais 41 caminhos de conhecimento geral, sem fonte pública. As fontes de cada arquivo estão em [docs/framework-sources.md](../../docs/framework-sources.md).
 
 ## Como usar
 

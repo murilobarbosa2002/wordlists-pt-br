@@ -33,9 +33,9 @@ risco principal é um dado de cliente ou de um teste real chegar a ele.
   uma armadilha que pode se repetir, atualize a página no mesmo trabalho, nunca "depois".
 - **Em trabalho dividido em etapas, faça uma por vez e pare para confirmar antes da próxima**, mesmo no modo
   automático. Uma etapa só termina depois de testada e revisada.
-- **Fluxo de toda mudança que não seja trivial: planejar, implementar, rodar `just check`, revisar o diff e a saída
-  dele com a skill `pr-self-review` e só então dizer que terminou.** Se algo falhar ou ficar pela metade, corrija e
-  confira de novo antes de seguir.
+- **Fluxo de toda mudança que não seja trivial: planejar, implementar, rodar `just check` e `just hooks`, revisar o diff
+  e a saída deles com a skill `pr-self-review` e só então dizer que terminou.** Se algo falhar ou ficar pela metade,
+  corrija e confira de novo antes de seguir.
 - **O teste de um bug tem de falhar sem o conserto.** Antes de confiar nele, desfaça o conserto, veja o teste falhar e
   volte o conserto. Nunca enfraqueça um teste para ele passar: primeiro descubra se quem está errado é o código.
 - **Leia o índice de [`docs/bugs`](./docs/bugs/README.md) antes de um trabalho que não seja trivial,** e registre nele
@@ -72,7 +72,7 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | --- | --- |
 | Código Rust (`crates/wlbr`) | [arquitetura](./docs/contributing/architecture.md), [princípios](./docs/contributing/design-principles.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
 | Mover, dividir ou renomear código do `wlbr`, ou criar um comando | O [ADR-0019](./docs/adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md), que diz para onde cada parte vai e em que ordem, e a skill `refactor` ou `add-command` |
-| Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md) e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
+| Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md), [segurança](./docs/contributing/security.md), que diz como ler a saída do `git`, e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
 | Listas | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `lists/frameworks/`) |
 | A lista do alvo (`wlbr target`) | [privacidade](./docs/contributing/privacy.md), [segurança](./docs/contributing/security.md) e o [ADR-0017](./docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) |
 | CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md), [montar a máquina](./docs/contributing/setup.md) e, para dependências, [segurança](./docs/contributing/security.md) |

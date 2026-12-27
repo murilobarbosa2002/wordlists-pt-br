@@ -8,8 +8,8 @@ Closes #
 
 ## Checklist
 
-- [ ] Editei `vocabulary/` ou o código, e rodei `wlbr generate` e depois `wlbr combine` (nada de arquivo gerado editado à mão)
-- [ ] `just check` passa
+- [ ] Se mudei `vocabulary/` ou uma regra que altera as listas, rodei `cargo run -p wlbr -- generate` e depois `cargo run -p wlbr -- combine` (nada de arquivo gerado editado à mão). Numa refatoração, não
+- [ ] `just check` e `just hooks` passam
 - [ ] Para `lists/frameworks/`: cada termo tem fonte pública, o índice e `docs/framework-sources.md` estão em dia, e citei o resultado do `wlbr diff`
 - [ ] Nenhum dado pessoal, dado vazado, URL completa de sistema real, nome de cliente ou credencial
 - [ ] Se corrigi um bug, registrei a causa raiz em `docs/bugs`, com a linha no índice

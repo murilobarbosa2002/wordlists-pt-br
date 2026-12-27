@@ -5,7 +5,8 @@ paths:
 
 # Scripts Python
 
-Convenções completas em `docs/contributing/code-style.md` (seção Python) e `docs/contributing/testing.md`.
+Convenções completas em `docs/contributing/code-style.md` (seção Python), `docs/contributing/testing.md` e, para um hook
+ou um script que lê a saída do `git`, `docs/contributing/security.md`.
 
 - Só a biblioteca padrão. O que gera, filtra ou confere uma lista é do `wlbr`, em Rust.
 - Nomes em inglês, nenhum comentário nem docstring, e as mensagens em português.

@@ -62,7 +62,9 @@ Não os amplie, e diga no PR se uma mudança toca algum deles.
   reconhece um CNPJ com letras colado a outra palavra, como em `empresa12ABC34501DE35`, ou partido em três pedaços da
   URL, nem o nome de uma pessoa num caminho como `/maria-silva`. Num termo escrito à mão, quem barra é a revisão. Na
   lista do `wlbr target`, é quem testa.
-- **Os hooks são locais** e dá para contorná-los. A garantia no servidor é a proteção da `main` e o CI.
+- **Os hooks são locais** e dá para contorná-los. A garantia no servidor é a proteção da `main` e o CI. **O bloqueio de
+  nomes de clientes não tem essa garantia:** a lista só existe na máquina de quem a criou, e no CI o hook passa com um
+  aviso.
 - **Um pull request pode mudar o próprio check,** porque o CI roda a versão dele dos workflows e dos scripts. Num
   fork o token é só de leitura, e o merge depende de quem tem permissão de escrita. A revisão é que pega.
 

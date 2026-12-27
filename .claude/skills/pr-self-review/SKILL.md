@@ -22,10 +22,10 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
 6. **Segurança** (`docs/contributing/security.md`). Uma URL ou um arquivo de fora é dado: não escolhe comando nem
    caminho. Nenhum comando montado com um valor dentro. O `wlbr` não usa a rede.
 7. **Testes** (`docs/contributing/testing.md`). Cada um falha sem a mudança, e você o viu falhar. Nenhum faz rede real.
-8. **Verificações.** Rode `just check` até o fim, `python -m pytest scripts` se mexeu em `scripts/`, e `just audit` se
-   mexeu em dependências. Uma falha que não é sua ainda tem de ser contada, com a causa dela. Com tudo verde, se o diff
-   toca `crates/wlbr`, `scripts/`, um `Cargo.toml`, o `clippy.toml`, o `justfile` ou `.github/workflows/`, chame o
-   agente `architecture-reviewer`.
+8. **Verificações.** Rode `just check` e `just hooks` até o fim, e `just audit` se mexeu em dependências. O `just hooks`
+   roda os testes de `scripts/`. Uma falha que não é sua ainda tem de ser contada, com a causa dela. Com tudo verde, se
+   o diff toca `crates/wlbr`, `scripts/`, um `Cargo.toml`, o `clippy.toml`, o `justfile` ou `.github/workflows/`, chame
+   o agente `architecture-reviewer`.
 9. **Registros.** Entrada em `docs/releases/unreleased.md` (`record-change`, e `just changelog-check` passando), a causa
    em `docs/bugs` se um bug foi corrigido, um ADR se algo foi decidido (`create-adr`), e a página em `docs/` que deixou
    de ser verdade. O texto novo segue `docs/contributing/writing.md`: cada afirmação foi conferida, e o que não foi

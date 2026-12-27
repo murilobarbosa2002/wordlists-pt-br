@@ -25,7 +25,8 @@ O `CHANGELOG.md` da raiz é só a tabela de índice, **gerada**: nunca o edite �
 5. Atualize o `Resumo` do `unreleased.md` se a mudança altera o que a versão traz.
 6. Rode `just changelog-index` e depois `just changelog-check`.
 
-Nunca edite a página de uma versão já fechada, nem mude a versão do workspace à mão: `just release X.Y.Z` faz isso.
+Nunca edite a página de uma versão já fechada, a não ser para tirar um dado que não devia estar nela
+(`docs/contributing/privacy.md`), nem mude a versão do workspace à mão: `just release X.Y.Z` faz isso.
 
 Documentação interna, CI e refatoração sem efeito visível também entram (seções Build e publicação, Testes e
 Documentação), porque este é o histórico técnico. Termine dizendo em que seção a entrada foi, se o resumo mudou e se um

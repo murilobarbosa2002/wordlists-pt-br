@@ -105,7 +105,8 @@ O `clippy` não tem lint para número nem para texto solto. Quem confere é a re
 
 - Nada de `unsafe`: o lint do workspace o proíbe.
 - Nada de `unwrap` nem `expect` fora dos testes. Um erro sobe com `?` e `anyhow::Context`. A única exceção é compilar
-  uma regex fixa dentro de um `LazyLock`: ela só falha se o código estiver errado, e qualquer teste mostra.
+  uma regex fixa dentro de um `LazyLock`: ela só falha se o código estiver errado, e qualquer teste mostra. Nenhum lint
+  confere isso: quem revisa olha.
 - Não use `as` para calar o compilador. Uma conversão que pode perder valor usa `try_from`; quando não há como
   evitar, o `#[allow]` carrega o `reason`.
 - Uma forma tem uma declaração. Importe-a; não a escreva de novo.
