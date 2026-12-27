@@ -43,9 +43,10 @@ principal marcado como `bare`. Todo subprocesso de teste que roda `git` passa um
 
 ## Outros sistemas
 
-- Um caminho é montado com `Path` e `PathBuf`, também no valor esperado: no Windows o separador é outro. O nome
-  de uma pasta de listas, como `lists/content`, tem uma `/`. No `generate` e no `verify` ele passa por `folder_path`, e em
-  `tests/cli.rs`, por `native`. O `combine` mostra o nome com `/` nos dois sistemas.
+- Um caminho é montado com `Path` e `PathBuf`, também no valor esperado: no Windows o separador é outro. O nome de uma
+  pasta de listas, como `lists/content`, tem uma `/`. No programa, ele passa por `native_path` antes de abrir ou gravar.
+  Em `tests/cli.rs`, passa por `native` quando o caminho aparece na mensagem esperada. Ficam com `/` nos dois sistemas o
+  nome relativo que o `combine` mostra e o da pasta sem termos que o `generate` recusa.
 - Quebra de linha é LF, em arquivo gerado e em fixture (`.gitattributes` garante isso no Git).
 - Não dependa do fuso horário, do idioma do sistema nem da ordem dos arquivos numa pasta.
 - Para simular um arquivo que não abre, ponha uma pasta no lugar dele: a leitura e a gravação falham no Windows e no

@@ -12,6 +12,6 @@ pub const DIRECTORIES_NAME: &str = "directories";
 pub const PARAMETERS_NAME: &str = "parameters";
 pub const LIST_EXTENSION: &str = "txt";
 
-pub fn folder_path(folder: &str) -> PathBuf {
-    Path::new(folder).components().collect()
+pub fn native_path(path: &str) -> PathBuf {
+    Path::new(path).components().collect()
 }
