@@ -282,6 +282,44 @@ def test_release_refuses_without_changes(tmp_path):
     assert not (root / "docs/releases/0.1.0.md").exists()
 
 
+def test_the_final_version_closes_after_its_prereleases_without_new_changes(tmp_path):
+    root = make_project(tmp_path)
+    assert release(root, "0.1.0-rc.0", "2026-12-20") == []
+    assert release(root, "0.1.0", "2026-12-21") == []
+    assert (root / "docs/releases/0.1.0.md").read_text(encoding="utf-8") == (
+        "# 0.1.0\n\n- **Data:** 2026-12-21\n- **Situação:** Lançada\n"
+        "- **Resumo:** O CLI ganha o comando novo. Segunda linha do resumo.\n- **Base:** [0.1.0-rc.0](0.1.0-rc.0.md)\n"
+    )
+    assert check(root) == []
+
+
+def test_the_final_version_takes_the_summary_of_its_last_prerelease(tmp_path):
+    root = make_project(tmp_path)
+    assert release(root, "0.1.0-rc.0", "2026-12-20") == []
+    fixed = UNRELEASED.replace("O CLI ganha o comando novo.\n  Segunda linha do resumo.", "O segundo ensaio.")
+    (root / "docs/releases/unreleased.md").write_text(fixed, encoding="utf-8")
+    write_index(root)
+    assert release(root, "0.1.0-rc.1", "2026-12-21") == []
+    assert release(root, "0.1.0", "2026-12-22") == []
+    assert "- **Resumo:** O segundo ensaio.\n" in (root / "docs/releases/0.1.0.md").read_text(encoding="utf-8")
+
+
+def test_new_changes_after_a_prerelease_still_need_a_summary(tmp_path):
+    root = make_project(tmp_path)
+    assert release(root, "0.1.0-rc.0", "2026-12-20") == []
+    page = UNRELEASED.replace("O CLI ganha o comando novo.\n  Segunda linha do resumo.", NO_CHANGES_SUMMARY)
+    (root / "docs/releases/unreleased.md").write_text(page, encoding="utf-8")
+    write_index(root)
+    assert release(root, "0.1.0", "2026-12-21") == ["escreva o 'Resumo' do unreleased.md antes de fechar a versão"]
+
+
+@pytest.mark.parametrize("version", ["0.1.0-rc.1", "0.1.1", "0.2.0"])
+def test_only_the_final_version_of_a_prerelease_closes_without_changes(tmp_path, version):
+    root = make_project(tmp_path)
+    assert release(root, "0.1.0-rc.0", "2026-12-20") == []
+    assert release(root, version, "2026-12-21") == ["não há mudanças em docs/releases/unreleased.md para fechar"]
+
+
 def test_release_refuses_when_the_check_fails_and_changes_nothing(tmp_path):
     without_user_line = UNRELEASED.replace("**Para quem usa:** o comando `wlbr novo` existe.\n", "")
     root = make_project(tmp_path, unreleased=without_user_line, index=False)
