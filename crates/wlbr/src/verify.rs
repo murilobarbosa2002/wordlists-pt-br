@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::fmt::{Display, Formatter, Result};
 
+use crate::directives::{describe_unknown_directive, is_unknown_directive};
 use crate::pii::is_personal_data_in_curated_list;
 use crate::terms::is_comment;
 
@@ -26,6 +27,7 @@ pub enum LineProblem {
     Duplicate,
     PersonalData,
     Comment,
+    UnknownDirective,
     NotPlainAscii,
     SpaceInside,
     FullAddress,
@@ -51,6 +53,7 @@ impl Display for LineProblem {
             Self::Duplicate => write!(formatter, "duplicada"),
             Self::PersonalData => write!(formatter, "parece conter dado pessoal"),
             Self::Comment => write!(formatter, "começa por #, e esta lista não tem comentários"),
+            Self::UnknownDirective => write!(formatter, "{}", describe_unknown_directive()),
             Self::NotPlainAscii => write!(
                 formatter,
                 "tem acento, ou um caractere invisível ou fora do ASCII"
@@ -101,6 +104,7 @@ pub fn find_problems(bytes: &[u8], kind: ListKind) -> Vec<Problem> {
 fn find_format_problems(line: &str, kind: ListKind) -> Vec<LineProblem> {
     match kind {
         ListKind::Combined => Vec::new(),
+        ListKind::Vocabulary if is_unknown_directive(line) => vec![LineProblem::UnknownDirective],
         ListKind::Vocabulary if is_comment(line) => Vec::new(),
         ListKind::Ready if is_comment(line) => vec![LineProblem::Comment],
         ListKind::Vocabulary | ListKind::Ready => find_term_problems(line),
@@ -185,6 +189,15 @@ mod tests {
                 in_line(1, LineProblem::Comment),
                 in_line(2, LineProblem::Comment)
             ]
+        );
+    }
+
+    #[test]
+    fn a_misspelled_directive_is_reported_in_the_vocabulary() {
+        let list = b"#! literal\n#!literal\n# literal\npainel\n";
+        assert_eq!(
+            find_problems(list, ListKind::Vocabulary),
+            [in_line(2, LineProblem::UnknownDirective)]
         );
     }
 

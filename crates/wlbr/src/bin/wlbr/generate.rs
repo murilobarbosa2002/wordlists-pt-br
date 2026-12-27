@@ -25,9 +25,8 @@ struct GeneratedLists {
 fn read_handwritten_files(files: &[PathBuf]) -> Result<Vec<HandwrittenTerm>> {
     let mut terms = Vec::new();
     for file in files {
-        terms.extend(parse_handwritten(
-            &fs::read_to_string(file).with_context(|| describe_reading(file))?,
-        ));
+        let text = fs::read_to_string(file).with_context(|| describe_reading(file))?;
+        terms.extend(parse_handwritten(&text).with_context(|| file.display().to_string())?);
     }
     Ok(terms)
 }
