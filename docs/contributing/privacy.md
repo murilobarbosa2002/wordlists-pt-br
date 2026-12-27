@@ -97,7 +97,8 @@ apaga não o tira do anterior. Nada disso reescreve o que está no GitHub.
   remova a pasta, com `git worktree remove <pasta>`.
 - **No nome da branch:** troque-o, com `git branch -m <nome-novo>`.
 
-**Depois do push:** pare e avise quem mantém. Não tente consertar sozinho:
+**Depois do push:** pare e avise quem mantém. O dado já está público, mesmo sem uma versão, e pode ser preciso
+[avisar alguém](#avisar-a-pessoa-a-autoridade-ou-o-cliente). Não tente consertar sozinho:
 
 - Apagar o arquivo num commit novo **não** apaga o dado: ele continua no histórico.
 - Limpar o histórico exige desligar a proteção da `main` e um force push, e o GitHub guarda referências dos PRs
@@ -120,7 +121,8 @@ Na dúvida, siga o primeiro caso. Os passos são de quem mantém o projeto:
 2. **Trate o caso em particular.** Se ninguém fez um relato privado, abra um rascunho na aba **Security** do GitHub, com
    o arquivo e a linha, sem copiar o dado. Fora dali, não escreva o dado nem que tipo de dado é: vale para issue, nome
    de branch, commit, pull request, changelog e `docs/bugs`. Um título que serve é
-   `fix(listas): retira termos que não são vocabulário geral`.
+   `fix(listas): retira termos que não são vocabulário geral`. Veja no dia em que
+   souber do dado se é preciso [avisar alguém](#avisar-a-pessoa-a-autoridade-ou-o-cliente).
 3. **Ache as versões que o trazem.** Escreva o dado num arquivo fora do repositório, com uma grafia por linha: como está
    na lista, sem acento, com hífen, com `_` e com as palavras juntas. Apague o arquivo no fim.
 
@@ -129,9 +131,9 @@ Na dúvida, siga o primeiro caso. Os passos são de quem mantém o projeto:
    git grep -l -F -i -f <arquivo> origin/main $(git tag)
    ```
 
-   Cada linha da resposta é uma versão e um arquivo dela. Sem resposta, nenhum arquivo traz essas grafias. O comando não lê o
-   nome dos arquivos, as mensagens de commit, o texto da release, nem a issue e o pull request que trouxeram o termo:
-   confira-os à parte.
+   Cada linha da resposta é uma versão e um arquivo dela. Sem resposta, nenhum arquivo traz essas grafias. O comando não
+   lê o nome dos arquivos, as mensagens de commit, o texto da release, nem a issue e o pull request que trouxeram o
+   termo: confira-os à parte.
 4. **Apague cada versão, com a tag,** no GitHub e neste computador:
 
    ```bash
@@ -159,8 +161,21 @@ Na dúvida, siga o primeiro caso. Os passos são de quem mantém o projeto:
    se usa de novo. O changelog diz que ela foi retirada e qual usar. Se o histórico não foi limpo, não diga o motivo:
    comparar as duas versões mostra o termo. Feche o relato sem publicá-lo.
 
-Não dá para apagar o que alguém já baixou, um fork ou a cópia de outro site. Esta página também não diz quando a lei
-obriga a avisar a pessoa ou a autoridade: o projeto não fez essa leitura.
+Não dá para apagar o que alguém já baixou, um fork ou a cópia de outro site.
+
+### Avisar a pessoa, a autoridade ou o cliente
+
+A LGPD manda o controlador, que é quem decide sobre o uso do dado, avisar a pessoa e a autoridade de um incidente de
+segurança que possa trazer risco ou dano relevante a ela. A ANPD dá três dias úteis, e a página dela não diz de quando
+eles contam ([aspectos legais](../legal.md#lgpd-lei-137092018)). O projeto não concluiu quando um termo numa lista é um
+incidente desses. Se o dado identifica alguém e não é um nome que já estava na lista de terceiros, quem mantém procura
+um advogado no dia em que souber.
+
+Se o dado é de um cliente, quem o trouxe avisa o cliente, porque é quem o conhece. Esse aviso vale mesmo quando o dado
+não é pessoal, como um domínio ou uma rota.
+
+Os avisos vão por um canal particular. Eles precisam dizer que dado é, e a regra de não escrevê-lo vale para o que é
+público.
 
 ## Checklist do PR
 

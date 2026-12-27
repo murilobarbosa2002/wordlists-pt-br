@@ -2,7 +2,7 @@
 
 Este documento descreve como as listas são construídas e o que o projeto não faz. Não é aconselhamento jurídico.
 
-Última revisão das fontes: 2026-12-23.
+A data em que cada fonte foi lida está em [fontes](sources.md).
 
 ## Como as listas são feitas
 
@@ -20,19 +20,21 @@ O `wlbr target` não consulta nenhum serviço: ele lê as URLs que quem testa j�
 
 ## LGPD (Lei 13.709/2018)
 
-Fonte: texto da lei no site do Planalto, lido em 2026-12-23. Conclusões abaixo são do projeto, não de um parecer jurídico.
+Fonte: a [versão compilada do Planalto](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/L13709compilado.htm) e o [texto atualizado da Câmara](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html), lidos em 2026-12-27. Os dois dizem o mesmo nos trechos abaixo. A lei mais recente que eles citam, a 15.352/2026, não mexeu neles. As conclusões são do projeto, não de um parecer jurídico.
 
 - **Dado pessoal** é a informação relacionada a pessoa natural identificada ou identificável (art. 5º, I). **Dado anonimizado** é o relativo a titular que não pode ser identificado com meios técnicos razoáveis disponíveis no momento do tratamento (art. 5º, III e XI).
-- O art. 12 diz que dado anonimizado não é considerado dado pessoal para os fins da lei, salvo se a anonimização for revertida com meios próprios ou com esforços razoáveis. O §1º manda avaliar a razoabilidade por fatores objetivos, como custo e tempo.
-- O art. 7º lista as hipóteses em que o tratamento é permitido. Dois parágrafos importam aqui: o §3º exige considerar a finalidade, a boa-fé e o interesse público que justificaram a disponibilização de dados de acesso público, e o §4º dispensa o consentimento para dados manifestamente tornados públicos pelo titular, resguardados os direitos e os princípios da lei.
+- O art. 12 diz que dado anonimizado não é considerado dado pessoal para os fins da lei, salvo se a anonimização for revertida só com meios próprios ou puder ser revertida com esforços razoáveis. O §1º manda avaliar a razoabilidade por fatores objetivos, como custo e tempo.
+- O art. 7º lista as hipóteses em que o tratamento é permitido. Três parágrafos importam aqui. O §3º exige considerar a finalidade, a boa-fé e o interesse público que justificaram a disponibilização de dados de acesso público. O §4º dispensa o consentimento para dados manifestamente tornados públicos pelo titular, resguardados os direitos e os princípios da lei. O §7º, incluído em 2019, aceita outra finalidade para os dados dos §§3º e 4º, com propósitos legítimos e específicos, se forem preservados os direitos do titular e os fundamentos e princípios da lei.
+- O art. 48 manda o controlador comunicar à autoridade nacional e ao titular um incidente de segurança que possa trazer risco ou dano relevante a ele, num prazo razoável, definido pela autoridade. A [ANPD](https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis) dá três dias úteis, pela Resolução CD/ANPD nº 15/2024, salvo prazo de lei específica, e só exige o aviso quando o incidente foi confirmado, envolve dado pessoal sujeito à lei e pode causar esse risco ou dano. O texto da resolução não foi lido.
 
 Consequências para o projeto:
 
 1. Nas listas deste projeto (`vocabulary/sectors/`, `vocabulary/seeds/`, `lists/content/`, `lists/parameters/` e `lists/frameworks/`), o que se publica é vocabulário (segmentos de caminho, nomes de parâmetro e caminhos completos de produtos) e não permite identificar uma pessoa. Os termos de `vocabulary/sectors/` e `vocabulary/seeds/` são vocabulário geral e nomes públicos de caminho e de parâmetro de produtos, e os de `lists/frameworks/` são caminhos completos de produtos, às vezes com um valor fixo do próprio produto, como `?servico=sei`.
 2. Quem usa o `wlbr target` trata as URLs do teste na própria máquina, e responde por elas. O comando tira da lista o que reconhece como dado pessoal, mas não reconhece o nome de uma pessoa num caminho.
 3. O `raft`, em `third-party/`, traz alguns nomes de pessoas que já estavam na publicação original, e a lista combinada os herda. Um pedido de retirada segue o [`SECURITY.md`](../SECURITY.md#dado-pessoal-nas-listas).
+4. O projeto não concluiu se quem o mantém é o controlador de um dado que apareça numa lista, nem quando isso é um incidente do art. 48. O que fazer está em [privacidade](contributing/privacy.md#avisar-a-pessoa-a-autoridade-ou-o-cliente).
 
-Pendência: o texto da lei tem versões empilhadas em alguns artigos (por exemplo o art. 4º, que não é usado aqui). Antes da `v0.1.0`, conferir a redação vigente na versão compilada (`L13709compilado.htm`) e, se houver dúvida real sobre as listas, consultar um advogado.
+Nenhum advogado foi consultado sobre as listas.
 
 ## Termos de uso de arquivos públicos de URLs
 
