@@ -5,7 +5,9 @@ use percent_encoding::{CONTROLS, percent_decode_str, utf8_percent_encode};
 use regex::Regex;
 use url::{Position, Url};
 
-use crate::pii::{SHORTEST_TOKEN, contains_document_or_email, is_personal_data_in_curated_list};
+use crate::pii::{
+    SHORTEST_TOKEN, contains_cnpj, contains_document_or_email, is_personal_data_in_curated_list,
+};
 use crate::terms::TermKind;
 use crate::url_terms::{has_scheme, names_in, parse_url};
 use crate::variations::{Plural, variations};
@@ -71,7 +73,7 @@ pub fn build_target_lists(text: &str) -> TargetLists {
             None => {}
         }
         let known_names = names_by_page.entry(page_key(&url)).or_default();
-        for (kind, raw_name) in names_in(&url) {
+        for (kind, raw_name) in without_split_documents(names_in(&url)) {
             let Some(name) = clean_name(&raw_name, kind) else {
                 continue;
             };
@@ -121,7 +123,10 @@ fn find_url(line: &str) -> Option<Url> {
 
 fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
     let after_the_host = url[Position::BeforePath..].replace('+', " ");
-    let parts: Vec<&str> = after_the_host.split('/').collect();
+    let parts: Vec<&str> = after_the_host
+        .split('/')
+        .filter(|part| !part.is_empty())
+        .collect();
     let is_in_a_part_or_a_pair = |is_sensitive: fn(&str) -> bool| {
         parts.iter().any(|part| is_sensitive(part))
             || parts.windows(2).any(|pair| is_sensitive(&pair.join("/")))
@@ -135,6 +140,28 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
     } else {
         None
     }
+}
+
+fn without_split_documents(names: Vec<(TermKind, String)>) -> Vec<(TermKind, String)> {
+    let halves: HashSet<usize> = names
+        .windows(2)
+        .enumerate()
+        .filter(|(_, pair)| is_a_split_document(pair))
+        .flat_map(|(index, _)| [index, index + 1])
+        .collect();
+    names
+        .into_iter()
+        .enumerate()
+        .filter(|(index, _)| !halves.contains(index))
+        .map(|(_, name)| name)
+        .collect()
+}
+
+fn is_a_split_document(pair: &[(TermKind, String)]) -> bool {
+    let [(TermKind::Path, first), (TermKind::Path, second)] = pair else {
+        return false;
+    };
+    contains_cnpj(&format!("{first}/{second}")) && !contains_cnpj(first) && !contains_cnpj(second)
 }
 
 fn page_key(url: &Url) -> String {
@@ -295,6 +322,7 @@ mod tests {
             "https://loja.exemplo/cliente/529.982.247-25/boleto?token=abc&cpf=52998224725",
             "https://loja.exemplo/convite/joao@exemplo.com.br/aceitar",
             "https://loja.exemplo/empresa/11.222.333/0001-81/ficha",
+            "https://loja.exemplo/empresa/12.ABC.345/01DE-35/ficha",
             "https://loja.exemplo/sobre",
         ]);
         for name in [
@@ -304,10 +332,10 @@ mod tests {
         }
         assert_eq!(lists.parameters, ["cpf", "token"]);
         let everything = [lists.paths, lists.parameters].concat().join("\n");
-        for data in ["529", "joao", "222", "0001"] {
-            assert!(!everything.contains(data), "{data}");
+        for data in ["529", "joao", "222", "0001", "abc", "345", "01de"] {
+            assert!(!everything.to_lowercase().contains(data), "{data}");
         }
-        assert_eq!(lists.lines_with_personal_data, [1, 2, 3]);
+        assert_eq!(lists.lines_with_personal_data, [1, 2, 3, 4]);
     }
 
     #[test]
@@ -482,6 +510,10 @@ mod tests {
         for url in [
             "https://loja.exemplo/pedidos/2024/52998224725",
             "https://loja.exemplo/filial/3/11.222.333/0001-81",
+            "https://loja.exemplo/filial/3/12.ABC.345/01DE-35",
+            "https://loja.exemplo/filial/3/12.ABC.345//01DE-35",
+            "https://loja.exemplo/filial/3/11.222.333//0001-81",
+            "https://loja.exemplo/busca?documento=12abc34501de35",
             "https://loja.exemplo/pedidos/52998224725/7",
             "https://10.0.0.5/52998224725/ver",
             "https://loja.exemplo:8443/52998224725",
@@ -491,6 +523,32 @@ mod tests {
             let lists = lists_from(&[url]);
             assert_eq!(lists.lines_with_personal_data, [1], "{url}");
             assert!(lists.lines_with_token_or_phone.is_empty(), "{url}");
+        }
+    }
+
+    #[test]
+    fn both_halves_of_a_document_split_by_a_slash_leave() {
+        let lists = lists_from(&[
+            "https://loja.exemplo/empresa/AB.CDE.FGH/0001-95/ficha",
+            "https://loja.exemplo/cliente/52998224725/boleto",
+        ]);
+        let from_the_urls: Vec<&String> = lists
+            .paths
+            .iter()
+            .filter(|name| !name.ends_with('s'))
+            .collect();
+        assert_eq!(from_the_urls, ["boleto", "cliente", "empresa", "ficha"]);
+        assert_eq!(lists.lines_with_personal_data, [1, 2]);
+    }
+
+    #[test]
+    fn a_name_beside_a_number_stays() {
+        let lists = lists_from(&[
+            "https://loja.exemplo/produtos/104705",
+            "https://loja.exemplo/v5/2998224725/boleto",
+        ]);
+        for name in ["produtos", "v5", "boleto"] {
+            assert!(has(&lists.paths, name), "{name}");
         }
     }
 

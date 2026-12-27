@@ -56,8 +56,9 @@ Antes de adicionar uma, veja se o projeto já resolve o problema, quem a mantém
 
 Não os amplie, e diga no PR se uma mudança toca algum deles.
 
-- **O filtro de dados pessoais é heurístico.** Ele pega CPF e CNPJ numérico válidos, e-mail, telefone e token longo, mas
-  não reconhece o nome de uma pessoa num caminho como `/maria-silva`. Num termo escrito à mão, quem barra é a revisão. Na
+- **O filtro de dados pessoais é heurístico.** Ele pega CPF e CNPJ válidos, e-mail, telefone e token longo, mas não
+  reconhece um CNPJ com letras colado a outra palavra, como em `empresa12ABC34501DE35`, ou partido em três pedaços da
+  URL, nem o nome de uma pessoa num caminho como `/maria-silva`. Num termo escrito à mão, quem barra é a revisão. Na
   lista do `wlbr target`, é quem testa.
 - **Os hooks são locais** e dá para contorná-los. A garantia no servidor é a proteção da `main` e o CI.
 - **Um pull request pode mudar o próprio check,** porque o CI roda a versão dele dos workflows e dos scripts. Num

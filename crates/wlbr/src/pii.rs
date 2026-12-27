@@ -20,33 +20,50 @@ static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
 });
 static NUMBER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[0-9][0-9.\-/() ]*[0-9]|[0-9]").unwrap());
+static CNPJ_FROM_THE_START: LazyLock<Regex> = LazyLock::new(|| {
+    let part = |length: usize| format!("[0-9A-Za-z]{{{length}}}");
+    let dot = r" ?[.\-_ ] ?";
+    let slash = r" ?[/.\-_ ] ?";
+    let root = format!("({}|{}{dot}{}{dot}{})", part(8), part(2), part(3), part(3));
+    let written_together = format!("{}[0-9]{{2}}", part(12));
+    let punctuated = format!("{root}{slash}{}{dot}[0-9]{{2}}", part(4));
+    Regex::new(&format!(
+        "^({written_together}|{punctuated})([^0-9A-Za-z]|$)"
+    ))
+    .unwrap()
+});
 static LONG_TOKEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r"[A-Za-z0-9_\-]{{{SHORTEST_TOKEN},}}")).unwrap());
 
 #[must_use]
 pub fn is_valid_cpf(text: &str) -> bool {
-    has_valid_check_digits(text, &CPF_WEIGHTS)
+    let digits: Vec<u32> = text.chars().filter_map(|c| c.to_digit(10)).collect();
+    has_valid_check_digits(&digits, &CPF_WEIGHTS)
 }
 
 #[must_use]
 pub fn is_valid_cnpj(text: &str) -> bool {
-    has_valid_check_digits(text, &CNPJ_WEIGHTS)
+    let values: Vec<u32> = text
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|character| u32::from(character.to_ascii_uppercase()) - u32::from('0'))
+        .collect();
+    has_valid_check_digits(&values, &CNPJ_WEIGHTS)
 }
 
-fn has_valid_check_digits(text: &str, weights: &[u32]) -> bool {
-    let digits: Vec<u32> = text.chars().filter_map(|c| c.to_digit(10)).collect();
+fn has_valid_check_digits(values: &[u32], weights: &[u32]) -> bool {
     let length = weights.len() + 1;
-    if digits.len() != length || digits.iter().all(|&digit| digit == digits[0]) {
+    if values.len() != length || values.iter().all(|&value| value == values[0]) {
         return false;
     }
     (length - CHECK_DIGITS..length).all(|position| {
-        let sum: u32 = digits[..position]
+        let sum: u32 = values[..position]
             .iter()
             .zip(&weights[weights.len() - position..])
-            .map(|(digit, weight)| digit * weight)
+            .map(|(value, weight)| value * weight)
             .sum();
         let result = CHECK_DIGIT_DIVISOR - sum % CHECK_DIGIT_DIVISOR;
-        digits[position] == if result > LARGEST_DIGIT { 0 } else { result }
+        values[position] == if result > LARGEST_DIGIT { 0 } else { result }
     })
 }
 
@@ -74,6 +91,7 @@ pub fn contains_document_or_email(text: &str) -> bool {
             || has_number(candidate, |digits| {
                 is_valid_cpf(digits) || is_valid_cnpj(digits)
             })
+            || has_cnpj(candidate)
     })
 }
 
@@ -100,6 +118,20 @@ fn has_number(text: &str, matches: impl Fn(&str) -> bool) -> bool {
     })
 }
 
+fn has_cnpj(text: &str) -> bool {
+    let word_starts = text.char_indices().filter(|&(index, character)| {
+        character.is_ascii_alphanumeric() && !text[..index].ends_with(char::is_alphanumeric)
+    });
+    word_starts
+        .filter_map(|(index, _)| CNPJ_FROM_THE_START.find(&text[index..]))
+        .any(|found| is_valid_cnpj(found.as_str()))
+}
+
+#[must_use]
+pub fn contains_cnpj(text: &str) -> bool {
+    is_true_raw_or_decoded(text, has_cnpj)
+}
+
 #[must_use]
 pub fn is_personal_data_in_curated_list(term: &str) -> bool {
     let without_long_names = LONG_TOKEN.replace_all(term, |found: &Captures| {
@@ -109,7 +141,7 @@ pub fn is_personal_data_in_curated_list(term: &str) -> bool {
             found[0].to_owned()
         }
     });
-    contains_personal_data(&without_long_names)
+    contains_document_or_email(term) || contains_personal_data(&without_long_names)
 }
 
 fn is_made_of_words(name: &str) -> bool {
@@ -158,19 +190,20 @@ mod tests {
         digits.iter().map(ToString::to_string).collect()
     }
 
-    fn make_cnpj(base: [u32; 12]) -> String {
+    fn make_cnpj(base: &str) -> String {
         const WEIGHTS: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-        let mut digits = base.to_vec();
+        let mut cnpj = base.to_owned();
         for n in [12usize, 13] {
-            let sum: u32 = digits
-                .iter()
+            let sum: u32 = cnpj
+                .bytes()
                 .zip(&WEIGHTS[13 - n..])
-                .map(|(digit, weight)| digit * weight)
+                .map(|(character, weight)| (u32::from(character) - 48) * weight)
                 .sum();
             let remainder = sum % 11;
-            digits.push(if remainder < 2 { 0 } else { 11 - remainder });
+            let digit = if remainder < 2 { 0 } else { 11 - remainder };
+            cnpj.push_str(&digit.to_string());
         }
-        digits.iter().map(ToString::to_string).collect()
+        cnpj
     }
 
     fn is_one_digit_repeated(number: &str) -> bool {
@@ -198,6 +231,70 @@ mod tests {
         assert!(!is_valid_cnpj("11222333000182"));
         assert!(!is_valid_cnpj("11222333000190"));
         assert!(!is_valid_cnpj("00000000000000"));
+    }
+
+    #[test]
+    fn validates_the_example_of_a_cnpj_with_letters() {
+        assert!(is_valid_cnpj("12ABC34501DE35"));
+        assert!(is_valid_cnpj("12.ABC.345/01DE-35"));
+        assert!(is_valid_cnpj("12abc34501de35"));
+        assert!(!is_valid_cnpj("12ABC34501DE36"));
+        assert!(!is_valid_cnpj("12ABC34501DE45"));
+        assert!(!is_valid_cnpj("12ABD34501DE35"));
+    }
+
+    #[test]
+    fn a_cpf_has_no_letters() {
+        assert!(is_valid_cpf("cpf 529.982.247-25"));
+        assert!(!is_valid_cpf("52998224A25"));
+    }
+
+    #[test]
+    fn detects_a_cnpj_with_letters_in_a_url() {
+        for text in [
+            "empresa/12ABC34501DE35",
+            "empresa/12abc34501de35/ficha",
+            "empresa/12.ABC.345/01DE-35",
+            "empresa/12.ABC.345%2F01DE-35",
+            "empresa/12-abc-345-01de-35",
+            "empresa/12ABC345/01DE-35",
+            "empresa/12.ABC.345 / 01DE - 35",
+            "ficha-cadastral-da-empresa-fornecedora-AB.CDE.FGH/0001-95",
+            "empresa?cnpj=12ABC34501DE35&pagina=2",
+            "ficha_12ABC34501DE35.pdf",
+            "12ABC34501DE36/12ABC34501DE35",
+        ] {
+            assert!(contains_personal_data(text), "{text}");
+            assert!(is_personal_data_in_curated_list(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn leaves_alone_what_only_looks_like_a_cnpj_with_letters() {
+        for text in [
+            "empresa/12ABC34501DE36",
+            "empresa/12ABC34501DE359",
+            "empresa/12ABC34501DE35F",
+            "empresa/12ABC3450/1DE35",
+            "produtos/104705",
+            "produtos-104705",
+            "clientes/104767",
+        ] {
+            assert!(!contains_personal_data(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_cnpj_with_letters_glued_to_another_word_is_not_seen() {
+        assert!(!contains_personal_data("empresa/cnpj12ABC34501DE35"));
+        assert!(contains_personal_data("empresa/cnpj11222333000181"));
+    }
+
+    #[test]
+    fn curated_list_rejects_an_email_with_a_long_name() {
+        assert!(is_personal_data_in_curated_list(
+            "nome-comprido-de-uma-pessoa-inventada@exemplo.com.br"
+        ));
     }
 
     #[test]
@@ -320,14 +417,32 @@ mod tests {
         }
 
         #[test]
-        fn every_valid_cnpj_is_detected(base in proptest::array::uniform12(0u32..10)) {
-            let cnpj = make_cnpj(base);
+        fn every_valid_cnpj_is_detected(base in "[0-9]{12}") {
+            let cnpj = make_cnpj(&base);
             let is_valid = !is_one_digit_repeated(&cnpj);
             proptest::prop_assert_eq!(is_valid_cnpj(&cnpj), is_valid);
             proptest::prop_assert!(!is_valid_cnpj(&with_another_last_digit(&cnpj)));
             if is_valid {
                 let url = format!("/empresa/{cnpj}");
                 proptest::prop_assert!(contains_personal_data(&url));
+            }
+        }
+
+        #[test]
+        fn every_valid_cnpj_with_letters_is_detected(base in "[0-9A-Z]{12}") {
+            let cnpj = make_cnpj(&base);
+            let is_valid = !is_one_digit_repeated(&cnpj);
+            proptest::prop_assert_eq!(is_valid_cnpj(&cnpj), is_valid);
+            proptest::prop_assert!(!is_valid_cnpj(&with_another_last_digit(&cnpj)));
+            if is_valid {
+                let masked = format!(
+                    "{}.{}.{}/{}-{}",
+                    &cnpj[..2], &cnpj[2..5], &cnpj[5..8], &cnpj[8..12], &cnpj[12..]
+                );
+                for written in [cnpj.clone(), cnpj.to_lowercase(), masked] {
+                    let url = format!("/empresa/{written}/ficha");
+                    proptest::prop_assert!(contains_personal_data(&url));
+                }
             }
         }
     }

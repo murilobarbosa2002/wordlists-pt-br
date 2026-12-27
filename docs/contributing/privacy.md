@@ -8,16 +8,17 @@ o que fazer se vazar.
 
 - **`data/` nunca vai para o Git.** A pasta é para o que é só da sua máquina: está no `.gitignore`, e um hook de
   pre-commit recusa qualquer arquivo dentro dela.
-- **`wlbr verify` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail, telefone ou token longo. Um nome comprido
-  passa se for feito de quatro ou mais palavras (com no máximo um código curto, como `g5`), porque plugins e integrações
-  têm nomes assim. Uma chave separada em grupos do mesmo tamanho continua recusada.
+- **`wlbr verify` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail, telefone ou token longo. O CNPJ vale também
+  com letras, o formato que a Receita Federal adota a partir de julho de 2026. Um nome comprido passa se for feito de
+  quatro ou mais palavras (com no máximo um código curto, como `g5`), porque plugins e integrações têm nomes assim. Uma
+  chave separada em grupos do mesmo tamanho continua recusada.
 - **As listas de terceiros** não passam pelo `verify`, porque ficam sem alteração. O `wlbr combine` tira delas o que
   tem cara de dado pessoal antes de escrever a combinada.
 - **O `wlbr target` tira só o pedaço da URL** com cara de dado pessoal, de token longo ou de número de identificação, e
   aproveita os nomes em volta. Ele usa a mesma folga do `verify` para nomes compridos e recusa também uma conta sem
   domínio público, como `usuario@intranet`. Passam um número de até três dígitos ou com cara de ano (de 1900 a 2099) e um
   token sem 32 caracteres seguidos.
-- O filtro é uma heurística e tem um ponto cego conhecido: o nome de uma pessoa num caminho. Veja
+- O filtro é uma heurística e tem pontos cegos conhecidos, como o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).
 
 ## Dado de cliente e de testes reais

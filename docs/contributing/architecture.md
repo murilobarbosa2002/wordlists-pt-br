@@ -45,7 +45,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | As pastas que o `verify` confere | `bin/wlbr/repository.rs`: `LIST_FOLDERS`. Uma pasta desconhecida ou um `.txt` solto ao lado delas é achado em `bin/wlbr/text_files.rs`: `entries_outside` |
 | Quando um termo conta como já presente no SecLists | `diff.rs`: `as_compared`, usada por `compare` e por `seclists_terms` |
 | A partir de que tamanho um texto é um token | `pii.rs`: `SHORTEST_TOKEN`. Vale também para a lista do alvo |
-| Que nome entra na lista do alvo | `target.rs`: `clean_name` e os limites no começo do arquivo |
+| Que nome entra na lista do alvo | `target.rs`: `clean_name`, os limites no começo do arquivo e `without_split_documents`, para um documento partido em dois pedaços da URL |
 | A ordem da lista do alvo e as variações dela | `target.rs`: `to_list` e `derived_names` |
 | Que linha de texto é lida como URL | `target.rs`: `find_url`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
 | Que URL o `target` manda conferir | `target.rs`: `find_sensitive_data`. O texto do aviso está em `bin/wlbr/target.rs`: `describe` |
