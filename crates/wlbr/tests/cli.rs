@@ -453,23 +453,26 @@ fn combine_writes_the_three_lists_in_order_and_checks_sync() {
 }
 
 #[test]
-fn combine_names_the_missing_list() {
-    let root = root_with_three_lists();
-    fs::remove_file(root.path().join("third-party/seclists/common_pt-br.txt")).unwrap();
-    cargo_bin_cmd!("wlbr")
-        .arg("--root")
-        .arg(root.path())
-        .arg("combine")
-        .assert()
-        .failure()
-        .stderr(predicate::str::contains("common_pt-br.txt"));
+fn combine_names_each_source_it_could_not_read() {
+    for source in [
+        "lists/content/directories.txt",
+        "third-party/raft/raft-medium-directories.txt",
+        "third-party/seclists/common_pt-br.txt",
+    ] {
+        let root = root_with_three_lists();
+        let source = root.path().join(native(source));
+        fs::remove_file(&source).unwrap();
+        run_in(root.path(), &["combine"])
+            .code(1)
+            .stderr(error_about("lendo", &source));
+    }
 }
 
 #[test]
 fn combine_names_the_list_or_the_folder_it_could_not_write() {
     let root = root_with_three_lists();
-    let folder = root.path().join("lists/combined");
-    let list = root.path().join("lists/combined/directories.txt");
+    let folder = root.path().join(native("lists/combined"));
+    let list = root.path().join(native("lists/combined/directories.txt"));
     fs::create_dir_all(&list).unwrap();
     run_in(root.path(), &["combine"])
         .code(1)
@@ -485,7 +488,7 @@ fn combine_names_the_list_or_the_folder_it_could_not_write() {
 #[test]
 fn combine_check_calls_a_missing_or_different_list_outdated() {
     let root = root_with_three_lists();
-    let list = root.path().join("lists/combined/directories.txt");
+    let list = root.path().join(native("lists/combined/directories.txt"));
     for content in [None, Some("editado\n".as_bytes()), Some(&[0xff, b'\n'])] {
         run_in(root.path(), &["combine"]).success();
         match content {
@@ -501,7 +504,7 @@ fn combine_check_calls_a_missing_or_different_list_outdated() {
 #[test]
 fn combine_check_names_the_list_it_could_not_read() {
     let root = root_with_three_lists();
-    let list = root.path().join("lists/combined/directories.txt");
+    let list = root.path().join(native("lists/combined/directories.txt"));
     fs::create_dir_all(&list).unwrap();
     run_in(root.path(), &["combine", "--check"])
         .code(1)
@@ -511,13 +514,13 @@ fn combine_check_names_the_list_it_could_not_read() {
 #[test]
 fn combine_check_names_the_list_it_could_not_reach() {
     let root = root_with_three_lists();
-    let folder = root.path().join("lists/combined");
+    let folder = root.path().join(native("lists/combined"));
     link_folder(&folder, &folder);
     run_in(root.path(), &["combine", "--check"])
         .code(1)
         .stderr(error_about(
             "lendo",
-            &root.path().join("lists/combined/directories.txt"),
+            &root.path().join(native("lists/combined/directories.txt")),
         ));
 }
 

@@ -4,7 +4,7 @@ use std::process::ExitCode;
 use anyhow::{Result, bail};
 use wlbr::verify::find_problems;
 
-use crate::repository::{LIST_FOLDERS, folder_path};
+use crate::repository::{LIST_FOLDERS, native_path};
 use crate::text_files::{
     ROOT_HINT, describe_folder_without_lists, describe_list_folder, entries_outside,
     visit_text_files,
@@ -32,7 +32,7 @@ fn find_problems_in_folders(folders: &[PathBuf]) -> Result<Vec<(String, String)>
 }
 
 pub fn run_verify(root: &Path) -> Result<ExitCode> {
-    let folders = LIST_FOLDERS.map(|folder| root.join(folder_path(folder)));
+    let folders = LIST_FOLDERS.map(|folder| root.join(native_path(folder)));
     let problems = find_problems_in_folders(&folders)?;
     if problems.is_empty() {
         eprintln!("listas ok");

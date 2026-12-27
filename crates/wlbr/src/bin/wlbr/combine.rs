@@ -6,7 +6,7 @@ use anyhow::{Context, Result};
 use wlbr::combine::combine;
 use wlbr::terms::to_file_content;
 
-use crate::repository::{COMBINED, CONTENT, DIRECTORIES_NAME, LIST_EXTENSION};
+use crate::repository::{COMBINED, CONTENT, DIRECTORIES_NAME, LIST_EXTENSION, native_path};
 use crate::text_files::{
     describe_outdated, describe_reading, describe_written, is_in_sync, write_list,
 };
@@ -24,7 +24,7 @@ fn build_combined_list(root: &Path) -> Result<String> {
     let sources = sources_in_order
         .iter()
         .map(|source| {
-            let path = root.join(source);
+            let path = root.join(native_path(source));
             fs::read_to_string(&path).with_context(|| describe_reading(&path))
         })
         .collect::<Result<Vec<_>>>()?;
@@ -34,7 +34,7 @@ fn build_combined_list(root: &Path) -> Result<String> {
 pub fn run_combine(root: &Path) -> Result<()> {
     let content = build_combined_list(root)?;
     let combined_list = directories_list_in(COMBINED);
-    write_list(&root.join(&combined_list), &content)?;
+    write_list(&root.join(native_path(&combined_list)), &content)?;
     eprintln!(
         "{}",
         describe_written(&combined_list, content.lines().count())
@@ -45,7 +45,7 @@ pub fn run_combine(root: &Path) -> Result<()> {
 pub fn run_combine_check(root: &Path) -> Result<ExitCode> {
     let content = build_combined_list(root)?;
     let combined_list = directories_list_in(COMBINED);
-    if is_in_sync(&root.join(&combined_list), &content)? {
+    if is_in_sync(&root.join(native_path(&combined_list)), &content)? {
         eprintln!("lista combinada em sincronia");
         return Ok(ExitCode::SUCCESS);
     }
