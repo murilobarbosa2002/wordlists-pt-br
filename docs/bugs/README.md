@@ -57,6 +57,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-27 | Fluxo de trabalho | Os guias contradiziam as páginas das convenções | Média | `8f85f807` | [workflow-and-process.md](workflow-and-process.md) |
 | 2026-12-27 | Fluxo de trabalho | A versão final não fechava depois de um pré-lançamento | Média | `2e2adf9a` | [workflow-and-process.md](workflow-and-process.md) |
 | 2026-12-27 | Fluxo de trabalho | O modelo de sugerir termos aceitava a experiência própria como origem | Média | `f4b076cc` | [workflow-and-process.md](workflow-and-process.md) |
+| 2026-12-27 | Listas | O `wlbr target` prometia apontar senha e só via a que vem antes do `@` | Média | `3d9ff868` | [lists.md](lists.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.

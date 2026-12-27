@@ -16,8 +16,9 @@ o que fazer se vazar.
   tem cara de dado pessoal antes de escrever a combinada.
 - **O `wlbr target` tira só o pedaço da URL** com cara de dado pessoal, de token longo ou de número de identificação, e
   aproveita os nomes em volta. Ele usa a mesma folga do `verify` para nomes compridos e recusa também uma conta sem
-  domínio público, como `usuario@intranet`. Passam um nome com um número de até três dígitos ou com cara de ano (de 1900
-  a 2099), como `pedido-104`, e um token sem 32 caracteres seguidos.
+  domínio público, como `usuario@intranet`. De uma senha num parâmetro, como em `?senha=`, o comando só diz a linha. O
+  valor não entra na lista, a não ser o que vem depois de um `&` sem codificar. Passam um nome com um número de até três
+  dígitos ou com cara de ano (de 1900 a 2099), como `pedido-104`, e um token sem 32 caracteres seguidos.
 - O filtro é uma heurística e tem pontos cegos conhecidos, como o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).
 

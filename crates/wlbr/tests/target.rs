@@ -44,6 +44,28 @@ fn target_writes_paths_and_parameters_side_by_side() {
 }
 
 #[test]
+fn target_says_the_line_of_a_password_and_never_the_password() {
+    let folder = tempfile::tempdir().unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt"])
+        .write_stdin("https://loja.exemplo/painel\nhttps://loja.exemplo/entrar?senha=Abc123\n")
+        .assert()
+        .success()
+        .stdout("")
+        .stderr(
+            predicate::str::contains(
+                "1 URLs com documento, e-mail, conta ou senha; confira as linhas 2\n",
+            )
+            .and(predicate::str::contains("Abc123").not()),
+        );
+    assert_eq!(
+        read_lines(&folder.path().join("alvo-parameters.txt")),
+        ["senha"]
+    );
+}
+
+#[test]
 fn target_reads_standard_input_and_skips_an_empty_list() {
     let folder = tempfile::tempdir().unwrap();
     cargo_bin_cmd!("wlbr")
