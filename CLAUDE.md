@@ -87,8 +87,9 @@ uma página sobre o assunto.
 
 - **`settings.json` recusa** `git stash`, `git gc`, `git worktree prune` (as worktrees dividem o mesmo `.git`), todo
   comando com `--no-verify` e `git push --force`; e **pede confirmação** antes de `git push`, `gh issue create`,
-  `gh pr create` e `gh pr merge`. As regras olham o texto do comando: `git -C pasta push` escapa. Elas pegam um
-  engano, não são barreira de segurança, e as regras de comportamento acima continuam valendo.
+  `gh pr create`, `gh pr merge` e de apagar algo pelo `gh api`, com `DELETE` ou `delete` no comando. As regras olham o
+  texto do comando: `git -C pasta push` escapa. Elas pegam um engano, não são barreira de segurança, e as regras de
+  comportamento acima continuam valendo.
 - **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md` e `workflows.md`. Cada
   uma aponta para a página de `docs/contributing` que a detalha.
 - **Skills do projeto**, no momento de cada uma: `refactor` (mudar a forma do código sem mudar o que ele faz),

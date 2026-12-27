@@ -391,4 +391,10 @@ regra escrita dentro de um comando e um valor sem nome também só a revisão v�
 Instruções para o Claude Code (regras de comportamento, o que ler, onde está cada coisa), regras por área, seis skills
 e dois agentes de revisão, um de privacidade e um de arquitetura, em `.claude/`.
 
+**Como funciona.** O `settings.json` recusa `git stash`, `git gc`, `git worktree prune`, `git push --force` e todo
+comando com `--no-verify`. Ele pede confirmação antes de enviar, de abrir uma issue ou um pull request, de fazer o merge
+e de apagar algo pelo `gh api`.
+
 **Onde está.** `CLAUDE.md` e `.claude/`.
+
+**Limites.** Essas regras olham o texto do comando, e outro jeito de escrevê-lo escapa, como `git -C pasta push`.

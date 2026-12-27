@@ -25,10 +25,13 @@
       "Bash(gh issue create *)",
       "Bash(gh pr create *)",
       "Bash(gh pr merge *)",
+      "Bash(gh api *DELETE*)",
+      "Bash(gh api *delete*)",
       "PowerShell(git push *)",
       "PowerShell(gh issue create *)",
       "PowerShell(gh pr create *)",
-      "PowerShell(gh pr merge *)"
+      "PowerShell(gh pr merge *)",
+      "PowerShell(gh api *DELETE*)"
     ]
   }
 }
