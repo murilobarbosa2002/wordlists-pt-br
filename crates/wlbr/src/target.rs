@@ -20,6 +20,9 @@ const SHORTEST_HASH: usize = 8;
 const PLACEHOLDER_HOST: &str = "host.invalid";
 const SYMBOLS_IN_A_PATH: &str = "-_.~+:$";
 const SYMBOLS_IN_A_PARAMETER: &str = "-_.[]:$";
+const PASSWORD_MARKS: [&str; 4] = ["password", "passwd", "pwd", "senha"];
+const SHORT_PASSWORD_WORD: &str = "pass";
+const WORDS_THAT_CONTAIN_SENHA: [&str; 2] = ["desenha", "resenha"];
 const PAGE_EXTENSIONS: [&str; 19] = [
     "action", "ashx", "asmx", "asp", "aspx", "cfm", "cgi", "do", "htm", "html", "jsf", "json",
     "jsp", "jspx", "php", "pl", "svc", "xhtml", "xml",
@@ -31,6 +34,8 @@ const STATIC_EXTENSIONS: [&str; 18] = [
 
 static ACCOUNT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[\p{Alphabetic}0-9]@\p{Alphabetic}").unwrap());
+static CAMEL_CASE_BOUNDARY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(\p{Lowercase})(\p{Uppercase})").unwrap());
 static VEHICLE_PLATE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(^|[^a-z0-9])[a-z]{3}-?[0-9][a-z][0-9]{2}($|[^a-z0-9])").unwrap()
 });
@@ -132,14 +137,44 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
             || parts.windows(2).any(|pair| is_sensitive(&pair.join("/")))
     };
     let has_credentials = !url.username().is_empty() || url.password().is_some();
-    let has_account = ACCOUNT.is_match(&percent_decode_str(&after_the_host).decode_utf8_lossy());
-    if has_credentials || has_account || is_in_a_part_or_a_pair(contains_document_or_email) {
+    let decoded = percent_decode_str(&after_the_host).decode_utf8_lossy();
+    if has_credentials
+        || ACCOUNT.is_match(&decoded)
+        || has_a_password(&decoded)
+        || is_in_a_part_or_a_pair(contains_document_or_email)
+    {
         Some(SensitiveData::DocumentOrAccount)
     } else if is_in_a_part_or_a_pair(is_personal_data_in_curated_list) {
         Some(SensitiveData::TokenOrPhone)
     } else {
         None
     }
+}
+
+fn has_a_password(text: &str) -> bool {
+    text.match_indices('=').any(|(position, _)| {
+        let name = text[..position]
+            .rsplit(['?', '&', ';', '#', '/', '='])
+            .next()
+            .unwrap_or_default();
+        let value = &text[position + 1..];
+        !value.is_empty() && !value.starts_with(['&', ';', '#']) && is_a_password_name(name)
+    })
+}
+
+fn is_a_password_name(name: &str) -> bool {
+    let without_lookalikes = WORDS_THAT_CONTAIN_SENHA
+        .iter()
+        .fold(name.to_lowercase(), |text, word| text.replace(word, " "));
+    let has_a_mark = PASSWORD_MARKS
+        .iter()
+        .any(|mark| without_lookalikes.contains(mark));
+    has_a_mark
+        || CAMEL_CASE_BOUNDARY
+            .replace_all(name, "${1}_${2}")
+            .to_lowercase()
+            .split(|character: char| !character.is_alphabetic())
+            .any(|word| word == SHORT_PASSWORD_WORD)
 }
 
 fn without_split_documents(names: Vec<(TermKind, String)>) -> Vec<(TermKind, String)> {
@@ -523,6 +558,58 @@ mod tests {
             let lists = lists_from(&[url]);
             assert_eq!(lists.lines_with_personal_data, [1], "{url}");
             assert!(lists.lines_with_token_or_phone.is_empty(), "{url}");
+        }
+    }
+
+    #[test]
+    fn a_password_in_a_parameter_is_reported_and_its_value_goes_nowhere() {
+        for query in [
+            "senha=Abc123",
+            "usuario=maria&password=Abc123",
+            "novaSenha=Abc123",
+            "senha_atual=Abc123",
+            "txtSENHA=Abc123",
+            "PASSWORD=Abc123",
+            "password2=Abc123",
+            "user[senha]=Abc123",
+            "user%5Bpwd%5D=Abc123",
+            "user=maria&pass=Abc123",
+            "passwd==",
+            "SMTPPassword=Abc123",
+            "DSSenha=Abc123",
+            "newpassword=Abc123",
+            "novasenha=Abc123",
+            "confirmarsenha=Abc123",
+            "dbPass=Abc123",
+            "a=1#/entrar?senha=Abc123",
+            "retorno=/entrar?senha=Abc123",
+            "retorno=%2Fentrar%3Fsenha%3DAbc123",
+        ] {
+            let lists = lists_from(&[&format!("https://loja.exemplo/entrar?{query}")]);
+            assert_eq!(lists.lines_with_personal_data, [1], "{query}");
+            assert!(lists.lines_with_token_or_phone.is_empty(), "{query}");
+            let mut terms = lists.paths.iter().chain(&lists.parameters);
+            assert!(!terms.any(|term| term.contains("123")), "{query}");
+        }
+    }
+
+    #[test]
+    fn a_password_without_a_value_or_a_word_that_only_looks_like_one_is_not_reported() {
+        for url in [
+            "https://loja.exemplo/entrar?senha=",
+            "https://loja.exemplo/entrar?senha",
+            "https://loja.exemplo/entrar?senha=&ordem=nome",
+            "https://loja.exemplo/entrar?senha=#topo",
+            "https://loja.exemplo/senha/nova",
+            "https://loja.exemplo/busca?texto=senha&ordem=nome",
+            "https://loja.exemplo/livros?resenha=curta",
+            "https://loja.exemplo/editor?desenhar=sim",
+            "https://loja.exemplo/viagem?passagem=ida&passo=2&compass=norte&bypass=1",
+        ] {
+            assert!(
+                lists_from(&[url]).lines_with_personal_data.is_empty(),
+                "{url}"
+            );
         }
     }
 
