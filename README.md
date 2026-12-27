@@ -66,7 +66,7 @@ No Burp Intruder, carregue o arquivo como lista de payloads simples.
 
 ### Uma lista sob medida para o alvo
 
-O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir das URLs que você já tem do teste (do Burp, com "Copy URLs", do `katana` ou do `gau`), uma por linha. Ele não usa a rede e aceita qualquer domínio. Ainda não há binário pronto: instale com `cargo install --locked --path crates/wlbr`, na pasta deste repositório.
+O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir das URLs que você já tem do teste (do Burp, com "Copy URLs", do `katana` ou do `gau`), uma por linha. Ele não usa a rede e aceita qualquer domínio. Veja [como instalar](#instalar).
 
 ```bash
 # Na pasta do teste, fora deste repositório
@@ -92,9 +92,24 @@ O cuidado com `excluir`, `delete` e `logout` vale ainda mais aqui, porque são a
 
 Para usar as listas prontas, você não precisa do `wlbr`. Ele serve para montar a [lista do alvo](#uma-lista-sob-medida-para-o-alvo) e para gerar e conferir as listas deste repositório. É escrito em Rust, e o CI testa em Linux e Windows. O macOS não é testado no CI, embora o código seja Rust puro e deva compilar lá.
 
+### Instalar
+
+Cada [versão publicada](https://github.com/murilobarbosa2002/wordlists-pt-br/releases) traz o programa pronto para Windows e Linux de 64 bits (x86_64). Nenhum pede que você instale algo antes. Baixe o arquivo do seu sistema e o `SHA256SUMS`, e confira o que veio:
+
 ```bash
-cargo build --release -p wlbr      # binário em target/release/wlbr
+sha256sum --check --ignore-missing SHA256SUMS                                           # o arquivo chegou inteiro
+gh attestation verify wlbr-*-linux-x86_64.tar.gz --repo murilobarbosa2002/wordlists-pt-br  # e saiu deste repositório
 ```
+
+No Windows, `Get-FileHash <arquivo>` mostra o hash para comparar com o do `SHA256SUMS`, e o segundo comando é o mesmo, com o nome do `.zip`. O sistema pode avisar que o autor é desconhecido, porque o programa não tem a assinatura de código da Microsoft.
+
+Enquanto não houver uma versão publicada, ou para usar o código de agora, compile com o [Rust](https://rustup.rs), na pasta deste repositório:
+
+```bash
+cargo install --locked --path crates/wlbr
+```
+
+### Para quem mantém as listas
 
 Os outros comandos só interessam a quem mantém as listas, e rodam na pasta do repositório:
 

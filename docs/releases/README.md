@@ -97,9 +97,11 @@ O comando:
 Revise o resultado, faça o commit **numa branch de uma issue** (`chore(release): fecha a versão 0.1.0`) e abra o pull
 request. Nada escreve direto na `main`.
 
-## Criar a tag
+## Publicar a versão
 
-Depois do merge, na `main` atualizada:
+**Enviar a tag publica a versão, e ela não se troca depois:** um erro sai em outra versão. Antes, leia o texto que vai
+sair, com `just release-notes 0.1.0`, e veja se o `build` do pull request que fecha a versão está verde: ele não é
+obrigatório para o merge. Depois do merge, na `main` atualizada:
 
 ```bash
 git pull --ff-only
@@ -123,4 +125,15 @@ No último caso, passe o commit que fechou a versão: `just tag 0.1.0 <commit>`.
 `just release-notes 0.1.0` mostra o texto: o `Resumo` da página e as linhas `**Para quem usa:**`, por seção. Na versão
 final, cada seção começa pelas linhas dos pré-lançamentos dela, do mais antigo para o mais novo, e o resumo é só o dela.
 
-Ainda não há workflow que publique a release, os binários e os checksums. Enviar a tag, por enquanto, só publica a tag.
+## O que o workflow publica
+
+O `.github/workflows/release.yml` confere a tag de novo, roda os testes e publica uma GitHub Release com:
+
+- o texto acima. Uma versão com sufixo sai marcada como pré-lançamento;
+- `wlbr-0.1.0-windows-x86_64.zip` e `wlbr-0.1.0-linux-x86_64.tar.gz`, com o programa e as licenças;
+- `SHA256SUMS`, com o hash dos dois;
+- um atestado do GitHub, que cobre os três arquivos.
+
+Se um job falhar, nenhuma release sai. Com um erro passageiro, rode o job de novo. Se o erro é do projeto, corrija-o e
+feche outra versão: a tag já é pública. O que cada job faz está na página de [CI](../contributing/ci.md), e o porquê, no
+[ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).

@@ -22,4 +22,7 @@ Convenções completas em `docs/contributing/ci.md` e `docs/contributing/setup.m
 - Um check obrigatório novo exige atualizar a proteção da `main` no GitHub, e um check renomeado a deixa esperando um
   que nunca roda. Diga isso no PR.
 - Nenhum workflow escreve na `main`: tudo entra por pull request.
+- O `release.yml` publica a versão: só actions do GitHub, presas pelo hash do commit, escrita só no job `publish`, e
+  nada do repositório roda nele
+  ([ADR-0021](../../docs/adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)).
 - O que não foi testado num push real não está confirmado. Diga "não testei" em vez de "deve funcionar".

@@ -49,7 +49,7 @@ recusa commit nela.
 | `just release X.Y.Z` | Fecha uma versão. Só quem mantém: leia [`docs/releases/README.md`](../releases/README.md) antes |
 | `just release-notes X.Y.Z` | Mostra o texto da GitHub Release de uma versão fechada |
 | `just tag X.Y.Z` | Cria e assina a tag de uma versão fechada, sem enviá-la. Só quem mantém |
-| `python -m pytest scripts` | Os testes dos scripts Python (hooks, changelog e refatoração) |
+| `python -m pytest scripts` | Os testes dos scripts Python (hooks, changelog, empacotamento e refatoração) |
 
 ## Uma worktree por issue
 

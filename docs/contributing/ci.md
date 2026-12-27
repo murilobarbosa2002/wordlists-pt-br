@@ -16,6 +16,18 @@ O CI roda os mesmos comandos do desenvolvimento local, para um resultado não de
 | `secrets` | `gitleaks-action` nos commits do PR. **Não varre o histórico inteiro** | O hook do gitleaks, em todo commit |
 | `analyze` (CodeQL) | Análise de Rust, em push, PR e uma vez por semana | Sem equivalente local |
 
+Outro workflow, o `release.yml`, roda quando uma tag `vX.Y.Z` é enviada, e publica a versão:
+
+| Job | O que roda | Permissão |
+| --- | --- | --- |
+| `check` | `release_tag.py check` e `release_notes.py`: a tag bate com a versão, e o texto dela sai da página. Pergunta ao GitHub se a assinatura da tag vale | Leitura |
+| `build` (Windows e Linux) | Os testes, a compilação limpa e o `scripts/release/package.py`. Abre o pacote, roda o programa e confere que ele não pede a glibc nem o Visual C++ Redistributable | Leitura |
+| `publish` | Os hashes, o atestado e a release. Não baixa o código do repositório | Escrita |
+
+Num pull request que muda o workflow, o `scripts/release/` ou o `Cargo.lock`, só o `build` roda, e nada é publicado. Ele
+não é obrigatório: olhe o resultado antes do merge. O porquê está no
+[ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).
+
 ## O que bloqueia o merge
 
 A `main` é protegida: exige pull request e **oito checks verdes** (`analyze`, `commits`, `dependencies`, `flow`, `hooks`,
@@ -43,6 +55,9 @@ esperando um que nunca roda. Diga isso no PR.
   o texto do arquivo do evento (`GITHUB_EVENT_PATH`) e não os repete na saída.
 - **Um PR roda a versão dele dos workflows e dos scripts,** então pode mudar o próprio check. Um PR que mexe em `.github/`
   ou em `scripts/` depende de quem revisa.
+- **No `release.yml`, uma action é presa pelo hash do commit,** com a versão num comentário, e só entram as do GitHub:
+  ele publica, e a tag de uma action pode ser movida. O Dependabot atualiza os dois. Os outros workflows, que não
+  publicam nada, usam a versão.
 - **O que não foi testado num push real não está confirmado.** Diga "não testei" em vez de "deve funcionar".
 
 ## Quando o CI falha
