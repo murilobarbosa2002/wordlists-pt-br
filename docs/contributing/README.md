@@ -23,3 +23,6 @@ O porquê das escolhas maiores está nos [ADRs](../adr/README.md).
 Estas páginas são para código novo e para o código que uma mudança toca. Não são motivo para reescrever o que ninguém
 pediu para mudar. Quando a sua mudança deixar uma delas errada, corrija-a no mesmo trabalho. Se ela já estava errada,
 abra uma issue.
+
+Uma regra que muda aqui pode estar repetida no `CONTRIBUTING.md`, no `CLAUDE.md`, num ADR, em `.claude` ou em `.github`.
+Procure-a com `git grep` e corrija tudo no mesmo trabalho: nada confere isso sozinho.
