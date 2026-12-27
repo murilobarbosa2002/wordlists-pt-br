@@ -332,8 +332,8 @@ listas, e diz qual apagou. Só avisar deixaria alguém com a tarefa de apagar à
 `a_cut_that_the_list_no_longer_reaches_is_outdated_and_removed`, `generate_removes_nothing_but_its_own_cuts` e
 `generate_names_the_cut_it_could_not_remove`, em `crates/wlbr/tests/cli.rs`, e `a_cut_is_either_written_or_unused`, em
 `crates/wlbr/src/generate.rs`. Os três do CLI falham sem o conserto. Uma pasta com o nome de um corte é acusada pelo
-`--check`, e o `generate` não a apaga: ele para e diz qual é. Uma lista que troca de nome ou deixa de existir continua
-deixando o arquivo antigo, e nada acusa.
+`--check`, e o `generate` não a apaga: ele para e diz qual é. Uma lista que troca de nome ou deixa de existir era
+[outro defeito](#uma-lista-que-mudava-de-nome-deixava-o-arquivo-antigo).
 
 ## O `verify` aprovava uma lista fora das pastas que ele conhece
 
@@ -507,3 +507,45 @@ linha também vira. O `verify` só pega o último.
 Uma diretiva nova não compila até o `generate` dizer o que ela faz.
 
 **Lição:** quando um texto livre e um comando usam a mesma marca, o que parece comando e não é tem de ser um erro.
+
+## Uma lista que mudava de nome deixava o arquivo antigo
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `cb813f27`
+
+### O que aconteceu
+
+Se uma lista gerada mudasse de nome ou deixasse de existir, o arquivo antigo ficaria em `lists/content/` ou em
+`lists/parameters/`, sem nunca mais ser atualizado. O `generate --check` e o `verify` aprovavam.
+
+### Causa raiz
+
+O `--check` partia das listas que o `generate` produz e procurava cada uma na pasta. Nada fazia o caminho contrário, da
+pasta para as listas.
+
+### Como foi encontrado
+
+Ao registrar a [versão `-top1k` antiga que sobrava](#uma-versão--top1k-antiga-sobrava-quando-a-lista-encolhia): o
+conserto dela só olha os cortes que o código conhece.
+
+### Impacto
+
+Nenhum conhecido. Quando as listas passaram a ter nomes em inglês, os arquivos foram movidos no mesmo commit, e nenhum
+antigo ficou.
+
+### Correção
+
+O `generate --check` percorre as pastas onde o `generate` grava, com as subpastas, e falha se acha um `.txt` que ele não
+gera. A mensagem diz qual é e o que fazer. O `generate` continua apagando só os próprios cortes: um arquivo que ele não
+conhece pode ter sido posto ali por engano, com termos que não estão em outro lugar.
+
+### Verificação
+
+`generate_check_refuses_a_list_that_generate_does_not_write` e
+`generate_check_says_what_is_outdated_and_what_is_left_over`, em `crates/wlbr/tests/cli.rs`, falham sem o conserto. Um
+arquivo com outra extensão não é acusado. Se uma pasta inteira deixa de ser gerada, o `--check` não a percorre mais: quem
+a acusa é o `verify`, e só depois que ela sai de `LIST_FOLDERS`. O `combine --check` não acusa uma lista que sobra em
+`lists/combined/`.
+
+**Lição:** conferir se o que deveria existir está lá não diz nada sobre o que está lá e não deveria.
