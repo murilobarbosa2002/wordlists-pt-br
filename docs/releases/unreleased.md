@@ -295,6 +295,22 @@ o do Dependabot só foram testados com dados simulados.
 
 **Testes.** `scripts/hooks/test_check_flow.py`, com um servidor local no lugar da API do GitHub.
 
+### O texto e a tag de uma versão saem conferidos
+
+`just release-notes` monta o texto da GitHub Release a partir da página da versão, e `just tag` cria a tag assinada.
+
+**Por quê.** Uma tag enviada para o commit errado fica pública, e a mensagem de uma tag também, sem que nenhum hook a
+leia.
+
+**Como funciona.** O texto tem o resumo e as linhas "Para quem usa". O da versão final soma as dos pré-lançamentos dela.
+O `just tag` escreve a mensagem sozinho e recusa um commit que não está na `main` ou que não bate com o `Cargo.toml` e
+com a página da versão. Depois de um pré-lançamento, a versão final pode ser fechada sem mudança nova.
+
+**Onde está.** `scripts/changelog/release_notes.py`, `scripts/changelog/release_tag.py` e `docs/releases/README.md`.
+
+**Limites.** Nada publica a release, os binários nem os checksums. Nenhuma tag foi enviada ao GitHub: o caminho só foi
+ensaiado num repositório temporário.
+
 ## Testes
 
 ### Três níveis de teste, e nenhum usa a rede

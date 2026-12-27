@@ -55,7 +55,7 @@ que não seja trivial.
 | [`bugs/collection.md`](bugs/collection.md) | A coleta, que saiu do `wlbr`: a entrada fica pela lição |
 | [`bugs/hooks-and-tests.md`](bugs/hooks-and-tests.md) | Os hooks e os testes deles |
 | [`bugs/lists.md`](bugs/lists.md) | O gerador e a conferência das listas |
-| [`bugs/workflow-and-process.md`](bugs/workflow-and-process.md) | Worktrees, branches, commits, envio e instruções de trabalho |
+| [`bugs/workflow-and-process.md`](bugs/workflow-and-process.md) | Worktrees, branches, commits, envio, versões e instruções de trabalho |
 
 ## O que mudou: `releases/`
 

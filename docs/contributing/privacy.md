@@ -74,8 +74,8 @@ Duas palavras em linhas vizinhas contam como um nome, porque um texto quebra a l
 - Um nome com aspas curvas, travessão ou uma letra que o português não usa, num arquivo UTF-16. Em Latin-1, um que
   termina em `Ã` ou `Â` maiúsculo antes de um símbolo.
 - Uma parte do nome que já estava no arquivo: o hook só lê as linhas acrescentadas.
-- **Uma tag:** a mensagem dela e quem a criou nunca são lidos, e o nome só é lido quando ela leva um commit novo.
-  Confira tudo antes de enviá-la.
+- **Uma tag:** a mensagem dela e quem a criou nunca são lidos, e o nome só é lido quando ela leva um commit novo. Por
+  isso a tag de uma versão sai do `just tag`, que escreve a mensagem sozinho. Confira tudo antes de enviá-la.
 - **Uma branch nova sem nenhum commit novo:** o `pre-commit` não chama os hooks nesse envio, e o nome dela fica público.
   E, num envio de várias, ele só passa ao hook a primeira: das outras, o hook não vê o nome que vão ter no GitHub, e lê
   só os commits que estão numa branch desta máquina.

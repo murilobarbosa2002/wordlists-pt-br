@@ -34,6 +34,14 @@ changelog-index:
 release version:
     python scripts/changelog/changelog.py release {{version}}
 
+# Mostra o texto da GitHub Release de uma versão fechada.
+release-notes version:
+    python scripts/changelog/release_notes.py {{version}}
+
+# Cria e assina, só neste computador, a tag de uma versão fechada. O envio é à mão.
+tag version commit="HEAD":
+    python scripts/changelog/release_tag.py create {{version}} --commit {{commit}}
+
 # Tudo o que o CI exige no código, nas listas e no changelog.
 check: lint test lists changelog-check
 

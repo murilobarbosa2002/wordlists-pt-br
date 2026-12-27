@@ -55,6 +55,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-27 | Listas | Uma lista que mudava de nome deixava o arquivo antigo | Média | `cb813f27` | [lists.md](lists.md) |
 | 2026-12-27 | Listas | A lista combinada que mudava de nome deixava o arquivo antigo | Média | `ab3866ab` | [lists.md](lists.md) |
 | 2026-12-27 | Fluxo de trabalho | Os guias contradiziam as páginas das convenções | Média | `8f85f807` | [workflow-and-process.md](workflow-and-process.md) |
+| 2026-12-27 | Fluxo de trabalho | A versão final não fechava depois de um pré-lançamento | Média | `2e2adf9a` | [workflow-and-process.md](workflow-and-process.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
@@ -65,7 +66,8 @@ posterior à do conserto original.
 - [collection.md](collection.md): a coleta, que saiu do `wlbr`. A entrada fica pela lição.
 - [hooks-and-tests.md](hooks-and-tests.md): hooks de commit, de mensagem e de push, e os testes deles.
 - [lists.md](lists.md): o que o gerador produz e o que a conferência das listas aceita ou recusa.
-- [workflow-and-process.md](workflow-and-process.md): worktrees, branches, commits, envio e as instruções de trabalho.
+- [workflow-and-process.md](workflow-and-process.md): worktrees, branches, commits, envio, versões e as instruções de
+  trabalho.
 
 Uma categoria nova é um arquivo novo, com o nome em inglês, e uma linha nesta lista no mesmo commit.
 

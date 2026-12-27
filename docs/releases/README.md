@@ -27,8 +27,9 @@ mudou depois vai para o `unreleased.md` e sai na próxima.
 1. Escreva em [`unreleased.md`](unreleased.md), na seção certa: **Adicionado**, **Alterado**, **Corrigido**,
    **Removido**, **Segurança**, **Build e publicação**, **Testes** ou **Documentação**, **nessa ordem**.
 2. Nas cinco primeiras seções, toda entrada precisa da linha `**Para quem usa:**`, com o que muda para quem usa as
-   listas ou o CLI, ou o motivo de não aparecer ("não aparece, porque é uma regra interna"). Build, Testes e
-   Documentação não precisam dela.
+   listas ou o CLI. Se não muda nada para eles, comece por "não aparece, porque" e diga o motivo: a linha fica fora da
+   GitHub Release. Ela é um parágrafo só, sem lista, porque o texto da release para na primeira linha em branco. Build,
+   Testes e Documentação não precisam dela.
 3. Se a mudança corrige um bug, registre-o também em [`docs/bugs`](../bugs/README.md), com a causa raiz.
 4. Rode `just changelog-index` e `just changelog-check`. O `just check` também confere.
 
@@ -60,8 +61,8 @@ O que muda, em um parágrafo, e como era antes.
 Use só os campos que têm o que dizer. **Limites** não é opcional quando existe algo que não foi verificado: diga que não
 foi, em vez de omitir.
 
-A entrada que vai para a GitHub Release não leva nada interno: caminhos, nomes de código, commits, endereços ou
-detalhes de segurança que não sejam públicos.
+A linha `**Para quem usa:**` vai para a GitHub Release e não leva nada interno: caminhos, nomes de código, commits,
+endereços ou detalhes de segurança que não sejam públicos.
 
 ### O cabeçalho do `unreleased.md`
 
@@ -72,8 +73,8 @@ detalhes de segurança que não sejam públicos.
 - **Resumo:** Duas ou três frases com o que esta versão traz.
 ```
 
-O `Resumo` vira o resumo da página da versão e a primeira linha da GitHub Release. `Nenhuma mudança ainda.` é o valor
-de um `unreleased.md` vazio, e impede fechar a versão.
+O `Resumo` vira o resumo da página da versão e a primeira linha da GitHub Release. `Nenhuma mudança ainda.` é o valor de
+um `unreleased.md` vazio, e impede fechar a versão, menos a final de um pré-lançamento.
 
 ## Fechar uma versão
 
@@ -85,7 +86,8 @@ O comando:
 
 1. roda a conferência e se recusa a continuar se ela reprovar;
 2. recusa se não houver mudanças, se o `Resumo` ainda for `Nenhuma mudança ainda.`, se a versão já existir ou se ela não
-   for maior que a última;
+   for maior que a última. Depois de um pré-lançamento, como `0.1.0-rc.0`, a versão final `0.1.0` pode sair sem mudança
+   nova, e leva o resumo dele;
 3. cria `docs/releases/0.1.0.md` com data, situação (`Lançada`, ou `Pré-lançamento` se a versão tem sufixo), resumo, a
    base (a versão anterior) e todas as seções do `unreleased.md`;
 4. zera o `unreleased.md`;
@@ -95,5 +97,30 @@ O comando:
 Revise o resultado, faça o commit **numa branch de uma issue** (`chore(release): fecha a versão 0.1.0`) e abra o pull
 request. Nada escreve direto na `main`.
 
-O workflow que publica a tag, os binários e os checksums a partir da página da versão é outro trabalho: este guia só
-cobre o que fica no repositório.
+## Criar a tag
+
+Depois do merge, na `main` atualizada:
+
+```bash
+git pull --ff-only
+just tag 0.1.0
+git push origin v0.1.0
+```
+
+O `just tag` cria a tag `v0.1.0` só neste computador, assinada e com um texto fixo: a mensagem de uma tag é pública, e
+nenhum hook a lê ([privacidade](../contributing/privacy.md#o-que-o-hook-não-vê)). Ele a recusa se:
+
+- o commit não está na `main` do GitHub;
+- o `Cargo.toml` desse commit está em outra versão;
+- falta nele a página da versão;
+- o `unreleased.md` dele já tem mudanças, que sairiam sem estar na página.
+
+No último caso, passe o commit que fechou a versão: `just tag 0.1.0 <commit>`. Para conferir uma tag que já existe, rode
+`python scripts/changelog/release_tag.py check v0.1.0`.
+
+## O texto da GitHub Release
+
+`just release-notes 0.1.0` mostra o texto: o `Resumo` da página e as linhas `**Para quem usa:**`, por seção. Na versão
+final, cada seção começa pelas linhas dos pré-lançamentos dela, do mais antigo para o mais novo, e o resumo é só o dela.
+
+Ainda não há workflow que publique a release, os binários e os checksums. Enviar a tag, por enquanto, só publica a tag.

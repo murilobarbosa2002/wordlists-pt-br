@@ -28,7 +28,7 @@ MAX_QUOTE_LENGTH = 60
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z][0-9A-Za-z.]*))?$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FIELD_LINE = re.compile(r"^- \*\*([^:*]+):\*\* ?(.*)$")
-USER_LINE = re.compile(rf"^\*\*{USER_LINE_LABEL}:\*\* ?(\S.*)$", re.MULTILINE)
+USER_LINE = re.compile(rf"^\*\*{USER_LINE_LABEL}:\*\* ?(\S.*(?:\n.*\S.*)*)$", re.MULTILINE)
 
 RELEASES_DIR = Path("docs") / "releases"
 UNRELEASED_FILE = "unreleased.md"
@@ -209,6 +209,18 @@ def sorted_versions(root: Path) -> list[str]:
     return sorted(names, key=version_key, reverse=True)
 
 
+def find_prereleases(root: Path, version: str) -> list[str]:
+    return [name for name in sorted_versions(root) if name.startswith(f"{version}-")]
+
+
+def read_version_page(root: Path, version: str) -> Page:
+    return parse(read(root / RELEASES_DIR / f"{version}.md"))
+
+
+def has_entries(page: Page) -> bool:
+    return any(entries for _, entries in page.sections)
+
+
 def counts_cell(page: Page) -> str:
     counts = [f"{name}: {len(entries)}" for name, entries in page.sections if entries and name in SECTIONS]
     ordered = sorted(counts, key=lambda c: SECTIONS.index(c.split(":")[0]))
@@ -227,7 +239,7 @@ def build_index(root: Path) -> str:
         f"{table_cell(unreleased.fields.get(SUMMARY_FIELD, ''))} | {counts_cell(unreleased)} |"
     )
     for version in sorted_versions(root):
-        page = parse(read(root / RELEASES_DIR / f"{version}.md"))
+        page = read_version_page(root, version)
         iso = page.fields.get(DATE_FIELD, "")
         shown = f"{iso[8:10]}/{iso[5:7]}/{iso[0:4]}" if ISO_DATE.match(iso) else iso
         rows.append(
@@ -268,9 +280,23 @@ def rewrite_version_text(text: str, pattern: str, version: str) -> str | None:
     return new_text if count else None
 
 
+def render_version_page(version: str, fields: dict[str, str], sections: list[tuple[str, list[Entry]]]) -> str:
+    blocks = [f"# {version}", "\n".join(f"- **{name}:** {value}" for name, value in fields.items())]
+    for name in SECTIONS:
+        for section_name, entries in sections:
+            if section_name == name and entries:
+                blocks.append(f"## {name}")
+                blocks += [f"### {entry.title}\n\n{entry.body}" for entry in entries]
+    return "\n\n".join(blocks) + "\n"
+
+
+def describe_invalid_version(version: str) -> str:
+    return f"'{version}' não é uma versão válida (X.Y.Z ou X.Y.Z-sufixo)"
+
+
 def release(root: Path, version: str, release_date: str) -> list[str]:
     if not VERSION.match(version):
-        return [f"'{version}' não é uma versão válida (X.Y.Z ou X.Y.Z-sufixo)"]
+        return [describe_invalid_version(version)]
     if not ISO_DATE.match(release_date):
         return [f"'{release_date}' não é uma data AAAA-MM-DD"]
     problems = check(root)
@@ -283,10 +309,14 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
         return [f"a versão {version} não é maior que a última ({existing[0]})"]
 
     unreleased = parse(read(root / RELEASES_DIR / UNRELEASED_FILE))
-    if not any(entries for _, entries in unreleased.sections):
+    prereleases = find_prereleases(root, version)
+    if not has_entries(unreleased) and not prereleases:
         return [f"não há mudanças em docs/releases/{UNRELEASED_FILE} para fechar"]
-    if unreleased.fields.get(SUMMARY_FIELD, "") == NO_CHANGES_SUMMARY:
-        return [f"escreva o '{SUMMARY_FIELD}' do {UNRELEASED_FILE} antes de fechar a versão"]
+    summary = unreleased.fields[SUMMARY_FIELD]
+    if summary == NO_CHANGES_SUMMARY:
+        if has_entries(unreleased):
+            return [f"escreva o '{SUMMARY_FIELD}' do {UNRELEASED_FILE} antes de fechar a versão"]
+        summary = read_version_page(root, prereleases[0]).fields[SUMMARY_FIELD]
 
     cargo_toml = root / "Cargo.toml"
     cargo_lock = root / "Cargo.lock"
@@ -298,20 +328,13 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
         return ["não encontrei a versão do workspace em Cargo.toml ou do wlbr em Cargo.lock"]
 
     base = f"[{existing[0]}]({existing[0]}.md)" if existing else "primeira versão do projeto"
-    blocks = []
-    for name in SECTIONS:
-        for section_name, entries in unreleased.sections:
-            if section_name == name and entries:
-                parts = [f"## {name}"]
-                for entry in entries:
-                    parts.append(f"### {entry.title}\n\n{entry.body}")
-                blocks.append("\n\n".join(parts))
-    page = (
-        f"# {version}\n\n- **{DATE_FIELD}:** {release_date}\n- **{STATUS_FIELD}:** {status_of(version)}\n"
-        f"- **{SUMMARY_FIELD}:** {unreleased.fields[SUMMARY_FIELD]}\n- **{BASE_FIELD}:** {base}\n\n"
-        + "\n\n".join(blocks)
-        + "\n"
-    )
+    fields = {
+        DATE_FIELD: release_date,
+        STATUS_FIELD: status_of(version),
+        SUMMARY_FIELD: summary,
+        BASE_FIELD: base,
+    }
+    page = render_version_page(version, fields, unreleased.sections)
 
     write(root / RELEASES_DIR / f"{version}.md", page)
     write(root / RELEASES_DIR / UNRELEASED_FILE, UNRELEASED_TEMPLATE)
