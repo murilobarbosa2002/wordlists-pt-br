@@ -144,17 +144,17 @@ O `clippy` não tem lint para número nem para texto solto. Quem confere é a re
 
 ## Python (`scripts/`)
 
-O Python fica só nos scripts de apoio: os hooks, o changelog, o empacotamento e a comparação da saída do CLI. Tudo o que
-mexe com listas é do `wlbr`.
+O Python fica só nos scripts de apoio: os hooks, o changelog, o empacotamento, a conferência dos textos e a comparação
+da saída do CLI. Tudo o que mexe com listas é do `wlbr`.
 
 Valem as mesmas regras de idioma, de comentários, de [literais](#literais) e de erros. Uma constante fica em maiúsculas no
 começo do arquivo, um conjunto fechado pelo qual o código decide é um `Enum`, e um código HTTP vem de `http.HTTPStatus`.
 
 Um script sai com `os.EX_OK`, com `PROBLEMS_FOUND` quando achou um problema ou recusou um valor, ou com `2` quando foi
-chamado errado. Nos hooks, o `2` é o `WRONG_USAGE`, e os dois nomes ficam em `hooks/exit_codes.py`. Nos outros, quem sai
-com `2` é o `argparse`, e cada um declara só o `PROBLEMS_FOUND`, porque cada pasta roda sozinha e não importa nada da
-outra. Um subcomando do `argparse` diz a função dele com `set_defaults(run=...)`, e o `main` a chama sem comparar o
-nome.
+chamado errado. Em `scripts/hooks`, o `2` é o `WRONG_USAGE`, e os dois nomes ficam em `exit_codes.py`. Nas outras
+pastas, quem sai com `2` é o `argparse`, e cada pasta declara o seu `PROBLEMS_FOUND`, porque roda sozinha e não importa
+nada de outra. Um subcomando do `argparse` diz a função dele com `set_defaults(run=...)`, e o `main` a chama sem
+comparar o nome.
 
 Use anotações de tipo, `pathlib` em vez de concatenar caminhos, e passe argumentos de processo como lista
 (`subprocess.run([...])`), nunca como uma string para o shell.

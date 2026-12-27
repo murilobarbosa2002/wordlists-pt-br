@@ -78,6 +78,7 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md), [montar a máquina](./docs/contributing/setup.md) e, para dependências, [segurança](./docs/contributing/security.md) |
 | Fechar ou publicar uma versão. Enviar a tag publica, sem volta | [`docs/releases/README.md`](./docs/releases/README.md) e o [ADR-0021](./docs/adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md) |
 | Um conserto de bug, um hook, um teste que roda `git` ou qualquer trabalho que não seja trivial | O [registro de bugs](./docs/bugs/README.md) e a entrada do assunto |
+| Qualquer texto: uma página, um ADR, uma issue, um commit ou um pull request | [Escrita](./docs/contributing/writing.md) |
 | Uma regra, o fluxo, uma licença ou uma escolha que parece estranha | O [índice das decisões](./docs/adr/README.md) e o ADR do assunto |
 | Abrir issue, branch, commit ou pull request | [Issues, branches e pull requests](./docs/contributing/issues-branches-and-pull-requests.md), [commits](./docs/contributing/commits.md) e as regras de comportamento acima |
 
@@ -92,16 +93,21 @@ uma página sobre o assunto.
   no comando. As regras olham o texto do comando: escapam `git -C pasta push` e `git push origin branch --force`, que só
   pede confirmação. Elas pegam um engano, não são barreira de segurança, e as regras de comportamento acima continuam
   valendo.
-- **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md`, `scripts.md` e
-  `workflows.md`. Cada uma aponta para a página de `docs/contributing` que a detalha.
+- **`rules/`** carrega sozinho quando você abre um arquivo de cada área: `rust.md`, `lists.md`, `scripts.md`,
+  `workflows.md` e, para todo `.md` e os modelos de issue, `writing.md`. Cada uma aponta para a página de
+  `docs/contributing` que a detalha.
 - **Skills do projeto**, no momento de cada uma: `refactor` (mudar a forma do código sem mudar o que ele faz),
   `add-command` (um comando ou uma opção nova no `wlbr`), `pr-self-review` antes de dizer que terminou, `record-change`
-  (a entrada em `docs/releases/unreleased.md`), `create-adr` e `review-lists` (todo PR que mexe em listas).
+  (a entrada em `docs/releases/unreleased.md`), `create-adr`, `write-docs` (um texto novo ou reescrito) e `review-lists`
+  (todo PR que mexe em listas).
 - **O agente `privacy-reviewer`** faz uma segunda leitura, sem editar, procurando dado de cliente, dado pessoal e
   segredo, quando a mudança toca listas, fixtures, testes, documentação ou configuração.
 - **O agente `architecture-reviewer`** lê o diff contra a arquitetura, os ADRs e as convenções, sem editar, quando a
   mudança toca `crates/wlbr`, `scripts/`, um `Cargo.toml`, o `clippy.toml`, o `justfile` ou `.github/workflows/`.
   Chame-o com o `just check` já verde, antes de dizer que terminou.
+- **O agente `writing-reviewer`** lê um texto procurando fato errado, frase vaga, padrão de escrita de IA e contradição
+  com outra página, sem editar. Chame-o quando a página é nova, quando muda uma regra ou o `README.md` e antes de fechar
+  uma versão.
 - **Um subagente não conhece estas instruções nem a conversa.** No pedido, mande-o ler este arquivo e a página da
   área em `docs/contributing` antes de agir.
 
@@ -121,7 +127,7 @@ uma página sobre o assunto.
   [`docs/legal.md`](./docs/legal.md), [`docs/sources.md`](./docs/sources.md) e, para `lists/frameworks/`,
   [`docs/framework-sources.md`](./docs/framework-sources.md).
 - O CLI: `crates/wlbr`. Os mesmos comandos do CI rodam local com o `justfile`: `just check`.
-- Os hooks de commit e de mensagem: `.pre-commit-config.yaml` e `scripts/hooks/`.
+- Os hooks de commit, de mensagem e de push: `.pre-commit-config.yaml`, `scripts/hooks/` e `scripts/writing/`.
 - O plano de longo prazo (roadmap) fica fora do repositório, no espaço pessoal do mantenedor.
 
 ## Nota operacional

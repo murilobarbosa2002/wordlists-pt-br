@@ -18,7 +18,7 @@ Quem mantém o repositório usa um hook local (`scripts/hooks/block_client_terms
 
 - Termos novos para `vocabulary/sectors/` e nomes de parâmetro para `vocabulary/seeds/`, em português do Brasil ou no inglês que é padrão em sistemas brasileiros.
 - Caminhos e arquivos de frameworks, produtos e plataformas para `lists/frameworks/` (os do Brasil em `lists/frameworks/br/`).
-- Correções nos scripts, nos testes e na documentação.
+- Correções nos scripts, nos testes e na documentação. Para os textos, siga a página de [escrita](docs/contributing/writing.md).
 
 ## Regras das listas
 

@@ -28,6 +28,7 @@ Em português. Quem muda uma convenção atualiza a página no mesmo trabalho, e
 | [`contributing/setup.md`](contributing/setup.md) | **Montar a máquina.** O que instalar, como rodar e o que não rodar |
 | [`contributing/issues-branches-and-pull-requests.md`](contributing/issues-branches-and-pull-requests.md) | **Fluxo.** Issue, branch e pull request, as exceções e o que confere cada regra |
 | [`contributing/commits.md`](contributing/commits.md) | **Commits.** Cabeçalho, corpo, tipos e o que recusa uma mensagem |
+| [`contributing/writing.md`](contributing/writing.md) | **Escrita.** Como escrever páginas, ADRs, issues e commits, o que cortar e como revisar um texto |
 | [`contributing/architecture.md`](contributing/architecture.md) | **Arquitetura.** Que arquivo abrir para cada mudança, núcleo puro e efeitos, fluxo de dados |
 | [`contributing/code-style.md`](contributing/code-style.md) | **Estilo de código.** Nomes, quando usar `enum` ou constante, tipos, funções, erros, sem comentários |
 | [`contributing/design-principles.md`](contributing/design-principles.md) | **Princípios.** Regra da dependência, núcleo puro, SOLID, código limpo e quando não aplicar |
