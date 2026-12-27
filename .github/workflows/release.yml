@@ -61,21 +61,19 @@ jobs:
     strategy:
       matrix:
         include:
-          # Os dois levam a biblioteca de C dentro. Sem isso, o de Windows pede o Visual C++ Redistributable, e o de
-          # Linux, uma glibc tão nova quanto a do runner.
+          # O MinGW-w64 usa a biblioteca de C que vem no Windows. O alvo msvc pediria o Visual C++ Redistributable, ou
+          # poria no pacote uma biblioteca que a licença da Microsoft não autoriza com clareza.
           - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            flags: -C target-feature=+crt-static
+            target: x86_64-pc-windows-gnu
+          # A musl vai dentro do binário. Sem ela, ele pediria uma glibc tão nova quanto a do runner.
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
-            flags: ""
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     permissions:
       contents: read
     env:
       TARGET: ${{ matrix.target }}
-      RUSTFLAGS: ${{ matrix.flags }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,6 +81,16 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      # O runner pode ter outro gcc no PATH, e os avisos de licença do pacote saem desta pasta, a mesma do package.py.
+      - name: Usa o MinGW-w64 de C:\mingw64
+        if: runner.os == 'Windows'
+        run: echo 'C:\mingw64\bin' >> "$GITHUB_PATH"
+      - name: Os programas do MinGW-w64 vêm dessa pasta
+        if: runner.os == 'Windows'
+        run: |
+          for program in gcc dlltool as objdump; do
+            command -v "$program" | grep --ignore-case "^/c/mingw64/bin/"
+          done
       # Sem cache de propósito: o que é publicado sai de uma compilação limpa.
       - run: rustup update stable --no-self-update && rustup target add "$TARGET"
       - run: cargo test --workspace --locked --target "$TARGET"
@@ -99,16 +107,27 @@ jobs:
           [ "$("$folder/wlbr" --version | tr -d '\r')" = "wlbr $version" ]
           test -f "$folder/LICENSE"
           test -f "$folder/licenses/rust/COPYRIGHT-library.html"
-          [ "$RUNNER_OS" != Linux ] || test -f "$folder/licenses/musl/copyright"
+          if [ "$RUNNER_OS" = Linux ]; then
+            test -f "$folder/licenses/musl/copyright"
+          else
+            test -f "$folder/licenses/mingw-w64/COPYING.MinGW-w64-runtime.txt"
+            test -f "$folder/licenses/gcc/COPYING.RUNTIME"
+            test -f "$folder/licenses/gcc/COPYING3"
+            test -f "$folder/licenses/winpthreads/COPYING"
+          fi
           ls "$folder" "$folder/licenses"
       - name: O binário de Linux não depende de nenhuma biblioteca
         if: runner.os == 'Linux'
         run: |
           readelf --dynamic unpacked/*/wlbr > dynamic.txt
           if grep NEEDED dynamic.txt; then exit 1; fi
-      - name: O binário de Windows não depende do Visual C++ Redistributable
+      - name: O binário de Windows usa a biblioteca de C do sistema, e nenhuma DLL do Visual C++, do GCC ou do MinGW-w64
         if: runner.os == 'Windows'
-        run: python -c "import glob, sys; sys.exit(b'VCRUNTIME' in open(glob.glob('unpacked/*/wlbr.exe')[0], 'rb').read())"
+        run: |
+          objdump --private-headers unpacked/*/wlbr.exe | grep "DLL Name" > imports.txt
+          cat imports.txt
+          grep --quiet --ignore-case "api-ms-win-crt" imports.txt
+          if grep --ignore-case --extended-regexp "vcruntime|msvcp|libgcc|libwinpthread|libstdc" imports.txt; then exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package-${{ matrix.target }}

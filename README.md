@@ -103,7 +103,7 @@ Para usar as listas prontas, você não precisa do `wlbr`. Ele serve para montar
 
 ### Instalar
 
-Cada [versão publicada](https://github.com/murilobarbosa2002/wordlists-pt-br/releases) traz o programa pronto para Windows e Linux de 64 bits (x86_64). Nenhum pede que você instale algo antes. O pacote só tem o programa e as licenças: as listas ficam neste repositório. Baixe o arquivo do seu sistema e o `SHA256SUMS`, e confira o que veio. O segundo comando usa o [`gh`](https://cli.github.com):
+Cada [versão publicada](https://github.com/murilobarbosa2002/wordlists-pt-br/releases) traz o programa pronto para Windows 10 ou mais novo e para Linux, os dois de 64 bits (x86_64). Nenhum pede que você instale algo antes. O pacote só tem o programa e as licenças: as listas ficam neste repositório. Baixe o arquivo do seu sistema e o `SHA256SUMS`, e confira o que veio. O segundo comando usa o [`gh`](https://cli.github.com):
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS                                           # o arquivo chegou inteiro

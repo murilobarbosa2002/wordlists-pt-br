@@ -104,6 +104,17 @@ def test_the_folder_has_the_binary_and_every_license(tmp_path):
     }
 
 
+def test_two_notices_of_the_same_library_go_side_by_side(tmp_path):
+    gcc = tmp_path / "gcc"
+    gcc.mkdir()
+    notices = [gcc / "COPYING.RUNTIME", gcc / "COPYING3"]
+    for path in notices:
+        path.write_text(path.name, encoding="utf-8")
+    folder = tmp_path / "wlbr-0.1.0"
+    fill_folder(folder, [], [], notices)
+    assert sorted(path.name for path in (folder / "licenses" / "gcc").iterdir()) == ["COPYING.RUNTIME", "COPYING3"]
+
+
 def test_an_unknown_target_is_a_usage_error(tmp_path, capsys):
     with pytest.raises(SystemExit) as error:
         main(["package", "--target", "aarch64-apple-darwin", "--output", str(Path(tmp_path) / "dist")])
