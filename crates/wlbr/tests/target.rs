@@ -483,6 +483,44 @@ fn target_limits_the_lines_of_each_file_and_names_every_file() {
 }
 
 #[test]
+fn target_points_at_every_leaked_credential_of_a_folder() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir(folder.path().join("recon")).unwrap();
+    for (name, content) in [
+        (
+            "vazadas.txt",
+            "https://loja.exemplo/entrar:maria:Abc123\nloja.exemplo/entrar:maria:Abc123\n\
+             loja.exemplo:maria:Abc123\n",
+        ),
+        ("passwd", "root:x:0:0:root:/root:/bin/bash\n"),
+        ("estilo.css", "a.btn:hover{color:red;margin:0}\n"),
+        (
+            "busca.txt",
+            "./rotas/web.php:12:Route::get('/a','b');\nconta/entrar:maria:Abc123\n",
+        ),
+        ("urls.txt", "https://loja.exemplo/painel\n"),
+    ] {
+        fs::write(folder.path().join("recon").join(name), content).unwrap();
+    }
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt", "--urls", "recon"])
+        .assert()
+        .success()
+        .stderr(
+            predicate::str::ends_with(format!(
+                "3 linhas com documento, e-mail, conta ou senha numa URL:\n  {}: 1, 2, 3\n",
+                shown("recon/vazadas.txt")
+            ))
+            .and(predicate::str::contains("Abc123").not()),
+        );
+    assert_eq!(
+        read_lines(&folder.path().join("alvo.txt")),
+        ["entrar", "painel", "paineis"]
+    );
+}
+
+#[test]
 fn target_refuses_a_host_that_is_not_only_a_site() {
     let folder = tempfile::tempdir().unwrap();
     cargo_bin_cmd!("wlbr")
