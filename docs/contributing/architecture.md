@@ -49,8 +49,8 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | A partir de que tamanho um texto é um token | `pii.rs`: `SHORTEST_TOKEN`. Vale também para a lista do alvo |
 | Que nome entra na lista do alvo | `target.rs`: `clean_name`, os limites no começo do arquivo e `without_split_documents`, para um documento partido em dois pedaços da URL |
 | A ordem da lista do alvo e as variações dela | `target.rs`: `to_list` e `derived_names` |
-| Que URLs saem de uma linha de texto | `target/urls.rs`: `find_urls`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
-| Que URL o `target` manda conferir | `target.rs`: `what_to_check` e `find_sensitive_data`, com os nomes de senha em `is_a_password_name` e o login de um endereço em `LOGIN_BEFORE_A_HOST`. `PASSWORD_MARKS` casa em qualquer parte do nome, `SHORT_PASSWORD_WORD`, só como palavra inteira, e `WORDS_THAT_CONTAIN_SENHA` não conta. O texto do aviso está em `bin/wlbr/target.rs`: `describe_reading_of`, e `describe_lines` põe o total, o arquivo e as linhas |
+| Que URLs saem de uma linha de texto | `target/urls.rs`: `find_urls`. Ela junta o que outros arquivos acham: `urls_in_values`, em `target/values.rs`, a URL depois de um `=`, e `path_of_a_rule`, em `target/robots.rs`, o caminho de um `Allow` ou `Disallow`. Um documento sozinho na linha é achado por `is_only_a_document`, em `pii.rs`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
+| Que URL o `target` manda conferir | `target.rs`: `what_to_check` e `find_sensitive_data`, com os nomes de senha em `is_a_password_name` e o login de um endereço em `LOGIN_BEFORE_A_HOST`. `PASSWORD_MARKS` casa em qualquer parte do nome, `SHORT_PASSWORD_WORD`, só como palavra inteira, e `WORDS_THAT_CONTAIN_SENHA` não conta. O texto do aviso está em `bin/wlbr/target.rs`: `describe_reading_of`, e `describe_lines` põe o total, o arquivo e as linhas. A senha num campo colado a uma URL depois de um `=` é achada por `has_a_secret_in_a_value`, em `target/urls.rs` |
 | O que conta como credencial vazada, em `endereço:usuário:senha` | `target/credentials.rs`: `address_before_a_credential`. Na ordem `usuário:senha:endereço`, `ends_with_a_credential`, e com o endereço no meio, `usuário:endereço:senha`, `ends_with_a_user`. Quem escolhe entre as duas é `read_after_a_colon`, em `target/urls.rs` |
 | O que conta como linha de configuração, como `DB_PASSWORD=...` | `target/settings.rs`: `setting_in`. Quando o valor dela dá nomes, `target/urls.rs`: `value_of_a_setting` |
 | O `arquivo:linha:` que sai do começo da linha, na saída do `grep` | `target/grep.rs`: `line_found_by_grep` |
@@ -96,9 +96,9 @@ próprio: `pii`, `terms`, `directives`, `variations` e `text_decoding`.
 
 Os cinco passos do ADR-0019 estão feitos. Falta dividir o resto do `target.rs`, sem data marcada: a leitura da linha já
 está em `target/urls.rs`, a escolha do site, em `target/sites.rs`, a credencial vazada, em `target/credentials.rs`, a
-linha de configuração, em `target/settings.rs`, a saída do `grep`, em `target/grep.rs`, e faltam `names.rs` e
-`sensitive_data.rs`, com o `url_terms.rs`. O pull request que mover algo corrige a tabela de ["quero mudar
-isto"](#quero-mudar-isto-abro-aquilo).
+linha de configuração, em `target/settings.rs`, a saída do `grep`, em `target/grep.rs`, a URL depois de um `=`, em
+`target/values.rs`, a regra do `robots.txt`, em `target/robots.rs`, e faltam `names.rs` e `sensitive_data.rs`, com o
+`url_terms.rs`. O pull request que mover algo corrige a tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
 
 A regra nasce na biblioteca, mesmo que só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em
 `bin/wlbr/`.

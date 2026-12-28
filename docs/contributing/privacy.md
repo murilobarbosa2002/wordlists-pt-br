@@ -23,8 +23,8 @@ o que fazer se vazar.
   2099), como `pedido-104`, alguns tokens com menos de 32 caracteres seguidos e, em alguns formatos, uma senha ou um
   pedaço dela, com ou sem o aviso, como numa credencial separada por `|` ou `;` e numa linha de configuração que acaba
   em `;`. Os casos conhecidos estão no [`README.md`](../../README.md#uma-lista-sob-medida-para-o-alvo). Não passam por
-  essa busca uma linha sem URL, a não ser um formulário ou uma linha de configuração, nem um arquivo que o comando
-  pulou.
+  essa busca uma linha sem URL, a não ser um formulário, uma linha de configuração ou um CPF ou CNPJ sozinho na linha,
+  nem um arquivo que o comando pulou.
 - O filtro é uma heurística e tem pontos cegos conhecidos, como o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).
 

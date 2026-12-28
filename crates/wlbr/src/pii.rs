@@ -32,6 +32,11 @@ static CNPJ_FROM_THE_START: LazyLock<Regex> = LazyLock::new(|| {
     ))
     .unwrap()
 });
+static LONE_CPF: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}$").unwrap());
+static LONE_CNPJ: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^[0-9A-Z]{2}\.?[0-9A-Z]{3}\.?[0-9A-Z]{3}/?[0-9A-Z]{4}-?[0-9]{2}$").unwrap()
+});
 static LONG_TOKEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r"[A-Za-z0-9_\-]{{{SHORTEST_TOKEN},}}")).unwrap());
 
@@ -93,6 +98,12 @@ pub fn contains_document_or_email(text: &str) -> bool {
             })
             || has_cnpj(candidate)
     })
+}
+
+#[must_use]
+pub fn is_only_a_document(text: &str) -> bool {
+    (LONE_CPF.is_match(text) && is_valid_cpf(text))
+        || (LONE_CNPJ.is_match(text) && is_valid_cnpj(text))
 }
 
 #[must_use]
@@ -310,6 +321,42 @@ mod tests {
         assert!(contains_personal_data("/cliente/529.982.247-25/boleto"));
         assert!(contains_personal_data("/cliente/52998224725"));
         assert!(contains_personal_data("/empresa/11.222.333/0001-81"));
+    }
+
+    #[test]
+    fn a_text_that_is_only_a_document_has_nothing_else() {
+        for text in [
+            "529.982.247-25",
+            "52998224725",
+            "11.222.333/0001-81",
+            "11222333000181",
+            "12.ABC.345/01DE-35",
+            "12ABC34501DE35",
+        ] {
+            assert!(is_only_a_document(text), "{text}");
+        }
+        for text in [
+            "",
+            "529.982.247-26",
+            "11.222.333/0001-82",
+            "111.111.111-11",
+            "/cpf/52998224725",
+            "52998224725/ver",
+            "cpf 52998224725",
+            "12abc34501de35",
+            "PEDIDO-2024-0111",
+            "ana@loja.exemplo",
+            "/API/31955459002",
+            "529.982.247.25",
+            "- 10.100.100.180",
+            "10.8.0-255.1-254",
+            "10.100.100.180",
+            "10.100.20.10/24",
+            "10.0.0.1-10.0.0.17",
+            "192.168.0.5-200",
+        ] {
+            assert!(!is_only_a_document(text), "{text}");
+        }
     }
 
     #[test]

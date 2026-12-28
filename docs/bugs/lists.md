@@ -881,3 +881,49 @@ O comando leva `--no-recursion` e `--dont-extract-links`, e o comentário dele d
 Contra um servidor local de teste, o comando antigo pediu `/clientes/5/excluir`, que só estava num link da página, e fez
 2.023 requisições. O novo não o pediu e fez 1.009. Nada confere um exemplo do `README.md`: ao pôr nele uma ferramenta
 nova, leia o que ela faz sem nenhuma opção.
+
+## O `wlbr target` perdia uma URL, um CPF ou um caminho sem dizer
+
+- **Data:** 2026-12-28
+- **Severidade:** média
+- **Commit:** `adc09454`
+
+### O que aconteceu
+
+A URL e a senha de `http.url=https://loja.exemplo/painel?senha=Abc123`, no meio de uma linha, passavam sem nome e sem
+aviso. Um CPF com pontos sozinho na linha não era apontado: num arquivo passado direto, contava como URL lida, e numa
+pasta, como linha sem URL. De um `robots.txt`, `Disallow:/painel` se perdia com o `--host`, porque virava o endereço de
+um site chamado `disallow`, e numa pasta, em que uma palavra sozinha só é lida com a `/` na frente. Uma regra com
+comentário era ignorada sempre.
+
+### Causa raiz
+
+Cada leitura só conhecia a forma mais comum. O nome antes do `=` aceitava letras, números e `_`, com um espaço antes. Um
+texto com ponto antes da primeira barra era sempre um site, e a busca de documento só olha o que vem depois do site. O
+caminho de um `Disallow` só era achado como a última palavra de uma linha com mais de uma.
+
+### Como foi encontrado
+
+Na leitura do `README.md` contra o programa, antes de fechar a `0.1.0-rc.2`: cada frase foi conferida com linhas
+inventadas.
+
+### Impacto
+
+Nomes que faltavam na lista, e uma senha ou um CPF sem aviso. Não se sabe de um caso. A `0.1.0-rc.2` saiu com o defeito, e
+o `README.md` dela o descreve.
+
+### Correção
+
+Uma segunda leitura, num arquivo próprio, procura a URL depois de qualquer nome com `=`, menos dentro de outro endereço.
+O documento sozinho na linha e a regra do `robots.txt` também têm uma leitura própria. As duas primeiras versões do
+conserto mudavam a leitura que já existia, e a revisão as recusou:
+`url=https://loja.exemplo/busca?q=d'agua&senha=Abc123` deixava de ser apontada. A terceira só acrescentava, mas relia o
+resto da linha a cada URL e levava minutos numa linha de 200 KB sem espaço. Na versão final, a leitura antiga não muda,
+e a nova não relê a linha a cada URL.
+
+### Verificação
+
+`a_url_is_found_after_any_name_and_an_equal_sign` e `a_robots_rule_gives_its_path`, em `crates/wlbr/src/target/urls.rs`,
+`each_character_of_a_long_word_is_read_once`, em `target/values.rs`,
+`a_document_alone_in_the_line_is_reported_and_gives_no_name`, em `crates/wlbr/src/target.rs`, e
+`target_reads_a_log_a_robots_file_and_a_document_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.

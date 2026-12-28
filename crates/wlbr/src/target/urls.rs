@@ -4,13 +4,16 @@ use std::sync::LazyLock;
 use regex::Regex;
 use url::Url;
 
+use crate::pii::is_only_a_document;
 use crate::target::credentials::{
     address_before_a_credential, ends_with_a_credential, ends_with_a_user, starts_with_a_domain,
 };
-use crate::target::grep::line_found_by_grep;
+use crate::target::grep::{line_found_by_grep, text_after_the_file};
+use crate::target::robots::{is_the_field_of_a_rule, path_of_a_rule};
 use crate::target::settings::{holds_a_password, setting_in};
-use crate::target::{LOGIN_BEFORE_A_HOST, LoneWord};
-use crate::url_terms::{has_scheme, parse_url};
+use crate::target::values::{urls_in_values, whole_values};
+use crate::target::{LOGIN_BEFORE_A_HOST, LoneWord, SensitiveData, what_to_check};
+use crate::url_terms::{URL_START, has_scheme, parse_url};
 
 const PLACEHOLDER_HOST: &str = "host.invalid";
 const CDATA_END: &str = "]]>";
@@ -51,8 +54,11 @@ const ESCAPES: [(&str, &str); 11] = [
     ("&amp;", "&"),
 ];
 const PUNCTUATION_AFTER_AN_ADDRESS: [char; 7] = ['.', ',', ';', ':', '!', '?', '*'];
+const PUNCTUATION_AROUND_A_DOCUMENT: &str = "\"'(),.;[]";
 
-static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)(?:https?|wss?)://").unwrap());
+static ADDRESS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!("(?i){URL_START}")).unwrap());
+static END_OF_A_FIELD: LazyLock<Regex> = LazyLock::new(|| Regex::new("=?[&,;|]").unwrap());
 static WINDOWS_USER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#":([\w.-]*[A-Za-z][\w.-]*)\\{1,2}([\w.-]+):([^\s"])"#).unwrap());
 
@@ -69,7 +75,12 @@ pub struct FoundUrl {
 }
 
 pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
+    let text_in_the_file = text_after_the_file(line);
     let line = without_escapes(line_found_by_grep(line));
+    if is_a_document(&line) {
+        return Vec::from_iter(without_a_site("", Ending::InACredential));
+    }
+    let has_a_hidden_secret = has_a_secret_in_a_value(&line) || is_a_document(text_in_the_file);
     if let Some(form) = form_in(&line) {
         return Vec::from_iter(without_a_site(&format!("?{form}"), Ending::AtTheAddress));
     }
@@ -95,7 +106,58 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
     if has_a_login(&line) && !found.iter().any(|found| has_a_login(found.url.as_str())) {
         found.extend(without_a_site("", Ending::InACredential));
     }
+    add_the_path_of_a_robots_rule(&line, &mut found);
+    for url in urls_in_values(&line) {
+        let url = without_punctuation(url).to_owned();
+        add_an_address((url, Ending::AtTheAddress), &mut found);
+    }
+    if has_a_hidden_secret {
+        found.extend(without_a_site("", Ending::InACredential));
+    }
+    let mut seen = HashSet::new();
+    found.retain(|found| seen.insert(found.clone()));
     found
+}
+
+fn is_a_document(line: &str) -> bool {
+    is_only_a_document(line.trim_matches(|character: char| {
+        character.is_whitespace() || PUNCTUATION_AROUND_A_DOCUMENT.contains(character)
+    }))
+}
+
+fn has_a_secret_in_a_value(line: &str) -> bool {
+    whole_values(line).any(|value| {
+        let value = value.replace("=\"", "=");
+        let value = address_at(&value, 0);
+        let (address, query) = value.split_at(value.find('?').unwrap_or(value.len()));
+        let fields_as_a_path = END_OF_A_FIELD.replace_all(address, "/") + query;
+        let ending = read_address(address, address).1;
+        parse_address(&fields_as_a_path).map_or(ending == Ending::InACredential, |url| {
+            what_to_check(&FoundUrl { url, ending }) == Some(SensitiveData::DocumentOrAccount)
+        })
+    })
+}
+
+fn add_the_path_of_a_robots_rule(line: &str, found: &mut Vec<FoundUrl>) {
+    let Some(path) = path_of_a_rule(line) else {
+        return;
+    };
+    let mut was_read = false;
+    for FoundUrl { url, .. } in found.iter_mut() {
+        if url.host_str().is_some_and(is_the_field_of_a_rule) {
+            was_read = url.set_host(Some(PLACEHOLDER_HOST)).is_ok();
+        }
+    }
+    if !was_read {
+        add_an_address(read_address(path, address_at(path, 0)), found);
+    }
+}
+
+fn add_an_address((text, ending): (String, Ending), found: &mut Vec<FoundUrl>) {
+    let new = parse_address(&text)
+        .map(|url| FoundUrl { url, ending })
+        .filter(|new| !is_an_xml_namespace(&new.url));
+    found.extend(new);
 }
 
 fn value_of_a_setting(name: &str, value: &str, lone_word: LoneWord) -> Option<FoundUrl> {
@@ -434,6 +496,81 @@ mod tests {
     }
 
     #[test]
+    fn a_url_is_found_after_any_name_and_an_equal_sign() {
+        for line in [
+            "level=info http.url=https://loja.exemplo/admin/painel status=200",
+            "level=info request-url=https://loja.exemplo/admin/painel status=200",
+            "curl --url=https://loja.exemplo/admin/painel -s",
+            "java -Dhttp.base-url=https://loja.exemplo/admin/painel -jar app.jar",
+            "<a data-href=https://loja.exemplo/admin/painel>Entrar</a>",
+            "<use xlink:href=https://loja.exemplo/admin/painel></use>",
+            "<meta http-equiv=\"refresh\" content=\"0;url=https://loja.exemplo/admin/painel\">",
+            "<meta http-equiv='refresh' content='0;url=https://loja.exemplo/admin/painel'>",
+            "<meta content='0;url=https://loja.exemplo/admin/painel'/>",
+            "curl --data \"volta=https://loja.exemplo/admin/painel\" -s",
+            "curl --data 'volta=https://loja.exemplo/admin/painel' -s",
+            "curl --data 'volta=https://loja.exemplo/admin/painel',b",
+            "{\"msg\":\"url=https://loja.exemplo/admin/painel\"}",
+            "10:00 nivel=info,url=https://loja.exemplo/admin/painel,status=200",
+            "info;url=https://loja.exemplo/admin/painel;200",
+            "info;http.url=https://loja.exemplo/admin/painel;200",
+            "{\"a\":\"/x?b=1\",\"msg\":\"url=https://loja.exemplo/admin/painel\"}",
+            "curl --data \"a=1&volta=https://loja.exemplo/admin/painel&b=2\"",
+            "curl --data \"a=1&volta=https://loja.exemplo/admin/painel|b\"",
+            "info|url=https://loja.exemplo/admin/painel|200",
+            "[url=https://loja.exemplo/admin/painel]Entrar[/url]",
+            "Entrar (url=https://loja.exemplo/admin/painel)",
+            "INFO:url=https://loja.exemplo/admin/painel",
+            "x #http.url=https://loja.exemplo/admin/painel",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let mut found = addresses_with(line, lone_word);
+                found.retain(|address| address.starts_with("http"));
+                assert_eq!(found, ["https://loja.exemplo/admin/painel"], "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_robots_rule_gives_its_path() {
+        for line in [
+            "Disallow: /admin/painel",
+            "Disallow:/admin/painel",
+            "disallow :/admin/painel",
+            "  Allow:\t/admin/painel  ",
+            "Allow:/admin/painel",
+            "Disallow: /admin/painel # privado",
+            "Disallow: */admin/painel",
+            "Disallow:/admin/painel* # tudo o que vem depois",
+            "robots.txt:3:Disallow:/admin/painel",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                assert_eq!(
+                    addresses_with(line, lone_word),
+                    ["http://host.invalid/admin/painel"],
+                    "{line}"
+                );
+            }
+        }
+        for line in [
+            "Disallow:",
+            "Disallow: # nada",
+            "Disallow: painel",
+            "Disallow: *.php",
+        ] {
+            assert_eq!(
+                addresses_with(line, LoneWord::IsIgnored),
+                Vec::<String>::new(),
+                "{line}"
+            );
+        }
+        assert_eq!(
+            addresses("Disallow: /conta # veja https://loja.exemplo/ajuda"),
+            ["https://loja.exemplo/ajuda", "http://host.invalid/conta"]
+        );
+    }
+
+    #[test]
     fn a_line_can_have_more_than_one_url() {
         for line in [
             "https://loja.exemplo/a https://loja.exemplo/b",
@@ -538,6 +675,9 @@ mod tests {
             "GET /entrar?retorno=https://outro.exemplo/conta HTTP/1.1",
             "loja.exemplo/entrar?retorno:https://outro.exemplo/conta",
             "https://web.exemplo/2020/x:https://outro.exemplo/conta",
+            "/entrar?x=1&retorno-url=https://outro.exemplo/conta [200]",
+            "/entrar?x=1;url=https://outro.exemplo/conta [200]",
+            "<a href=\"/entrar?x=1&amp;url=https://outro.exemplo/conta\"> https://loja.exemplo/a",
             "\"Robo/1.0 (+https://outro.exemplo/robo)\" https://loja.exemplo/entrar",
         ] {
             let found = find_urls(line, LoneWord::IsAPath);
@@ -639,6 +779,7 @@ mod tests {
             "],",
             r#"{"path":"/admin/painel","status_code":200}"#,
             "https://",
+            "<svg xmlns-x=http://www.w3.org/2000/svg>",
             "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">",
         ] {
             assert_eq!(addresses(line), Vec::<String>::new(), "{line}");
