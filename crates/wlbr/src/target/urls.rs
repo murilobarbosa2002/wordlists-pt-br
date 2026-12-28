@@ -5,6 +5,7 @@ use regex::Regex;
 use url::Url;
 
 use crate::target::LoneWord;
+use crate::target::credentials::{address_before_a_credential, starts_with_a_domain};
 use crate::url_terms::{has_scheme, parse_url};
 
 const PLACEHOLDER_HOST: &str = "host.invalid";
@@ -44,8 +45,22 @@ const ESCAPES: [(&str, &str); 11] = [
 const PUNCTUATION_AFTER_AN_ADDRESS: [char; 7] = ['.', ',', ';', ':', '!', '?', '*'];
 
 static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)(?:https?|wss?)://").unwrap());
+static WINDOWS_USER: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#":([\w.-]*[A-Za-z][\w.-]*)\\{1,2}([\w.-]+):([^\s"])"#).unwrap());
 
-pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<Url> {
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Ending {
+    AtTheAddress,
+    InACredential,
+}
+
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub struct FoundUrl {
+    pub url: Url,
+    pub ending: Ending,
+}
+
+pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
     let line = without_escapes(line);
     let mut texts = Vec::from_iter(path_in(&line));
     texts.extend(addresses_in(&line));
@@ -55,8 +70,8 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<Url> {
     let mut seen = HashSet::new();
     texts
         .into_iter()
-        .filter_map(parse_address)
-        .filter(|url| !is_an_xml_namespace(url) && seen.insert(url.clone()))
+        .filter_map(|(text, ending)| parse_address(&text).map(|url| FoundUrl { url, ending }))
+        .filter(|found| !is_an_xml_namespace(&found.url) && seen.insert(found.clone()))
         .collect()
 }
 
@@ -65,9 +80,10 @@ pub fn has_no_site(url: &Url) -> bool {
 }
 
 fn without_escapes(line: &str) -> String {
+    let line = WINDOWS_USER.replace_all(line, ":${1}_${2}:${3}");
     ESCAPES
         .iter()
-        .fold(line.to_owned(), |text, (escaped, plain)| {
+        .fold(line.into_owned(), |text, (escaped, plain)| {
             text.replace(escaped, plain)
         })
 }
@@ -77,7 +93,7 @@ fn is_an_xml_namespace(url: &Url) -> bool {
         .is_some_and(|host| XML_NAMESPACE_HOSTS.contains(&host))
 }
 
-fn path_in(line: &str) -> Option<&str> {
+fn path_in(line: &str) -> Option<(String, Ending)> {
     let words: Vec<&str> = line.split_whitespace().collect();
     let [first, .., last] = words[..] else {
         return None;
@@ -94,7 +110,7 @@ fn path_in(line: &str) -> Option<&str> {
     } else {
         return None;
     };
-    Some(without_punctuation(address_at(path, 0)))
+    Some(read_address(path, address_at(path, 0)))
 }
 
 fn ends_with_a_method(word: &str) -> bool {
@@ -107,17 +123,28 @@ fn is_a_word_of_text(word: &str) -> bool {
     word.chars().all(char::is_alphabetic) && word.chars().any(char::is_lowercase)
 }
 
-fn addresses_in(line: &str) -> Vec<&str> {
+fn addresses_in(line: &str) -> Vec<(String, Ending)> {
     let mut addresses = Vec::new();
     let mut position = 0;
     while let Some(scheme) = ADDRESS.find_at(line, position) {
         let address = address_at(line, scheme.start());
         if can_start_an_address(&line[..scheme.start()]) {
-            addresses.push(without_punctuation(address));
+            addresses.push(read_address(&line[scheme.start()..], address));
         }
         position = scheme.start() + address.len();
     }
     addresses
+}
+
+fn read_address(line: &str, address: &str) -> (String, Ending) {
+    let next = line[address.len()..].chars().next();
+    match address_before_a_credential(address, next) {
+        Some(before) => (before, Ending::InACredential),
+        None => (
+            without_punctuation(address).to_owned(),
+            Ending::AtTheAddress,
+        ),
+    }
 }
 
 fn can_start_an_address(before: &str) -> bool {
@@ -191,12 +218,16 @@ fn without_punctuation(address: &str) -> &str {
     address.trim_end_matches(PUNCTUATION_AFTER_AN_ADDRESS)
 }
 
-fn only_address(line: &str, lone_word: LoneWord) -> Option<&str> {
+fn only_address(line: &str, lone_word: LoneWord) -> Option<(String, Ending)> {
     let words: Vec<&str> = line.split_whitespace().collect();
-    match words[..] {
-        [only_word] if is_a_path(only_word, lone_word) => Some(only_word),
-        _ => words.into_iter().find(|word| word.contains("://")),
-    }
+    let word = match words[..] {
+        [only_word] if is_a_path(only_word, lone_word) => only_word,
+        _ => words.into_iter().find(|word| word.contains("://"))?,
+    };
+    Some(match address_before_a_credential(word, None) {
+        Some(before) => (before, Ending::InACredential),
+        None => (word.to_owned(), Ending::AtTheAddress),
+    })
 }
 
 fn is_a_path(word: &str, lone_word: LoneWord) -> bool {
@@ -204,7 +235,10 @@ fn is_a_path(word: &str, lone_word: LoneWord) -> bool {
         && match lone_word {
             LoneWord::IsAPath => true,
             LoneWord::IsIgnored => {
-                word.starts_with('/') || (word.contains(['?', '&']) && word.contains('='))
+                word.starts_with('/')
+                    || (word.contains(['?', '&']) && word.contains('='))
+                    || (starts_with_a_domain(word)
+                        && address_before_a_credential(word, None).is_some())
             }
         }
 }
@@ -235,7 +269,7 @@ mod tests {
     fn addresses_with(line: &str, lone_word: LoneWord) -> Vec<String> {
         find_urls(line, lone_word)
             .into_iter()
-            .map(String::from)
+            .map(|found| String::from(found.url))
             .collect()
     }
 
@@ -392,7 +426,7 @@ mod tests {
         ] {
             let found = find_urls(line, LoneWord::IsAPath);
             assert_eq!(found.len(), 1, "{line}");
-            assert_ne!(found[0].host_str(), Some("outro.exemplo"), "{line}");
+            assert_ne!(found[0].url.host_str(), Some("outro.exemplo"), "{line}");
         }
     }
 

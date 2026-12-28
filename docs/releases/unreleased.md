@@ -48,9 +48,9 @@ preciso juntar e filtrar tudo com outro comando, e cortar a lista depois.
 sempre, e o comando diz quantos foram. O aviso de senha e de dado pessoal continua valendo para todas as URLs, e diz o
 arquivo e a linha. Numa pasta, um arquivo binário, uma pasta que começa com ponto e uma cópia deste repositório são
 pulados, e um atalho não é seguido. Um arquivo ou uma subpasta que não abre é citado, sem parar o comando. Numa pasta,
-uma palavra sozinha na linha só é lida com a `/` na frente ou com parâmetros, porque pode vir de uma wordlist ou de uma
-lista de usuários. Do nome de um arquivo, a mensagem corta o que vem depois de `?` ou `@` quando há um `=`, porque uma
-cópia do site feita com o `wget` leva os parâmetros no nome.
+uma palavra sozinha na linha só é lida com a `/` na frente, com parâmetros ou com uma credencial depois de um domínio,
+porque pode vir de uma wordlist ou de uma lista de usuários. Do nome de um arquivo, a mensagem corta o que vem depois de
+`?` ou `@` quando há um `=`, porque uma cópia do site feita com o `wget` leva os parâmetros no nome.
 
 **Onde está.** `visit_sources`, em `crates/wlbr/src/bin/wlbr/target/sources.rs`, `Site`, em
 `crates/wlbr/src/target/sites.rs`, e `count_names` e `build_target_lists`, em `crates/wlbr/src/target.rs`.
@@ -97,6 +97,32 @@ CSV, em `crates/wlbr/tests/target.rs`.
 
 **Para quem usa:** o `wlbr target` agora lê direto o JSON do `httpx` e do `katana`, um CSV, o XML do Burp, um
 log, um `sitemap.xml` ou uma nota, e aponta uma senha em qualquer URL da linha. As mensagens dele mudaram.
+
+### O `wlbr target` reconhece uma credencial vazada
+
+Uma linha como `https://loja.exemplo/entrar:maria:Abc123`, com o endereço, o usuário e a senha, punha
+`entrar:maria:Abc123` na lista do alvo e não era apontada.
+
+**Por quê.** A lista vai para o `ffuf`, que pede cada nome ao alvo: a senha iria parar nos logs dele.
+
+**Como funciona.** O endereço é separado do usuário e da senha antes de a URL ser aberta: a linha é apontada, e só o
+endereço dá nomes. Vale com a credencial colada ao site, como em `https://loja.exemplo:maria:Abc123`, que antes contava
+como linha sem URL, e numa pasta, sem o `https://`. Ficam como estavam uma hora, uma porta, um endereço MAC, um URN, um
+ARN, o `:w:` do SharePoint, um serviço do Kubernetes, como `http:grafana:80`, e um parâmetro com `:` no nome.
+
+**Onde está.** `address_before_a_credential`, em `crates/wlbr/src/target/credentials.rs`.
+
+**Limites.** A credencial não é apontada com outro separador, como `;` ou `|`, no valor de um parâmetro, como em
+`?id=1:maria:Abc123`, na ordem `maria:Abc123:https://loja.exemplo`, com o domínio do Windows separado por `/`, como em
+`entrar:LOJA/maria:Abc123`, nem colada ao site com um usuário só de números que caiba numa porta. Nesses formatos, um
+pedaço da senha ainda pode virar nome. Sem a senha, como em `entrar:maria:`, o usuário fica na lista. Um nome que só tem
+a mesma forma, como `org.exemplo:biblioteca:1.0`, é apontado, e o que vem depois dele não vira nome.
+
+**Testes.** Unitários em `target/credentials.rs` e `target.rs`, e o comando inteiro, com uma pasta, em
+`crates/wlbr/tests/target.rs`.
+
+**Para quem usa:** o `wlbr target` aponta a linha de uma lista de credenciais vazadas, com o endereço, o usuário e a
+senha separados por dois-pontos, e deixa a senha fora da lista.
 
 ## Build e publicação
 

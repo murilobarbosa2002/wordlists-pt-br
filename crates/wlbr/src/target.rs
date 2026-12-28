@@ -1,3 +1,4 @@
+mod credentials;
 pub mod sites;
 mod urls;
 
@@ -16,7 +17,7 @@ use crate::terms::TermKind;
 use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
 use sites::Site;
-use urls::{find_urls, has_no_site};
+use urls::{Ending, FoundUrl, find_urls, has_no_site};
 
 const MAX_LENGTH: usize = 100;
 const MAX_WORDS: usize = 5;
@@ -98,14 +99,14 @@ pub fn count_names(
             report.lines_without_a_url += 1;
         }
         report.urls += urls.len();
-        match urls.iter().filter_map(find_sensitive_data).max() {
+        match urls.iter().filter_map(what_to_check).max() {
             Some(SensitiveData::DocumentOrAccount) => {
                 report.lines_with_personal_data.push(index + 1);
             }
             Some(SensitiveData::TokenOrPhone) => report.lines_with_token_or_phone.push(index + 1),
             None => {}
         }
-        for url in &urls {
+        for FoundUrl { url, .. } in &urls {
             if has_no_site(url) {
                 report.paths_without_a_site += 1;
             }
@@ -155,6 +156,13 @@ impl NameUsage {
 
 fn is_of_another_site(url: &Url, sites: &[Site]) -> bool {
     !sites.is_empty() && !has_no_site(url) && !sites.iter().any(|site| site.contains(url))
+}
+
+fn what_to_check(found: &FoundUrl) -> Option<SensitiveData> {
+    match found.ending {
+        Ending::InACredential => Some(SensitiveData::DocumentOrAccount),
+        Ending::AtTheAddress => find_sensitive_data(&found.url),
+    }
 }
 
 fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
@@ -631,6 +639,104 @@ mod tests {
             assert!(report.lines_with_token_or_phone.is_empty(), "{query}");
             let mut terms = lists.paths.iter().chain(&lists.parameters);
             assert!(!terms.any(|term| term.contains("123")), "{query}");
+        }
+    }
+
+    #[test]
+    fn a_leaked_credential_is_reported_and_only_the_address_gives_names() {
+        for line in [
+            "https://loja.exemplo/entrar:maria:Abc123",
+            "https://loja.exemplo/entrar:maria:/Abc123/xyz",
+            "https://loja.exemplo/entrar:maria:?Abc123&xyz",
+            "https://loja.exemplo/entrar:maria:#Abc123",
+            "https://loja.exemplo/entrar:maria:<Abc123>/xyz",
+            "https://loja.exemplo/entrar:LOJA\\maria:Abc123",
+            "https://loja.exemplo/entrar:maria:!!!",
+            "https://loja.exemplo/entrar%3Amaria%3aAbc123",
+            "loja.exemplo/entrar:LOJA\\maria:/Abc123/xyz",
+            "/entrar:maria:Abc123/xyz",
+            "x,https://loja.exemplo/entrar:maria:Abc123/xyz,200",
+            r#"{"url":"https://loja.exemplo/entrar:LOJA\\maria:Abc123/xyz","status":200}"#,
+            "achei https://loja.exemplo/entrar:maria:Abc123 ontem",
+            "GET /entrar:maria:Abc123/xyz HTTP/1.1",
+            "https://loja.exemplo/entrar:LOJA\\tiago:Abc123",
+            "loja.exemplo/entrar:LOJA\\nadia:Abc123/xyz",
+            r#"{"url":"https://loja.exemplo/entrar:LOJA\\renata:Abc123/xyz"}"#,
+            "https://loja.exemplo/entrar;jsessionid=AB12:maria:Abc/xyz",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(lists.paths, ["entrar"], "{line}");
+            assert_eq!(lists.parameters, Vec::<String>::new(), "{line}");
+        }
+        for line in [
+            "https://loja.exemplo:maria:/Abc123/xyz",
+            "https://loja.exemplo:LOJA\\maria:Abc123/xyz",
+            "loja.exemplo:maria:?Abc123",
+            "loja.exemplo:8080:maria:Abc,123/xyz",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(report.urls, 1, "{line}");
+            assert_eq!(
+                [lists.paths, lists.parameters].concat(),
+                Vec::<String>::new(),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn credentials_of_one_address_count_as_one_page() {
+        let lists = lists_from(&[
+            "https://loja.exemplo/zebra:maria:Abc1",
+            "https://loja.exemplo/zebra:joana:Abc2",
+            "https://loja.exemplo/abelha/a",
+            "https://loja.exemplo/abelha/b",
+        ]);
+        assert_eq!(lists.paths[0], "abelha");
+    }
+
+    #[test]
+    fn an_encoded_colon_in_a_form_does_not_hide_the_password() {
+        for line in [
+            "usuario=ana&senha=Abc123&hora=12%3A30",
+            "usuario=ana&senha=Abc123&volta=https%3A%2F%2Fintranet%2Fpainel",
+        ] {
+            assert_eq!(report_from(&[line]).lines_with_personal_data, [1], "{line}");
+        }
+        assert_eq!(
+            lists_from(&["pedidos%3Acancelar"]).paths,
+            ["pedidos:cancelar"]
+        );
+    }
+
+    #[test]
+    fn a_name_with_colons_of_its_own_changes_nothing() {
+        for (line, names) in [
+            (
+                "https://loja.exemplo/v1/pedidos:cancelar",
+                vec!["pedidos:cancelar", "v1"],
+            ),
+            ("https://loja.exemplo/:w:/painel", vec!["painel"]),
+            (
+                "https://loja.exemplo/agenda/2026-12-27T12:30:00/painel",
+                vec!["agenda", "painel"],
+            ),
+            (
+                "https://loja.exemplo/http:grafana:80/proxy/login",
+                vec!["login", "proxy"],
+            ),
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+            for name in names {
+                assert!(has(&lists.paths, name), "{line} {name}");
+            }
         }
     }
 

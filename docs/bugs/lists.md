@@ -661,3 +661,40 @@ teste que fixava o descarte passou a exigir a leitura.
 
 `a_url_is_found_anywhere_in_the_line`, em `crates/wlbr/src/target/urls.rs`, e
 `target_says_the_line_of_a_password_wherever_the_url_is`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
+
+## O `wlbr target` punha na lista a senha de uma credencial vazada
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `b1add336`
+
+### O que aconteceu
+
+Com a linha `https://loja.exemplo/entrar:maria:Abc123`, o nome `entrar:maria:Abc123` ia para a lista do alvo, e a linha
+não era apontada. `https://loja.exemplo:maria:Abc123` contava como linha sem URL.
+
+### Causa raiz
+
+O `:` é aceito num nome, para caminhos como `pedidos:cancelar`, e nada contava quantos havia. A busca de senha só olhava
+antes do `@` e o nome dos parâmetros. Com a credencial colada ao site, a URL não abre, porque `maria` não é uma porta.
+
+### Como foi encontrado
+
+Na revisão da leitura de uma pasta inteira, que torna mais comum passar ao comando uma lista de credenciais.
+
+### Impacto
+
+A senha ficava na lista que vai para o `ffuf` e podia chegar aos logs do alvo, e quem testa não era avisado do achado.
+Não se sabe de um caso.
+
+### Correção
+
+O endereço é separado do usuário e da senha no texto, antes de a URL ser aberta, e só ele dá nomes. A primeira versão do
+conserto procurava a credencial nos pedaços da URL já aberta. Uma senha que começava por `/` ou `?` se partia, passava
+sem aviso e ia para a lista. A segunda trocava `%3A` por `:` na linha toda, e um formulário com uma hora deixava de ser
+apontado. A revisão achou os dois.
+
+### Verificação
+
+`a_leaked_credential_is_reported_and_only_the_address_gives_names`, em `crates/wlbr/src/target.rs`, e
+`target_points_at_every_leaked_credential_of_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
