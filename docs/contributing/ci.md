@@ -19,7 +19,7 @@ ou com um `clippy` mais novo: o CI instala o último Rust estável, e o da sua m
 | `analyze` (CodeQL) | Análise de Rust, em push, PR e uma vez por semana | Sem equivalente local |
 
 Outro workflow, o `release.yml`, roda quando uma tag que começa por `v` é enviada, e publica a versão. O `check` recusa
-um nome fora de `vX.Y.Z`:
+um nome fora de `vX.Y.Z` ou `vX.Y.Z-sufixo`, como `v0.1.0-rc.0`:
 
 | Job | O que roda | Permissão |
 | --- | --- | --- |
@@ -43,9 +43,9 @@ fazer](../releases/README.md#o-que-o-workflow-publica).
 
 ## O que bloqueia o merge
 
-A `main` é protegida: exige pull request e **nove checks verdes** (`analyze`, `commits`, `dependencies`, `flow`, `hooks`,
-`quality (ubuntu-latest)`, `quality (windows-latest)`, `secrets` e `site`), vale também para o dono, só aceita merge commit e
-proíbe force push e exclusão. O `coverage` não é obrigatório.
+A `main` é protegida: exige pull request, toda conversa da revisão resolvida e **nove checks verdes** (`analyze`,
+`commits`, `dependencies`, `flow`, `hooks`, `quality (ubuntu-latest)`, `quality (windows-latest)`, `secrets` e `site`),
+vale também para o dono, só aceita merge commit e proíbe force push e exclusão. O `coverage` não é obrigatório.
 
 Um check obrigatório novo exige atualizar a proteção da `main` no GitHub, e um check **renomeado** deixa a `main`
 esperando um que nunca roda. Diga isso no PR.
@@ -63,9 +63,9 @@ esperando um que nunca roda. Diga isso no PR.
 - **O job `secrets` só protege no PR.** No push do merge para a `main` ele roda, mas não lê commit algum, porque pula
   merges. Nenhuma checagem automática varre o histórico inteiro.
 - **O job `commits` só roda em PR,** então uma mensagem fora do padrão só é pega lá se o hook local foi contornado.
-- **Título, corpo e nome de branch de um PR são entrada não confiável:** passam por variável de ambiente, nunca
-  interpolados no script. O GitHub imprime essas variáveis no log, que é público. Por isso o `check_flow.py` lê o título e
-  o texto do arquivo do evento (`GITHUB_EVENT_PATH`) e não os repete na saída.
+- **Título, corpo e nome de branch de um PR são entrada não confiável:** nunca são interpolados no script nem postos em
+  `env`, porque o GitHub imprime essas variáveis no log, que é público. O `check_flow.py` lê o título, o texto e a
+  branch do arquivo do evento (`GITHUB_EVENT_PATH`) e não repete o título nem o texto na saída.
 - **Um PR roda a versão dele dos workflows e dos scripts,** então pode mudar o próprio check. Um PR que mexe em `.github/`
   ou em `scripts/` depende de quem revisa.
 - **No `release.yml` e no `site.yml`, uma action é presa pelo hash do commit,** com a versão num comentário, e só entram

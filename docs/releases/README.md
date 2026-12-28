@@ -98,9 +98,11 @@ O comando:
 5. muda a versão do workspace em `Cargo.toml` e a do `wlbr` em `Cargo.lock`;
 6. refaz o `CHANGELOG.md`.
 
-Troque também a versão no [`README.md`](../../README.md) da raiz: a situação, o zip das listas, o `git switch` e o nome
-da pasta do programa. Nada confere isso. Revise o resultado, faça o commit **numa branch de uma issue**
-(`chore(release): fecha a versão 0.1.0`) e abra o pull request. Nada escreve direto na `main`.
+Troque também a versão no [`README.md`](../../README.md) da raiz: a situação, com o número, o link e a data, o zip das
+listas, o `git switch` e o nome da pasta do programa. Tire a frase que diz que algo só está na `main`, se ele sai nesta
+versão, e procure o número antigo com `git grep -n -F <versão anterior> -- README.md SECURITY.md`. Nada confere isso.
+Revise o resultado, faça o commit **numa branch de uma issue** (`chore(release): fecha a versão 0.1.0`) e abra o pull
+request. Nada escreve direto na `main`.
 
 ## Publicar a versão
 

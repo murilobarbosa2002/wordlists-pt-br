@@ -20,7 +20,7 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | Uma regra | Uma função pura, num `#[cfg(test)] mod` no mesmo arquivo. O padrão |
 | Uma propriedade que vale para toda entrada | `proptest`: todo CPF e CNPJ válido é detectado, todo caminho da lista do alvo cabe numa URL |
 | O CLI inteiro | `assert_cmd` contra uma pasta temporária (`tempfile`): `crates/wlbr/tests/cli.rs` e `tests/target.rs` |
-| Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice e fontes) e `tests/third_party.rs` (hash e licença) |
+| Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice e fontes), `tests/third_party.rs` (hash e licença) e `tests/first_pass.rs` (a primeira passada tem todo nome de tecnologia e nenhuma ação) |
 | Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/`, `scripts/changelog/`, `scripts/release/`, `scripts/refactoring/`, `scripts/site/` e `scripts/writing/` |
 
 Faça mock só do que é lento, pago ou aleatório. O único serviço de fora simulado é a API do GitHub, por um servidor
@@ -166,5 +166,5 @@ just check                          # o job quality do CI: lint, testes, listas 
 O `just check` **não** roda os testes dos scripts: quem mexe em `scripts/` roda o `pytest` à mão. O hook de commit e o
 job `hooks` do CI também os rodam.
 
-Rode o que a mudança toca e depois `just check` e `just hooks` até o fim. Diga o que você rodou, em que sistema, e o que
-não rodou.
+Rode o que a mudança toca e depois `just check` e `just hooks` até o fim, e o `just site` se mudou uma página. Diga o
+que você rodou, em que sistema, e o que não rodou.

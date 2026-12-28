@@ -844,3 +844,40 @@ O `:` passa a contar como começo, menos depois de um `?`. O texto antes dele n�
 `a_url_after_a_colon_is_read_and_what_comes_before_gives_no_name` e
 `a_leaked_credential_before_the_address_is_reported`, em `crates/wlbr/src/target.rs`, falham sem o conserto. O login ao
 lado de outra URL, que também passava sem aviso, está em `a_login_is_reported_beside_another_url`.
+
+## O exemplo do `feroxbuster` visitava também os links de sair e de excluir
+
+- **Data:** 2026-12-28
+- **Severidade:** alta
+- **Commit:** `4f0e7c30`
+
+### O que aconteceu
+
+O `README.md` mandava tirar da lista os nomes de ação antes de rodá-la em produção. O comando do `feroxbuster`, logo
+abaixo, não desligava a extração de links: ele visita os endereços que acha nas páginas, e um `/logout` ou um
+`/clientes/5/excluir` do HTML entram, mesmo com a lista limpa. Ele também repete a lista em cada pasta achada, até 4
+níveis.
+
+### Causa raiz
+
+O exemplo foi escrito como o do `ffuf`, que só pede o que está na lista. Ninguém leu os padrões do `feroxbuster`: a
+extração de links e a repetição nas pastas vêm ligadas.
+
+### Como foi encontrado
+
+Na leitura das páginas contra o código, antes de fechar a `0.1.0-rc.2`, no código da versão 2.14.0 do `feroxbuster`.
+
+### Impacto
+
+Quem seguiu o exemplo num sistema em produção pode ter encerrado a própria sessão ou executado uma ação. Não se sabe de
+um caso.
+
+### Correção
+
+O comando leva `--no-recursion` e `--dont-extract-links`, e o comentário dele diz por quê.
+
+### Verificação
+
+Contra um servidor local de teste, o comando antigo pediu `/clientes/5/excluir`, que só estava num link da página, e fez
+2.023 requisições. O novo não o pediu e fez 1.009. Nada confere um exemplo do `README.md`: ao pôr nele uma ferramenta
+nova, leia o que ela faz sem nenhuma opção.

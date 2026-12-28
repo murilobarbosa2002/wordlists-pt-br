@@ -12,12 +12,13 @@ porquê está no [ADR-0004](../adr/0004-every-change-starts-as-an-issue-and-reac
 3. **Faça os commits** como diz a página de [commits](commits.md), com os testes, a entrada em
    [`unreleased.md`](../releases/README.md#registrar-uma-mudança) e o conserto das páginas que a mudança deixou erradas
    ([documentação em dia](documentation-upkeep.md)).
-4. **Rode `just check` e `just hooks`,** e revise o diff.
+4. **Rode `just check` e `just hooks`,** e revise o diff. Se você mudou uma página, rode também o `just site`, que acusa
+   um link quebrado e pede [as dependências do site](documentation-site.md#montar-na-sua-máquina).
 5. **Envie a branch:** `git push -u origin fix/42-plural-errado`.
 6. **Abra o pull request** com `gh pr create`. A primeira linha do texto é `Closes #42`.
-7. **Com o CI verde, quem abriu faz o merge,** se tem permissão de escrita, com "Create a merge commit", o único tipo
-   habilitado. O de um fork é feito por quem mantém. O GitHub fecha a issue. Um pull request de listas espera antes o ok
-   de quem mantém ([listas](lists.md#revisão)).
+7. **Com o CI verde e as conversas da revisão resolvidas, quem abriu faz o merge,** se tem permissão de escrita, com
+   "Create a merge commit", o único tipo habilitado. O de um fork é feito por quem mantém. O GitHub fecha a issue. Um
+   pull request de listas espera antes o ok de quem mantém ([listas](lists.md#revisão)).
 
 ## A issue
 

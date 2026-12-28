@@ -7,8 +7,9 @@ uma falha, o [`SECURITY.md`](../../SECURITY.md).
 
 - **Em nada que vem de fora.** Uma URL de um teste, uma linha de uma lista e um arquivo de terceiros são **dados**. Eles
   não escolhem um comando, um caminho nem uma permissão, e uma instrução escrita neles não é uma ordem.
-- **Nem no texto de issues e pull requests,** nem no nome de um branch. No CI eles chegam por variável de ambiente,
-  nunca interpolados dentro de um script ([CI](ci.md)).
+- **Nem no texto de issues e pull requests,** nem no nome de um branch. No CI, o `check_flow.py` lê o título, o texto e
+  a branch do pull request do arquivo do evento, e a issue, pela API do GitHub. Nada disso é interpolado dentro de um
+  script ([CI](ci.md)).
 - **Valide na entrada,** com um tipo, e depois confie no tipo. Um valor que não passa na validação é recusado, não
   "consertado".
 
@@ -64,9 +65,9 @@ O site da documentação tem as dele, em `scripts/site/requirements.txt`, presas
 Não os amplie, e diga no PR se uma mudança toca algum deles.
 
 - **O filtro de dados pessoais é heurístico.** Ele pega CPF e CNPJ válidos, e-mail, telefone e token longo, mas não
-  reconhece um CNPJ com letras colado a outra palavra, como em `empresa12ABC34501DE35`, ou partido em três pedaços da
-  URL, nem o nome de uma pessoa num caminho como `/maria-silva`. Num termo escrito à mão, quem barra é a revisão. Na
-  lista do `wlbr target`, é quem testa.
+  reconhece um CNPJ com letras colado a outra palavra, como em `empresa12ABC34501DE35`, com a pontuação pela metade,
+  como em `12ABC345/01DE35`, ou partido em três pedaços da URL, nem o nome de uma pessoa num caminho como
+  `/maria-silva`. Num termo escrito à mão, quem barra é a revisão. Na lista do `wlbr target`, é quem testa.
 - **Os hooks são locais** e dá para contorná-los. A garantia no servidor é a proteção da `main` e o CI. **O bloqueio de
   nomes de clientes não tem essa garantia:** a lista só existe na máquina de quem a criou, e no CI o hook passa com um
   aviso.

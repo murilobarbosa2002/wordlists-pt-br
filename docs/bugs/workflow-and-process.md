@@ -260,3 +260,37 @@ O modelo recusa termo de teste, de cliente ou de sistema real, com uma caixa obr
 ### Verificação
 
 Cada frase corrigida foi conferida no código ou no arquivo de que ela fala. Nada confere o texto de um modelo de issue.
+
+## A página de montar a máquina dava um comando que o Ubuntu recusa
+
+- **Data:** 2026-12-28
+- **Severidade:** média
+- **Commit:** `4f0e7c30`
+
+### O que aconteceu
+
+A página mandava rodar `python -m pip install --user pre-commit pytest`. O Ubuntu não tem o comando `python`, que o
+`just check` também chama: só o `python3`. Com ele, o `pip` recusa a instalação com
+`error: externally-managed-environment`. Quem seguia a página parava antes do primeiro commit.
+
+### Causa raiz
+
+O comando foi escrito e testado no Windows. O Ubuntu protege o Python do sistema contra o `pip`, e a página o citava sem
+nunca ter sido seguida nele.
+
+### Como foi encontrado
+
+Na leitura das páginas contra o código, rodando os comandos num Ubuntu 26.04.
+
+### Impacto
+
+O projeto ainda não tinha recebido contribuição de fora. Não se sabe se alguém tentou.
+
+### Correção
+
+A página traz os comandos de um ambiente virtual para o Ubuntu.
+
+### Verificação
+
+Num Ubuntu 26.04, os comandos novos criaram o ambiente, o `pre-commit install` instalou os três hooks, e os testes dos
+scripts passaram. Nada roda essa página sozinho: uma mudança nela pede um teste no sistema de que ela fala.

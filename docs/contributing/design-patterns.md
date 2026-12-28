@@ -94,13 +94,13 @@ of Responsibility e Factory Method, a ligação com o nome do padrão é nossa, 
 | Facade | O que o módulo deixa `pub` | `target.rs` só expõe `count_names`, `build_target_lists`, os tipos que elas usam e `sites::Site`. Não use `pub use` para isso: num código que não é publicado como biblioteca, ele só [cria dois caminhos para o mesmo item](https://rust-analyzer.github.io/book/contributing/style.html) |
 | Chain of Responsibility | Uma sequência de `if` com saída cedo, ou [`find_map`](https://doc.rust-lang.org/std/iter/trait.Iterator.html) | `pluralize`, em `variations.rs`: a primeira regra que serve responde. Uma regra nova tem de entrar na ordem certa |
 | Factory Method | [Uma função associada ao tipo](https://rust-lang.github.io/api-guidelines/predictability.html#c-ctor), como `new`, ou `TryFrom` quando a conversão pode falhar | `Site::parse`, em `target/sites.rs`. A função livre `parse_handwritten`, em `generate.rs`, faz o mesmo papel: cria os `HandwrittenTerm` a partir do texto |
-| Singleton | [`LazyLock`](https://doc.rust-lang.org/std/sync/struct.LazyLock.html), só para uma constante | As regex de `pii.rs`, de `target.rs` e de `target/urls.rs`. A pasta raiz é um argumento (`root: &Path`), nunca um `static` |
+| Singleton | [`LazyLock`](https://doc.rust-lang.org/std/sync/struct.LazyLock.html), só para uma constante | As regex de `pii.rs`, de `target.rs` e, em `target/`, as de `grep.rs`, `settings.rs` e `urls.rs`. A pasta raiz é um argumento (`root: &Path`), nunca um `static` |
 
 Estes três não entram hoje:
 
 | Padrão | Por que não | O que fazer se o problema aparecer |
 | --- | --- | --- |
-| Builder | Nossas `struct` têm poucos campos. Basta o literal com os nomes ou, em `TargetLists`, o `Default`. O que usamos é o da biblioteca padrão: `OpenOptions`, em `write_new_file` | Criar um só com [muitos campos opcionais ou uma construção com efeito](https://rust-lang.github.io/api-guidelines/type-safety.html) |
+| Builder | Nossas `struct` têm poucos campos. Basta o literal com os nomes, como em `TargetLists`, ou o `Default`, como em `TextReport`. O que usamos é o da biblioteca padrão: `OpenOptions`, em `write_new_file` | Criar um só com [muitos campos opcionais ou uma construção com efeito](https://rust-lang.github.io/api-guidelines/type-safety.html) |
 | State | Um comando roda uma vez e termina. `NameUsage`, em `target.rs`, só acumula contagens: nenhum objeto passa de um estado a outro | [Um tipo por estado](https://doc.rust-lang.org/book/ch18-03-oo-design-patterns.html), para a transição errada não compilar |
 | Template Method | [Rust não tem herança de `struct`](https://doc.rust-lang.org/book/ch18-01-what-is-oo.html) | Uma função para a parte comum, que recebe pronto o que varia. Não uma `trait` com método padrão só para dividir código |
 

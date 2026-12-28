@@ -12,8 +12,9 @@ just site
 python -m http.server --bind 127.0.0.1 --directory target/site/html
 ```
 
-O último comando mostra o site em `http://localhost:8000`. Se você não quer essas dependências no seu Python, crie antes
-um ambiente virtual.
+O último comando mostra o site em `http://localhost:8000`. No Ubuntu, ative antes o ambiente virtual de [montar a
+máquina](setup.md#o-python-no-ubuntu): sem ele, o `pip` recusa. Em outro sistema, crie um se não quer essas dependências
+no seu Python.
 
 ## O que entra
 

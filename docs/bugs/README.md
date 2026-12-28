@@ -64,6 +64,8 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-27 | Listas | O `wlbr target` tomava por vazia a senha que começa por um símbolo codificado | Média | `d0872bc9` | [lists.md](lists.md) |
 | 2026-12-27 | Listas | O `wlbr target` não apontava a senha de um `.env` e punha um pedaço dela na lista | Média | `61ff1c97` | [lists.md](lists.md) |
 | 2026-12-27 | Listas | O `wlbr target` não lia a URL depois de um `:` e punha o nome do arquivo na lista | Média | `786bebe5` | [lists.md](lists.md) |
+| 2026-12-28 | Listas | O exemplo do `feroxbuster` visitava também os links de sair e de excluir | Alta | `4f0e7c30` | [lists.md](lists.md) |
+| 2026-12-28 | Fluxo de trabalho | A página de montar a máquina dava um comando que o Ubuntu recusa | Média | `4f0e7c30` | [workflow-and-process.md](workflow-and-process.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.

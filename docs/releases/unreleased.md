@@ -2,10 +2,12 @@
 
 - **Situação:** Em desenvolvimento
 - **Resumo:** As listas ganham uma seleção de 150 linhas para a primeira passada em cada site. O `wlbr target` lê a
-  pasta inteira de um teste, com a saída do `httpx`, do `katana` e de um CSV como ela vem, e só aproveita o site
-  escolhido. A documentação ganha um site, com menu e busca. Ela foi revista contra o código, diz o que fazer com um
-  dado pessoal numa versão publicada e resume a redação vigente da LGPD. A release da `0.1.0-rc.0` foi apagada do
-  GitHub, por causa de uma licença.
+  pasta inteira de um teste, com a saída do `httpx`, do `katana` e de um CSV como ela vem, e, com o `--host`, deixa de
+  fora as URLs de outros sites. Uma lista do alvo feita com uma versão anterior pode ter uma senha: gere-a de novo. A
+  documentação ganha um site, com menu e busca. Ela foi revista contra o código, diz o que fazer com um dado pessoal
+  numa versão publicada e resume a redação vigente da LGPD. A release da `0.1.0-rc.0` foi apagada do GitHub, porque o
+  programa de Windows dela levava uma biblioteca da Microsoft sem autorização clara para isso: quem o baixou deve
+  trocá-lo pelo desta versão.
 
 ## Adicionado
 
@@ -33,8 +35,9 @@ gravada em `crates/wlbr/tests/first_pass.rs`.
 
 **Referências.** [ADR-0023](../adr/0023-the-first-pass-list-is-a-separate-selection-without-actions.md).
 
-**Para quem usa:** há uma lista nova, `directories-first-pass.txt`, com 150 linhas, para a primeira passada em cada site.
-Ela deixa de fora os nomes que costumam executar uma ação, como `logout` e `excluir`.
+**Para quem usa:** há uma lista nova, `directories-first-pass.txt`, com 150 linhas, para a primeira passada em cada
+site. Ela deixa de fora os nomes que costumam executar uma ação, como `logout` e `excluir`. Está no código desta versão,
+em "Source code", porque o pacote do `wlbr` não traz as listas.
 
 ### O `wlbr target` lê uma pasta, filtra pelo site e limita a lista
 
@@ -65,8 +68,9 @@ uma pasta de teste inventada, um arquivo e uma subpasta que não abrem e um atal
 
 **Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
 
-**Para quem usa:** o `wlbr target` lê de uma vez a pasta inteira do reconhecimento. O `--host` deixa na lista só o site
-do alvo e os subdomínios, e o `--max` limita o tamanho dela.
+**Para quem usa:** o `wlbr target` lê de uma vez a pasta inteira do reconhecimento. O `--host` tira da lista os nomes
+das URLs de outros sites e deixa os do alvo e dos subdomínios, e o `--max` limita o tamanho dela. Um caminho sem o site,
+como `/painel` num log, e os campos de um formulário entram sempre, e o comando diz quantos foram.
 
 ## Corrigido
 
@@ -78,25 +82,30 @@ coluna de um CSV era ignorada, e a senha que estivesse nela não era apontada.
 **Por quê.** O `httpx` e o `katana` gravam JSON, e quem os usa tinha de extrair as URLs antes. E o aviso de senha não
 olhava o arquivo inteiro.
 
-**Como funciona.** De cada linha saem todas as URLs `http`, `https`, `ws` e `wss`, menos a que está dentro de um
-parâmetro de outra. Sai também um caminho que esteja sozinho, no começo, no fim depois de colunas ou depois de um método
-HTTP. Um caminho no meio de uma frase, que antes virava nome, não vira mais. A URL acaba no fechamento sem par, e por
-isso `filtro[nome]` e `Clientes(1)` ficam inteiros. A mensagem diz quantas linhas não tinham URL, e o aviso de dado
-pessoal conta linhas, e não URLs.
+**Como funciona.** De cada linha saem as URLs `http`, `https`, `ws` e `wss` que estão sozinhas, entre aspas ou depois de
+um espaço, de uma vírgula ou de outro separador, menos a que está dentro de um parâmetro de outra. Sai também um caminho
+que esteja sozinho, no começo, no fim depois de colunas ou depois de um método HTTP. Um caminho no meio de uma frase,
+que antes virava nome, não vira mais. A URL acaba no fechamento sem par, e por isso `filtro[nome]` e `Clientes(1)` ficam
+inteiros. A mensagem diz quantas linhas não tinham URL, e o aviso de dado pessoal conta linhas, e não URLs.
 
 **Onde está.** `find_urls`, em `crates/wlbr/src/target/urls.rs`, o primeiro arquivo da pasta que o
 [ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md) prevê.
 
-**Limites.** Uma linha sem URL não passa pela busca de senha. Num log, a página de onde a visita veio também entra,
-mesmo de outro site, a não ser com o `--host`. No JSON do `katana` com o corpo da resposta, os links da página também
-entram. Num CSV sem aspas com a URL na primeira coluna, uma coluna com barra, como `text/html`, ainda pode virar nome.
-Uma vírgula seguida de outra URL separa as duas, mesmo dentro de um parâmetro.
+**Limites.** Uma linha sem URL não passa pela busca de senha, a não ser uma [linha de
+configuração](#o-wlbr-target-aponta-a-senha-de-uma-linha-de-configuração). No meio de uma linha e sem aspas logo antes
+dela, a URL depois de um nome com ponto ou hífen, como em `http.url=`, ou de um nome colado a `;`, `,` ou aspas, como em
+`content="0;url=https://..."`, não é lida, e a senha num parâmetro dela não é apontada. Um CPF com pontos sozinho na
+linha é tomado pelo nome de um site. Num `robots.txt`, `Disallow:/painel`, sem o espaço, se perde com o `--host` ou numa
+pasta, e uma linha com um comentário no fim, sempre. Num log, a página de onde a visita veio também entra, mesmo de
+outro site, a não ser com o `--host`. No JSON do `katana` com o corpo da resposta, os links da página com `http://` ou
+`https://` também entram, e os relativos, não. Num CSV sem aspas com a URL na primeira coluna, uma coluna com barra,
+como `text/html`, ainda pode virar nome. Uma vírgula seguida de outra URL separa as duas, mesmo dentro de um parâmetro.
 
 **Testes.** Unitários em `target/urls.rs`, e o comando inteiro, com a forma da saída do `httpx`, do `katana` e de um
 CSV, em `crates/wlbr/tests/target.rs`.
 
-**Para quem usa:** o `wlbr target` agora lê direto o JSON do `httpx` e do `katana`, um CSV, o XML do Burp, um
-log, um `sitemap.xml` ou uma nota, e aponta uma senha em qualquer URL da linha. As mensagens dele mudaram.
+**Para quem usa:** o `wlbr target` agora lê direto o JSON do `httpx` e do `katana`, um CSV, o XML do Burp, um log, um
+`sitemap.xml` ou uma nota, e aponta a senha em cada URL que lê. As mensagens dele mudaram.
 
 ### O `wlbr target` reconhece uma credencial vazada
 
@@ -113,7 +122,7 @@ ARN, o `:w:` do SharePoint, um serviço do Kubernetes, como `http:grafana:80`, e
 **Onde está.** `address_before_a_credential`, em `crates/wlbr/src/target/credentials.rs`.
 
 **Limites.** A credencial não é apontada com outro separador, como `;` ou `|`, no valor de um parâmetro, como em
-`?id=1:maria:Abc123`, na ordem `maria:Abc123:loja.exemplo`, sem o `https://`, com o domínio do Windows separado por `/`,
+`?id=1:maria:Abc123`, na ordem `maria:Abc123:loja.exemplo` sem o `https://`, com o domínio do Windows separado por `/`,
 como em `entrar:LOJA/maria:Abc123`, nem colada ao site com um usuário só de números que caiba numa porta. Nesses
 formatos, um pedaço da senha ainda pode virar nome. Sem a senha, como em `entrar:maria:`, o usuário fica na lista. Um
 nome que só tem a mesma forma, como `org.exemplo:biblioteca:1.0`, é apontado, e o que vem depois dele não vira nome.
@@ -122,7 +131,9 @@ nome que só tem a mesma forma, como `org.exemplo:biblioteca:1.0`, é apontado, 
 `crates/wlbr/tests/target.rs`.
 
 **Para quem usa:** o `wlbr target` aponta a linha de uma lista de credenciais vazadas, com o endereço, o usuário e a
-senha separados por dois-pontos, e deixa a senha fora da lista.
+senha separados por dois-pontos, e deixa a senha fora da lista. Uma lista feita com a `0.1.0-rc.0` ou a `0.1.0-rc.1` a
+partir de credenciais vazadas, de formulários ou de um `.env` pode ter a senha ou um pedaço dela: gere-a de novo e não
+use a antiga.
 
 ### O `wlbr target` lê o corpo de um formulário
 
@@ -182,13 +193,13 @@ De um `.env` achado num teste, `DB_PASSWORD=Abc.123`, `DB_PASSWORD="Abc123"` e
 
 **Por quê.** Um arquivo de configuração com senha é um achado comum, e nada dizia que ele não tinha sido conferido.
 
-**Como funciona.** Numa linha que é só `NOME=valor`, só o valor é lido. Ela é apontada quando o nome é de senha e quando
-o valor tem um login, como em `redis://:Abc123@10.0.0.5`, uma credencial, um documento, um e-mail ou um token longo.
-Vale com ou sem aspas, com `export`, `declare -x`, `ENV`, `ARG`, `set`, `$env:` ou `-` antes, com espaço em volta do
-`=`, comentada e para uma cadeia de conexão com `Pwd=...;`. A mensagem diz "senha", e não mais "senha numa URL".
+**Como funciona.** Numa linha que é só `NOME=valor`, só o valor é lido. Ela é apontada quando o nome é de senha ou
+quando o valor tem um login, como em `redis://:Abc123@10.0.0.5`, uma credencial, um documento, um e-mail ou um token
+longo. Vale com ou sem aspas, com `export`, `declare -x`, `ENV`, `ARG`, `set`, `$env:` ou `-` antes, com espaço em volta
+do `=`, comentada e para uma cadeia de conexão com `Pwd=...;`.
 
-O valor só dá nomes se for um endereço: `https://` num arquivo e numa pasta, e um caminho como `LOGIN_URL=/conta/entrar`
-só num arquivo passado direto, porque um `.env` também tem pastas do sistema.
+O valor só dá nomes se for um endereço: com `http://`, `https://`, `ws://` ou `wss://`, num arquivo e numa pasta, e um
+caminho como `LOGIN_URL=/conta/entrar` só num arquivo passado direto, porque um `.env` também tem pastas do sistema.
 
 **Onde está.** `setting_in`, em `crates/wlbr/src/target/settings.rs`, e `value_of_a_setting`, em `target/urls.rs`.
 
@@ -202,14 +213,15 @@ como em `categoria=livros/autores`, não vira mais nome.
 **Testes.** Unitários em `target/settings.rs` e `target.rs`, e o comando inteiro, com um `.env` numa pasta, em
 `crates/wlbr/tests/target.rs`.
 
-**Para quem usa:** o `wlbr target` aponta a senha de um `.env` e de outro arquivo com linhas `NOME=valor`, e nenhum
-pedaço dela vai para a lista.
+**Para quem usa:** o `wlbr target` diz em que linha de um `.env`, ou de outro arquivo com linhas `NOME=valor`, há uma
+senha, e deixa o valor dela fora da lista. Numa linha com outra forma, como a que acaba em `;` ou a que tem um espaço no
+meio da senha, um pedaço dela ainda pode entrar, às vezes sem aviso: leia a lista antes de usá-la.
 
 ### O `wlbr target` lê a URL depois de um `:`
 
-Uma linha como `INFO:root:https://loja.exemplo/painel`, do log do Python, contava como URL lida e não dava nenhum nome. De
-`recon/urls.txt:https://loja.exemplo/painel`, a saída do `grep -r`, entravam `recon` e `urls.txt`, e ela era apontada como
-se tivesse senha. A senha de `maria:Abc123:https://loja.exemplo/entrar` não era apontada.
+Uma linha como `INFO:root:https://loja.exemplo/painel`, do log do Python, contava como URL lida e não dava nenhum nome.
+De `recon/urls.txt:https://loja.exemplo/painel`, a saída do `grep -r`, entravam também `recon`, `urls.txt:https:` e
+`loja.exemplo`. A senha de `maria:Abc123:https://loja.exemplo/entrar` não era apontada.
 
 **Por quê.** São formatos comuns num reconhecimento, e a mensagem dizia que a URL tinha sido lida.
 
@@ -233,8 +245,10 @@ a ordem `maria:Abc123:loja.exemplo` também não. Do `grep`, só sai o arquivo c
 
 **Testes.** Unitários em `target.rs`, `target/grep.rs` e `target/urls.rs`.
 
-**Para quem usa:** o `wlbr target` lê a saída do `grep -rn` como se fosse o próprio arquivo, lê a URL no log do Python e
-aponta uma credencial vazada também quando o usuário e a senha vêm antes do endereço.
+**Para quem usa:** o `wlbr target` lê a saída do `grep -rn` como se fosse o próprio arquivo, se ele tem uma extensão
+conhecida, como `.txt`, `.log` ou `.env`. De um `.env.production`, de um `.sh` ou de um `.bak`, um pedaço da senha ainda
+pode ir para a lista. Ele também lê a URL no log do Python e aponta uma credencial vazada quando o usuário e a senha vêm
+antes do endereço.
 
 ## Build e publicação
 
@@ -277,7 +291,8 @@ interface em português, menos a caixa de busca.
 
 **Como funciona.** `scripts/site/build_site.py` copia as páginas do repositório, acerta os links que mudam de lugar e
 chama o Zensical. O workflow `site.yml` faz isso em todo pull request, com erro em link quebrado, e publica no GitHub
-Pages quando a `main` muda. Nenhum texto é escrito só para o site.
+Pages quando a `main` muda. O check `site` passou a ser obrigatório para o merge, e agora são nove
+([ADR-0011](../adr/0011-main-is-protected-and-only-accepts-merge-commits.md)). Nenhum texto é escrito só para o site.
 
 **Onde está.** `mkdocs.yml`, `scripts/site/`, `.github/workflows/site.yml` e a página
 [o site da documentação](../contributing/documentation-site.md).
@@ -325,15 +340,19 @@ prazo de três dias úteis vem da página da ANPD.
 
 ### A documentação foi revista contra o código
 
-Uma leitura de todas as páginas contra o código, as listas e os workflows corrigiu textos desatualizados e contradições.
+Duas leituras das páginas contra o código, as listas e os workflows, a segunda antes de fechar esta versão, corrigiram
+textos desatualizados e contradições.
 
 **O que quem usa precisa saber.** O `README.md` diz qual é a versão atual e como fixar a versão das listas. O aviso
 sobre os termos que executam uma ação vem antes dos comandos. A seção do `wlbr target` ganhou três limites que o
 programa sempre teve: uma linha que ele ignora não passa pela busca de senha e de dado pessoal, o que vem depois do `#`
-não vira nome, e `login.php` sozinho é tomado pelo nome de um site.
+não vira nome, e `login.php` sozinho é tomado pelo nome de um site. Ela diz também que nomes contam como senha, que
+senha passa sem aviso e que o comando grava dois arquivos. O exemplo do `feroxbuster` não visita mais os links das
+páginas, o da primeira passada limita a velocidade, e há um comando para tirar os nomes de ação de uma lista.
 
-**O que quem contribui precisa saber.** O `just check` é só o que o job `quality` roda: o `just hooks` entra no caminho de
-toda mudança. A página de montar a máquina ensina o caminho do fork e pede um linker de C.
+**O que quem contribui precisa saber.** O `just check` é só o que o job `quality` roda: o `just hooks` entra no caminho
+de toda mudança. A página de montar a máquina ensina o caminho do fork, pede um linker de C e traz os comandos do Python
+no Ubuntu, que recusava o de antes. O merge também espera as conversas da revisão resolvidas.
 
 **O que mudou nos ADRs.** Uma versão publicada pode ser apagada também por um problema de licença
 ([ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)). Os ADRs 0002, 0007,
@@ -342,7 +361,9 @@ toda mudança. A página de montar a máquina ensina o caminho do fork e pede um
 **Onde está.** `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, `.github`, `.claude` e o cabeçalho do índice em
 `scripts/changelog/changelog.py`.
 
-**Limites.** O caminho do fork não foi testado neste repositório, de hashes SHA-256.
+**Limites.** O caminho do fork não foi testado neste repositório, de hashes SHA-256. Os comandos do `ffuf` 2.1.0 e do
+`feroxbuster` 2.14.0 foram rodados no Windows contra um servidor local de teste, e não contra um sistema real. O caminho
+no Burp não foi testado.
 
 ### O modelo de sugerir termos recusa termo de teste ou de cliente
 
