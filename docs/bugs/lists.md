@@ -698,3 +698,40 @@ apontado. A revisão achou os dois.
 
 `a_leaked_credential_is_reported_and_only_the_address_gives_names`, em `crates/wlbr/src/target.rs`, e
 `target_points_at_every_leaked_credential_of_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
+
+## O `wlbr target` lia o corpo de um formulário como endereço
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `e86edce2`
+
+### O que aconteceu
+
+`usuario=ana.silva&senha=Abc123` contava como URL lida, sem nome e sem aviso. `usuario=ana&senha=Abc/xyz` era apontado,
+mas punha `xyz`, um pedaço da senha, na lista. Com `]]></request>` no fim, como o Burp grava, a linha contava como sem
+URL.
+
+### Causa raiz
+
+Uma linha sem `://` podia ser só um site ou um caminho. Um ponto antes da primeira barra fazia o formulário inteiro ser o
+nome do site, onde a busca de senha não olha. Sem o ponto, ele era um caminho, e a barra da senha o partia em dois nomes.
+
+### Como foi encontrado
+
+Ao conferir um teste da correção anterior, que falhou com um valor com ponto e passou sem ele.
+
+### Impacto
+
+Uma senha num formulário salvo podia passar sem aviso, ou ter um pedaço na lista que vai para o `ffuf`. Não se sabe de um
+caso.
+
+### Correção
+
+Um texto com dois campos ou mais, unidos por `&`, é lido como parâmetros: os nomes dos campos vão para a lista de
+parâmetros, e o valor não vira nome. A primeira versão do conserto aceitava um campo só, e `maria:Abc=123` punha um
+pedaço da senha na lista: a revisão achou.
+
+### Verificação
+
+`a_form_gives_its_fields_and_never_a_piece_of_the_password`, em `crates/wlbr/src/target.rs`, e
+`target_points_at_the_password_of_a_form_saved_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.

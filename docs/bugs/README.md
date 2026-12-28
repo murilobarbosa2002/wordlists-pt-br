@@ -60,6 +60,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-27 | Listas | O `wlbr target` prometia apontar senha e só via a que vem antes do `@` | Média | `3d9ff868` | [lists.md](lists.md) |
 | 2026-12-27 | Listas | O `wlbr target` ignorava uma URL entre aspas ou no meio da linha | Média | `3d8b1bc2` | [lists.md](lists.md) |
 | 2026-12-27 | Listas | O `wlbr target` punha na lista a senha de uma credencial vazada | Média | `b1add336` | [lists.md](lists.md) |
+| 2026-12-27 | Listas | O `wlbr target` lia o corpo de um formulário como endereço | Média | `e86edce2` | [lists.md](lists.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
