@@ -152,6 +152,27 @@ só, em quantos formulários estiver.
 **Para quem usa:** o `wlbr target` aponta a senha no corpo de um formulário mesmo com ponto, barra ou endereço no texto,
 e os campos dele entram na lista de parâmetros.
 
+### O `wlbr target` aponta a senha que começa por um símbolo codificado
+
+A senha de `https://loja.exemplo/entrar?senha=%23Abc123` não era apontada. O `%23` é o `#`, que o navegador codifica, e o
+comando tomava o valor por vazio. O mesmo valia para `&` e `;`.
+
+**Por quê.** Nada dizia que a linha tinha uma senha.
+
+**Como funciona.** O nome do campo é decodificado, e o valor não: ele só conta como vazio se o símbolo estiver ali sem
+codificar. Vale também num formulário e num endereço codificado dentro de outro parâmetro.
+
+**Onde está.** `has_a_password`, em `crates/wlbr/src/target.rs`.
+
+**Limites.** Sem codificar, um valor que começa por `#`, `&` ou `;` continua contando como vazio. Num endereço
+codificado dentro de um parâmetro, um campo de senha vazio seguido de outro campo ou de um `#`, como em
+`volta=%2Fentrar%3Fsenha%3D%26x%3D1`, é apontado sem ter senha.
+
+**Testes.** Unitários em `target.rs`.
+
+**Para quem usa:** o `wlbr target` aponta também a senha que começa por um símbolo codificado, como o `%23`, que é o
+`#`.
+
 ## Build e publicação
 
 ### A release da `0.1.0-rc.0` foi apagada do GitHub

@@ -735,3 +735,37 @@ pedaço da senha na lista: a revisão achou.
 
 `a_form_gives_its_fields_and_never_a_piece_of_the_password`, em `crates/wlbr/src/target.rs`, e
 `target_points_at_the_password_of_a_form_saved_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
+
+## O `wlbr target` tomava por vazia a senha que começa por um símbolo codificado
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `d0872bc9`
+
+### O que aconteceu
+
+`https://loja.exemplo/entrar?senha=%23Abc123` contava como URL lida, sem aviso de senha. O mesmo acontecia com `%26` e
+`%3B` no começo do valor.
+
+### Causa raiz
+
+A busca decodificava o texto inteiro antes de separar os parâmetros. O `%23` virava `#`, que encerra o valor, e a senha
+parecia vazia.
+
+### Como foi encontrado
+
+Na revisão da leitura de formulários, com um valor inventado.
+
+### Impacto
+
+Uma senha que começa por `#`, `&` ou `;` passava sem aviso. O valor não ia para a lista.
+
+### Correção
+
+A busca decodifica o nome do campo e olha o valor como veio, sem decodificar. A primeira versão do conserto guardava os
+separadores codificados dentro do nome, e `usuario%3Dana%3Bpass%3DAbc123` deixava de ser apontado: a revisão achou.
+
+### Verificação
+
+`a_password_that_starts_with_an_encoded_symbol_is_reported`, em `crates/wlbr/src/target.rs`, falha sem o conserto.
+`a_password_after_an_encoded_separator_is_reported` guarda o que já funcionava.

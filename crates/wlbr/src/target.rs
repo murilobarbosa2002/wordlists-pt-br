@@ -26,6 +26,8 @@ const LONGEST_NUMBER: usize = 3;
 const SHORTEST_HASH: usize = 8;
 const SYMBOLS_IN_A_PATH: &str = "-_.~+:$";
 const SYMBOLS_IN_A_PARAMETER: &str = "-_.[]:$";
+const EQUAL_SIGNS: [&str; 3] = ["=", "%3D", "%3d"];
+const ENDS_OF_A_VALUE: [char; 3] = ['&', ';', '#'];
 const PASSWORD_MARKS: [&str; 4] = ["password", "passwd", "pwd", "senha"];
 const SHORT_PASSWORD_WORD: &str = "pass";
 const WORDS_THAT_CONTAIN_SENHA: [&str; 2] = ["desenha", "resenha"];
@@ -44,6 +46,8 @@ static LOGIN_BEFORE_A_HOST: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"://[^/?#@\s]+:[^/?#@\s]+@").unwrap());
 static CAMEL_CASE_BOUNDARY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(\p{Lowercase})(\p{Uppercase})").unwrap());
+static SEPARATOR: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new("(?i)[?&;#/=]|%(?:3f|26|3b|23|2f|3d)").unwrap());
 static VEHICLE_PLATE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(^|[^a-z0-9])[a-z]{3}-?[0-9][a-z][0-9]{2}($|[^a-z0-9])").unwrap()
 });
@@ -182,7 +186,7 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
     if has_credentials
         || ACCOUNT.is_match(&decoded)
         || LOGIN_BEFORE_A_HOST.is_match(&decoded)
-        || has_a_password(&decoded)
+        || has_a_password(&after_the_host)
         || is_in_a_part_or_a_pair(contains_document_or_email)
     {
         Some(SensitiveData::DocumentOrAccount)
@@ -193,14 +197,16 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
     }
 }
 
-fn has_a_password(text: &str) -> bool {
-    text.match_indices('=').any(|(position, _)| {
-        let name = text[..position]
-            .rsplit(['?', '&', ';', '#', '/', '='])
-            .next()
-            .unwrap_or_default();
-        let value = &text[position + 1..];
-        !value.is_empty() && !value.starts_with(['&', ';', '#']) && is_a_password_name(name)
+fn has_a_password(encoded: &str) -> bool {
+    let mut name_start = 0;
+    SEPARATOR.find_iter(encoded).any(|separator| {
+        let name = &encoded[name_start..separator.start()];
+        let value = &encoded[separator.end()..];
+        name_start = separator.end();
+        EQUAL_SIGNS.contains(&separator.as_str())
+            && !value.is_empty()
+            && !value.starts_with(ENDS_OF_A_VALUE)
+            && is_a_password_name(&percent_decode_str(name).decode_utf8_lossy())
     })
 }
 
@@ -885,6 +891,40 @@ mod tests {
     }
 
     #[test]
+    fn a_password_that_starts_with_an_encoded_symbol_is_reported() {
+        for symbol in ["%23", "%26", "%3B", "%3b"] {
+            for line in [
+                format!("https://loja.exemplo/entrar?senha={symbol}Abc123"),
+                format!("https://loja.exemplo/entrar?senha={symbol}"),
+                format!("https://loja.exemplo/entrar?dbPass={symbol}Abc123&ordem=nome"),
+                format!("https://loja.exemplo/a?volta=%2Fentrar%3Fsenha%3D{symbol}Abc123"),
+                format!("usuario=ana&senha={symbol}Abc123"),
+            ] {
+                let (lists, report) = read(&[&line]);
+                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                let mut terms = lists.paths.iter().chain(&lists.parameters);
+                assert!(!terms.any(|term| term.contains("123")), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_password_after_an_encoded_separator_is_reported() {
+        for query in [
+            "volta=%2Fentrar%3Fa%3D1%26senha%3DAbc123",
+            "volta=%2Fentrar%3Fa%3D1%26pass%3DAbc123",
+            "volta=%2Fentrar%3Fa%3D1%26amp%3Bpass%3DAbc123",
+            "volta=%2Fentrar%23pass%3DAbc123",
+            "dados=usuario%3Dana%3Bpass%3DAbc123",
+            "dados=usuario%3dana%3bpass%3dAbc123",
+            "dados=usuario%3Dana%3BPass=Abc123",
+        ] {
+            let report = report_from(&[&format!("https://loja.exemplo/a?{query}")]);
+            assert_eq!(report.lines_with_personal_data, [1], "{query}");
+        }
+    }
+
+    #[test]
     fn a_password_without_a_value_or_a_word_that_only_looks_like_one_is_not_reported() {
         for url in [
             "https://loja.exemplo/entrar?senha=",
@@ -896,6 +936,14 @@ mod tests {
             "https://loja.exemplo/livros?resenha=curta",
             "https://loja.exemplo/editor?desenhar=sim",
             "https://loja.exemplo/viagem?passagem=ida&passo=2&compass=norte&bypass=1",
+            "https://loja.exemplo/entrar?volta=%2Fconta%3Faction%3Dlostpassword%26error%3D1",
+            "https://loja.exemplo/a?volta=%2Findex.php%3Fpagina%3Dalterar-senha%26id%3D7",
+            "https://loja.exemplo/a?volta=%2Fnova-senha%23topo%3D1",
+            "https://loja.exemplo/a?volta=%2Fentrar%3Fsenha%3D",
+            "https://loja.exemplo/a?volta=%2Fnova-senha%3Fid%3D1",
+            "https://loja.exemplo/a?volta=senha%2Fid%3D1",
+            "https://loja.exemplo/a?dados=campo%3Dsenha%3Bid%3D1",
+            "https://loja.exemplo/a?senha=;ordem=nome",
         ] {
             assert!(
                 report_from(&[url]).lines_with_personal_data.is_empty(),
