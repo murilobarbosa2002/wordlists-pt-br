@@ -4,13 +4,17 @@ use std::sync::LazyLock;
 use regex::Regex;
 use url::Url;
 
-use crate::target::credentials::{address_before_a_credential, starts_with_a_domain};
+use crate::target::credentials::{
+    address_before_a_credential, ends_with_a_credential, ends_with_a_user, starts_with_a_domain,
+};
+use crate::target::grep::line_found_by_grep;
 use crate::target::settings::{holds_a_password, setting_in};
 use crate::target::{LOGIN_BEFORE_A_HOST, LoneWord};
 use crate::url_terms::{has_scheme, parse_url};
 
 const PLACEHOLDER_HOST: &str = "host.invalid";
 const CDATA_END: &str = "]]>";
+const SLASHES_BEFORE_A_PATH: usize = 2;
 const SYMBOLS_IN_A_FIELD: &str = "-_.:[]$%+*!~()";
 const FEWEST_FIELDS_IN_A_FORM: usize = 2;
 const XML_NAMESPACE_HOSTS: [&str; 2] = ["www.sitemaps.org", "www.w3.org"];
@@ -65,7 +69,7 @@ pub struct FoundUrl {
 }
 
 pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
-    let line = without_escapes(line);
+    let line = without_escapes(line_found_by_grep(line));
     if let Some(form) = form_in(&line) {
         return Vec::from_iter(without_a_site(&format!("?{form}"), Ending::AtTheAddress));
     }
@@ -82,13 +86,14 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
         texts.extend(only_address(&line, lone_word));
     }
     let mut seen = HashSet::new();
-    let found: Vec<FoundUrl> = texts
+    let mut found: Vec<FoundUrl> = texts
         .into_iter()
         .filter_map(|(text, ending)| parse_address(&text).map(|url| FoundUrl { url, ending }))
         .filter(|found| !is_an_xml_namespace(&found.url) && seen.insert(found.clone()))
         .collect();
-    if found.is_empty() && LOGIN_BEFORE_A_HOST.is_match(&line) {
-        return Vec::from_iter(without_a_site("", Ending::InACredential));
+    let has_a_login = |text: &str| LOGIN_BEFORE_A_HOST.is_match(text);
+    if has_a_login(&line) && !found.iter().any(|found| has_a_login(found.url.as_str())) {
+        found.extend(without_a_site("", Ending::InACredential));
     }
     found
 }
@@ -185,7 +190,15 @@ fn path_in(line: &str) -> Option<(String, Ending)> {
     } else {
         return None;
     };
-    Some(read_address(path, address_at(path, 0)))
+    (!is_glued_to_an_address(path)).then(|| read_address(path, address_at(path, 0)))
+}
+
+fn is_glued_to_an_address(word: &str) -> bool {
+    ADDRESS.find(word).is_some_and(|scheme| {
+        word[..scheme.start()]
+            .strip_suffix(':')
+            .is_some_and(|before| !before.contains('?'))
+    })
 }
 
 fn ends_with_a_method(word: &str) -> bool {
@@ -203,12 +216,38 @@ fn addresses_in(line: &str) -> Vec<(String, Ending)> {
     let mut position = 0;
     while let Some(scheme) = ADDRESS.find_at(line, position) {
         let address = address_at(line, scheme.start());
-        if can_start_an_address(&line[..scheme.start()]) {
+        let before = &line[position..scheme.start()];
+        position = scheme.start() + address.len();
+        if let Some(prefix) = before.strip_suffix(':') {
+            if !last_word_has_a_query(prefix) {
+                let address = address.trim_end_matches('\'');
+                addresses.push(read_after_a_colon(prefix, &line[scheme.start()..], address));
+            }
+        } else if can_start_an_address(&line[..scheme.start()]) {
             addresses.push(read_address(&line[scheme.start()..], address));
         }
-        position = scheme.start() + address.len();
     }
     addresses
+}
+
+fn last_word_has_a_query(text: &str) -> bool {
+    text.split_whitespace()
+        .next_back()
+        .is_some_and(|word| word.contains('?'))
+}
+
+fn read_after_a_colon(prefix: &str, line: &str, address: &str) -> (String, Ending) {
+    let (text, ending) = read_address(line, address);
+    let secret_start = text.rfind(':').filter(|colon| {
+        text[..*colon].matches('/').count() > SLASHES_BEFORE_A_PATH && !text[*colon..].contains('/')
+    });
+    match secret_start {
+        Some(colon) if ends_with_a_user(prefix) => {
+            (text[..colon].to_owned(), Ending::InACredential)
+        }
+        _ if ends_with_a_credential(prefix) => (text, Ending::InACredential),
+        _ => (text, ending),
+    }
 }
 
 fn read_address(line: &str, address: &str) -> (String, Ending) {
@@ -497,6 +536,8 @@ mod tests {
             "loja.exemplo/entrar?retorno=https://outro.exemplo/conta",
             "loja.exemplo/entrar?retorno=https://outro.exemplo/conta [200]",
             "GET /entrar?retorno=https://outro.exemplo/conta HTTP/1.1",
+            "loja.exemplo/entrar?retorno:https://outro.exemplo/conta",
+            "https://web.exemplo/2020/x:https://outro.exemplo/conta",
             "\"Robo/1.0 (+https://outro.exemplo/robo)\" https://loja.exemplo/entrar",
         ] {
             let found = find_urls(line, LoneWord::IsAPath);

@@ -63,6 +63,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-27 | Listas | O `wlbr target` lia o corpo de um formulário como endereço | Média | `e86edce2` | [lists.md](lists.md) |
 | 2026-12-27 | Listas | O `wlbr target` tomava por vazia a senha que começa por um símbolo codificado | Média | `d0872bc9` | [lists.md](lists.md) |
 | 2026-12-27 | Listas | O `wlbr target` não apontava a senha de um `.env` e punha um pedaço dela na lista | Média | `61ff1c97` | [lists.md](lists.md) |
+| 2026-12-27 | Listas | O `wlbr target` não lia a URL depois de um `:` e punha o nome do arquivo na lista | Média | `786bebe5` | [lists.md](lists.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.

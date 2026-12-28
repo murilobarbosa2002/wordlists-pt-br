@@ -807,3 +807,40 @@ os nomes: a revisão achou.
 
 `a_setting_with_a_password_is_reported_and_its_value_goes_nowhere`, em `crates/wlbr/src/target.rs`, e
 `target_points_at_the_passwords_of_an_env_file_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
+
+## O `wlbr target` não lia a URL depois de um `:` e punha o nome do arquivo na lista
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `786bebe5`
+
+### O que aconteceu
+
+`INFO:root:https://loja.exemplo/painel` contava como URL lida, sem nenhum nome. A saída do `grep -r`, como
+`recon/urls.txt:https://loja.exemplo/painel`, punha `recon` e `urls.txt` na lista e era apontada como se tivesse senha. A
+senha de `maria:Abc123:https://loja.exemplo/entrar` passava sem aviso.
+
+### Causa raiz
+
+A leitura só aceitava uma URL depois de um espaço, de uma aspa ou de outro sinal de abertura, e o `:` não estava entre eles.
+A linha inteira era então lida como um endereço só, com o texto da frente como esquema ou como caminho.
+
+### Como foi encontrado
+
+Na revisão da credencial vazada, com a ordem trocada. O caso do `grep` apareceu ao testar outros textos antes do `:`.
+
+### Impacto
+
+Quem passou um log ou a saída do `grep` recebeu uma lista sem os nomes da URL, ou com os nomes dos próprios arquivos.
+
+### Correção
+
+O `:` passa a contar como começo, menos depois de um `?`. O texto antes dele não dá nomes, e é apontado se for
+`usuário:senha`. O `arquivo:linha:` do `grep` sai antes da leitura. A primeira versão do conserto tomava
+`maria@loja.exemplo:12345` por um arquivo com o número da linha, sem aviso: a revisão achou.
+
+### Verificação
+
+`a_url_after_a_colon_is_read_and_what_comes_before_gives_no_name` e
+`a_leaked_credential_before_the_address_is_reported`, em `crates/wlbr/src/target.rs`, falham sem o conserto. O login ao
+lado de outra URL, que também passava sem aviso, está em `a_login_is_reported_beside_another_url`.

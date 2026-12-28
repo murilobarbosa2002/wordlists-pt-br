@@ -113,10 +113,10 @@ ARN, o `:w:` do SharePoint, um serviço do Kubernetes, como `http:grafana:80`, e
 **Onde está.** `address_before_a_credential`, em `crates/wlbr/src/target/credentials.rs`.
 
 **Limites.** A credencial não é apontada com outro separador, como `;` ou `|`, no valor de um parâmetro, como em
-`?id=1:maria:Abc123`, na ordem `maria:Abc123:https://loja.exemplo`, com o domínio do Windows separado por `/`, como em
-`entrar:LOJA/maria:Abc123`, nem colada ao site com um usuário só de números que caiba numa porta. Nesses formatos, um
-pedaço da senha ainda pode virar nome. Sem a senha, como em `entrar:maria:`, o usuário fica na lista. Um nome que só tem
-a mesma forma, como `org.exemplo:biblioteca:1.0`, é apontado, e o que vem depois dele não vira nome.
+`?id=1:maria:Abc123`, na ordem `maria:Abc123:loja.exemplo`, sem o `https://`, com o domínio do Windows separado por `/`,
+como em `entrar:LOJA/maria:Abc123`, nem colada ao site com um usuário só de números que caiba numa porta. Nesses
+formatos, um pedaço da senha ainda pode virar nome. Sem a senha, como em `entrar:maria:`, o usuário fica na lista. Um
+nome que só tem a mesma forma, como `org.exemplo:biblioteca:1.0`, é apontado, e o que vem depois dele não vira nome.
 
 **Testes.** Unitários em `target/credentials.rs` e `target.rs`, e o comando inteiro, com uma pasta, em
 `crates/wlbr/tests/target.rs`.
@@ -204,6 +204,37 @@ como em `categoria=livros/autores`, não vira mais nome.
 
 **Para quem usa:** o `wlbr target` aponta a senha de um `.env` e de outro arquivo com linhas `NOME=valor`, e nenhum
 pedaço dela vai para a lista.
+
+### O `wlbr target` lê a URL depois de um `:`
+
+Uma linha como `INFO:root:https://loja.exemplo/painel`, do log do Python, contava como URL lida e não dava nenhum nome. De
+`recon/urls.txt:https://loja.exemplo/painel`, a saída do `grep -r`, entravam `recon` e `urls.txt`, e ela era apontada como
+se tivesse senha. A senha de `maria:Abc123:https://loja.exemplo/entrar` não era apontada.
+
+**Por quê.** São formatos comuns num reconhecimento, e a mensagem dizia que a URL tinha sido lida.
+
+**Como funciona.** Um `:` colado antes de `http`, `https`, `ws` ou `wss` não impede mais a leitura, a não ser depois de
+um `?`, e o que vem antes não dá nomes. Se for `usuário:senha`, a linha é apontada. Vale também com o endereço no meio,
+como em `maria:https://loja.exemplo/entrar:Abc123`. Não contam como credencial um nível de log em maiúsculas, uma hora,
+um arquivo, um disco do Windows, um IP com porta, um URN nem o `scm:git` do Maven.
+
+Da saída do `grep`, o `arquivo:linha:` do começo sai antes de a linha ser lida. O resto passa por todas as regras: um
+caminho, um formulário e uma linha de configuração também são lidos. O login de um endereço, como em
+`mysql://root:Abc123@10.0.0.5`, passa a ser apontado também quando a linha tem outra URL.
+
+**Onde está.** `addresses_in`, em `crates/wlbr/src/target/urls.rs`, `ends_with_a_credential` e `ends_with_a_user`, em
+`target/credentials.rs`, e `line_found_by_grep`, em `target/grep.rs`.
+
+**Limites.** Dois textos quaisquer antes da URL, como em `app:worker:https://loja.exemplo`, são tomados por credencial e
+apontados à toa. Uma senha com `?`, `;`, `,`, `|`, aspas ou parênteses antes da URL não é apontada, e sem o `https://`,
+a ordem `maria:Abc123:loja.exemplo` também não. Do `grep`, só sai o arquivo com uma extensão conhecida, como `.txt`,
+`.log` ou `.env`. Um de código, como `.php` ou `.js`, precisa do número da linha, e um caminho com espaço ou a saída do
+`git grep` numa revisão continuam como estavam.
+
+**Testes.** Unitários em `target.rs`, `target/grep.rs` e `target/urls.rs`.
+
+**Para quem usa:** o `wlbr target` lê a saída do `grep -rn` como se fosse o próprio arquivo, lê a URL no log do Python e
+aponta uma credencial vazada também quando o usuário e a senha vêm antes do endereço.
 
 ## Build e publicação
 

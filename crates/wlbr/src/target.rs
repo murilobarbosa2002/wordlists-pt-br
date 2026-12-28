@@ -1,4 +1,5 @@
 mod credentials;
+mod grep;
 mod settings;
 pub mod sites;
 mod urls;
@@ -44,7 +45,7 @@ const STATIC_EXTENSIONS: [&str; 18] = [
 static ACCOUNT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[\p{Alphabetic}0-9]@\p{Alphabetic}").unwrap());
 static LOGIN_BEFORE_A_HOST: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"://[^/?#@\s]*:[^/?#@\s]+@").unwrap());
+    LazyLock::new(|| Regex::new(r#"://[^/?#@\s"'<>(){}]*:[^/?#@\s"'<>(){}]+@"#).unwrap());
 static CAMEL_CASE_BOUNDARY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(\p{Lowercase})(\p{Uppercase})").unwrap());
 static SEPARATOR: LazyLock<Regex> =
@@ -702,6 +703,188 @@ mod tests {
                 Vec::<String>::new(),
                 "{line}"
             );
+        }
+    }
+
+    #[test]
+    fn a_url_after_a_colon_is_read_and_what_comes_before_gives_no_name() {
+        for line in [
+            "INFO:root:https://loja.exemplo/painel",
+            "WARNING:app.crawler:https://loja.exemplo/painel",
+            "root:ERROR:https://loja.exemplo/painel",
+            "2026-12-27 12:30:00,123:NOTICE:https://loja.exemplo/painel",
+            "scm:git:https://loja.exemplo/painel",
+            "C:/recon/urls:12:https://loja.exemplo/painel",
+            "['url:https://loja.exemplo/painel']",
+            "/home/ana/recon/urls.txt:12:https://loja.exemplo/painel [200] [Entrar]",
+            "12:30:00 /home/ana/recon/urls:https://loja.exemplo/painel",
+            "recon/gau.txt:123456:https://loja.exemplo/painel",
+            "recon/.env:12:APP_URL=https://loja.exemplo/painel",
+            "recon/caminhos.txt:/painel",
+            "recon/gobuster.txt:3:/painel (Status: 200)",
+            "url:https://loja.exemplo/painel",
+            "{url:https://loja.exemplo/painel}",
+            "Location:https://loja.exemplo/painel",
+            "view-source:https://loja.exemplo/painel",
+            "[INFO]:https://loja.exemplo/painel",
+            "12:30:https://loja.exemplo/painel",
+            "2026-12-27T12:30:00:https://loja.exemplo/painel",
+            "recon/urls.txt:https://loja.exemplo/painel",
+            "recon/urls.txt:12:https://loja.exemplo/painel",
+            "recon/urls:12:https://loja.exemplo/painel",
+            "urls.txt:12:5:https://loja.exemplo/painel",
+            "C:/recon/urls.txt:12:https://loja.exemplo/painel",
+            "C:\\dados\\urls.txt:https://loja.exemplo/painel",
+            "10.0.0.5:8080:https://loja.exemplo/painel",
+            "urn:saml:https://loja.exemplo/painel",
+            "nome:valor,url:https://loja.exemplo/painel",
+            "nome:valor url:https://loja.exemplo/painel",
+            "maria::https://loja.exemplo/painel",
+            ":nota:https://loja.exemplo/painel",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+            assert_eq!(lists.paths, ["painel", "paineis"], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_leaked_credential_before_the_address_is_reported() {
+        for line in [
+            "maria:Abc123:https://loja.exemplo/painel",
+            "maria@loja.exemplo:Abc123:https://loja.exemplo/painel",
+            "maria:Abc/xyz:https://loja.exemplo/painel",
+            "maria:/Abc123:https://loja.exemplo/painel",
+            "maria:Abc:xyz:https://loja.exemplo/painel",
+            "maria:Abc=1:https://loja.exemplo/painel",
+            "maria:12345:https://loja.exemplo/painel",
+            "maria.silva:1234:https://loja.exemplo/painel",
+            "maria@loja.exemplo:12345:https://loja.exemplo/painel",
+            "529.982.247-25:12345:https://loja.exemplo/painel",
+            "maria85:12Abc:https://loja.exemplo/painel",
+            "info:Abc123:https://loja.exemplo/painel",
+            "maria:https://loja.exemplo/painel:Abc123",
+            "maria@loja.exemplo:https://loja.exemplo/painel:Abc123",
+            "recon/vazadas.txt:7:maria:Abc123:https://loja.exemplo/painel",
+            "recon/vazadas.txt:7:https://loja.exemplo/painel:maria:Abc123",
+            "recon/vazadas.txt:7:loja.exemplo/painel:maria:Abc123",
+            "LOJA\\maria:Abc123:https://loja.exemplo/painel",
+            "x,maria:Abc123:https://loja.exemplo/painel",
+            "achei maria:Abc123:https://loja.exemplo/painel ontem",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let mut usage = NameUsage::default();
+                let report = count_names(line, lone_word, &[], &mut usage);
+                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                let lists = build_target_lists(usage, None);
+                assert_eq!(lists.paths, ["painel", "paineis"], "{line}");
+                assert_eq!(lists.parameters, Vec::<String>::new(), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_word_ends_at_a_separator() {
+        for separator in [
+            "(", ")", "{", "}", "[", "]", "<", ">", "\"", "'", "`", ";", ",", "|", " ",
+        ] {
+            let line = format!("nome:valor{separator}url:https://loja.exemplo/painel");
+            assert_eq!(
+                report_from(&[&line]).lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+        }
+        for level in [
+            "CRITICAL", "DEBUG", "ERROR", "FATAL", "INFO", "NOTICE", "NOTSET", "TRACE", "WARN",
+            "WARNING",
+        ] {
+            let line = format!("{level}:app:https://loja.exemplo/painel");
+            assert_eq!(
+                report_from(&[&line]).lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_name_with_a_colon_stays_after_the_name_of_an_address() {
+        for line in [
+            "url:https://loja.exemplo/pedidos:cancelar",
+            "INFO:https://loja.exemplo/pedidos:cancelar",
+            "INFO:root:https://loja.exemplo/pedidos:cancelar",
+            ":https://loja.exemplo/pedidos:cancelar",
+            "maria:https://loja.exemplo/pedidos:cancelar/1a",
+            "Location:https://loja.exemplo/pedidos:cancelar",
+            "recon/urls:https://loja.exemplo/pedidos:cancelar",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+            assert!(has(&lists.paths, "pedidos:cancelar"), "{line}");
+        }
+        for address in ["loja.exemplo:8443/painel", "loja.exemplo:8443"] {
+            let report = report_from(&[&format!("maria:https://{address}")]);
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{address}"
+            );
+        }
+    }
+
+    #[test]
+    fn every_url_of_a_line_is_read_after_a_colon() {
+        let lists = lists_from(&["https://loja.exemplo/a?y=1 url:https://loja.exemplo/b"]);
+        assert_eq!(lists.paths, ["a", "b"]);
+    }
+
+    #[test]
+    fn an_at_sign_after_a_quote_is_not_a_login() {
+        for line in [
+            r#"{"homepage":"https://loja.exemplo","dependencies":{"@loja/ui":"1.0"}}"#,
+            r#"{"url":"https://loja.exemplo:443","contato":"@loja"}"#,
+            r#"{url:"https://loja.exemplo",nota:ana@loja}"#,
+            "a{background:url(https://loja.exemplo);color:red}@media{b:c}",
+        ] {
+            let report = report_from(&[line]);
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_line_found_by_grep_is_read_like_the_file() {
+        for text in ["DB_PASSWORD=Abc/xyz", "usuario=ana.silva&senha=Abc/xyz"] {
+            let line = format!("recon/dump.txt:12:{text}");
+            let (lists, report) = read(&[&line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_login_is_reported_beside_another_url() {
+        for line in [
+            "x-y=https://ana:Abc123@loja.exemplo/a b:https://loja.exemplo/painel",
+            "https://loja.exemplo/painel mysql://root:Abc123@10.0.0.5/banco",
+            r#"{"site":"https://loja.exemplo/painel","db":"mysql://root:Abc123@10.0.0.5/banco"}"#,
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(report.urls, 1, "{line}");
+            assert_eq!(lists.paths, ["painel", "paineis"], "{line}");
         }
     }
 
