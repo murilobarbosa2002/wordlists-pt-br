@@ -54,7 +54,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | O que conta como credencial vazada, em `endereço:usuário:senha` | `target/credentials.rs`: `address_before_a_credential`. Na ordem `usuário:senha:endereço`, `ends_with_a_credential`, e com o endereço no meio, `usuário:endereço:senha`, `ends_with_a_user`. Quem escolhe entre as duas é `read_after_a_colon`, em `target/urls.rs` |
 | O que conta como linha de configuração, como `DB_PASSWORD=...` | `target/settings.rs`: `setting_in`. Quando o valor dela dá nomes, `target/urls.rs`: `value_of_a_setting` |
 | O `arquivo:linha:` que sai do começo da linha, na saída do `grep` | `target/grep.rs`: `line_found_by_grep` |
-| Que nome sai da lista por vir de um segredo, e em que aviso a linha entra | `target/secrets.rs`: `secrets_in`, com `kind_of_a_name` para o nome de uma senha ou de uma chave, e `target/multipart.rs`: `FormPart`, para o campo de um formulário. Em `target.rs`, `count_names` compara as duas leituras, e `what_a_secret_is` escolhe o aviso |
+| Que nome sai da lista por vir de um segredo, e em que aviso a linha entra | `target/secrets.rs`: `secrets_in`, com `kind_of_a_name` para o nome de uma senha ou de uma chave, e `target/multipart.rs`: `FormPart`, para o campo de um formulário. As linhas de uma chave ou de um certificado são achadas por `body_lines`, em `target/pem.rs`, e não dão nome. Em `target.rs`, `count_names` compara as duas leituras, e `what_a_secret_is` escolhe o aviso |
 | O que o `--host` aceita e o que conta como subdomínio | `target/sites.rs`: `Site` |
 | Que nomes o `--max` tira | `target.rs`: `build_target_lists` |
 | Que arquivos o `target` lê, e o que ele pula numa pasta | `bin/wlbr/target/sources.rs`: `visit_sources` |
@@ -98,9 +98,9 @@ próprio: `pii`, `terms`, `directives`, `variations` e `text_decoding`.
 Os cinco passos do ADR-0019 estão feitos. Falta dividir o resto do `target.rs`, sem data marcada: a leitura da linha já
 está em `target/urls.rs`, a escolha do site, em `target/sites.rs`, a credencial vazada, em `target/credentials.rs`, a
 linha de configuração, em `target/settings.rs`, a saída do `grep`, em `target/grep.rs`, a URL depois de um `=`, em
-`target/values.rs`, a regra do `robots.txt`, em `target/robots.rs`, a trava contra segredo, em `target/secrets.rs` e
-`target/multipart.rs`, e faltam `names.rs` e `sensitive_data.rs`, com o `url_terms.rs`. O pull request que mover algo
-corrige a tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
+`target/values.rs`, a regra do `robots.txt`, em `target/robots.rs`, a trava contra segredo, em `target/secrets.rs`,
+`target/multipart.rs` e `target/pem.rs`, e faltam `names.rs` e `sensitive_data.rs`, com o `url_terms.rs`. O pull request
+que mover algo corrige a tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
 
 A regra nasce na biblioteca, mesmo que só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em
 `bin/wlbr/`.

@@ -2,8 +2,9 @@
 
 - **Situação:** Em desenvolvimento
 - **Resumo:** O `wlbr target` lê mais linhas de um log, de um HTML e de um `robots.txt`, e aponta um CPF ou CNPJ sozinho
-  na linha. Ele também deixa fora da lista o pedaço de senha que ainda passava em vários formatos. O texto do projeto no
-  perfil do mantenedor no GitHub passa a ser mantido neste repositório, em inglês, e muda junto com o projeto.
+  na linha. Ele também deixa fora da lista o pedaço de senha que ainda passava em vários formatos e o texto de uma chave
+  privada, e aponta a linha em que ela começa. O texto do projeto no perfil do mantenedor no GitHub passa a ser mantido
+  neste repositório, em inglês, e muda junto com o projeto.
 
 ## Corrigido
 
@@ -70,9 +71,9 @@ caminho, e de `tem_senha=sim /conta/entrar`, o caminho. O nome fica se aparecer 
 `CLIENT_SECRET=/conta/chave` também perde os nomes, e num arquivo passado direto, `base=loja/pedidos;`. Entre as que
 ainda vazam estão a credencial separada por vírgula, a senha que começa por `/` depois de `;` ou de `:`, a que tem um
 espaço num formulário, a que está no próprio caminho, a de uma opção de comando, como `/p:Abc123`, a que está na linha
-de baixo de `Password:`, a de um usuário em branco e uma linha de uma chave privada. O `README.md` tem os casos
-conhecidos. Em um milhão de linhas de código público, das bibliotecas do Rust e do Python, a lista não mudou, e um aviso
-apareceu à toa. Num CSV de verdade, o aviso à toa deve ser mais comum, e isso não foi medido.
+de baixo de `Password:`, e a de um usuário em branco. O `README.md` tem os casos conhecidos. Em um milhão de linhas de
+código público, das bibliotecas do Rust e do Python, a lista não mudou, e um aviso apareceu à toa. Num CSV de verdade, o
+aviso à toa deve ser mais comum, e isso não foi medido.
 
 **Testes.** Unitários em `target.rs`, `target/secrets.rs` e `target/multipart.rs`, com uma propriedade que sorteia a
 senha, e o comando inteiro, com uma pasta e com uma linha longa, em `crates/wlbr/tests/target.rs`.
@@ -84,6 +85,56 @@ separada por `;` ou `|`, a que tem o domínio do Windows e a de um `multipart/fo
 têm cara de credencial: confira-as, porque um CSV comum pode ter a mesma forma e perder um nome. Uma lista feita com uma
 versão anterior a partir desses formatos pode ter a senha: gere-a de novo. Em alguns formatos, como uma credencial
 separada por vírgula, um pedaço da senha ainda pode entrar: leia a lista antes de usá-la.
+
+### O `wlbr target` punha pedaços de uma chave privada na lista
+
+De um `id_rsa` passado direto, os pedaços da chave entre uma `/` e outra iam para a lista. Numa pasta, podia bastar uma
+linha que começasse por `/`, e em um terço dessas chaves não havia nenhum aviso.
+
+**Por quê.** O texto de uma chave é base64, que usa a `/`. Um `id_rsa` ou um `.pem` é comum entre os arquivos de um
+teste, e o `ffuf` pediria os pedaços ao alvo.
+
+**Como funciona.** Uma linha é de chave quando tem um trecho de 24 sinais ou mais em que maiúsculas, minúsculas e
+números se alternam, como em base64, sem uma palavra entre as barras. A partir de 60 sinais, a palavra é aceita, se o
+trecho começa como uma chave começa, por `M` ou por `b3BlbnNzaC1rZXk`: uma chave Ed25519 inteira cabe numa linha só. As
+letras em volta do trecho têm de ser as mesmas da linha do `-----BEGIN`, como o arquivo do `grep` ou a data de um log,
+ou nenhuma. Por isso `GET /convite/<ID>/aceitar` não passa por chave.
+
+Entre o `-----BEGIN` e o `-----END` de uma chave privada, se ao menos um terço das linhas é assim, nada dá nome, a não
+ser uma linha com uma URL. Num certificado, numa chave pública ou numa chave sem o `-----END`, como na saída de
+`grep -A5`, só saem as linhas de chave e a mais curta que as fecha. Numa chave cortada, a busca para depois de 10 linhas
+seguidas que não são dela. Assim uma marca só citada num código ou numa anotação quase nunca esconde um nome.
+
+A linha do `-----BEGIN` de uma chave privada é apontada, também quando a chave inteira está numa linha, num JSON ou no
+parâmetro de uma URL. O aviso passa a se chamar "documento, e-mail, conta, senha ou chave privada". A linha que sai da
+lista continua a passar pela busca de senha. Nela, só deixa de sair o aviso de token longo ou telefone, porque toda
+linha de uma chave tem cara de token.
+
+**Onde está.** `body_lines` e `private_keys_in`, em `crates/wlbr/src/target/pem.rs`.
+
+**Limites.** Ainda vão para a lista a linha de uma chave sem o `-----BEGIN`, a de um `.ppk` do PuTTY, a de uma saída com
+cor, como a do `grep --color=always`, a de um arquivo ordenado, como o do `sort -u`, a de um log em que as letras antes
+dela mudam a cada linha e, numa chave sem o `-----END`, às vezes a última e as que vêm depois de 10 linhas seguidas de
+outra coisa. Num arquivo ordenado, os nomes que caem entre as duas marcas também podem se perder. Logo depois de uma
+chave cortada, um caminho com número e sem um trecho todo em minúsculas entre as barras, como `/v1/ListarPedidos` ou
+`/V2/CLIENTES`, pode ser tomado pela última linha dela. Depois de uma marca só citada, também é tomada por linha de
+chave uma rota sem esse trecho em minúsculas que tenha um ID de 24 sinais ou mais, como `/ListarPedidos/<ID>`, ou um
+número e um nome comprido, como `/v1/EmitirSegundaViaDoBoleto`. Entre as duas marcas citadas, ela pode levar as rotas
+vizinhas. Um código que só cita o `-----BEGIN` de uma chave privada é apontado à toa.
+
+**Testes.** Unitários em `target/pem.rs` e `target.rs`, e o comando inteiro, com uma pasta, em
+`crates/wlbr/tests/target.rs`. Chaves descartáveis do `openssl` e do `ssh-keygen` foram postas em 59 formas, como a
+saída do `grep`, um `diff` e um log. Das inteiras, nenhuma pôs um pedaço na lista, nem em outras 66 mil sorteadas. Das
+cortadas num ponto qualquer e passadas direto, cerca de uma em cem deixou um pedaço de 5 sinais ou mais da última linha.
+De cerca de 40 mil nomes em volta de chaves e de marcas citadas, com tokens, IDs e rotas compridas no meio, nenhum se
+perdeu.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** o `wlbr target` tira da lista os pedaços de uma chave privada ou de um certificado, e aponta a linha
+em que a chave privada começa. Ainda podem entrar os de uma chave sem a linha `-----BEGIN` ou de um `.ppk` do PuTTY:
+leia a lista antes de usá-la. Uma lista feita com uma versão anterior a partir de um arquivo com uma chave pode ter
+pedaços dela: gere-a de novo.
 
 ## Documentação
 

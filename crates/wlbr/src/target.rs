@@ -1,6 +1,7 @@
 mod credentials;
 mod grep;
 mod multipart;
+mod pem;
 mod robots;
 mod secrets;
 mod settings;
@@ -24,6 +25,7 @@ use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
 use grep::text_after_the_file;
 use multipart::FormPart;
+use pem::body_lines;
 use secrets::{Certainty, Secret, SecretKind, secrets_in, without_secrets};
 use sites::Site;
 use urls::{Ending, FoundUrl, find_urls, has_no_site, text_to_read};
@@ -108,6 +110,7 @@ pub fn count_names(
 ) -> TextReport {
     let mut report = TextReport::default();
     let mut form = FormPart::Outside;
+    let lines_of_a_key = body_lines(text);
     for (index, line) in text.lines().enumerate() {
         form = form.next(text_after_the_file(line));
         if line.trim().is_empty() {
@@ -116,8 +119,25 @@ pub fn count_names(
         let urls = find_urls(line, lone_word);
         let text = text_to_read(line);
         let secrets = secrets_of_a_line(&text, form);
+        if lines_of_a_key.contains(&index) {
+            report.lines_without_a_url += 1;
+            let names: usize = urls
+                .iter()
+                .map(|found| clean_names_in(&found.url).len())
+                .sum();
+            match what_a_line_has(&urls, &secrets, names) {
+                Some(SensitiveData::DocumentOrAccount) => {
+                    report.lines_with_personal_data.push(index + 1);
+                }
+                Some(SensitiveData::WhatLooksLikeACredential) => {
+                    report.lines_like_a_credential.push(index + 1);
+                }
+                Some(SensitiveData::TokenOrPhone) | None => {}
+            }
+            continue;
+        }
         let safe_names = names_without(&secrets, &text, lone_word);
-        let mut has_lost_a_name = false;
+        let mut lost_names = 0;
         let addresses = count_addresses(&urls);
         if addresses == 0 {
             report.lines_without_a_url += 1;
@@ -129,7 +149,7 @@ pub fn count_names(
             if let Some(safe_names) = &safe_names {
                 names.retain(|name| safe_names.contains(name));
             }
-            has_lost_a_name |= names.len() < all_names;
+            lost_names += all_names - names.len();
             if has_no_site(url) && !is_only_text(url) {
                 report.paths_without_a_site += 1;
             }
@@ -139,15 +159,7 @@ pub fn count_names(
                 usage.add(url, names);
             }
         }
-        let secret = secrets
-            .iter()
-            .filter(|secret| match secret.certainty {
-                Certainty::Sure => true,
-                Certainty::OnlyIfANameLeaves => has_lost_a_name,
-            })
-            .map(|secret| what_a_secret_is(secret.kind))
-            .max();
-        match urls.iter().filter_map(what_to_check).max().max(secret) {
+        match what_a_line_has(&urls, &secrets, lost_names) {
             Some(SensitiveData::DocumentOrAccount) => {
                 report.lines_with_personal_data.push(index + 1);
             }
@@ -161,15 +173,32 @@ pub fn count_names(
     report
 }
 
+fn what_a_line_has(
+    urls: &[FoundUrl],
+    secrets: &[Secret],
+    lost_names: usize,
+) -> Option<SensitiveData> {
+    let secret = secrets
+        .iter()
+        .filter(|secret| match secret.certainty {
+            Certainty::Sure => true,
+            Certainty::OnlyIfANameLeaves => lost_names > 0,
+        })
+        .map(|secret| what_a_secret_is(secret.kind));
+    urls.iter().filter_map(what_to_check).chain(secret).max()
+}
+
 fn secrets_of_a_line(text: &str, form: FormPart) -> Vec<Secret> {
+    let mut secrets = secrets_in(text);
     match form {
-        FormPart::ValueOf(kind) => vec![Secret {
+        FormPart::ValueOf(kind) => secrets.push(Secret {
             range: 0..text.len(),
             kind,
             certainty: Certainty::Sure,
-        }],
-        FormPart::Outside | FormPart::HeadersOf(_) | FormPart::ValueStart(_) => secrets_in(text),
+        }),
+        FormPart::Outside | FormPart::HeadersOf(_) | FormPart::ValueStart(_) => {}
     }
+    secrets
 }
 
 fn names_without(
@@ -189,7 +218,7 @@ fn what_a_secret_is(kind: SecretKind) -> SensitiveData {
     match kind {
         SecretKind::LooksLikeACredential => SensitiveData::WhatLooksLikeACredential,
         SecretKind::Key => SensitiveData::TokenOrPhone,
-        SecretKind::Password => SensitiveData::DocumentOrAccount,
+        SecretKind::Password | SecretKind::PrivateKey => SensitiveData::DocumentOrAccount,
     }
 }
 
@@ -2056,5 +2085,161 @@ mod tests {
             proptest::prop_assert!(lists.paths.is_empty(), "{:?}", lists.paths);
             proptest::prop_assert!(lists.parameters.is_empty(), "{:?}", lists.parameters);
         }
+    }
+
+    fn key_file(kind: &str, line_start: &str, line_end: &str) -> String {
+        let body = "/Abc/xyz+D3f0uVw".repeat(4);
+        [
+            "https://loja.exemplo/antes".to_owned(),
+            format!("{line_start}-----BEGIN {kind}-----{line_end}"),
+            format!("{line_start}{body}{line_end}"),
+            format!("{line_start}{body}{line_end}"),
+            format!("{line_start}/Ghi/jkl=={line_end}"),
+            format!("{line_start}-----END {kind}-----{line_end}"),
+            "https://loja.exemplo/depois".to_owned(),
+        ]
+        .join("\n")
+    }
+
+    #[test]
+    fn a_piece_of_a_private_key_never_reaches_the_list() {
+        for (line_start, line_end) in [
+            ("", ""),
+            ("    ", "\r"),
+            ("+", ""),
+            ("< ", ""),
+            ("'", "\\n',"),
+            ("notas.txt:", ""),
+            ("notas.txt:12:", ""),
+            ("/home/ana/id_rsa-", ""),
+            ("     2\t", ""),
+            ("2026-12-28 10:00:01 ", ""),
+        ] {
+            for kind in ["RSA PRIVATE KEY", "PRIVATE KEY", "PGP PRIVATE KEY BLOCK"] {
+                let whole = key_file(kind, line_start, line_end);
+                let cut: Vec<&str> = whole
+                    .lines()
+                    .filter(|line| !line.contains("-END "))
+                    .collect();
+                for text in [&whole, &cut.join("\n")] {
+                    for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                        let (lists, report) = read_as(lone_word, text);
+                        let names = lists.paths.join(" ").to_lowercase();
+                        for piece in ["abc", "xyz", "d3f0uvw", "ghi", "jkl"] {
+                            assert!(!names.contains(piece), "{piece} em {text}");
+                        }
+                        assert!(names.contains("antes") && names.contains("depois"));
+                        assert_eq!(report.lines_with_personal_data, [2], "{text}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_list_of_paths_after_a_quoted_mark_is_read() {
+        for kind in ["CERTIFICATE", "PRIVATE KEY"] {
+            let text = format!(
+                "a.pem:1:-----BEGIN {kind}-----\n/api/clientes/listar\n/api/clientes/editar\n/Conta"
+            );
+            let (lists, _) = read_as(LoneWord::IsIgnored, &text);
+            for name in ["listar", "editar", "Conta"] {
+                assert!(has(&lists.paths, name), "{kind} {name}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_public_key_gives_no_names_and_is_not_reported() {
+        for kind in ["CERTIFICATE", "PUBLIC KEY"] {
+            let (lists, report) = read_as(LoneWord::IsAPath, &key_file(kind, "", ""));
+            assert_eq!(lists.paths, ["antes", "depois"]);
+            assert_eq!(
+                report,
+                TextReport {
+                    urls: 2,
+                    lines_without_a_url: 5,
+                    ..TextReport::default()
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn a_private_key_in_one_line_is_reported() {
+        let key = key_file("PRIVATE KEY", "", "");
+        let key: Vec<&str> = key.lines().skip(1).take(5).collect();
+        for line in [
+            format!("{{\"private_key\": \"{}\"}}", key.join("\\n")),
+            format!("TLS={}", key.join(" ")),
+        ] {
+            let (lists, report) = read(&[&line, "/entrar"]);
+            assert_eq!(lists.paths, ["entrar"], "{line}");
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_password_below_a_cut_key_is_still_reported() {
+        for kind in ["CERTIFICATE", "PRIVATE KEY"] {
+            for password in [
+                "DB_PASSWORD=Abc123",
+                "loja.exemplo/entrar:maria:Abc123",
+                "mysql://root:Abc/xyz@10.0.0.5/Loja",
+                "$senha = /Ab1/Cd2;",
+            ] {
+                let body = "/Abc/xyz+D3f0uVw".repeat(4);
+                let text = format!("-----BEGIN {kind}-----\n{body}\n{password}\n/fim");
+                let (_, report) = read_as(LoneWord::IsAPath, &text);
+                let lines = report.lines_with_personal_data;
+                assert!(lines.ends_with(&[3]), "{kind} {password}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_password_inside_a_key_is_reported_and_a_token_is_not() {
+        let kind = "PRIVATE KEY";
+        let body = "aB3dE6gH9jK2mN5pQ8sT1vW4".repeat(2);
+        let password = "$senha = /Ab1/Cd2;";
+        let text = format!("-----BEGIN {kind}-----\n{body}\n{password}\n-----END {kind}-----");
+        let (lists, report) = read_as(LoneWord::IsAPath, &text);
+        assert_eq!(lists.paths, Vec::<String>::new());
+        assert_eq!(report.lines_with_personal_data, [1, 3]);
+        assert_eq!(report.lines_with_token_or_phone, Vec::<usize>::new());
+    }
+
+    #[test]
+    fn a_line_with_a_token_after_a_quoted_mark_is_read() {
+        let code = "aB3dE6gH9jK2mN5pQ8sT1vW4";
+        for line in [
+            format!("GET /convite/{code}/aceitar 200"),
+            format!("/convite/{code}/aceitar"),
+            format!("POST /convite/aceitar?token={code}.{code}"),
+        ] {
+            let text = format!("a.md:3:-----BEGIN {}-----\n{line}", "PRIVATE KEY");
+            let (lists, report) = read_as(LoneWord::IsAPath, &text);
+            let (expected_lists, expected_report) = read_as(LoneWord::IsAPath, &line);
+            for name in expected_lists.paths {
+                assert!(has(&lists.paths, &name), "{name} em {line}");
+            }
+            assert_eq!(
+                report.lines_with_token_or_phone.len(),
+                expected_report.lines_with_token_or_phone.len(),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_private_key_sent_in_a_form_is_reported_as_a_key() {
+        let kind = "PRIVATE KEY";
+        let (_, report) = read(&[
+            "Content-Disposition: form-data; name=\"private_key\"",
+            "",
+            &format!("-----BEGIN {kind}-----"),
+        ]);
+        assert_eq!(report.lines_with_personal_data, [3]);
+        assert_eq!(report.lines_with_token_or_phone, Vec::<usize>::new());
     }
 }

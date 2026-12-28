@@ -6,6 +6,7 @@ use regex::Regex;
 use crate::pii::is_only_a_document;
 use crate::target::credentials::{NEVER_IN_A_USER, length_of_a_user, starts_with_a_domain};
 use crate::target::is_a_password_name;
+use crate::target::pem::private_keys_in;
 use crate::target::settings::{SHELL_PREFIX, holds_a_password};
 use crate::target::urls::{REQUEST_METHODS, starts_with_a_scheme};
 use crate::url_terms::URL_START;
@@ -80,6 +81,7 @@ pub enum SecretKind {
     LooksLikeACredential,
     Key,
     Password,
+    PrivateKey,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -100,6 +102,11 @@ pub fn secrets_in(text: &str) -> Vec<Secret> {
     secrets.extend(secrets_in_columns(text));
     secrets.extend(accounts_of_a_domain(text));
     secrets.extend(passwords_of_logins(text));
+    secrets.extend(private_keys_in(text).into_iter().map(|range| Secret {
+        range,
+        kind: SecretKind::PrivateKey,
+        certainty: Certainty::Sure,
+    }));
     secrets
 }
 
@@ -151,7 +158,7 @@ fn secrets_in_fields(text: &str) -> Vec<Secret> {
         let inside_the_quotes = rest.trim_start_matches(QUOTES);
         let named = kind_of_a_name(name).filter(|kind| match kind {
             SecretKind::Password => holds_a_password(name, inside_the_quotes),
-            SecretKind::Key | SecretKind::LooksLikeACredential => true,
+            SecretKind::Key | SecretKind::PrivateKey | SecretKind::LooksLikeACredential => true,
         });
         if starts_with_a_scheme(inside_the_quotes) || (named.is_none() && line_start.is_none()) {
             continue;
@@ -183,9 +190,10 @@ fn secrets_in_fields(text: &str) -> Vec<Secret> {
             kind,
             certainty: match kind {
                 SecretKind::Password if is_sure => Certainty::Sure,
-                SecretKind::Password | SecretKind::Key | SecretKind::LooksLikeACredential => {
-                    Certainty::OnlyIfANameLeaves
-                }
+                SecretKind::Password
+                | SecretKind::Key
+                | SecretKind::PrivateKey
+                | SecretKind::LooksLikeACredential => Certainty::OnlyIfANameLeaves,
             },
         });
     }
