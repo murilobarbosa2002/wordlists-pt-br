@@ -91,10 +91,8 @@ fn target_says_the_line_of_a_password_and_never_the_password() {
         .success()
         .stdout("")
         .stderr(
-            predicate::str::contains(
-                "1 linhas com documento, e-mail, conta ou senha numa URL: 2\n",
-            )
-            .and(predicate::str::contains("Abc123").not()),
+            predicate::str::contains("1 linhas com documento, e-mail, conta ou senha: 2\n")
+                .and(predicate::str::contains("Abc123").not()),
         );
     assert_eq!(
         read_lines(&folder.path().join("alvo-parameters.txt")),
@@ -144,7 +142,7 @@ fn target_says_the_line_of_a_password_wherever_the_url_is() {
         .stderr(
             predicate::str::ends_with(
                 "3 URLs lidas, 1 linhas sem URL\n\
-                 2 linhas com documento, e-mail, conta ou senha numa URL: 2, 3\n",
+                 2 linhas com documento, e-mail, conta ou senha: 2, 3\n",
             )
             .and(predicate::str::contains("Abc123").not()),
         );
@@ -219,11 +217,11 @@ fn target_shows_every_document_line_and_only_the_first_token_lines() {
         .success()
         .stderr(
             predicate::str::contains(
-                "12 linhas com documento, e-mail, conta ou senha numa URL: 13, 14, 15, 16, \
+                "12 linhas com documento, e-mail, conta ou senha: 13, 14, 15, 16, \
                  17, 18, 19, 20, 21, 22, 23, 24\n",
             )
             .and(predicate::str::contains(
-                "12 linhas com cara de token longo ou telefone numa URL: 1, 2, 3, 4, 5, 6, \
+                "12 linhas com cara de token longo ou telefone: 1, 2, 3, 4, 5, 6, \
                  7, 8, 9, 10...",
             )),
         );
@@ -298,7 +296,7 @@ fn target_turns_a_folder_of_the_test_into_a_list_ready_to_use() {
              4 arquivos lidos, 1 sem nenhuma URL: {}\n\
              pulados por não serem texto: 1 .png\n\
              não lidos:\n  {}: o nome começa com ponto\n\
-             2 linhas com documento, e-mail, conta ou senha numa URL:\n  {}: 2\n  {}: 2\n",
+             2 linhas com documento, e-mail, conta ou senha:\n  {}: 2\n  {}: 2\n",
             shown("recon/usuarios.txt"),
             shown("recon/.git"),
             shown("recon/crawl/burp/history"),
@@ -335,7 +333,7 @@ fn target_reads_each_file_once_and_a_chosen_file_with_every_word() {
         .success()
         .stderr(predicate::str::ends_with(format!(
             "2 URLs lidas, 0 linhas sem URL\n1 arquivos lidos\n\
-             1 linhas com documento, e-mail, conta ou senha numa URL:\n  {}: 2\n",
+             1 linhas com documento, e-mail, conta ou senha:\n  {}: 2\n",
             chosen.display()
         )));
     assert!(read_lines(&folder.path().join("alvo.txt")).contains(&"painel".to_owned()));
@@ -475,7 +473,7 @@ fn target_limits_the_lines_of_each_file_and_names_every_file() {
         .assert()
         .success()
         .stderr(predicate::str::ends_with(
-            "22 linhas com cara de token longo ou telefone numa URL:\n  \
+            "22 linhas com cara de token longo ou telefone:\n  \
              a.txt: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10\n  \
              b.txt: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10...\n  \
              c.txt: 1\n",
@@ -509,7 +507,7 @@ fn target_points_at_every_leaked_credential_of_a_folder() {
         .success()
         .stderr(
             predicate::str::ends_with(format!(
-                "3 linhas com documento, e-mail, conta ou senha numa URL:\n  {}: 1, 2, 3\n",
+                "3 linhas com documento, e-mail, conta ou senha:\n  {}: 1, 2, 3\n",
                 shown("recon/vazadas.txt")
             ))
             .and(predicate::str::contains("Abc123").not()),
@@ -537,13 +535,42 @@ fn target_points_at_the_password_of_a_form_saved_in_a_folder() {
         .assert()
         .success()
         .stderr(
-            predicate::str::ends_with(format!(" numa URL:\n  {}: 5\n", shown("recon/burp.xml")))
+            predicate::str::ends_with(format!(" ou senha:\n  {}: 5\n", shown("recon/burp.xml")))
                 .and(predicate::str::contains("Abc").not()),
         );
     assert_eq!(read_lines(&folder.path().join("alvo.txt")), ["entrar"]);
     assert_eq!(
         read_lines(&folder.path().join("alvo-parameters.txt")),
         ["senha", "usuario"]
+    );
+}
+
+#[test]
+fn target_points_at_the_passwords_of_an_env_file_in_a_folder() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir(folder.path().join("recon")).unwrap();
+    fs::write(
+        folder.path().join("recon").join("producao.env"),
+        "APP_URL=https://loja.exemplo/painel\nDB_PASSWORD=Abc.123/xyz\n\n\
+         export SMTP_PASSWORD=\"Abc 123\"\nDATABASE_URL=mysql://root:Abc123@127.0.0.1:3306/loja\n\
+         AWS_SECRET_ACCESS_KEY=Abc/xyz\n",
+    )
+    .unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt", "--urls", "recon"])
+        .assert()
+        .success()
+        .stderr(
+            predicate::str::ends_with(format!(
+                "3 linhas com documento, e-mail, conta ou senha:\n  {}: 2, 4, 5\n",
+                shown("recon/producao.env")
+            ))
+            .and(predicate::str::contains("Abc").not()),
+        );
+    assert_eq!(
+        read_lines(&folder.path().join("alvo.txt")),
+        ["painel", "paineis"]
     );
 }
 
@@ -576,7 +603,7 @@ fn target_says_what_it_read_when_nothing_is_left_for_the_list() {
         .stderr(
             "erro: nenhum nome aproveitável; 1 URLs lidas, 0 linhas sem URL\n\
              1 URLs de outros sites ficaram fora da lista, e 0 caminhos sem o site entraram\n\
-             1 linhas com documento, e-mail, conta ou senha numa URL: 1\n",
+             1 linhas com documento, e-mail, conta ou senha: 1\n",
         );
     assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 0);
 }
