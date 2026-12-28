@@ -49,10 +49,11 @@ Toda mudança entra também em [`unreleased.md`](../releases/README.md#registrar
 
 ## O card do perfil
 
-O card do perfil, `.github/profile-card.md`, é o texto do projeto no README do perfil do mantenedor no GitHub, em
-inglês ([ADR-0025](../adr/0025-the-profile-card-is-in-english-and-changes-with-the-project.md)). Um workflow do
-perfil o lê na `main` todo dia. O card conta o que o projeto faz hoje, com as medições e a versão publicada, e diz o
-mesmo que o `README.md`: nada planejado aparece como pronto.
+O card do perfil, `.github/profile-card.md`, é o texto do projeto no README do perfil do mantenedor no GitHub, em inglês
+([ADR-0025](../adr/0025-the-profile-card-is-in-english-and-changes-with-the-project.md)). Um workflow do perfil o lê na
+`main` todo dia. O card conta o que o projeto faz hoje, com as medições e a versão publicada, e diz o mesmo que o
+`README.md`: nada planejado aparece como pronto. As tags da última linha citam só o que já existe: um framework, uma
+ferramenta ou uma técnica ganha a sua quando o projeto passa a fazer o que ela diz.
 
 Confira o card quando muda um comando que ele cita, como o `wlbr target`, a medição das listas, um termo ou uma lista
 que ele dá de exemplo, o CI, as fontes ou o que o projeto faz: são as linhas da tabela acima que o citam. Ele também

@@ -16,7 +16,8 @@ número de listas por tecnologia.
 
 **Como funciona.** O ADR-0025 abre a exceção ao ADR-0002 e pede que o card mude no mesmo pull request da mudança que ele
 descreve. A tabela de documentação em dia diz quando conferi-lo, e o card entrou na leitura de antes de fechar uma
-versão.
+versão. As tags do card citam só o que o projeto já faz, e uma versão publicada não tira o aviso de que ele está em
+desenvolvimento.
 
 **Onde está.** `.github/profile-card.md`, o ADR-0025, a emenda no ADR-0002,
 [`docs/contributing/documentation-upkeep.md`](../contributing/documentation-upkeep.md#o-card-do-perfil) e o que fazer se
