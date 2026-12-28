@@ -142,7 +142,8 @@ IP ou um símbolo em volta do `@`.
 
 **Limites.** Não são lidos como formulário o que está dentro de um JSON ou no meio de um comando, como no `curl -d`, e o
 XML do Burp gravado em base64. Entre aspas ou num `multipart/form-data`, a senha pode não ser apontada e ainda pode ir
-para a lista. Um campo só, como `DB_PASSWORD=...`, continua como estava. Um caminho no valor de um campo, como em
+para a lista. Um campo só, como `DB_PASSWORD=...`, é uma [linha de
+configuração](#o-wlbr-target-aponta-a-senha-de-uma-linha-de-configuração). Um caminho no valor de um campo, como em
 `volta=/painel`, não vira mais nome, porque ali também pode estar uma senha, e uma URL depois do formulário, na mesma
 linha, não é lida. O formulário não diz de que site é: os campos entram mesmo com o `--host`. Cada campo conta uma vez
 só, em quantos formulários estiver.
@@ -172,6 +173,37 @@ codificado dentro de um parâmetro, um campo de senha vazio seguido de outro cam
 
 **Para quem usa:** o `wlbr target` aponta também a senha que começa por um símbolo codificado, como o `%23`, que é o
 `#`.
+
+### O `wlbr target` aponta a senha de uma linha de configuração
+
+De um `.env` achado num teste, `DB_PASSWORD=Abc.123`, `DB_PASSWORD="Abc123"` e
+`DATABASE_URL=mysql://root:Abc123@127.0.0.1:3306/loja` não eram apontadas. De `DB_PASSWORD=Abc/xyz` e de
+`AWS_SECRET_ACCESS_KEY=Abc/xyz`, o `xyz` ia para a lista.
+
+**Por quê.** Um arquivo de configuração com senha é um achado comum, e nada dizia que ele não tinha sido conferido.
+
+**Como funciona.** Numa linha que é só `NOME=valor`, só o valor é lido. Ela é apontada quando o nome é de senha e quando
+o valor tem um login, como em `redis://:Abc123@10.0.0.5`, uma credencial, um documento, um e-mail ou um token longo.
+Vale com ou sem aspas, com `export`, `declare -x`, `ENV`, `ARG`, `set`, `$env:` ou `-` antes, com espaço em volta do
+`=`, comentada e para uma cadeia de conexão com `Pwd=...;`. A mensagem diz "senha", e não mais "senha numa URL".
+
+O valor só dá nomes se for um endereço: `https://` num arquivo e numa pasta, e um caminho como `LOGIN_URL=/conta/entrar`
+só num arquivo passado direto, porque um `.env` também tem pastas do sistema.
+
+**Onde está.** `setting_in`, em `crates/wlbr/src/target/settings.rs`, e `value_of_a_setting`, em `target/urls.rs`.
+
+**Limites.** Não é um buscador de segredos. A senha não é apontada num JSON, num YAML, como `password: ...`, num XML,
+como no `web.config`, com espaço e sem aspas, nem quando a linha tem duas variáveis. Uma linha que acaba em `;`, como
+num código, é lida como antes: um pedaço do valor com `/` ainda pode virar nome. Uma chave curta, como em `API_KEY=...`,
+também não é, e se o valor começa por `/`, vira nome num arquivo. São apontados à toa um valor de exemplo, como
+`DB_PASSWORD=${SENHA}`, e um nome que só cita a senha, como `PASSWORD_MIN_LENGTH=8`. Um caminho que não começa por `/`,
+como em `categoria=livros/autores`, não vira mais nome.
+
+**Testes.** Unitários em `target/settings.rs` e `target.rs`, e o comando inteiro, com um `.env` numa pasta, em
+`crates/wlbr/tests/target.rs`.
+
+**Para quem usa:** o `wlbr target` aponta a senha de um `.env` e de outro arquivo com linhas `NOME=valor`, e nenhum
+pedaço dela vai para a lista.
 
 ## Build e publicação
 

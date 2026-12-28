@@ -4,8 +4,9 @@ use std::sync::LazyLock;
 use regex::Regex;
 use url::Url;
 
-use crate::target::LoneWord;
 use crate::target::credentials::{address_before_a_credential, starts_with_a_domain};
+use crate::target::settings::{holds_a_password, setting_in};
+use crate::target::{LOGIN_BEFORE_A_HOST, LoneWord};
 use crate::url_terms::{has_scheme, parse_url};
 
 const PLACEHOLDER_HOST: &str = "host.invalid";
@@ -66,25 +67,49 @@ pub struct FoundUrl {
 pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
     let line = without_escapes(line);
     if let Some(form) = form_in(&line) {
-        return parse_url(&format!("{PLACEHOLDER_HOST}/?{form}"))
-            .map(|url| FoundUrl {
-                url,
-                ending: Ending::AtTheAddress,
-            })
-            .into_iter()
-            .collect();
+        return Vec::from_iter(without_a_site(&format!("?{form}"), Ending::AtTheAddress));
     }
+    let line = match setting_in(&line) {
+        Some((name, value)) if !starts_with_a_scheme(value) => {
+            return Vec::from_iter(value_of_a_setting(name, value, lone_word));
+        }
+        Some((_, value)) => value.to_owned(),
+        None => line,
+    };
     let mut texts = Vec::from_iter(path_in(&line));
     texts.extend(addresses_in(&line));
     if texts.is_empty() {
         texts.extend(only_address(&line, lone_word));
     }
     let mut seen = HashSet::new();
-    texts
+    let found: Vec<FoundUrl> = texts
         .into_iter()
         .filter_map(|(text, ending)| parse_address(&text).map(|url| FoundUrl { url, ending }))
         .filter(|found| !is_an_xml_namespace(&found.url) && seen.insert(found.clone()))
-        .collect()
+        .collect();
+    if found.is_empty() && LOGIN_BEFORE_A_HOST.is_match(&line) {
+        return Vec::from_iter(without_a_site("", Ending::InACredential));
+    }
+    found
+}
+
+fn value_of_a_setting(name: &str, value: &str, lone_word: LoneWord) -> Option<FoundUrl> {
+    let has_an_address =
+        value.starts_with('/') || (value.contains(['/', ':']) && starts_with_a_domain(value));
+    if holds_a_password(name, value) || address_before_a_credential(value, None).is_some() {
+        without_a_site("", Ending::InACredential)
+    } else if has_an_address && lone_word == LoneWord::IsAPath {
+        parse_address(value).map(|url| FoundUrl {
+            url,
+            ending: Ending::AtTheAddress,
+        })
+    } else {
+        without_a_site(&format!("#{value}"), Ending::AtTheAddress)
+    }
+}
+
+fn without_a_site(text: &str, ending: Ending) -> Option<FoundUrl> {
+    parse_url(&format!("{PLACEHOLDER_HOST}/{text}")).map(|url| FoundUrl { url, ending })
 }
 
 pub fn has_no_site(url: &Url) -> bool {

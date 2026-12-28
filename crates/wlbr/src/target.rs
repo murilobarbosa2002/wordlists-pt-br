@@ -1,4 +1,5 @@
 mod credentials;
+mod settings;
 pub mod sites;
 mod urls;
 
@@ -43,7 +44,7 @@ const STATIC_EXTENSIONS: [&str; 18] = [
 static ACCOUNT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[\p{Alphabetic}0-9]@\p{Alphabetic}").unwrap());
 static LOGIN_BEFORE_A_HOST: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"://[^/?#@\s]+:[^/?#@\s]+@").unwrap());
+    LazyLock::new(|| Regex::new(r"://[^/?#@\s]*:[^/?#@\s]+@").unwrap());
 static CAMEL_CASE_BOUNDARY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(\p{Lowercase})(\p{Uppercase})").unwrap());
 static SEPARATOR: LazyLock<Regex> =
@@ -101,10 +102,14 @@ pub fn count_names(
             continue;
         }
         let urls = find_urls(line, lone_word);
-        if urls.is_empty() {
+        let addresses = urls
+            .iter()
+            .filter(|found| !is_only_text(&found.url))
+            .count();
+        if addresses == 0 {
             report.lines_without_a_url += 1;
         }
-        report.urls += urls.len();
+        report.urls += addresses;
         match urls.iter().filter_map(what_to_check).max() {
             Some(SensitiveData::DocumentOrAccount) => {
                 report.lines_with_personal_data.push(index + 1);
@@ -113,7 +118,7 @@ pub fn count_names(
             None => {}
         }
         for FoundUrl { url, .. } in &urls {
-            if has_no_site(url) {
+            if has_no_site(url) && !is_only_text(url) {
                 report.paths_without_a_site += 1;
             }
             if is_of_another_site(url, sites) {
@@ -158,6 +163,10 @@ impl NameUsage {
             }
         }
     }
+}
+
+fn is_only_text(url: &Url) -> bool {
+    has_no_site(url) && names_in(url).is_empty()
 }
 
 fn is_of_another_site(url: &Url, sites: &[Site]) -> bool {
@@ -921,6 +930,103 @@ mod tests {
         ] {
             let report = report_from(&[&format!("https://loja.exemplo/a?{query}")]);
             assert_eq!(report.lines_with_personal_data, [1], "{query}");
+        }
+    }
+
+    #[test]
+    fn a_setting_with_a_password_is_reported_and_its_value_goes_nowhere() {
+        for line in [
+            "DB_PASSWORD=Abc.123",
+            "DB_PASSWORD=Abc/xyz",
+            "DB_PASSWORD=/Abc/xyz",
+            "DB_PASSWORD=\"Abc 123\"",
+            "export DB_PASSWORD='Abc/xyz'",
+            "db.password = Abc123",
+            "DATABASE_URL=mysql://root:Abc123@127.0.0.1:3306/loja",
+            "REDIS_URL=redis://:Abc123!@127.0.0.1:6379/0",
+            "DB_PASSWORD=\"#Abc123\"",
+            "RESET_PASSWORD=/Abc/xyz # nota",
+            "BANCO=Server=10.0.0.5;Database=loja;Uid=sa;Pwd=Abc/xyz;",
+            "BANCO=\"Server=10.0.0.5;User Id=sa;Password=Abc 123;\"",
+            "SITE=loja.exemplo:maria:Abc123/xyz",
+            "DATABASE_URL=\"postgres://ana:Abc123!@banco/loja\"",
+            "  url: \"mysql://root:Abc123@10.0.0.5/loja\"",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let mut usage = NameUsage::default();
+                let report = count_names(line, lone_word, &[], &mut usage);
+                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                let lists = build_target_lists(usage, None);
+                let names = [lists.paths, lists.parameters].concat();
+                assert_eq!(names, Vec::<String>::new(), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_setting_with_personal_data_is_reported_like_a_url() {
+        for (lone_word, paths) in [(LoneWord::IsAPath, 2), (LoneWord::IsIgnored, 0)] {
+            let text = [
+                "EMAIL=maria@loja.exemplo",
+                "CPF=\"529.982.247-25\"",
+                "PORT=8080",
+                "VERSAO=9f86d081884c7d659a2feaa0c55ad015",
+                "maxNumberOfConcurrentConnectionsPerHost=10",
+                "FOTO=/u/maria@loja.exemplo",
+                "VOLTA=/entrar?senha=Abc123",
+            ]
+            .join("\n");
+            let mut usage = NameUsage::default();
+            let report = count_names(&text, lone_word, &[], &mut usage);
+            assert_eq!(report.lines_with_personal_data, [1, 2, 6, 7]);
+            assert_eq!(report.lines_with_token_or_phone, [4]);
+            assert_eq!(report.paths_without_a_site, paths);
+        }
+    }
+
+    #[test]
+    fn a_setting_gives_names_only_from_an_address() {
+        for (line, in_a_file, in_a_folder) in [
+            ("LOGIN_URL=/conta/entrar", vec!["conta", "entrar"], vec![]),
+            (
+                "export LOGIN_URL=\"/conta/entrar\" # tela",
+                vec!["conta", "entrar"],
+                vec![],
+            ),
+            ("APP_URL=loja.exemplo/painel", vec!["painel"], vec![]),
+            (
+                "APP_URL=https://loja.exemplo/painel",
+                vec!["painel"],
+                vec!["painel"],
+            ),
+            (
+                "PASSWORD_RESET_URL=https://loja.exemplo/conta/recuperar",
+                vec!["conta", "recuperar"],
+                vec!["conta", "recuperar"],
+            ),
+            ("AWS_SECRET_ACCESS_KEY=Abc/xyz", vec![], vec![]),
+            ("APP_NAME=Loja", vec![], vec![]),
+            ("PWD=/", vec![], vec![]),
+        ] {
+            for (lone_word, names) in [
+                (LoneWord::IsAPath, in_a_file),
+                (LoneWord::IsIgnored, in_a_folder),
+            ] {
+                let mut usage = NameUsage::default();
+                let report = count_names(line, lone_word, &[], &mut usage);
+                assert_eq!(
+                    report.lines_with_personal_data,
+                    Vec::<usize>::new(),
+                    "{line}"
+                );
+                assert_eq!(report.urls, usize::from(!names.is_empty()), "{line}");
+                assert_eq!(report.lines_without_a_url, 1 - report.urls, "{line}");
+                let paths = build_target_lists(usage, None).paths;
+                assert_eq!(paths.is_empty(), names.is_empty(), "{line}");
+                for name in names {
+                    assert!(has(&paths, name), "{line} {name}");
+                }
+            }
         }
     }
 

@@ -185,7 +185,7 @@ fn describe_lines(
         places.push(' ');
         places.push_str(&first_of(lines, most_in_a_file));
     }
-    (total > 0).then(|| format!("{total} linhas com {finding} numa URL:{places}"))
+    (total > 0).then(|| format!("{total} linhas com {finding}:{places}"))
 }
 
 fn first_of(items: &[impl ToString], limit: usize) -> String {
