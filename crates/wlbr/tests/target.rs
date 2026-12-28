@@ -92,8 +92,10 @@ fn target_says_the_line_of_a_password_and_never_the_password() {
         .success()
         .stdout("")
         .stderr(
-            predicate::str::contains("1 linhas com documento, e-mail, conta ou senha: 2\n")
-                .and(predicate::str::contains("Abc123").not()),
+            predicate::str::contains(
+                "1 linhas com documento, e-mail, conta, senha ou chave privada: 2\n",
+            )
+            .and(predicate::str::contains("Abc123").not()),
         );
     assert_eq!(
         read_lines(&folder.path().join("alvo-parameters.txt")),
@@ -143,7 +145,7 @@ fn target_says_the_line_of_a_password_wherever_the_url_is() {
         .stderr(
             predicate::str::ends_with(
                 "3 URLs lidas, 1 linhas sem URL\n\
-                 2 linhas com documento, e-mail, conta ou senha: 2, 3\n",
+                 2 linhas com documento, e-mail, conta, senha ou chave privada: 2, 3\n",
             )
             .and(predicate::str::contains("Abc123").not()),
         );
@@ -218,7 +220,7 @@ fn target_shows_every_document_line_and_only_the_first_token_lines() {
         .success()
         .stderr(
             predicate::str::contains(
-                "12 linhas com documento, e-mail, conta ou senha: 13, 14, 15, 16, \
+                "12 linhas com documento, e-mail, conta, senha ou chave privada: 13, 14, 15, 16, \
                  17, 18, 19, 20, 21, 22, 23, 24\n",
             )
             .and(predicate::str::contains(
@@ -297,7 +299,7 @@ fn target_turns_a_folder_of_the_test_into_a_list_ready_to_use() {
              4 arquivos lidos, 1 sem nenhuma URL: {}\n\
              pulados por não serem texto: 1 .png\n\
              não lidos:\n  {}: o nome começa com ponto\n\
-             2 linhas com documento, e-mail, conta ou senha:\n  {}: 2\n  {}: 2\n",
+             2 linhas com documento, e-mail, conta, senha ou chave privada:\n  {}: 2\n  {}: 2\n",
             shown("recon/usuarios.txt"),
             shown("recon/.git"),
             shown("recon/crawl/burp/history"),
@@ -334,7 +336,7 @@ fn target_reads_each_file_once_and_a_chosen_file_with_every_word() {
         .success()
         .stderr(predicate::str::ends_with(format!(
             "2 URLs lidas, 0 linhas sem URL\n1 arquivos lidos\n\
-             1 linhas com documento, e-mail, conta ou senha:\n  {}: 2\n",
+             1 linhas com documento, e-mail, conta, senha ou chave privada:\n  {}: 2\n",
             chosen.display()
         )));
     assert!(read_lines(&folder.path().join("alvo.txt")).contains(&"painel".to_owned()));
@@ -508,7 +510,7 @@ fn target_points_at_every_leaked_credential_of_a_folder() {
         .success()
         .stderr(
             predicate::str::ends_with(format!(
-                "3 linhas com documento, e-mail, conta ou senha:\n  {}: 1, 2, 3\n",
+                "3 linhas com documento, e-mail, conta, senha ou chave privada:\n  {}: 1, 2, 3\n",
                 shown("recon/vazadas.txt")
             ))
             .and(predicate::str::contains("Abc123").not()),
@@ -536,8 +538,11 @@ fn target_points_at_the_password_of_a_form_saved_in_a_folder() {
         .assert()
         .success()
         .stderr(
-            predicate::str::ends_with(format!(" ou senha:\n  {}: 5\n", shown("recon/burp.xml")))
-                .and(predicate::str::contains("Abc").not()),
+            predicate::str::ends_with(format!(
+                " ou chave privada:\n  {}: 5\n",
+                shown("recon/burp.xml")
+            ))
+            .and(predicate::str::contains("Abc").not()),
         );
     assert_eq!(read_lines(&folder.path().join("alvo.txt")), ["entrar"]);
     assert_eq!(
@@ -564,7 +569,7 @@ fn target_points_at_the_passwords_of_an_env_file_in_a_folder() {
         .success()
         .stderr(
             predicate::str::ends_with(format!(
-                "3 linhas com documento, e-mail, conta ou senha:\n  {}: 2, 4, 5\n",
+                "3 linhas com documento, e-mail, conta, senha ou chave privada:\n  {}: 2, 4, 5\n",
                 shown("recon/producao.env")
             ))
             .and(predicate::str::contains("Abc").not()),
@@ -604,7 +609,7 @@ fn target_says_what_it_read_when_nothing_is_left_for_the_list() {
         .stderr(
             "erro: nenhum nome aproveitável; 1 URLs lidas, 0 linhas sem URL\n\
              1 URLs de outros sites ficaram fora da lista, e 0 caminhos sem o site entraram\n\
-             1 linhas com documento, e-mail, conta ou senha: 1\n",
+             1 linhas com documento, e-mail, conta, senha ou chave privada: 1\n",
         );
     assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 0);
 }
@@ -735,7 +740,7 @@ fn target_reads_a_log_a_robots_file_and_a_document_in_a_folder() {
              3 URLs lidas, 2 linhas sem URL\n\
              0 URLs de outros sites ficaram fora da lista, e 2 caminhos sem o site entraram\n\
              3 arquivos lidos, 1 sem nenhuma URL: {}\n\
-             2 linhas com documento, e-mail, conta ou senha:\n  {}: 1\n  {}: 1\n",
+             2 linhas com documento, e-mail, conta, senha ou chave privada:\n  {}: 1\n  {}: 1\n",
             shown("recon/clientes.txt"),
             shown("recon/app.log"),
             shown("recon/clientes.txt"),
@@ -751,6 +756,8 @@ fn target_leaves_every_piece_of_a_password_out_of_the_list() {
     let folder = tempfile::tempdir().unwrap();
     let recon = folder.path().join("recon");
     fs::create_dir(&recon).unwrap();
+    let kind = "RSA PRIVATE KEY";
+    let body = "/Abc/xyz+D3f0uVw".repeat(4);
     for (name, content) in [
         ("config.sh", "DB_PASSWORD='Abc/xyz/w';\nAPI_KEY=abc/xyz;\n"),
         (
@@ -760,6 +767,10 @@ fn target_leaves_every_piece_of_a_password_out_of_the_list() {
         (
             "vazadas.csv",
             "https://loja.exemplo/entrar;maria;Abc/xyz\nhttps://loja.exemplo/pedidos;302;/conta\n",
+        ),
+        (
+            "id_rsa",
+            &format!("-----BEGIN {kind}-----\n{body}\n{body}\n/Ghi/jkl==\n-----END {kind}-----\n"),
         ),
     ] {
         fs::write(recon.join(name), content).unwrap();
@@ -772,12 +783,15 @@ fn target_leaves_every_piece_of_a_password_out_of_the_list() {
         .stdout("")
         .stderr(format!(
             "escrito alvo.txt (4 linhas)\n\
-             3 URLs lidas, 4 linhas sem URL\n\
-             3 arquivos lidos, 1 sem nenhuma URL: {}\n\
-             2 linhas com documento, e-mail, conta ou senha:\n  {}: 1\n  {}: 3\n\
+             3 URLs lidas, 9 linhas sem URL\n\
+             4 arquivos lidos, 2 sem nenhuma URL: {}, {}\n\
+             3 linhas com documento, e-mail, conta, senha ou chave privada:\n  \
+             {}: 1\n  {}: 1\n  {}: 3\n\
              1 linhas com cara de credencial, com um pedaço fora da lista:\n  {}: 1\n",
             shown("recon/config.sh"),
+            shown("recon/id_rsa"),
             shown("recon/config.sh"),
+            shown("recon/id_rsa"),
             shown("recon/pedido.txt"),
             shown("recon/vazadas.csv"),
         ));

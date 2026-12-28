@@ -74,6 +74,10 @@ pub struct FoundUrl {
     pub ending: Ending,
 }
 
+pub fn holds_an_address(line: &str) -> bool {
+    ADDRESS.is_match(&text_to_read(line))
+}
+
 pub fn text_to_read(line: &str) -> String {
     without_escapes(line_found_by_grep(line))
 }
@@ -187,7 +191,7 @@ pub fn has_no_site(url: &Url) -> bool {
     url.host_str() == Some(PLACEHOLDER_HOST)
 }
 
-fn without_escapes(line: &str) -> String {
+pub fn without_escapes(line: &str) -> String {
     let line = WINDOWS_USER.replace_all(line, ":${1}_${2}:${3}");
     ESCAPES
         .iter()

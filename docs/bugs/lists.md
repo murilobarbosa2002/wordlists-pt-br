@@ -969,3 +969,48 @@ leitura, porque ele podia criar um vazamento novo, e um arquivo à parte com os 
 `the_value_of_a_key_leaves_the_list_and_is_reported_as_a_token`, `the_password_of_a_multipart_form_leaves_the_list` e
 `a_secret_never_reaches_the_list`, em `crates/wlbr/src/target.rs`, falham sem o conserto. As formas conhecidas que ainda
 passam estão no `README.md`.
+
+## O `wlbr target` punha pedaços de uma chave privada na lista
+
+- **Data:** 2026-12-28
+- **Severidade:** alta
+- **Commit:** `ddfcb799`
+
+### O que aconteceu
+
+De um `id_rsa` passado direto, iam para a lista os pedaços da chave entre uma `/` e outra, menos os compridos, que já
+eram tomados por token. Numa pasta, só os de uma linha que começasse por `/`: de 2.400 chaves inventadas, de oito
+formas, 22% puseram um pedaço na lista, e um terço dessas não tinha nenhum aviso. Nas outras, o aviso era o de token.
+
+### Causa raiz
+
+O corpo de uma chave é base64, que usa a `/`. Cada linha era lida sozinha, sem saber que estava dentro de um bloco
+`-----BEGIN ... -----END`, e a forma dela é a de um caminho.
+
+### Como foi encontrado
+
+Na medição do conserto anterior, o do pedaço de senha.
+
+### Impacto
+
+O `ffuf` pede cada nome da lista ao alvo, então pedaços da chave podiam parar nos logs dele. Não se sabe de um caso.
+
+### Correção
+
+`target/pem.rs` acha as linhas de uma chave antes da leitura, e elas não dão nome. A linha em que uma chave privada
+começa é apontada.
+
+Três versões foram recusadas na revisão. A primeira reconhecia o começo da linha: não via a saída do `grep -r -A5`, sem
+o número da linha, e a chave ia para a lista. A segunda confiava nas marcas: tirava os nomes que estivessem entre um
+`-----BEGIN` e um `-----END` só citados, e uma senha logo abaixo de um certificado cortado perdia o aviso. A terceira
+olhava se a linha tinha um trecho que parecia base64, e um log com tokens depois de uma marca citada perdia os nomes. A
+que ficou exige também que as letras em volta do trecho sejam as da linha do `-----BEGIN`, e toda linha continua a
+passar pela busca de senha.
+
+### Verificação
+
+`a_piece_of_a_private_key_never_reaches_the_list` e `a_private_key_in_one_line_is_reported`, em
+`crates/wlbr/src/target.rs`, falham sem o conserto. `a_list_of_paths_after_a_quoted_mark_is_read`,
+`a_line_with_a_token_after_a_quoted_mark_is_read`, `a_password_below_a_cut_key_is_still_reported` e os testes de
+`target/pem.rs` guardam os casos em que as versões recusadas erravam. As formas conhecidas que ainda passam estão no
+`README.md`.

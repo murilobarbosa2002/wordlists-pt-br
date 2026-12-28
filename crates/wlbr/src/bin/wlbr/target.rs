@@ -127,7 +127,7 @@ fn describe_reading_of(reports: &[SourceReport], left_out: &LeftOut, sites: &[Si
         description.push(format!("não lidos:\n  {}", left_out.unread.join("\n  ")));
     }
     description.extend(describe_lines(
-        "documento, e-mail, conta ou senha",
+        "documento, e-mail, conta, senha ou chave privada",
         reports,
         |found| &found.lines_with_personal_data,
         MOST_PERSONAL_DATA_LINES,

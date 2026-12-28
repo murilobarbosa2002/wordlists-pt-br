@@ -10,7 +10,8 @@ Emendado (2026-12-27): uma credencial no formato `endereço:usuário:senha` ou `
 linha de configuração também são apontadas e ficam fora da lista. Emendado (2026-12-28): também são apontados um CPF ou
 CNPJ sozinho na linha e a senha num campo colado a uma URL que vem depois de um `=`. Emendado (2026-12-28): depois da
 leitura, uma trava tira da lista o nome que vem de um trecho com cara de segredo, mesmo que isso custe um nome bom, e a
-linha é apontada. A decisão é a mesma.
+linha é apontada. Emendado (2026-12-28): as linhas de uma chave ou de um certificado, entre `-----BEGIN` e `-----END`,
+não dão nome, e a linha em que começa uma chave privada é apontada. A decisão é a mesma.
 
 ## Contexto
 
