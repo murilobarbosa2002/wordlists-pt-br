@@ -115,6 +115,12 @@ apaga não o tira do anterior. Nada disso reescreve o que está no GitHub.
   termina, depois do merge que a corrige. Se ele falhar, a página antiga continua no ar. Não rode de novo uma execução
   antiga dele, que publicaria a página velha. Um buscador pode guardar a página antiga, e quem mantém pede a remoção a
   ele.
+- Um dado em `.github/profile-card.md` que chegou à `main` também fica público no repositório do perfil do
+  mantenedor assim que o workflow de lá abre o pull request dele
+  ([ADR-0025](../adr/0025-the-profile-card-is-in-english-and-changes-with-the-project.md)): o commit fica na branch
+  `bot/projetos` e em `refs/pull/N/head`, mesmo depois de o pull request ser fechado. Quem mantém tira o dado da
+  `main` daqui, ou desliga o workflow do perfil, antes de fechar esse pull request, porque com o dado ainda aqui a
+  rodada seguinte abre outro. As cópias no perfil se tratam como as daqui.
 - Um segredo (chave, token, senha) vazado se **troca**, mesmo depois de limpar o histórico: assuma que foi lido.
 
 ### Numa versão publicada

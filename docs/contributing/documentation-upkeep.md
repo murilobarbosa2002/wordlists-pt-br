@@ -6,7 +6,7 @@ Toda mudança entra na `main` com a documentação dela em dia, no mesmo pull re
 
 - **Vale para toda mudança:** código, lista, script, hook, CI, dependência, configuração do GitHub, decisão e versão.
 - **Vale para todo texto do projeto:** o `README.md` da raiz e os das pastas, os outros arquivos da raiz, `docs/`,
-  `.claude`, os modelos de `.github` e a ajuda do programa.
+  `.claude`, os modelos de `.github`, o [card do perfil](#o-card-do-perfil) e a ajuda do programa.
 
 ## Antes de dizer que terminou
 
@@ -30,14 +30,15 @@ Toda mudança entra na `main` com a documentação dela em dia, no mesmo pull re
 
 | Mudou | Abra |
 | --- | --- |
-| Um comando, uma opção ou uma mensagem do `wlbr` | O `README.md`, a ajuda em `cli.rs`, [arquitetura](architecture.md), com a tabela e o fluxo, os códigos de saída em [estilo](code-style.md#erros) e o número de comandos e de casos em [testes](testing.md). [Segurança](security.md), se ele lê ou grava fora da raiz, e [listas](lists.md), se mexe em listas. Para o `target`, também [privacidade](privacy.md) e [aspectos legais](../legal.md) |
+| Um comando, uma opção ou uma mensagem do `wlbr` | O `README.md`, a ajuda em `cli.rs`, [arquitetura](architecture.md), com a tabela e o fluxo, os códigos de saída em [estilo](code-style.md#erros) e o número de comandos e de casos em [testes](testing.md). [Segurança](security.md), se ele lê ou grava fora da raiz, e [listas](lists.md), se mexe em listas. Para o `target`, também [privacidade](privacy.md) e [aspectos legais](../legal.md). Se ele aparece no card, o [card do perfil](#o-card-do-perfil) |
 | Uma função, um tipo, um teste ou um arquivo que mudou de nome ou de lugar | [Arquitetura](architecture.md), [princípios](design-principles.md), [design patterns](design-patterns.md), [estilo](code-style.md), [testes](testing.md) e `.claude` |
 | O que um script de `scripts/` faz | A página do assunto: [escrita](writing.md), [o fluxo](issues-branches-and-pull-requests.md), [commits](commits.md), [privacidade](privacy.md), [versões](../releases/README.md), [CI](ci.md), [o site](documentation-site.md) ou [testes](testing.md) |
-| Uma lista, um termo ou uma diretiva | O `README.md`, com a tabela das pastas e os tamanhos, [listas](lists.md), o `README.md` da pasta da lista e as fontes: [`docs/sources.md`](../sources.md) ou [`docs/framework-sources.md`](../framework-sources.md) |
+| Uma lista, um termo ou uma diretiva | O `README.md`, com a tabela das pastas e os tamanhos, [listas](lists.md), o `README.md` da pasta da lista e as fontes: [`docs/sources.md`](../sources.md) ou [`docs/framework-sources.md`](../framework-sources.md). O [card do perfil](#o-card-do-perfil), se muda a medição ou um exemplo que ele cita |
 | O que conta como dado pessoal ou de cliente | [Privacidade](privacy.md), os pontos fracos em [segurança](security.md#pontos-fracos-conhecidos), [aspectos legais](../legal.md#dados-pessoais) e os limites do `wlbr target` no `README.md` |
-| Um job, um hook, um comando do `justfile` ou uma configuração do GitHub | [CI](ci.md), [montar a máquina](setup.md), [o fluxo](issues-branches-and-pull-requests.md), a página do assunto, `CONTRIBUTING.md`, `CLAUDE.md` e `.claude/rules/workflows.md` |
+| Um job, um hook, um comando do `justfile` ou uma configuração do GitHub | [CI](ci.md), [montar a máquina](setup.md), [o fluxo](issues-branches-and-pull-requests.md), a página do assunto, `CONTRIBUTING.md`, `CLAUDE.md`, `.claude/rules/workflows.md` e o [card do perfil](#o-card-do-perfil), que cita o CI |
 | Uma dependência ou a versão de uma ferramenta | [Montar a máquina](setup.md), [segurança](security.md), [CI](ci.md), [o site](documentation-site.md), as [licenças do programa](../legal.md#código-de-terceiros-no-programa) e os requisitos no `README.md` e no `CONTRIBUTING.md` |
-| Uma licença, uma fonte ou o uso de um dado | [Aspectos legais](../legal.md), as páginas de fontes, [listas](lists.md#licenças), o `README.md` da raiz, o de `third-party/` e o de `lists/combined/`, e o `REUSE.toml` |
+| Uma licença, uma fonte ou o uso de um dado | [Aspectos legais](../legal.md), as páginas de fontes, [listas](lists.md#licenças), o `README.md` da raiz, o de `third-party/` e o de `lists/combined/`, o `REUSE.toml` e o [card do perfil](#o-card-do-perfil), que cita as fontes |
+| O que o projeto faz ou a situação dele | O começo do `README.md` e o [card do perfil](#o-card-do-perfil) |
 | Uma regra ou uma decisão | O [ADR](../adr/README.md), a página da área e quem repete a regra: `CONTRIBUTING.md`, `CLAUDE.md`, `.claude` e `.github` |
 | Um bug corrigido | O [registro de bugs](../bugs/README.md) e a página da área, se a lição vale para outros lugares |
 | Um arquivo de `docs` criado, movido ou apagado | O mapa em [`docs/README.md`](../README.md), o índice da pasta e, fora das pastas do menu, o [`mkdocs.yml`](documentation-site.md#o-menu) |
@@ -45,6 +46,33 @@ Toda mudança entra na `main` com a documentação dela em dia, no mesmo pull re
 | A versão fechada ou publicada | Os passos em [fechar uma versão](../releases/README.md#fechar-uma-versão) |
 
 Toda mudança entra também em [`unreleased.md`](../releases/README.md#registrar-uma-mudança).
+
+## O card do perfil
+
+O card do perfil, `.github/profile-card.md`, é o texto do projeto no README do perfil do mantenedor no GitHub, em inglês
+([ADR-0025](../adr/0025-the-profile-card-is-in-english-and-changes-with-the-project.md)). Um workflow do perfil o lê na
+`main` todo dia. O card conta o que o projeto faz hoje, com as medições e a versão publicada, e diz o mesmo que o
+`README.md`: nada planejado aparece como pronto. As tags da última linha citam só o que já existe: um framework, uma
+ferramenta ou uma técnica ganha a sua quando o projeto passa a fazer o que ela diz.
+
+Confira o card quando muda um comando que ele cita, como o `wlbr target`, a medição das listas, um termo ou uma lista
+que ele dá de exemplo, o CI, as fontes ou o que o projeto faz: são as linhas da tabela acima que o citam. Ele também
+entra na leitura de [antes de fechar uma versão](#antes-de-fechar-uma-versão).
+
+Os marcadores aceitos:
+
+- `{{release}}` vira o nome da tag da última versão publicada, inclusive de um pré-lançamento, como `v0.1.0-rc.2`.
+- `{{#release}}...{{/release}}` mostra o trecho só quando há uma versão publicada, e `{{^release}}...{{/release}}`, só
+  quando não há.
+- `{{count:padrão}}` vira o número de arquivos da `main` que batem com o padrão, um glob com `*` e `**` a partir da
+  raiz, como `docs/adr/0*.md`.
+
+Qualquer outro marcador, ou um padrão que não acha nenhum arquivo, faz o workflow do perfil falhar, e o perfil inteiro
+fica como estava, com o card dos outros projetos. Se o arquivo some ou muda de nome, o workflow não falha, e nada avisa.
+
+Mover uma pasta que o card conta, como a das listas por tecnologia, pede o card novo no mesmo pull request.
+
+O perfil só muda depois que o workflow de lá roda e o pull request que ele abre no perfil é aceito.
 
 ## Quem conserta num pull request de fora
 
@@ -64,8 +92,9 @@ Toda mudança entra também em [`unreleased.md`](../releases/README.md#registrar
 
 ## Antes de fechar uma versão
 
-Leia o `README.md`, o `CONTRIBUTING.md` e as páginas de `docs/contributing` contra o código, inclusive as que nenhuma
-mudança tocou. Um texto errado achado aí vira uma issue, e o conserto entra na `main` antes do `just release`.
+Leia o `README.md`, o `CONTRIBUTING.md`, o [card do perfil](#o-card-do-perfil) e as páginas de `docs/contributing`
+contra o código, inclusive as que nenhuma mudança tocou. Um texto errado achado aí vira uma issue, e o conserto entra
+na `main` antes do `just release`.
 
 ## O que confere cada parte
 
@@ -75,6 +104,6 @@ mudança tocou. Um texto errado achado aí vira uma issue, e o conserto entra na
 | Formato do changelog e índice em dia | `just changelog-check` |
 | A ajuda dos comandos e das opções | `help_describes_every_command` e `help_describes_every_option`, em `tests/cli.rs`. Uma opção nova só é conferida depois de entrar na lista do teste |
 | Frase de estoque e símbolo recusado | O hook `check-writing` |
-| Se o texto ainda é verdade, e se faltou uma página | Nada. É a revisão, com a seção "Documentação" do pull request |
+| Se o texto ainda é verdade, inclusive o do card do perfil, e se faltou uma página | Nada. É a revisão, com a seção "Documentação" do pull request |
 
 No Claude Code, a skill `pr-self-review` pede estes passos e diz quando chamar o agente `writing-reviewer`.

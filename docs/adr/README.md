@@ -14,7 +14,7 @@ assunto antes de propor uma mudança que vá contra ele.
 | # | Decisão | Status | Data |
 | --- | --- | --- | --- |
 | [0001](0001-record-architecture-decisions.md) | Registrar as decisões de arquitetura | Aceito | 2026-12-23 |
-| [0002](0002-documentation-is-in-portuguese-and-file-names-in-english.md) | A documentação é em português, e os nomes de arquivo, em inglês | Emendado (2026-12-27) | 2026-12-23 |
+| [0002](0002-documentation-is-in-portuguese-and-file-names-in-english.md) | A documentação é em português, e os nomes de arquivo, em inglês | Emendado (2026-12-28) | 2026-12-23 |
 | [0003](0003-code-is-in-english-and-has-no-comments.md) | O código é em inglês e não tem comentários | Emendado (2026-12-27) | 2026-12-23 |
 | [0004](0004-every-change-starts-as-an-issue-and-reaches-main-through-a-pull-request.md) | Toda mudança começa numa issue e entra na main por um pull request | Emendado (2026-12-26) | 2026-12-23 |
 | [0005](0005-commit-messages-are-in-portuguese-detailed-and-checked.md) | Mensagens de commit são em português, detalhadas e verificadas | Emendado (2026-12-27) | 2026-12-23 |
@@ -37,3 +37,4 @@ assunto antes de propor uma mudança que vá contra ele.
 | [0022](0022-the-documentation-site-is-built-from-docs-with-zensical.md) | O site da documentação é montado a partir de docs/, com o Zensical, no GitHub Pages | Aceito | 2026-12-27 |
 | [0023](0023-the-first-pass-list-is-a-separate-selection-without-actions.md) | A primeira passada tem uma lista própria, curta e sem os nomes que executam uma ação | Aceito | 2026-12-27 |
 | [0024](0024-every-change-ships-with-its-documentation-up-to-date.md) | Toda mudança entra com a documentação dela em dia | Aceito | 2026-12-27 |
+| [0025](0025-the-profile-card-is-in-english-and-changes-with-the-project.md) | O card do perfil é em inglês e muda junto com o projeto | Aceito | 2026-12-28 |
