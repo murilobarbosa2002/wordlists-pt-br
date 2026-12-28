@@ -1,12 +1,31 @@
+use std::net::Ipv4Addr;
+
+use crate::target::grep::is_a_file;
 use crate::target::sites::Site;
 use crate::url_terms::has_scheme;
 
 const SCHEME_END: &str = "://";
 const LONGEST_USER: usize = 100;
 const LONGEST_LINE_NUMBER: usize = 5;
-const NAMES_WITH_COLONS_OF_THEIR_OWN: [&str; 4] = ["arn", "http", "https", "urn"];
+const NAMES_WITH_COLONS_OF_THEIR_OWN: [&str; 5] = ["arn", "http", "https", "scm", "urn"];
 const NEVER_IN_A_USER: &str = "/?#&=:(){}[]<>\"'`;,|!";
 const NEVER_FIRST_IN_A_SECRET: &str = ":\"'";
+const LOG_LEVELS: [&str; 10] = [
+    "CRITICAL", "DEBUG", "ERROR", "FATAL", "INFO", "NOTICE", "NOTSET", "TRACE", "WARN", "WARNING",
+];
+const NAMES_OF_AN_ADDRESS: [&str; 10] = [
+    "action",
+    "endpoint",
+    "href",
+    "link",
+    "location",
+    "referer",
+    "src",
+    "uri",
+    "url",
+    "view-source",
+];
+const WORD_SEPARATORS: &str = "(){}[]<>\"'`;,|";
 const PIECE_STARTS: [char; 4] = ['/', '?', '&', '#'];
 
 pub fn address_before_a_credential(address: &str, next: Option<char>) -> Option<String> {
@@ -22,6 +41,40 @@ pub fn address_before_a_credential(address: &str, next: Option<char>) -> Option<
 pub fn starts_with_a_domain(word: &str) -> bool {
     let start = word.split(['/', ':']).next().unwrap_or_default();
     start.contains('.') && Site::parse(start).is_some()
+}
+
+pub fn ends_with_a_credential(text: &str) -> bool {
+    let word = last_word(text);
+    let Some((user, secret)) = word.split_once(':') else {
+        return false;
+    };
+    let is_a_disk = user.len() == 1 && secret.starts_with(['/', '\\']);
+    let is_an_address = user.parse::<Ipv4Addr>().is_ok() && secret.parse::<u16>().is_ok();
+    let is_a_clock = user
+        .chars()
+        .all(|character| character.is_ascii_digit() || "T-".contains(character));
+    let is_something_else = is_a_disk
+        || is_an_address
+        || is_a_file(user)
+        || (is_a_clock && is_a_time(user, secret))
+        || NAMES_WITH_COLONS_OF_THEIR_OWN.contains(&user)
+        || word.split(':').any(|piece| LOG_LEVELS.contains(&piece));
+    !user.is_empty() && !secret.is_empty() && !is_something_else
+}
+
+pub fn ends_with_a_user(text: &str) -> bool {
+    let word = last_word(text);
+    !word.is_empty()
+        && !word.contains(':')
+        && !is_a_file(word)
+        && !LOG_LEVELS.contains(&word)
+        && !NAMES_OF_AN_ADDRESS.contains(&word.to_lowercase().as_str())
+}
+
+fn last_word(text: &str) -> &str {
+    text.rsplit(|character: char| character.is_whitespace() || WORD_SEPARATORS.contains(character))
+        .next()
+        .unwrap_or_default()
 }
 
 fn end_of_the_site(address: &str) -> Option<usize> {

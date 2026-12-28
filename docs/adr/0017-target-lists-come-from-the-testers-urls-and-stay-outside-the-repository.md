@@ -6,8 +6,8 @@ Aceito (2026-12-26). Emendado (2026-12-26): o `collect` e a pasta `config/`, cit
 ([ADR-0018](0018-wlbr-does-not-collect-sites.md)), e com eles a consequência que tratava do `collect`. Emendado
 (2026-12-27): um número só passa dentro de um nome com letras, e o comando passa a apontar uma senha num parâmetro.
 Emendado (2026-12-27): ele lê também vários arquivos e uma pasta, e o `--host` escolhe de que sites saem os nomes.
-Emendado (2026-12-27): uma credencial no formato `endereço:usuário:senha` e a senha de uma linha de configuração também
-são apontadas e ficam fora da lista. A decisão é a mesma.
+Emendado (2026-12-27): uma credencial no formato `endereço:usuário:senha` ou `usuário:senha:https://` e a senha de uma
+linha de configuração também são apontadas e ficam fora da lista. A decisão é a mesma.
 
 ## Contexto
 
@@ -45,8 +45,9 @@ Foram descartados dois caminhos:
 - A lista tem nomes do alvo e tem de ser guardada com os dados do teste. O comando não a protege depois de gravada.
 - O filtro é uma heurística. Passam o nome de uma pessoa num caminho, um nome com um número de até três dígitos ou com
   cara de ano e alguns tokens com menos de 32 caracteres seguidos. Uma senha só é apontada antes do `@`, depois do
-  endereço e do usuário, como em `endereço:usuário:senha`, ou num parâmetro ou numa linha `NOME=valor` com `senha`,
-  `password`, `passwd` ou `pwd` no nome, ou com `pass` como palavra inteira.
+  endereço e do usuário, como em `endereço:usuário:senha`, antes de uma URL, como em `usuário:senha:https://`, ou num
+  parâmetro ou numa linha `NOME=valor` com `senha`, `password`, `passwd` ou `pwd` no nome, ou com `pass` como palavra
+  inteira.
 - A trava do repositório procura o arquivo `crates/wlbr/Cargo.toml` nas pastas acima. Um teste a confere contra este
   repositório, para ela não morrer se a pasta mudar de nome.
 

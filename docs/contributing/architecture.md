@@ -51,8 +51,9 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | A ordem da lista do alvo e as variações dela | `target.rs`: `to_list` e `derived_names` |
 | Que URLs saem de uma linha de texto | `target/urls.rs`: `find_urls`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
 | Que URL o `target` manda conferir | `target.rs`: `what_to_check` e `find_sensitive_data`, com os nomes de senha em `PASSWORD_MARKS` e o login de um endereço em `LOGIN_BEFORE_A_HOST`. O texto do aviso está em `bin/wlbr/target.rs`: `describe_lines` |
-| O que conta como credencial vazada, em `endereço:usuário:senha` | `target/credentials.rs`: `address_before_a_credential` |
+| O que conta como credencial vazada, em `endereço:usuário:senha` | `target/credentials.rs`: `address_before_a_credential` e, na ordem `usuário:senha:endereço`, `ends_with_a_credential` |
 | O que conta como linha de configuração, como `DB_PASSWORD=...` | `target/settings.rs`: `setting_in`. Quando o valor dela dá nomes, `target/urls.rs`: `value_of_a_setting` |
+| O `arquivo:linha:` que sai do começo da linha, na saída do `grep` | `target/grep.rs`: `line_found_by_grep` |
 | O que o `--host` aceita e o que conta como subdomínio | `target/sites.rs`: `Site` |
 | Que nomes o `--max` tira | `target.rs`: `build_target_lists` |
 | Que arquivos o `target` lê, e o que ele pula numa pasta | `bin/wlbr/target/sources.rs`: `visit_sources` |
@@ -95,8 +96,9 @@ próprio: `pii`, `terms`, `directives`, `variations` e `text_decoding`.
 
 Os cinco passos do ADR-0019 estão feitos. Falta dividir o resto do `target.rs`, sem data marcada: a leitura da linha já
 está em `target/urls.rs`, a escolha do site, em `target/sites.rs`, a credencial vazada, em `target/credentials.rs`, a
-linha de configuração, em `target/settings.rs`, e faltam `names.rs` e `sensitive_data.rs`, com o `url_terms.rs`. O pull
-request que mover algo corrige a tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
+linha de configuração, em `target/settings.rs`, a saída do `grep`, em `target/grep.rs`, e faltam `names.rs` e
+`sensitive_data.rs`, com o `url_terms.rs`. O pull request que mover algo corrige a tabela de ["quero mudar
+isto"](#quero-mudar-isto-abro-aquilo).
 
 A regra nasce na biblioteca, mesmo que só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em
 `bin/wlbr/`.
