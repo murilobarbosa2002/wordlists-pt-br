@@ -2,6 +2,7 @@ mod links;
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use assert_cmd::cargo_bin_cmd;
 use predicates::prelude::*;
@@ -743,4 +744,69 @@ fn target_reads_a_log_a_robots_file_and_a_document_in_a_folder() {
         read_lines(&folder.path().join("alvo.txt")),
         ["interno", "pedidos", "privado", "internos", "privados"]
     );
+}
+
+#[test]
+fn target_leaves_every_piece_of_a_password_out_of_the_list() {
+    let folder = tempfile::tempdir().unwrap();
+    let recon = folder.path().join("recon");
+    fs::create_dir(&recon).unwrap();
+    for (name, content) in [
+        ("config.sh", "DB_PASSWORD='Abc/xyz/w';\nAPI_KEY=abc/xyz;\n"),
+        (
+            "pedido.txt",
+            "Content-Disposition: form-data; name=\"senha\"\r\n\r\n/Abc/xyz\r\n--Limite--\r\n",
+        ),
+        (
+            "vazadas.csv",
+            "https://loja.exemplo/entrar;maria;Abc/xyz\nhttps://loja.exemplo/pedidos;302;/conta\n",
+        ),
+    ] {
+        fs::write(recon.join(name), content).unwrap();
+    }
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--urls", "recon", "--output", "alvo.txt"])
+        .assert()
+        .success()
+        .stdout("")
+        .stderr(format!(
+            "escrito alvo.txt (4 linhas)\n\
+             3 URLs lidas, 4 linhas sem URL\n\
+             3 arquivos lidos, 1 sem nenhuma URL: {}\n\
+             2 linhas com documento, e-mail, conta ou senha:\n  {}: 1\n  {}: 3\n\
+             1 linhas com cara de credencial, com um pedaço fora da lista:\n  {}: 1\n",
+            shown("recon/config.sh"),
+            shown("recon/config.sh"),
+            shown("recon/pedido.txt"),
+            shown("recon/vazadas.csv"),
+        ));
+    assert_eq!(
+        read_lines(&folder.path().join("alvo.txt")),
+        ["conta", "entrar", "pedidos", "contas"]
+    );
+}
+
+#[test]
+fn target_reads_a_long_line_without_spaces_in_little_time() {
+    let folder = tempfile::tempdir().unwrap();
+    let lines: Vec<String> = [
+        ",loja:estoque/web:1",
+        "\"image\":\"loja:estoque/web:latest\",",
+        "PWD=/a/",
+    ]
+    .iter()
+    .map(|piece| piece.repeat(300_000 / piece.len()))
+    .collect();
+    fs::write(
+        folder.path().join("urls.txt"),
+        lines.join("\n") + "\n/conta",
+    )
+    .unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--urls", "urls.txt", "--output", "alvo.txt"])
+        .timeout(Duration::from_secs(30))
+        .assert()
+        .success();
 }

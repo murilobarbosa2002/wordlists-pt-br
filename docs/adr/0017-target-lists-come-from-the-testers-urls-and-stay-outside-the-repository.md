@@ -8,7 +8,9 @@ Aceito (2026-12-26). Emendado (2026-12-26): o `collect` e a pasta `config/`, cit
 Emendado (2026-12-27): ele lê também vários arquivos e uma pasta, e o `--host` escolhe de que sites saem os nomes.
 Emendado (2026-12-27): uma credencial no formato `endereço:usuário:senha` ou `usuário:senha:https://` e a senha de uma
 linha de configuração também são apontadas e ficam fora da lista. Emendado (2026-12-28): também são apontados um CPF ou
-CNPJ sozinho na linha e a senha num campo colado a uma URL que vem depois de um `=`. A decisão é a mesma.
+CNPJ sozinho na linha e a senha num campo colado a uma URL que vem depois de um `=`. Emendado (2026-12-28): depois da
+leitura, uma trava tira da lista o nome que vem de um trecho com cara de segredo, mesmo que isso custe um nome bom, e a
+linha é apontada. A decisão é a mesma.
 
 ## Contexto
 
@@ -30,9 +32,11 @@ Foram descartados dois caminhos:
 - **`wlbr target` lê URLs de arquivos, de uma pasta ou da entrada padrão** e não usa a rede. De onde elas vêm é escolha
   de quem testa.
 - **O filtro age em cada nome, e não na URL inteira.** Um CPF, um e-mail, um token longo ou um número de identificação
-  sai, e os nomes em volta ficam. Um valor assim nunca seria uma palavra útil. O comando diz em que linhas havia dado
-  pessoal ou senha, sem mostrá-los. O `--host` tira os nomes de outros sites, e não esse aviso: uma senha do alvo na URL
-  de um terceiro também é um achado.
+  sai, e os nomes em volta ficam. Um valor assim nunca seria uma palavra útil. O nome que vem de um trecho com cara de
+  senha, de chave ou de credencial também sai, porque o `ffuf` o pediria ao alvo: entre perder um nome e mandar uma
+  senha, perde-se o nome. O comando diz em que linhas havia dado pessoal, senha ou algo com cara de credencial, sem
+  mostrá-los e sem gravá-los em outro arquivo. O `--host` tira os nomes de outros sites, e não esse aviso: uma senha do
+  alvo na URL de um terceiro também é um achado.
 - **Nada do alvo fica dentro deste repositório,** nem numa cópia dele: o comando recusa gravar a lista ali e ler dali o
   que o `--urls` aponta. Se a pasta apontada tem uma cópia do repositório no meio, ele pula a cópia e diz. Ele também
   nunca substitui um arquivo.
@@ -47,8 +51,10 @@ Foram descartados dois caminhos:
 - O filtro é uma heurística. Passam o nome de uma pessoa num caminho, um nome com um número de até três dígitos ou com
   cara de ano e alguns tokens com menos de 32 caracteres seguidos. Uma senha só é apontada antes do `@`, depois do
   endereço e do usuário, como em `endereço:usuário:senha`, antes de uma URL, como em `usuário:senha:https://`, ou num
-  parâmetro, num campo colado a uma URL que vem depois de um `=` ou numa linha `NOME=valor` com `senha`, `password`,
-  `passwd` ou `pwd` no nome, ou com `pass` como palavra inteira.
+  parâmetro, num campo colado a uma URL que vem depois de um `=`, num campo de um `multipart/form-data` ou numa linha
+  `NOME=valor` com `senha`, `password`, `passwd` ou `pwd` no nome, ou com `pass` como palavra inteira. O que só tem a
+  forma de uma credencial, como `endereço;usuário;senha`, sai num aviso próprio, e só quando dava um nome. Em alguns
+  formatos, um pedaço de senha ainda passa, quase sempre sem aviso: os casos conhecidos estão no `README.md`.
 - A trava do repositório procura o arquivo `crates/wlbr/Cargo.toml` nas pastas acima. Um teste a confere contra este
   repositório, para ela não morrer se a pasta mudar de nome.
 

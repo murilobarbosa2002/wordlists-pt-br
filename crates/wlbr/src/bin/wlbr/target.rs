@@ -19,6 +19,7 @@ const REPOSITORY_MARK: [&str; 3] = ["crates", "wlbr", "Cargo.toml"];
 const PARAMETERS_SUFFIX: &str = "-parameters";
 const MOST_PERSONAL_DATA_LINES: usize = 100;
 const MOST_TOKEN_LINES: usize = 10;
+const MOST_CREDENTIAL_LINES: usize = 10;
 const MOST_FILES_WITHOUT_A_URL: usize = 10;
 
 struct TargetFiles {
@@ -136,6 +137,12 @@ fn describe_reading_of(reports: &[SourceReport], left_out: &LeftOut, sites: &[Si
         reports,
         |found| &found.lines_with_token_or_phone,
         MOST_TOKEN_LINES,
+    ));
+    description.extend(describe_lines(
+        "cara de credencial, com um pedaço fora da lista",
+        reports,
+        |found| &found.lines_like_a_credential,
+        MOST_CREDENTIAL_LINES,
     ));
     description.join("\n")
 }
