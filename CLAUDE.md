@@ -37,9 +37,9 @@ risco principal é um dado de cliente ou de um teste real chegar a ele.
   pull request, o que mudou ou por que nada mudou.
 - **Em trabalho dividido em etapas, faça uma por vez e pare para confirmar antes da próxima**, mesmo no modo
   automático. Uma etapa só termina depois de testada e revisada.
-- **Fluxo de toda mudança que não seja trivial: planejar, implementar, rodar `just check` e `just hooks`, revisar o diff
-  e a saída deles com a skill `pr-self-review` e só então dizer que terminou.** Se algo falhar ou ficar pela metade,
-  corrija e confira de novo antes de seguir.
+- **Fluxo de toda mudança que não seja trivial: planejar, implementar, rodar `just check` e `just hooks` (e `just site`,
+  se mudou uma página), revisar o diff e a saída deles com a skill `pr-self-review` e só então dizer que terminou.** Se
+  algo falhar ou ficar pela metade, corrija e confira de novo antes de seguir.
 - **O teste de um bug tem de falhar sem o conserto.** Antes de confiar nele, desfaça o conserto, veja o teste falhar e
   volte o conserto. Nunca enfraqueça um teste para ele passar: primeiro descubra se quem está errado é o código.
 - **Leia o índice de [`docs/bugs`](./docs/bugs/README.md) antes de um trabalho que não seja trivial,** e registre nele
@@ -114,8 +114,8 @@ uma página sobre o assunto.
 - **O agente `writing-reviewer`** lê um texto procurando fato errado, frase vaga, padrão de escrita de IA e contradição
   com outra página, sem editar. Chame-o quando a página é nova, quando muda uma regra ou o `README.md` e antes de fechar
   uma versão.
-- **Um subagente não conhece estas instruções nem a conversa.** No pedido, mande-o ler este arquivo e a página da
-  área em `docs/contributing` antes de agir.
+- **Um subagente não conhece a conversa.** No pedido, diga a tarefa inteira e mande-o ler a página da área em
+  `docs/contributing` antes de agir. Os embutidos Explore e Plan também não recebem este arquivo: mande-os lê-lo.
 
 ## Onde encontrar o quê
 
@@ -148,5 +148,6 @@ uma página sobre o assunto.
   a todas as worktrees, então uma worktree nova já está coberta: **não copie o arquivo**. Num clone novo ele não existe,
   e o hook só avisa e deixa passar. Nunca escreva esses nomes em um arquivo do repositório, numa issue ou numa mensagem
   de commit ([privacidade](./docs/contributing/privacy.md)).
-- A `main` é protegida no GitHub: exige pull request e os checks verdes, inclusive do dono, e só aceita merge commit.
+- A `main` é protegida no GitHub: exige pull request, as conversas da revisão resolvidas e os checks verdes, inclusive
+  do dono, e só aceita merge commit.
 - Um terminal de uma sessão anterior pode ter `GIT_*` ou `GH_TOKEN` no ambiente. Confira antes de rodar `gh`.

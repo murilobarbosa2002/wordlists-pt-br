@@ -158,7 +158,7 @@ De *The Clean Coder* e dos textos de Martin sobre o mesmo tema, o que já tem re
 
 - **Uma `trait` com uma implementação só.** Quando ela se paga está em [design patterns](design-patterns.md).
 - **Quatro camadas.** O próprio Martin diz que os círculos são um esquema e que o número pode ser outro. A direção é que
-  não muda. Para cerca de 2.500 linhas sem os testes, dois lados bastam.
+  não muda. Para cerca de 3.000 linhas sem os testes, dois lados bastam.
 - **Função de duas linhas.** Martin conta que as de 2 a 4 linhas do livro vinham de um programa de exemplo, e não de
   um limite.
 - **Teste antes de todo código.** Para Martin, é o mínimo de um profissional. Aqui, o teste vem primeiro no

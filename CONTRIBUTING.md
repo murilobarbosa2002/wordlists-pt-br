@@ -38,7 +38,8 @@ Requisitos: Git 2.36 ou mais novo, [Rust](https://rustup.rs) (o `rust-toolchain.
 ```bash
 pre-commit install   # hooks de commit (fmt, clippy, testes), de mensagem e de push
 just check           # formatação, clippy, testes, listas e changelog: o que o job quality do CI roda
-just hooks           # todos os hooks do pre-commit: textos, testes dos scripts e o resto do job hooks
+just hooks           # hooks da etapa de commit: textos, testes dos scripts e o resto do job hooks
+just site            # se mudou uma página: monta o site e acusa link quebrado (pede as dependências do site)
 just audit           # cargo-deny e cargo-audit (opcional, se instalados)
 ```
 
@@ -50,7 +51,7 @@ O que você envia (código, documentação, `vocabulary/sectors/`, `vocabulary/s
 
 ## Commits e PR
 
-A `main` é protegida: não aceita push direto, nem de quem mantém o repositório. Toda mudança entra por pull request, e o merge só é liberado com o CI verde (`just check` em Linux e Windows, hooks, `gitleaks`, `cargo-deny`, `cargo-audit`, CodeQL e a validação dos commits e do PR). O único tipo de merge permitido é o merge commit, que preserva os commits e suas assinaturas.
+A `main` é protegida: não aceita push direto, nem de quem mantém o repositório. Toda mudança entra por pull request, e o merge só é liberado com as conversas da revisão resolvidas e o CI verde (`just check` em Linux e Windows, hooks, a montagem do site, que falha com um link quebrado, `gitleaks`, `cargo-deny`, `cargo-audit`, CodeQL e a validação dos commits e do PR). O único tipo de merge permitido é o merge commit, que preserva os commits e suas assinaturas.
 
 Cada issue tem a sua branch, numa pasta própria e a partir da `main` atualizada ([uma worktree por issue](docs/contributing/setup.md#uma-worktree-por-issue)). **Sem permissão de escrita aqui,** trabalhe num fork: o caminho muda um pouco e está em [a partir de um fork](docs/contributing/setup.md#a-partir-de-um-fork).
 
@@ -59,7 +60,7 @@ git fetch origin
 # N é o número da issue: fix/42-plural-errado
 git worktree add --no-track -b tipo/N-descricao ../wordlists-pt-br-N origin/main
 cd ../wordlists-pt-br-N
-# ... mudança, documentação em dia, entrada em docs/releases/unreleased.md, just check, just hooks e commits ...
+# ... mudança, documentação em dia, entrada em docs/releases/unreleased.md, just check, just hooks, just site e commits ...
 git push -u origin tipo/N-descricao
 gh pr create                          # o texto começa por "Closes #N"
 ```

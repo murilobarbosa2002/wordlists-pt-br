@@ -32,7 +32,7 @@ Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de
 
 A lista de caminhos sai nesta ordem: o núcleo, as ações, os caminhos que revelam a tecnologia, os setores e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
 
-A `directories-first-pass.txt` é outra seleção, para a primeira passada em cada site: os nomes mais usados do núcleo e todos os que revelam a tecnologia do alvo, como `.git/HEAD`, `wp-login.php` e `swagger.json`. Os que costumam executar uma ação numa visita, como `logout` e `excluir`, ficam de fora. Os de formulário, como `edit` e `new`, não. A 3 requisições por segundo, leva menos de um minuto. A ordem dela não foi medida.
+A `directories-first-pass.txt` é outra seleção, para a primeira passada em cada site: os nomes mais usados do núcleo e todos os que revelam a tecnologia do alvo, como `.git/HEAD`, `wp-login.php` e `swagger.json`. Os que costumam executar uma ação numa visita, como `logout` e `excluir`, ficam de fora. Dos nomes de formulário, `edit`, `new`, `register` e `cadastro` ficam nela, e `create`, `editar`, `cadastrar` e `novo` saem: eles estão na `-top1k.txt`. A 3 requisições por segundo, leva menos de um minuto. A ordem dela não foi medida.
 
 ## Uso das listas
 
@@ -47,17 +47,26 @@ O repositório usa o formato SHA-256 do Git, que um Git anterior ao 2.29 não l�
 
 Para citar num relatório a lista que você usou, fixe a versão: o [zip do código da 0.1.0-rc.1](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.1.zip) traz as listas dela, e no clone o comando é `git switch --detach v0.1.0-rc.1`. A `directories-first-pass.txt` é mais nova que ela e só está na `main`.
 
-**Antes de rodar em produção:** as listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`, e eles já aparecem entre as primeiras linhas. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Tire esses nomes antes, ou combine o uso deles com o responsável pelo sistema. A `directories-first-pass.txt` já vem sem os que conhecemos. As listas de `lists/frameworks/` pedem mais cuidado ainda: leia os [avisos delas](lists/frameworks/README.md#cuidados).
+**Antes de rodar em produção:** as listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`, e eles já aparecem entre as primeiras linhas. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Tire esses nomes antes, ou combine o uso deles com o responsável pelo sistema. A `directories-first-pass.txt` já vem sem os que conhecemos. Para tirá-los de outra lista:
 
 ```bash
-# Primeira passada: 150 linhas
-ffuf -w lists/content/directories-first-pass.txt -u https://alvo.exemplo/FUZZ
+grep -vixFf vocabulary/sectors/01-actions.txt lists/content/directories-top1k.txt > sem-acoes.txt
+```
+
+O comando tira 147 das 1.000 linhas, inclusive nomes que só mostram algo, como `listar`. Alguns nomes de ação ficam, como `reset-password` e, na lista completa, `signout` e `logout_all`: leia o resultado antes de usá-lo.
+
+**Arquivos com segredo:** a primeira passada e a `-top1k.txt` pedem também arquivos que podem trazer senhas ou dados pessoais, como `.env`, `actuator/env`, `backup.zip` e `dump.sql`. Se um deles responder, pare na primeira evidência, não guarde a resposta e avise o responsável pelo sistema. As listas de `lists/frameworks/` pedem mais cuidado ainda: leia os [avisos delas](lists/frameworks/README.md#cuidados).
+
+```bash
+# Primeira passada: 150 linhas, a 3 por segundo (sem o -rate, o ffuf não limita a velocidade)
+ffuf -w lists/content/directories-first-pass.txt -rate 3 -u https://alvo.exemplo/FUZZ
 
 # Depois, as linhas mais prováveis
 ffuf -w lists/content/directories-top1k.txt -u https://alvo.exemplo/FUZZ
 
 # PHP antigo: sem a extensão, nomes como conexao e cadastro não são encontrados
 # (para nomes gerais em inglês, como lib e fonts, rode a lista combinada, abaixo)
+# Cada extensão repete a lista inteira: com estas cinco, são 6 vezes mais requisições
 ffuf -w lists/content/directories.txt -e .php,.bak,.old,.zip,.sql -u https://alvo.exemplo/FUZZ
 
 # Parâmetros: -ac descarta as respostas iguais às de um parâmetro inexistente
@@ -66,8 +75,9 @@ ffuf -w lists/parameters/parameters.txt -u "https://alvo.exemplo/pagina?FUZZ=1" 
 # Tecnologia conhecida: a lista dela
 ffuf -w lists/frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
 
-# feroxbuster
-feroxbuster -u https://alvo.exemplo -w lists/content/directories-top1k.txt
+# feroxbuster: sem as duas últimas opções, ele repete a lista em cada pasta achada, até 4 níveis,
+# e visita os links das páginas, inclusive os de sair e de excluir
+feroxbuster -u https://alvo.exemplo -w lists/content/directories-top1k.txt --no-recursion --dont-extract-links
 ```
 
 Para cobertura máxima, use a lista combinada. Ela começa por esta lista e continua com o `raft` e com a do SecLists. São cerca de 32.900 linhas, contra cerca de 2.000 da lista deste projeto, então ela faz cerca de 16 vezes mais requisições. Ela não inclui os arquivos de `lists/frameworks/`:
@@ -82,7 +92,7 @@ Para usar com outra lista sua, junte as duas num arquivo só, com esta na frente
 awk '!visto[$0]++' lists/content/directories.txt minha-lista.txt > juntas.txt
 ```
 
-No Burp Intruder, carregue o arquivo como lista de payloads simples.
+No Burp Intruder, carregue o arquivo como lista de payloads simples. Em "Payload encoding", confira se a `/` não é codificada: com `%2F` no lugar dela, um caminho como `.git/HEAD` pode não ser encontrado.
 
 ### Uma lista sob medida para o alvo
 
@@ -101,19 +111,40 @@ gau alvo.exemplo | wlbr target --output alvo-3.txt
 katana -u https://alvo.exemplo -jsonl -omit-raw -omit-body | wlbr target --output alvo-4.txt
 ```
 
-- **De onde ele lê:** o `--urls` pode se repetir, com arquivos e pastas. Numa pasta, ele lê também as subpastas, menos as que começam com ponto, como a `.git`, e pula o que não é texto, como uma imagem. Ele não segue atalhos. No fim, diz quantos arquivos leu, quais não tinham nenhuma URL e o que não conseguiu abrir.
+- **De onde ele lê:** o `--urls` pode se repetir, com arquivos e pastas. Numa pasta, ele lê também as subpastas, menos as que começam com ponto, como a `.git`, e pula o que não é texto, como uma imagem. Ele não segue atalhos. No fim, diz quantos arquivos leu, quantos não tinham nenhuma URL, com o nome dos 10 primeiros, e o que não conseguiu abrir.
 - **De que site:** com `--host alvo.exemplo`, só entram os nomes desse site e dos subdomínios dele. A opção pode se repetir. Um caminho sem o site, como `/painel` num log, e os campos de um formulário entram sempre, e o comando diz quantos foram. Uma wordlist com `/` na frente de cada linha entra do mesmo jeito: deixe-a fora da pasta. Sem o `--host`, entram também os nomes dos sites de terceiros que o histórico do Burp e os logs trazem.
 - **O tamanho:** o `--max 500` grava só os 500 primeiros nomes de cada lista, e as variações são as primeiras a sair. O comando diz quantos ficaram de fora.
 - **A ordem:** primeiro os nomes que aparecem em mais páginas do alvo, como estão lá. Depois as variações: plural em português, hífen e sublinhado, minúsculas, sem acento e, nas páginas como `login.php`, sem a extensão. Um parâmetro como `id_cliente` ganha `idCliente` e `idcliente`, sem plural.
-- **O que sai:** números de identificação, datas, hashes, imagens, áudio, vídeo, fontes, folhas de estilo e nomes com espaço, com símbolos como `!` ou com mais de cinco palavras. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado.
-- **O que pode passar:** o nome de uma pessoa, como `/maria-silva`, um nome com um número de até três dígitos ou com cara de ano, como `pedido-104`, e alguns tokens com menos de 32 caracteres seguidos. Leia a lista antes de entregá-la a alguém.
-- **Dado pessoal na URL:** o comando diz em que linhas do seu arquivo há documento, e-mail, conta ou senha (as 100 primeiras de cada arquivo) e, à parte, token longo ou telefone (as 10 primeiras). Confira-as, porque isso pode ser um achado do teste. A busca vale para todas as URLs, inclusive as que o `--host` deixa fora da lista. Uma senha é reconhecida antes do `@`, num parâmetro com nome de senha, como `?senha=` ou `?newpassword=`, numa linha de configuração, como `DB_PASSWORD=...`, e no formato das listas de credenciais vazadas, `loja.exemplo/entrar:usuario:senha` ou `usuario:senha:https://loja.exemplo`, em que só o endereço vira nome. Ela não é apontada num parâmetro com outro nome, como `?pin=`, no valor de um parâmetro, como em `?id=1:usuario:senha`, com outro separador, como `;`, com um sinal como `;` ou `?` na senha que vem antes de uma URL, na ordem `usuario:senha:endereço` sem o `https://`, nem num JSON, num YAML, num XML ou no meio de um código: o comando não é um buscador de segredos. Um nome que só cita a senha, como `PASSWORD_MIN_LENGTH=8`, é apontado à toa. Um nome que só tem a mesma forma, como `a:b:c` ou `app:worker:https://loja.exemplo`, também é apontado, e o que vem depois dele não vira nome, a não ser a URL. O valor de um parâmetro não vai para a lista, a não ser que tenha um `&` sem codificar: o que vem depois dele é lido como outro nome.
-- **Como ele lê uma linha:** aproveita toda URL `http`, `https`, `ws` ou `wss` que achar nela, também depois de um `:`, como no log do Python, e um caminho que esteja sozinho, no começo, no fim depois de colunas ou depois de um método, como em `GET /painel` e em `Disallow: /painel`. O corpo de um formulário sozinho na linha, com dois campos ou mais, como `usuario=ana&senha=...`, dá o nome deles à lista de parâmetros. Uma linha de configuração, como `LOGIN_URL=/conta/entrar`, só dá nomes se o valor for um endereço, e numa pasta, só com `https://`. Um caminho no meio de uma frase não vira nome. Da saída do `grep -rn`, o `arquivo:linha:` do começo é ignorado, se o arquivo tem uma extensão conhecida, como `.txt`, e o resto é lido como se estivesse no próprio arquivo.
-- **O que ele não lê:** uma linha sem URL **não passa pela busca de dado pessoal nem de senha**, a não ser uma linha de configuração, e o comando diz quantas foram. O que vem depois do `#` não vira nome, e com ele as rotas de muitas SPAs. Ponha uma `/` na frente de um caminho sozinho que comece por um nome com ponto: `login.php` é tomado pelo nome de um site. O corpo de um formulário entre aspas, dentro de um JSON ou de um comando, ou num `multipart/form-data`, não é lido como formulário, e a senha pode não ser apontada. Numa pasta, uma palavra sozinha na linha só é lida com a `/` na frente, com parâmetros, como `entrar?id=1`, ou com uma credencial depois de um domínio, porque pode vir de uma wordlist ou de uma lista de usuários: para ler esse arquivo inteiro, passe-o direto no `--urls`.
+- **O que sai:** números de identificação, datas, hashes, nomes com espaço, com símbolos como `!` ou com mais de cinco palavras separadas por hífen ou sublinhado, e imagens, áudio, vídeo, fontes e folhas de estilo nos formatos mais comuns, como `.png`, `.mp3`, `.mp4`, `.woff2` e `.css`. Um `.wav`, um `.avi` ou um `.tiff` fica. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado.
+- **O que pode passar:** o nome de uma pessoa, como `/maria-silva`, um nome com um número de até três dígitos ou com cara de ano, como `pedido-104`, alguns tokens com menos de 32 caracteres seguidos e uma senha, inteira ou em pedaço, nos casos abaixo. Leia a lista antes de rodá-la e antes de entregá-la a alguém.
+- **Dado pessoal na URL:** o comando diz em que linhas do seu arquivo há documento, e-mail, conta ou senha (as 100 primeiras de cada arquivo) e, à parte, token longo ou telefone (as 10 primeiras). Confira-as, porque isso pode ser um achado do teste. A busca vale para todas as URLs, inclusive as que o `--host` deixa fora da lista.
+- **O que conta como senha:**
+    - o que vem antes do `@` de um endereço, como em `https://usuario:senha@loja.exemplo`;
+    - um parâmetro com `senha`, `password`, `passwd` ou `pwd` no nome, como `?newpassword=`, ou com `pass` como palavra inteira, como `?user_pass=`;
+    - uma linha de configuração, como `DB_PASSWORD=...`;
+    - o formato das listas de credenciais vazadas, `loja.exemplo/entrar:usuario:senha` ou `usuario:senha:https://loja.exemplo`, em que só o endereço vira nome.
+- **O que passa sem aviso:** o comando não é um buscador de segredos. Entre o que ele não aponta estão:
+    - um parâmetro com outro nome, como `?pin=` ou `?userpass=`, e uma chave, como em `API_KEY=...`;
+    - a senha antes do `@` que tem `/`, `?` ou `#` sem codificar, como em `mysql://root:Abc/xyz@10.0.0.5`;
+    - a senha que é um campo de um JSON, de um YAML ou de um XML, que está no meio de um código ou que tem um espaço e está sem aspas;
+    - a credencial no valor de um parâmetro, como em `?id=1:usuario:senha`, com outro separador, como `;` ou `|`, com o domínio do Windows antes de uma `/`, como em `entrar:LOJA/usuario:senha`, na ordem `usuario:senha:endereço` sem o `https://`, ou com um sinal como `;` ou `?` na senha que vem antes de uma URL;
+    - numa pasta, uma linha de configuração que acaba em `;` ou tem `==`, e a da saída do `grep` num arquivo de extensão que ele não conhece, como `.env.production` ou `.sh`. Num arquivo passado direto, algumas também passam.
+- **A senha que pode ir para a lista,** inteira ou em pedaço, com ou sem o aviso: a de alguns dos casos acima, como `DB_PASSWORD=Abc/xyz;` e `loja.exemplo/entrar:LOJA/maria:Abc123`, e a de um `multipart/form-data`, que fica sozinha na linha. Com o arquivo passado direto, isso acontece em mais casos do que numa pasta. O valor de um parâmetro não vai, a não ser que tenha um `&` sem codificar: o que vem depois dele é lido como outro nome.
+- **O que é apontado à toa:** um nome que só cita a senha, como `PASSWORD_MIN_LENGTH=8`, e um texto que só tem a mesma forma, como em `loja.exemplo/a:b:c` ou `app:worker:https://loja.exemplo`. O que vem depois dele não vira nome, a não ser a URL.
+- **Como ele lê uma linha:** aproveita toda URL `http`, `https`, `ws` ou `wss` que esteja sozinha, entre aspas ou parênteses, ou depois de um espaço, de uma vírgula, de um `;`, de um `|`, de um `:`, como no log do Python, ou de um nome simples com um espaço antes, como `url=`. Aproveita também um caminho que esteja sozinho, no começo, no fim depois de colunas ou depois de um método, como em `GET /painel` e em `Disallow: /painel`. O corpo de um formulário sozinho na linha, com dois campos ou mais, como `usuario=ana&senha=...`, dá o nome deles à lista de parâmetros. Uma linha de configuração, como `LOGIN_URL=/conta/entrar`, só dá nomes se o valor for um endereço, e numa pasta, só se ele começar por `http://`, `https://`, `ws://` ou `wss://`. Um caminho no meio de uma frase não vira nome. Da saída do `grep -rn`, o `arquivo:linha:` do começo é ignorado, se o arquivo tem uma extensão conhecida, como `.txt`, e o resto é lido como se estivesse no próprio arquivo.
+- **O que ele não lê:**
+    - Uma linha sem URL **não passa pela busca de dado pessoal nem de senha**, a não ser uma linha de configuração. O comando diz quantas foram.
+    - No meio de uma linha e sem aspas logo antes dela, a URL que vem depois de um nome com ponto ou hífen, como em `http.url=` ou `--url=`, depois de um nome colado a `;`, `,` ou aspas, como em `content="0;url=https://..."`, ou colada a um `-`, `+` ou `#`. A senha num parâmetro dela não é apontada, e se a linha tem outra URL, nada avisa.
+    - Num arquivo passado direto, um CPF com pontos sozinho na linha é tomado pelo nome de um site: não é apontado, e a linha conta como URL lida.
+    - Num `robots.txt`, `Disallow:/painel`, sem o espaço, se perde com o `--host` ou numa pasta, e `Disallow: /painel # privado`, com um comentário no fim, se perde sempre.
+    - O que vem depois do `#` não vira nome, e com ele as rotas de muitas SPAs. Uma URL dentro do parâmetro de outra também não dá nomes, mas a senha dela é apontada.
+    - `login.php` sozinho é tomado pelo nome de um site: ponha uma `/` na frente de um caminho que comece por um nome com ponto.
+    - O corpo de um formulário entre aspas, dentro de um JSON ou de um comando, ou num `multipart/form-data`, não é lido como formulário, e a senha pode não ser apontada e ainda ir para a lista.
+    - Numa pasta, uma palavra sozinha na linha só é lida com a `/` na frente, com parâmetros, como `entrar?id=1`, ou com uma credencial depois de um domínio, porque pode vir de uma wordlist ou de uma lista de usuários. Para ler esse arquivo inteiro, passe-o direto no `--urls`.
 - **Páginas que não existem:** o código de resposta não é lido. Se a ferramenta grava também o que deu 404, esses nomes entram na lista.
-- **O corpo da página no JSON:** sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela também entram na lista.
+- **O corpo da página no JSON:** sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela com `http://` ou `https://` também entram na lista. Os relativos, como `/conta`, não.
 - **Um site novo do mesmo cliente:** sem URLs dele ainda, a lista pode sair das URLs dos outros sites do cliente. Use-as só se o contrato permitir levar dados de um teste para outro.
-- **Onde grava:** só em arquivos novos, e nunca dentro deste repositório, que é público. A lista tem nomes do alvo: guarde-a com os dados do teste.
+- **Onde grava:** os caminhos vão para o arquivo do `--output`, e os parâmetros, para outro, com `-parameters` no nome, como `alvo-parameters.txt`. Um arquivo que ficaria vazio não é criado. Os dois têm de ser novos, e nunca ficam dentro deste repositório, que é público. A lista tem nomes do alvo: guarde-a com os dados do teste.
 
 O cuidado com `excluir`, `delete` e `logout` vale ainda mais aqui, porque são ações que existem no alvo. Para continuar com a lista geral, junte as duas como acima, com a do alvo na frente. O ganho sobre a lista geral ainda não foi medido.
 
@@ -123,7 +154,7 @@ Para usar as listas prontas, você não precisa do `wlbr`. Ele serve para montar
 
 ### Instalar
 
-Cada [versão publicada](https://github.com/murilobarbosa2002/wordlists-pt-br/releases) traz o programa pronto para Windows 10 ou mais novo e para Linux, os dois de 64 bits (x86_64). Nenhum pede que você instale algo antes. O de Windows foi aberto na máquina do GitHub e num Windows 11 de desenvolvimento, e não num Windows 10. O pacote só tem o programa e as licenças: as listas ficam neste repositório. Baixe o arquivo do seu sistema e o `SHA256SUMS`, e confira o que veio. O segundo comando usa o [`gh`](https://cli.github.com):
+Cada [versão publicada](https://github.com/murilobarbosa2002/wordlists-pt-br/releases) traz o programa pronto para Windows 10 ou mais novo e para Linux, os dois de 64 bits (x86_64). Nenhum pede que você instale algo antes. O de Windows foi aberto na máquina do GitHub e num Windows 11 de desenvolvimento, e não num Windows 10. O de Linux foi aberto na máquina do GitHub e num Ubuntu 26.04 sem o Rust, pelo WSL. O pacote só tem o programa e as licenças: as listas ficam neste repositório. Baixe o arquivo do seu sistema e o `SHA256SUMS`, e confira o que veio. O segundo comando usa o [`gh`](https://cli.github.com) com uma conta do GitHub: na primeira vez, rode `gh auth login` antes:
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS                                           # o arquivo chegou inteiro

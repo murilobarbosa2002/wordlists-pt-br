@@ -50,8 +50,8 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | Que nome entra na lista do alvo | `target.rs`: `clean_name`, os limites no começo do arquivo e `without_split_documents`, para um documento partido em dois pedaços da URL |
 | A ordem da lista do alvo e as variações dela | `target.rs`: `to_list` e `derived_names` |
 | Que URLs saem de uma linha de texto | `target/urls.rs`: `find_urls`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
-| Que URL o `target` manda conferir | `target.rs`: `what_to_check` e `find_sensitive_data`, com os nomes de senha em `PASSWORD_MARKS` e o login de um endereço em `LOGIN_BEFORE_A_HOST`. O texto do aviso está em `bin/wlbr/target.rs`: `describe_lines` |
-| O que conta como credencial vazada, em `endereço:usuário:senha` | `target/credentials.rs`: `address_before_a_credential` e, na ordem `usuário:senha:endereço`, `ends_with_a_credential` |
+| Que URL o `target` manda conferir | `target.rs`: `what_to_check` e `find_sensitive_data`, com os nomes de senha em `is_a_password_name` e o login de um endereço em `LOGIN_BEFORE_A_HOST`. `PASSWORD_MARKS` casa em qualquer parte do nome, `SHORT_PASSWORD_WORD`, só como palavra inteira, e `WORDS_THAT_CONTAIN_SENHA` não conta. O texto do aviso está em `bin/wlbr/target.rs`: `describe_reading_of`, e `describe_lines` põe o total, o arquivo e as linhas |
+| O que conta como credencial vazada, em `endereço:usuário:senha` | `target/credentials.rs`: `address_before_a_credential`. Na ordem `usuário:senha:endereço`, `ends_with_a_credential`, e com o endereço no meio, `usuário:endereço:senha`, `ends_with_a_user`. Quem escolhe entre as duas é `read_after_a_colon`, em `target/urls.rs` |
 | O que conta como linha de configuração, como `DB_PASSWORD=...` | `target/settings.rs`: `setting_in`. Quando o valor dela dá nomes, `target/urls.rs`: `value_of_a_setting` |
 | O `arquivo:linha:` que sai do começo da linha, na saída do `grep` | `target/grep.rs`: `line_found_by_grep` |
 | O que o `--host` aceita e o que conta como subdomínio | `target/sites.rs`: `Site` |

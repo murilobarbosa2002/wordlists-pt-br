@@ -18,8 +18,8 @@ Convenções completas em `docs/contributing/ci.md` e `docs/contributing/setup.m
 - O macOS não está na matriz: os runners Apple Silicon ficam na fila sem receber runner neste repositório.
 - O gitleaks roda no job `secrets` (só nos commits do PR) e em todo commit local, mas não no job `hooks`, onde travou
   com `panic` do runtime WASM.
-- Título, corpo e nome de branch de um PR são entrada não confiável: passam por variável de ambiente, nunca
-  interpolados direto no script.
+- Título, corpo e nome de branch de um PR são entrada não confiável: nunca interpolados no script. Leia-os do arquivo do
+  evento (`GITHUB_EVENT_PATH`), como o `check_flow.py`: uma variável em `env` sai no log, que é público.
 - Um check obrigatório novo exige atualizar a proteção da `main` no GitHub, e um check renomeado a deixa esperando um
   que nunca roda. Diga isso no PR.
 - Nenhum workflow escreve na `main`: tudo entra por pull request.
