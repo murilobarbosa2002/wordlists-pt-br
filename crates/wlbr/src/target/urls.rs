@@ -9,6 +9,9 @@ use crate::target::credentials::{address_before_a_credential, starts_with_a_doma
 use crate::url_terms::{has_scheme, parse_url};
 
 const PLACEHOLDER_HOST: &str = "host.invalid";
+const CDATA_END: &str = "]]>";
+const SYMBOLS_IN_A_FIELD: &str = "-_.:[]$%+*!~()";
+const FEWEST_FIELDS_IN_A_FORM: usize = 2;
 const XML_NAMESPACE_HOSTS: [&str; 2] = ["www.sitemaps.org", "www.w3.org"];
 const REQUEST_METHODS: [&str; 16] = [
     "COPY",
@@ -62,6 +65,15 @@ pub struct FoundUrl {
 
 pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
     let line = without_escapes(line);
+    if let Some(form) = form_in(&line) {
+        return parse_url(&format!("{PLACEHOLDER_HOST}/?{form}"))
+            .map(|url| FoundUrl {
+                url,
+                ending: Ending::AtTheAddress,
+            })
+            .into_iter()
+            .collect();
+    }
     let mut texts = Vec::from_iter(path_in(&line));
     texts.extend(addresses_in(&line));
     if texts.is_empty() {
@@ -91,6 +103,44 @@ fn without_escapes(line: &str) -> String {
 fn is_an_xml_namespace(url: &Url) -> bool {
     url.host_str()
         .is_some_and(|host| XML_NAMESPACE_HOSTS.contains(&host))
+}
+
+fn form_in(line: &str) -> Option<&str> {
+    let text = line.trim().split(CDATA_END).next()?;
+    let (first, others) = text.split_once('&')?;
+    let (first_field, first_value) = first.split_once('=').unwrap_or((first, ""));
+    let fields = text
+        .split('&')
+        .filter_map(|piece| piece.split_once('='))
+        .filter(|(field, value)| is_a_field(field) && !value.starts_with('='))
+        .count();
+    let is_a_form = fields >= FEWEST_FIELDS_IN_A_FORM
+        && is_a_field(first_field)
+        && belongs_to_a_group(first_field, others)
+        && !is_quoted_or_an_address(first_value)
+        && !text.contains(char::is_whitespace);
+    is_a_form.then_some(text)
+}
+
+fn belongs_to_a_group(field: &str, others: &str) -> bool {
+    field.split_once(':').is_none_or(|(group, _)| {
+        others
+            .split('&')
+            .filter_map(|piece| piece.split_once(':'))
+            .any(|(other_group, _)| other_group == group)
+    })
+}
+
+fn is_quoted_or_an_address(value: &str) -> bool {
+    let is_an_address = value
+        .split_once('?')
+        .is_some_and(|(path, query)| path.contains('/') && query.contains('='));
+    is_an_address || value.starts_with(['"', '\'']) || value.ends_with(['"', '\''])
+}
+
+fn is_a_field(text: &str) -> bool {
+    text.chars()
+        .all(|character| character.is_alphanumeric() || SYMBOLS_IN_A_FIELD.contains(character))
 }
 
 fn path_in(line: &str) -> Option<(String, Ending)> {

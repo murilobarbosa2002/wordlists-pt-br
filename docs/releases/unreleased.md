@@ -124,6 +124,34 @@ a mesma forma, como `org.exemplo:biblioteca:1.0`, é apontado, e o que vem depoi
 **Para quem usa:** o `wlbr target` aponta a linha de uma lista de credenciais vazadas, com o endereço, o usuário e a
 senha separados por dois-pontos, e deixa a senha fora da lista.
 
+### O `wlbr target` lê o corpo de um formulário
+
+A senha de `usuario=ana.silva&senha=Abc123` não era apontada, por causa do ponto. E de `usuario=ana&senha=Abc/xyz`, o
+pedaço `xyz` da senha ia para a lista.
+
+**Por quê.** O corpo de um `POST` está no XML do Burp e em requisições salvas, e nada dizia que ele não tinha sido
+conferido.
+
+**Como funciona.** Um texto sozinho na linha com dois campos ou mais, como `nome=valor&nome=valor`, é lido como
+parâmetros, e não como o endereço de um site. Os nomes dos campos vão para a lista de parâmetros, e nenhum valor vira
+nome, a não ser depois de um `&` sem codificar. Vale para o corpo que o Burp grava, com `]]></request>` no fim da linha,
+e para um campo com um endereço dentro. Um `usuario:senha@` num endereço dentro de um parâmetro é apontado também com um
+IP ou um símbolo em volta do `@`.
+
+**Onde está.** `form_in`, em `crates/wlbr/src/target/urls.rs`.
+
+**Limites.** Não são lidos como formulário o que está dentro de um JSON ou no meio de um comando, como no `curl -d`, e o
+XML do Burp gravado em base64. Entre aspas ou num `multipart/form-data`, a senha pode não ser apontada e ainda pode ir
+para a lista. Um campo só, como `DB_PASSWORD=...`, continua como estava. Um caminho no valor de um campo, como em
+`volta=/painel`, não vira mais nome, porque ali também pode estar uma senha, e uma URL depois do formulário, na mesma
+linha, não é lida. O formulário não diz de que site é: os campos entram mesmo com o `--host`. Cada campo conta uma vez
+só, em quantos formulários estiver.
+
+**Testes.** Unitários em `target.rs`, e o comando inteiro, com um XML do Burp, em `crates/wlbr/tests/target.rs`.
+
+**Para quem usa:** o `wlbr target` aponta a senha no corpo de um formulário mesmo com ponto, barra ou endereço no texto,
+e os campos dele entram na lista de parâmetros.
+
 ## Build e publicação
 
 ### A release da `0.1.0-rc.0` foi apagada do GitHub

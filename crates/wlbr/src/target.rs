@@ -40,6 +40,8 @@ const STATIC_EXTENSIONS: [&str; 18] = [
 
 static ACCOUNT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[\p{Alphabetic}0-9]@\p{Alphabetic}").unwrap());
+static LOGIN_BEFORE_A_HOST: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"://[^/?#@\s]+:[^/?#@\s]+@").unwrap());
 static CAMEL_CASE_BOUNDARY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(\p{Lowercase})(\p{Uppercase})").unwrap());
 static VEHICLE_PLATE: LazyLock<Regex> = LazyLock::new(|| {
@@ -179,6 +181,7 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
     let decoded = percent_decode_str(&after_the_host).decode_utf8_lossy();
     if has_credentials
         || ACCOUNT.is_match(&decoded)
+        || LOGIN_BEFORE_A_HOST.is_match(&decoded)
         || has_a_password(&decoded)
         || is_in_a_part_or_a_pair(contains_document_or_email)
     {
@@ -674,6 +677,7 @@ mod tests {
             "https://loja.exemplo:LOJA\\maria:Abc123/xyz",
             "loja.exemplo:maria:?Abc123",
             "loja.exemplo:8080:maria:Abc,123/xyz",
+            "loja.exemplo:maria:Abc=1&xyz=2",
         ] {
             let (lists, report) = read(&[line]);
             assert_eq!(report.lines_with_personal_data, [1], "{line}");
@@ -695,6 +699,146 @@ mod tests {
             "https://loja.exemplo/abelha/b",
         ]);
         assert_eq!(lists.paths[0], "abelha");
+    }
+
+    #[test]
+    fn a_form_gives_its_fields_and_never_a_piece_of_the_password() {
+        for line in [
+            "usuario=ana&senha=Abc123",
+            "usuario=ana.silva&senha=Abc123",
+            "usuario=ana&senha=Abc.xyz",
+            "usuario=ana&senha=Abc/xyz",
+            "usuario=ana&senha=Abc?xyz=1",
+            "usuario=ana&senha=Abc:xyz:1",
+            "usuario=ana&senha=Abc=1",
+            "usuario=ana,rui&senha=Abc123",
+            "usuario=<ana>&senha=\"Abc123\"",
+            "usuario=https%3A%2F%2Floja.exemplo%2Fana&senha=Abc123",
+            "usuario=https://loja.exemplo&senha=Abc123",
+            "usuario=https://loja.exemplo/conta&senha=Abc/xyz",
+            "usuario=nome:cidade:asc&senha=Abc123",
+            "usuario=&senha=Abc123",
+            "&usuario=ana.silva&senha=Abc123",
+            "usuario=Sant'Ana&senha=Abc/xyz",
+            "usuario={\"a\":\"b.c\"}&senha=Abc123",
+            "senha=Abc?xyz&usuario=ana",
+            "senha=Abc/xyz?1&usuario=ana",
+            "senha=Abc?xyz=1&usuario=ana",
+            "  usuario=ana.silva&senha=Abc123]]></request>",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(lists.parameters, ["senha", "usuario"], "{line}");
+            assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
+        }
+        let (lists, report) = read(&["entrar&usuario=ana.silva&senha=Abc123"]);
+        assert_eq!(report.lines_with_personal_data, [1]);
+        assert_eq!(lists.parameters, ["entrar", "senha", "usuario"]);
+        let empty = report_from(&["usuario=ana&senha=]]></request>"]);
+        assert_eq!(empty.lines_with_personal_data, Vec::<usize>::new());
+    }
+
+    #[test]
+    fn a_login_inside_a_parameter_is_reported_whatever_the_host() {
+        for line in [
+            "aviso=https://ana:segredo@10.0.0.5/avisos&ativo=1",
+            "aviso=https://ana:Abc123!@loja.exemplo/avisos&ativo=1",
+            "banco=mysql://root:Abc123@127.0.0.1/loja&nome=ana",
+            "https://loja.exemplo/a?u=https%3A%2F%2Fana%3AAbc123!%4010.0.0.5%2F",
+        ] {
+            assert_eq!(report_from(&[line]).lines_with_personal_data, [1], "{line}");
+        }
+        for line in [
+            "https://loja.exemplo/a?u=https://loja.exemplo:8443/b",
+            "https://loja.exemplo/a?u=https://loja.exemplo/b:c/@d",
+        ] {
+            let report = report_from(&[line]);
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_form_can_start_with_any_kind_of_field() {
+        for field in [
+            "_nome",
+            "nome-completo",
+            "conta.nome",
+            "form:nome",
+            "user[nome]",
+            "dados%5Bnome%5D",
+            "ctl00$nome",
+            "Nome+completo",
+            "nome*",
+            "nome!",
+            "~nome",
+            "nome(1)",
+        ] {
+            let line = format!("{field}=ana.silva&form:senha=Abc123");
+            let (lists, report) = read(&[&line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert!(has(&lists.parameters, "form:senha"), "{line}");
+            assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_line_with_an_equal_sign_that_is_not_a_form_reads_as_before() {
+        for line in [
+            "maria:Abc=123",
+            "maria.silva:Abc=123",
+            "QUJDZGVm==",
+            "ativo=a&&b;",
+            "ativo=a&&b/c=d;",
+            "ativo=a&&b.tipo==1;",
+            "maria:Abc=1&xyz=2",
+            "maria:Abc=1&x:yz=2",
+            "url=base+\"&a=\"+b&c=1",
+            "class=\"a&b=1&c=2\"",
+            "class='a&b=1&c=2'",
+            "=a&b",
+        ] {
+            assert_eq!(
+                lists_from(&[line]).parameters,
+                Vec::<String>::new(),
+                "{line}"
+            );
+        }
+        for (line, paths, parameters) in [
+            ("LOGIN_URL=/conta/entrar", vec!["conta", "entrar"], vec![]),
+            (
+                "id=1&ordem=2 https://loja.exemplo/painel",
+                vec!["painel"],
+                vec![],
+            ),
+            ("loja.exemplo/a=b/painel", vec!["painel"], vec![]),
+            (
+                "url=loja.exemplo/painel?id=1&volta=2",
+                vec!["painel"],
+                vec!["id", "volta"],
+            ),
+            (
+                "url=/conta/entrar?id=1&volta=2",
+                vec!["conta", "entrar"],
+                vec!["id", "volta"],
+            ),
+            ("loja.exemplo/painel&a=1&b=2", vec![], vec![]),
+            (
+                "url=https://loja.exemplo/painel?pagina=1&ordem=nome",
+                vec!["painel"],
+                vec!["ordem", "pagina"],
+            ),
+            ("entrar?id=1&volta=2", vec!["entrar"], vec!["id", "volta"]),
+        ] {
+            let lists = lists_from(&[line]);
+            for name in &paths {
+                assert!(has(&lists.paths, name), "{line} {name}");
+            }
+            assert_eq!(lists.parameters, parameters, "{line}");
+        }
     }
 
     #[test]
