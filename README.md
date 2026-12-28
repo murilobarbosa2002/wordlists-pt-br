@@ -2,7 +2,7 @@
 
 Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos e parâmetros de sistemas brasileiros, mais 263 listas por tecnologia, com os caminhos típicos de frameworks, produtos e plataformas.
 
-> **Status: em desenvolvimento.** A versão atual é a [0.1.0-rc.1](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.1), um pré-lançamento de 27/12/2026.
+> **Status: em desenvolvimento.** A versão atual é a [0.1.0-rc.2](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.2), um pré-lançamento de 28/12/2026.
 > As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`lists/content/`, `lists/parameters/` e `lists/frameworks/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
 
 <!-- só no GitHub -->
@@ -45,7 +45,7 @@ cd wordlists-pt-br
 
 O repositório usa o formato SHA-256 do Git, que um Git anterior ao 2.29 não lê. Nesse caso, baixe o [zip da `main`](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/heads/main.zip).
 
-Para citar num relatório a lista que você usou, fixe a versão: o [zip do código da 0.1.0-rc.1](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.1.zip) traz as listas dela, e no clone o comando é `git switch --detach v0.1.0-rc.1`. A `directories-first-pass.txt` é mais nova que ela e só está na `main`.
+Para citar num relatório a lista que você usou, fixe a versão: o [zip do código da 0.1.0-rc.2](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.2.zip) traz as listas dela, e no clone o comando é `git switch --detach v0.1.0-rc.2`.
 
 **Antes de rodar em produção:** as listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`, e eles já aparecem entre as primeiras linhas. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Tire esses nomes antes, ou combine o uso deles com o responsável pelo sistema. A `directories-first-pass.txt` já vem sem os que conhecemos. Para tirá-los de outra lista:
 
@@ -163,7 +163,7 @@ gh attestation verify wlbr-*-linux-x86_64.tar.gz --repo murilobarbosa2002/wordli
 
 No Windows, `Get-FileHash <arquivo>` mostra o hash para comparar com o do `SHA256SUMS`, e o segundo comando é o mesmo, com o nome do `.zip`. O sistema pode avisar que o autor é desconhecido, porque o programa não tem a assinatura de código da Microsoft.
 
-Depois, descompacte. O programa fica numa pasta com o nome da versão, como `wlbr-0.1.0-rc.1-linux-x86_64`: ponha essa pasta no `PATH`, ou chame o `wlbr` pelo caminho dele.
+Depois, descompacte. O programa fica numa pasta com o nome da versão, como `wlbr-0.1.0-rc.2-linux-x86_64`: ponha essa pasta no `PATH`, ou chame o `wlbr` pelo caminho dele.
 
 Para usar o código de agora, ou num sistema sem pacote, compile com o [Rust](https://rustup.rs) e um linker de C ([o que instalar](docs/contributing/setup.md#o-que-instalar)), na pasta deste repositório:
 
