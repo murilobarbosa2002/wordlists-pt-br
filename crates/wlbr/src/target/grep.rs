@@ -18,10 +18,14 @@ static FILE_NAME: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-pub fn line_found_by_grep(line: &str) -> &str {
-    let found = FILE_AND_LINE
+pub fn text_after_the_file(line: &str) -> &str {
+    FILE_AND_LINE
         .find(line)
-        .map_or(line, |prefix| &line[prefix.end()..]);
+        .map_or(line, |prefix| &line[prefix.end()..])
+}
+
+pub fn line_found_by_grep(line: &str) -> &str {
+    let found = text_after_the_file(line);
     if found.trim().bytes().all(|byte| byte.is_ascii_digit()) {
         line
     } else {

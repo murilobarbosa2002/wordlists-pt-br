@@ -4,6 +4,8 @@ use url::Url;
 use crate::terms::TermKind;
 use crate::text_decoding::decode_utf8_or_latin1;
 
+pub const URL_START: &str = r"(?:https?|wss?)://";
+
 #[must_use]
 pub fn has_scheme(text: &str) -> bool {
     text.split_once("://")

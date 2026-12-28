@@ -1,8 +1,10 @@
 mod credentials;
 mod grep;
+mod robots;
 mod settings;
 pub mod sites;
 mod urls;
+mod values;
 
 use std::collections::{HashMap, HashSet};
 use std::num::NonZeroUsize;
@@ -103,10 +105,7 @@ pub fn count_names(
             continue;
         }
         let urls = find_urls(line, lone_word);
-        let addresses = urls
-            .iter()
-            .filter(|found| !is_only_text(&found.url))
-            .count();
+        let addresses = count_addresses(&urls);
         if addresses == 0 {
             report.lines_without_a_url += 1;
         }
@@ -130,6 +129,14 @@ pub fn count_names(
         }
     }
     report
+}
+
+fn count_addresses(urls: &[FoundUrl]) -> usize {
+    let addresses = || urls.iter().filter(|found| !is_only_text(&found.url));
+    match addresses().filter(|found| found.url.has_host()).count() {
+        0 => addresses().count(),
+        with_a_site => with_a_site,
+    }
 }
 
 #[must_use]
@@ -630,6 +637,265 @@ mod tests {
     }
 
     #[test]
+    fn a_document_alone_in_the_line_is_reported_and_gives_no_name() {
+        for line in [
+            "529.982.247-25",
+            "52998224725",
+            "11.222.333/0001-81",
+            "45.723.174/0001-10",
+            "11222333/0001-81",
+            "12.ABC.345/01DE-35",
+            " 529.982.247-25 ",
+            "\"529.982.247-25\"",
+            "529.982.247-25;",
+            "529.982.247-25.",
+            "(529.982.247-25)",
+            "clientes.csv:12:529.982.247-25",
+            "clientes.csv:12:52998224725",
+            "clientes.csv:12:11222333000181",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let mut usage = NameUsage::default();
+                let report = count_names(line, lone_word, &[], &mut usage);
+                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                assert_eq!(report.urls, 0, "{line}");
+                assert_eq!(report.lines_without_a_url, 1, "{line}");
+                assert_eq!(
+                    build_target_lists(usage, None).paths,
+                    Vec::<String>::new(),
+                    "{line}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_document_beside_an_address_keeps_the_names() {
+        for line in [
+            "loja.exemplo/clientes/529.982.247-25",
+            "https://loja.exemplo/clientes/529.982.247-25",
+            "/clientes/529.982.247-25",
+            "/52998224725/clientes",
+            "/clientes/a/52998224725",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(report.urls, 1, "{line}");
+            assert!(has(&lists.paths, "clientes"), "{line}");
+        }
+        for line in [
+            "192.168.1.100",
+            "10.0.0.5/painel",
+            "111.111.111-11",
+            "1.2.3-4",
+            "10.100.100.180",
+            "10.100.20.10/24",
+            "10.0.0.1-10.0.0.17",
+            "Allow:/loja/a:b:c/ver",
+            "https://10.100.100.180/painel",
+            "http://10.100.100.180:8080",
+        ] {
+            assert_eq!(
+                report_from(&[line]).lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_word_with_the_length_of_a_document_stays_a_name() {
+        for (line, name) in [
+            ("/52998224725/ver", "ver"),
+            ("/cpf/52998224725", "cpf"),
+            ("/api/529.982.247-25", "api"),
+            ("/segunda-via-2024", "segunda-via-2024"),
+            ("segunda-via-2024", "segunda-via-2024"),
+        ] {
+            assert!(has(&lists_from(&[line]).paths, name), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_password_after_a_name_with_a_dot_or_a_hyphen_is_reported() {
+        for line in [
+            "level=info http.url=https://loja.exemplo/painel?senha=Abc123 status=200",
+            "curl --url=https://loja.exemplo/painel?senha=Abc123 -s",
+            "<meta http-equiv=\"refresh\" content=\"0;url=https://loja.exemplo/painel?senha=Abc123\">",
+            "curl --data 'volta=https://loja.exemplo/painel?senha=Abc123' -s",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(lists.paths, ["painel", "paineis"], "{line}");
+            assert_eq!(lists.parameters, ["senha"], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_password_beside_a_url_in_a_value_never_reaches_the_list() {
+        for line in [
+            "curl --data \"volta=https://loja.exemplo/b&senha=Abc/xyz\"",
+            "curl --data \"a=1&volta=https://loja.exemplo/b&senha=Abc/xyz\"",
+            "curl --data-raw=\"volta=https://loja.exemplo/b&x=1&senha=Abc/xyz\"",
+            "x http.url=https://loja.exemplo/b,senha=Abc/xyz",
+            "x http.url=https://loja.exemplo/b|senha=Abc/xyz",
+            "x http.url=https://loja.exemplo/b:senha=Abc/xyz fim",
+            "x http.url=https://loja.exemplo/b:senha=Abc/xyz:status:200",
+            "x http.url=https://loja.exemplo/b;jsessionid=9A:senha=Abc/xyz",
+            "x;url=https://loja.exemplo/b,senha=Abc/xyz",
+            "jdbc.url=https://loja.exemplo/b;user=sa;password=Abc/xyz x",
+            "cfg \"Server=https://loja.exemplo/b;Password=Abc/xyz\"",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(lists.paths, ["b"], "{line}");
+        }
+        for line in [
+            "x http.url=https://loja.exemplo/b,token=Abc/xyz",
+            "x http.url=https://loja.exemplo/b|maria|Abc/xyz",
+            "x http.url=https://loja.exemplo/b:token=Abc/xyz",
+            "x http.url=https://loja.exemplo/b:Abc/xyz fim",
+            "x http.url=https://loja.exemplo/b;maria;Abc/xyz",
+            "x http.url=https://loja.exemplo/b,compass=1",
+            "x http.url=https://loja.exemplo/b,senha=***",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+            assert_eq!(lists.paths, ["b"], "{line}");
+        }
+        for line in [
+            "x http.url=https://loja.exemplo,senha=P@ss/xyz",
+            "x http.url=https://loja.exemplo,token=P@ss/xyz",
+            "curl --data \"volta=https://loja.exemplo&senha=P@ss/xyz\"",
+        ] {
+            assert_eq!(lists_from(&[line]).paths, Vec::<String>::new(), "{line}");
+        }
+        for line in [
+            "x http.url=https://loja.exemplo/b/maria.souza@loja.exemplo/c",
+            "x http.url=https://loja.exemplo/b/maria.souza%40loja.exemplo/c",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(lists.paths, ["b"], "{line}");
+        }
+        for line in [
+            "level=info url=https://loja.exemplo/entrar?senha=*** status=200",
+            "https://loja.exemplo/entrar?volta=https://loja.exemplo/b&senha=&x=1",
+            "x http.url=https://loja.exemplo/b;user=sa;password=;timeout=30",
+            "level=info (url=https://loja.exemplo/painel):status:200",
+            "level=info http.url=https://loja.exemplo/esqueci-senha,status=200",
+            "{\"message\":\"GET url=https://loja.exemplo/entrar?senha=\",\"status\":200}",
+        ] {
+            let report = report_from(&[line]);
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+        }
+        let (lists, _) = read(&["x http.url=https://loja.exemplo/b;jsessionid=9?pagina=1"]);
+        assert_eq!(lists.paths, ["b"]);
+        assert_eq!(lists.parameters, ["pagina"]);
+    }
+
+    #[test]
+    fn a_quote_inside_the_url_does_not_hide_what_comes_after() {
+        for line in [
+            "level=info url=https://loja.exemplo/busca?q=d'agua&senha=Abc123 status=200",
+            "level=info http.url=https://loja.exemplo/busca?q=d'agua&senha=Abc123 status=200",
+            "<iframe src=https://loja.exemplo/busca?q='a'&senha=Abc123>",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(lists.paths, ["busca", "buscas"], "{line}");
+            assert_eq!(lists.parameters, ["q", "senha"], "{line}");
+        }
+        for line in [
+            "level=info url=https://maria:Abc'123@loja.exemplo/painel status=200",
+            "level=info http.url=https://maria:Abc'123@loja.exemplo/painel status=200",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(lists.paths, ["painel", "paineis"], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_url_in_a_value_never_replaces_the_rest_of_the_line() {
+        for line in [
+            "jdbc:mysql://10.0.0.5/banco?user=root&password=Abc123 http.url=https://loja.exemplo/b",
+            "ftp://10.0.0.5/b?senha=Abc123 http.url=https://loja.exemplo/b",
+            "loja.exemplo/b?senha=Abc123&x=https://outro.exemplo/conta http.url=https://loja.exemplo/b",
+            "INFO:senha=https://loja.exemplo/b",
+            "INFO:--url=https://maria:Abc/123@loja.exemplo/b",
+            "<meta content=\"0;url=https://loja.exemplo/b?a=1;b=2&amp;senha=Abc123\">",
+            "x nivel=info,url=https://loja.exemplo/b?ll=-23.5,-46.6&senha=Abc123,status=200",
+            "/b;senha=Abc123;volta=https://outro.exemplo/conta",
+            "Disallow: /b#senha=Abc123",
+            "Disallow:/b#senha=Abc123",
+            "Disallow: /b # /entrar?senha=Abc123",
+            "Disallow:/b?q=\"x\"&senha=Abc123",
+            "10:00 cpf:529.982.247-25;url=https://loja.exemplo/b status=200",
+            "INFO:url=https://loja.exemplo/b;email=maria@loja.exemplo",
+            "INFO:url=https://loja.exemplo/b,1:maria:Abc123",
+            "http.url=https://loja.exemplo,senha=Abc123",
+            "url=https://loja.exemplo;user=sa;password=Abc123",
+            "level=info,http.url=https://loja.exemplo,senha=Abc123",
+            "x http.url=https://loja.exemplo/b,cpf=529.982.247-25",
+            "x http.url=https://loja.exemplo/b;v=1?email=maria@loja.exemplo",
+            "x http.url=https://loja.exemplo/b%20c?cpf=529.982.247-25",
+            "Disallow:/b?senha=*",
+            "/clientes/52998224725,\"url=https://loja.exemplo/b\"",
+            "/b?q=d'agua&cpf=529.982.247-25&volta=https://outro.exemplo/conta",
+            "{\"msg\":\"url=https://loja.exemplo/b,1?x=2\",\"ref\":\"veja:https://loja.exemplo/b?senha=Abc123\"}",
+            "jdbc:mysql://10.0.0.5/b?password=Abc123 http.url=https://loja.exemplo/b|ref:https://loja.exemplo/c",
+            "/clientes/dados.csv:52998224725",
+            "msg=d'agua http.url=https://loja.exemplo/b?q=d'agua&senha=Abc123",
+            "x http.url=https://loja.exemplo/b,senha=\"Abc/xyz\"",
+        ] {
+            assert_eq!(report_from(&[line]).lines_with_personal_data, [1], "{line}");
+        }
+        for (line, name) in [
+            ("/redirect/url=https://loja.exemplo/painel", "redirect"),
+            (
+                "loja.exemplo/entrar/volta=https://outro.exemplo/conta",
+                "entrar",
+            ),
+            ("/entrar?x=\"url=https://outro.exemplo/conta\"", "entrar"),
+            ("x url=https://loja.exemplo/produto,1/comprar", "comprar"),
+            ("<a href=https://loja.exemplo/cama&mesa/ofertas>", "ofertas"),
+            ("Disallow: /antigo # /novo/painel", "antigo"),
+            ("Disallow: /antigo # /novo/painel", "novo"),
+            ("Disallow:/produto/<id>/editar", "editar"),
+            ("Allow:/loja/a:b:c/ver", "ver"),
+            ("Disallow:/wiki/Especial:", "Especial:"),
+            ("/clientes/dados.csv:52998224725", "clientes"),
+            (
+                "args: ['--url=https://loja.exemplo/a', '--volta=https://loja.exemplo/clientes']",
+                "clientes",
+            ),
+        ] {
+            assert!(has(&lists_from(&[line]).paths, name), "{line}");
+        }
+        for line in [
+            "/entrar#volta=https://outro.exemplo/conta",
+            "\"GET /entrar?q=d'agua&volta=https://outro.exemplo/conta HTTP/1.1\" 200",
+            "GET /entrar?q='a'&volta=https://outro.exemplo/conta HTTP/1.1",
+            "GET /entrar?q=<b>&volta=https://outro.exemplo/conta HTTP/1.1",
+        ] {
+            assert_eq!(lists_from(&[line]).paths, ["entrar"], "{line}");
+        }
+        assert_eq!(
+            report_from(&["INFO:url=https://loja.exemplo/painel"]).urls,
+            1
+        );
+    }
+
+    #[test]
     fn a_password_in_a_parameter_is_reported_and_its_value_goes_nowhere() {
         for query in [
             "senha=Abc123",
@@ -877,7 +1143,7 @@ mod tests {
     #[test]
     fn a_login_is_reported_beside_another_url() {
         for line in [
-            "x-y=https://ana:Abc123@loja.exemplo/a b:https://loja.exemplo/painel",
+            "x-https://ana:Abc123@loja.exemplo/a b:https://loja.exemplo/painel",
             "https://loja.exemplo/painel mysql://root:Abc123@10.0.0.5/banco",
             r#"{"site":"https://loja.exemplo/painel","db":"mysql://root:Abc123@10.0.0.5/banco"}"#,
         ] {

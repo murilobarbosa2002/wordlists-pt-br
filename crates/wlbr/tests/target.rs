@@ -702,3 +702,45 @@ fn target_fails_without_a_useful_name() {
         .stderr(predicate::str::contains("nenhum nome aproveitável"));
     assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 0);
 }
+
+#[test]
+fn target_reads_a_log_a_robots_file_and_a_document_in_a_folder() {
+    let folder = tempfile::tempdir().unwrap();
+    let recon = folder.path().join("recon");
+    fs::create_dir(&recon).unwrap();
+    for (name, content) in [
+        (
+            "app.log",
+            "level=info http.url=https://loja.exemplo/pedidos?senha=Abc123 status=200\n",
+        ),
+        ("clientes.txt", "529.982.247-25\n10.100.100.180\n"),
+        (
+            "robots.txt",
+            "Disallow:/interno\nDisallow: /privado # nota\n",
+        ),
+    ] {
+        fs::write(recon.join(name), content).unwrap();
+    }
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--urls", "recon", "--host", "loja.exemplo"])
+        .args(["--output", "alvo.txt"])
+        .assert()
+        .success()
+        .stdout("")
+        .stderr(format!(
+            "escrito alvo.txt (5 linhas)\n\
+             escrito alvo-parameters.txt (1 linhas)\n\
+             3 URLs lidas, 2 linhas sem URL\n\
+             0 URLs de outros sites ficaram fora da lista, e 2 caminhos sem o site entraram\n\
+             3 arquivos lidos, 1 sem nenhuma URL: {}\n\
+             2 linhas com documento, e-mail, conta ou senha:\n  {}: 1\n  {}: 1\n",
+            shown("recon/clientes.txt"),
+            shown("recon/app.log"),
+            shown("recon/clientes.txt"),
+        ));
+    assert_eq!(
+        read_lines(&folder.path().join("alvo.txt")),
+        ["interno", "pedidos", "privado", "internos", "privados"]
+    );
+}
