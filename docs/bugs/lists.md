@@ -927,3 +927,45 @@ e a nova não relê a linha a cada URL.
 `each_character_of_a_long_word_is_read_once`, em `target/values.rs`,
 `a_document_alone_in_the_line_is_reported_and_gives_no_name`, em `crates/wlbr/src/target.rs`, e
 `target_reads_a_log_a_robots_file_and_a_document_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
+
+## O `wlbr target` ainda punha um pedaço de senha na lista
+
+- **Data:** 2026-12-28
+- **Severidade:** alta
+- **Commit:** `90ba5655`
+
+### O que aconteceu
+
+`DB_PASSWORD=Abc/xyz;` era apontada, mas `xyz` ia para a lista. De `https://loja.exemplo/entrar:LOJA/maria:Abc123`, a
+senha ia inteira, sem aviso. Um pedaço dela ia também de uma credencial separada por `;` ou `|`, do campo de senha de um
+`multipart/form-data` e de `API_KEY=/abc/xyz`, sem aviso, e da saída do `grep` num arquivo como `.env.production`, com
+aviso.
+
+### Causa raiz
+
+A leitura tenta entender a linha, e o que ela não reconhece vira um caminho. Cada conserto anterior ensinava um formato, e
+o seguinte continuava passando. Nada olhava a linha depois, para perguntar se um nome veio de um trecho com cara de
+segredo.
+
+### Como foi encontrado
+
+Na leitura do `README.md` contra o programa, antes de fechar a `0.1.0-rc.2`. A medição para o conserto achou outras
+formas do mesmo problema, como `+DB_PASSWORD=Abc/xyz`, do `git diff`, `DB_PASSWORD+=Abc/xyz` e
+`loja.exemplo;maria;Abc/xyz`.
+
+### Impacto
+
+O `ffuf` pede cada nome da lista ao alvo, então a senha podia parar nos logs dele. Não se sabe de um caso.
+
+### Correção
+
+Uma trava depois da leitura. Ela acha o trecho com cara de segredo, troca as letras e os números por zeros, lê a linha de
+novo e só deixa na lista o nome que aparece nas duas leituras. Foram recusados um leitor para cada formato antes da
+leitura, porque ele podia criar um vazamento novo, e um arquivo à parte com os nomes em dúvida, porque gravaria a senha.
+
+### Verificação
+
+`a_piece_of_a_password_never_reaches_the_list`, `what_looks_like_a_credential_leaves_the_list_and_is_reported_apart`,
+`the_value_of_a_key_leaves_the_list_and_is_reported_as_a_token`, `the_password_of_a_multipart_form_leaves_the_list` e
+`a_secret_never_reaches_the_list`, em `crates/wlbr/src/target.rs`, falham sem o conserto. As formas conhecidas que ainda
+passam estão no `README.md`.

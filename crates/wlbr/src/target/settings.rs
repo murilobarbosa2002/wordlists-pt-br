@@ -6,15 +6,18 @@ use crate::target::is_a_password_name;
 
 const FOLDERS_OF_THE_SHELL: [&str; 2] = ["OLDPWD", "PWD"];
 
+pub const SHELL_PREFIX: &str =
+    r"(?: (?: arg | declare \s+ -x | env | export | set ) \s+ | \$env: )";
+
 static SETTING: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+    Regex::new(&format!(
         r#"(?xi)
-        ^ [\s\#;%-]* (?: (?: arg | declare \s+ -x | env | export | set ) \s+ | \$env: )?
+        ^ [\s\#;%-]* {SHELL_PREFIX}?
         (["'])? ( [\w.\[\]-]+ ) \s* = \s*
         (?: "([^"]+)" | '([^']+)' | ( [^\s"'=] \S* ) )
         (?: \s+ [\#;] .* )? \s* $
-        "#,
-    )
+        "#
+    ))
     .unwrap()
 });
 

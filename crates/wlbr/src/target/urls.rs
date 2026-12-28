@@ -21,7 +21,7 @@ const SLASHES_BEFORE_A_PATH: usize = 2;
 const SYMBOLS_IN_A_FIELD: &str = "-_.:[]$%+*!~()";
 const FEWEST_FIELDS_IN_A_FORM: usize = 2;
 const XML_NAMESPACE_HOSTS: [&str; 2] = ["www.sitemaps.org", "www.w3.org"];
-const REQUEST_METHODS: [&str; 16] = [
+pub const REQUEST_METHODS: [&str; 16] = [
     "COPY",
     "DELETE",
     "GET",
@@ -74,9 +74,13 @@ pub struct FoundUrl {
     pub ending: Ending,
 }
 
+pub fn text_to_read(line: &str) -> String {
+    without_escapes(line_found_by_grep(line))
+}
+
 pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
     let text_in_the_file = text_after_the_file(line);
-    let line = without_escapes(line_found_by_grep(line));
+    let line = text_to_read(line);
     if is_a_document(&line) {
         return Vec::from_iter(without_a_site("", Ending::InACredential));
     }
@@ -383,7 +387,7 @@ fn closing_of(opening: char) -> Option<char> {
     }
 }
 
-fn starts_with_a_scheme(text: &str) -> bool {
+pub fn starts_with_a_scheme(text: &str) -> bool {
     SCHEMES.iter().any(|scheme| {
         text.get(..scheme.len())
             .is_some_and(|start| start.eq_ignore_ascii_case(scheme))

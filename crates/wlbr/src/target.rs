@@ -1,6 +1,8 @@
 mod credentials;
 mod grep;
+mod multipart;
 mod robots;
+mod secrets;
 mod settings;
 pub mod sites;
 mod urls;
@@ -20,8 +22,11 @@ use crate::pii::{
 use crate::terms::TermKind;
 use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
+use grep::text_after_the_file;
+use multipart::FormPart;
+use secrets::{Certainty, Secret, SecretKind, secrets_in, without_secrets};
 use sites::Site;
-use urls::{Ending, FoundUrl, find_urls, has_no_site};
+use urls::{Ending, FoundUrl, find_urls, has_no_site, text_to_read};
 
 const MAX_LENGTH: usize = 100;
 const MAX_WORDS: usize = 5;
@@ -70,6 +75,7 @@ pub struct TextReport {
     pub lines_without_a_url: usize,
     pub lines_with_personal_data: Vec<usize>,
     pub lines_with_token_or_phone: Vec<usize>,
+    pub lines_like_a_credential: Vec<usize>,
 }
 
 #[derive(Debug, Default)]
@@ -88,6 +94,7 @@ pub struct TargetLists {
 
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum SensitiveData {
+    WhatLooksLikeACredential,
     TokenOrPhone,
     DocumentOrAccount,
 }
@@ -100,35 +107,90 @@ pub fn count_names(
     usage: &mut NameUsage,
 ) -> TextReport {
     let mut report = TextReport::default();
+    let mut form = FormPart::Outside;
     for (index, line) in text.lines().enumerate() {
+        form = form.next(text_after_the_file(line));
         if line.trim().is_empty() {
             continue;
         }
         let urls = find_urls(line, lone_word);
+        let text = text_to_read(line);
+        let secrets = secrets_of_a_line(&text, form);
+        let safe_names = names_without(&secrets, &text, lone_word);
+        let mut has_lost_a_name = false;
         let addresses = count_addresses(&urls);
         if addresses == 0 {
             report.lines_without_a_url += 1;
         }
         report.urls += addresses;
-        match urls.iter().filter_map(what_to_check).max() {
-            Some(SensitiveData::DocumentOrAccount) => {
-                report.lines_with_personal_data.push(index + 1);
-            }
-            Some(SensitiveData::TokenOrPhone) => report.lines_with_token_or_phone.push(index + 1),
-            None => {}
-        }
         for FoundUrl { url, .. } in &urls {
+            let mut names = clean_names_in(url);
+            let all_names = names.len();
+            if let Some(safe_names) = &safe_names {
+                names.retain(|name| safe_names.contains(name));
+            }
+            has_lost_a_name |= names.len() < all_names;
             if has_no_site(url) && !is_only_text(url) {
                 report.paths_without_a_site += 1;
             }
             if is_of_another_site(url, sites) {
                 report.urls_of_other_sites += 1;
             } else {
-                usage.add(url);
+                usage.add(url, names);
             }
+        }
+        let secret = secrets
+            .iter()
+            .filter(|secret| match secret.certainty {
+                Certainty::Sure => true,
+                Certainty::OnlyIfANameLeaves => has_lost_a_name,
+            })
+            .map(|secret| what_a_secret_is(secret.kind))
+            .max();
+        match urls.iter().filter_map(what_to_check).max().max(secret) {
+            Some(SensitiveData::DocumentOrAccount) => {
+                report.lines_with_personal_data.push(index + 1);
+            }
+            Some(SensitiveData::TokenOrPhone) => report.lines_with_token_or_phone.push(index + 1),
+            Some(SensitiveData::WhatLooksLikeACredential) => {
+                report.lines_like_a_credential.push(index + 1);
+            }
+            None => {}
         }
     }
     report
+}
+
+fn secrets_of_a_line(text: &str, form: FormPart) -> Vec<Secret> {
+    match form {
+        FormPart::ValueOf(kind) => vec![Secret {
+            range: 0..text.len(),
+            kind,
+            certainty: Certainty::Sure,
+        }],
+        FormPart::Outside | FormPart::HeadersOf(_) | FormPart::ValueStart(_) => secrets_in(text),
+    }
+}
+
+fn names_without(
+    secrets: &[Secret],
+    text: &str,
+    lone_word: LoneWord,
+) -> Option<HashSet<(TermKind, String)>> {
+    (!secrets.is_empty()).then(|| {
+        find_urls(&without_secrets(text, secrets), lone_word)
+            .iter()
+            .flat_map(|found| clean_names_in(&found.url))
+            .collect()
+    })
+}
+
+fn what_a_secret_is(kind: SecretKind) -> SensitiveData {
+    match kind {
+        SecretKind::LooksLikeACredential => SensitiveData::WhatLooksLikeACredential,
+        SecretKind::Key => SensitiveData::TokenOrPhone,
+        SecretKind::Password => SensitiveData::DocumentOrAccount,
+    }
 }
 
 fn count_addresses(urls: &[FoundUrl]) -> usize {
@@ -156,12 +218,9 @@ pub fn build_target_lists(usage: NameUsage, limit: Option<NonZeroUsize>) -> Targ
 }
 
 impl NameUsage {
-    fn add(&mut self, url: &Url) {
+    fn add(&mut self, url: &Url, names: Vec<(TermKind, String)>) {
         let known_names = self.names_by_page.entry(page_key(url)).or_default();
-        for (kind, raw_name) in without_split_documents(names_in(url)) {
-            let Some(name) = clean_name(&raw_name, kind) else {
-                continue;
-            };
+        for (kind, name) in names {
             if known_names.insert((kind, name.clone())) {
                 let usage = match kind {
                     TermKind::Path => &mut self.paths,
@@ -171,6 +230,13 @@ impl NameUsage {
             }
         }
     }
+}
+
+fn clean_names_in(url: &Url) -> Vec<(TermKind, String)> {
+    without_split_documents(names_in(url))
+        .into_iter()
+        .filter_map(|(kind, raw_name)| Some((kind, clean_name(&raw_name, kind)?)))
+        .collect()
 }
 
 fn is_only_text(url: &Url) -> bool {
@@ -1382,6 +1448,216 @@ mod tests {
         }
     }
 
+    fn read_as(lone_word: LoneWord, text: &str) -> (TargetLists, TextReport) {
+        let mut usage = NameUsage::default();
+        let report = count_names(text, lone_word, &[], &mut usage);
+        (build_target_lists(usage, None), report)
+    }
+
+    #[test]
+    fn a_piece_of_a_password_never_reaches_the_list() {
+        for line in [
+            "DB_PASSWORD=Abc/xyz;",
+            "DB_PASSWORD==Abc/xyz",
+            "DB_PASSWORD+=Abc/xyz",
+            "+DB_PASSWORD=Abc/xyz",
+            "DB_PASSWORD=Abc /xyz",
+            "DB_PASSWORD='Abc/xyz/w';",
+            "recon/.env.production:3:DB_PASSWORD=Abc/xyz",
+            "recon/deploy.sh:3:DB_PASSWORD=Abc/xyz",
+            "recon/config.bak:3:DB_PASSWORD=Abc/xyz",
+            "recon/.env-3-DB_PASSWORD=Abc/xyz",
+            "/var/www/loja/.env.production:3:DB_PASSWORD=Abc/xyz",
+            "mysql://root:Abc/xyz@10.0.0.5",
+            "mysql://root:/Abc/xyz@10.0.0.5",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let (lists, report) = read_as(lone_word, line);
+                assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
+                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn what_looks_like_a_credential_leaves_the_list_and_is_reported_apart() {
+        for (line, names) in [
+            ("https://loja.exemplo/b;maria;Abc/xyz", vec!["b"]),
+            ("https://loja.exemplo/b|maria|Abc/xyz", vec![]),
+            ("https://loja.exemplo/b;maria:Abc/xyz", vec!["b"]),
+            ("https://loja.exemplo/b;200;maria;Abc/xyz", vec!["b"]),
+            ("loja.exemplo/b;maria;Abc/xyz", vec!["b"]),
+            ("https://loja.exemplo/b:LOJA/maria:Abc123", vec![]),
+            ("https://loja.exemplo/b:loja/maria:Abc123", vec![]),
+            ("https://loja.exemplo/b:loja.local/maria:Abc123", vec![]),
+            (
+                "https://loja.exemplo/c/b;Vendas;Pedidos/Emitir;200",
+                vec!["b", "c"],
+            ),
+            ("LOJA\\maria:Abc123", vec![]),
+            ("LOJA/maria:Abc123", vec![]),
+            ("loja.exemplo/b:LOJA/maria:Abc123", vec![]),
+            (
+                "https://loja.exemplo/b:LOJA/ana:Abc https://loja.exemplo/c:LOJA/bia:Def",
+                vec![],
+            ),
+            ("CHAVE=Abc/xyz;", vec![]),
+            ("recon/deploy.sh:3:DBPASS=Abc/xyz", vec![]),
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(lists.paths, names, "{line}");
+            assert_eq!(report.lines_like_a_credential, [1], "{line}");
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_document_can_be_the_user_of_a_credential() {
+        let (lists, report) = read(&["https://loja.exemplo/b;529.982.247-25;Abc/xyz"]);
+        assert_eq!(lists.paths, ["b"]);
+        assert_eq!(report.lines_with_personal_data, [1]);
+    }
+
+    #[test]
+    fn the_value_of_a_key_leaves_the_list_and_is_reported_as_a_token() {
+        for line in [
+            "API_KEY=/abc/xyz",
+            "AWS_SECRET_ACCESS_KEY=/abc/xyz",
+            "API_KEY=abc/xyz;",
+            "client.secret=/abc/xyz",
+            "API_KEY=Abc /xyz",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
+            assert_eq!(report.lines_with_token_or_phone, [1], "{line}");
+        }
+        for line in ["CACHE_KEY=/api/b", "TOKEN_URL=/api/b"] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(lists.paths, ["api", "b"], "{line}");
+            assert_eq!(
+                report,
+                TextReport {
+                    urls: 1,
+                    paths_without_a_site: 1,
+                    ..TextReport::default()
+                },
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_password_of_a_multipart_form_leaves_the_list() {
+        let form = |value: &str| {
+            [
+                "--Limite",
+                "Content-Disposition: form-data; name=\"retorno\"",
+                "",
+                "/conta/entrar",
+                "--Limite",
+                "Content-Disposition: form-data; name=\"senha\"",
+                "Content-Type: text/plain",
+                "",
+                value,
+                "--Limite",
+                "Content-Disposition: form-data; name=\"volta\"",
+                "",
+                "/painel",
+            ]
+            .join("\r\n")
+        };
+        for value in ["Abc/xyz", "/Abc/xyz", "Abc123"] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let (lists, report) = read_as(lone_word, &form(value));
+                for name in ["conta", "entrar", "painel"] {
+                    assert!(has(&lists.paths, name), "{value} {name}");
+                }
+                for name in ["Abc", "xyz", "Abc123"] {
+                    assert!(!has(&lists.paths, name), "{value} {name}");
+                }
+                assert_eq!(report.lines_with_personal_data, [9], "{value}");
+            }
+        }
+        let found_by_grep: Vec<String> = form("Abc123")
+            .lines()
+            .enumerate()
+            .map(|(index, line)| format!("recon/r.txt:{index}:{line}"))
+            .collect();
+        let (lists, report) = read_as(LoneWord::IsAPath, &found_by_grep.join("\n"));
+        assert!(!has(&lists.paths, "Abc123"));
+        assert_eq!(report.lines_with_personal_data, [9]);
+        let (lists, report) = read_as(LoneWord::IsIgnored, &form(""));
+        assert!(has(&lists.paths, "painel"));
+        assert_eq!(report.lines_with_personal_data, Vec::<usize>::new());
+    }
+
+    #[test]
+    fn a_table_without_a_password_keeps_its_names() {
+        for (line, names) in [
+            ("https://loja.exemplo/b;200;Painel", vec!["b"]),
+            (
+                "https://loja.exemplo/b;302;/conta/entrar",
+                vec!["b", "conta", "entrar"],
+            ),
+            (
+                "https://loja.exemplo/b;GET;/api/pedidos;200",
+                vec!["b", "api", "pedidos"],
+            ),
+            (
+                "https://loja.exemplo/b;Painel;200;/conta/entrar",
+                vec!["b", "conta", "entrar"],
+            ),
+            ("https://loja.exemplo/b;alto;aberto", vec!["b"]),
+            ("https://loja.exemplo/b;maria;Abc123", vec!["b"]),
+            ("https://loja.exemplo/b;nginx;text/html", vec!["b"]),
+            ("https://loja.exemplo/b;jsessionid=9A/c", vec!["b", "c"]),
+            (
+                "https://loja.exemplo:8443/npm/@loja/b",
+                vec!["@loja", "b", "npm"],
+            ),
+            ("status=200 /conta/b", vec!["b", "conta"]),
+            ("https://loja.exemplo/b?volta=1&ordem=nome", vec!["b"]),
+        ] {
+            let (lists, report) = read(&[line]);
+            for name in &names {
+                assert!(has(&lists.paths, name), "{line} {name}");
+            }
+            assert_eq!(
+                report.lines_like_a_credential,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_line_with_a_token_and_a_secret_is_reported_as_the_most_serious() {
+        let token = "abcdefgh1".repeat(4);
+        let report = report_from(&[&format!(
+            "mysql://root:Abc/xyz@10.0.0.5 https://loja.exemplo/{token}"
+        )]);
+        assert_eq!(report.lines_with_personal_data, [1]);
+        assert_eq!(report.lines_with_token_or_phone, Vec::<usize>::new());
+    }
+
+    #[test]
+    fn a_name_that_leaves_one_line_stays_if_another_line_has_it() {
+        let lists = lists_from(&[
+            "https://loja.exemplo/b;maria;Abc/xyz",
+            "https://loja.exemplo/b/xyz",
+        ]);
+        assert_eq!(lists.paths, ["b", "xyz"]);
+    }
+
     #[test]
     fn a_setting_with_a_password_is_reported_and_its_value_goes_nowhere() {
         for line in [
@@ -1729,6 +2005,34 @@ mod tests {
     }
 
     proptest::proptest! {
+        #[test]
+        fn a_secret_never_reaches_the_list(
+            first in "[A-Z][a-z]{3,5}",
+            second in "[a-z]{4,6}",
+            sign in proptest::sample::select(vec!["/", "$1/", "&d/", "(1)/", "%/", "@2/", "+/"]),
+            shape in 0_usize..8,
+        ) {
+            let secret = format!("{first}{sign}{second}");
+            let line = [
+                format!("DB_PASSWORD={secret};"),
+                format!("DB_PASSWORD=={secret}"),
+                format!("recon/a.sh:3:DB_PASSWORD={secret}"),
+                format!("https://loja.exemplo/b;maria;{secret}"),
+                format!("https://loja.exemplo/b|maria|{secret}"),
+                format!("https://loja.exemplo/b:LOJA/maria:{secret}"),
+                format!("mysql://root:{secret}@10.0.0.5"),
+                format!("API_KEY=/{secret}"),
+            ][shape].clone();
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                for name in read_as(lone_word, &line).0.paths {
+                    proptest::prop_assert!(
+                        !name.contains(&first) && !name.contains(&second),
+                        "{line} {name}"
+                    );
+                }
+            }
+        }
+
         #[test]
         fn every_path_can_be_appended_to_a_url(text in "(https?://a\\.b/)?\\PC{0,60}") {
             for name in lists_from(&[&text]).paths {

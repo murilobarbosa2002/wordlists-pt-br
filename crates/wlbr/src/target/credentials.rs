@@ -8,7 +8,7 @@ const SCHEME_END: &str = "://";
 const LONGEST_USER: usize = 100;
 const LONGEST_LINE_NUMBER: usize = 5;
 const NAMES_WITH_COLONS_OF_THEIR_OWN: [&str; 5] = ["arn", "http", "https", "scm", "urn"];
-const NEVER_IN_A_USER: &str = "/?#&=:(){}[]<>\"'`;,|!";
+pub const NEVER_IN_A_USER: &str = "/?#&=:(){}[]<>\"'`;,|!";
 const NEVER_FIRST_IN_A_SECRET: &str = ":\"'";
 const LOG_LEVELS: [&str; 10] = [
     "CRITICAL", "DEBUG", "ERROR", "FATAL", "INFO", "NOTICE", "NOTSET", "TRACE", "WARN", "WARNING",
@@ -36,6 +36,14 @@ pub fn address_before_a_credential(address: &str, next: Option<char>) -> Option<
         .map(|(position, _)| position)
         .find(|position| *position >= site.len() && starts_a_credential(&address, *position, next))
         .map(|position| address[..position].to_owned())
+}
+
+pub fn length_of_a_user(text: &str) -> usize {
+    text.chars()
+        .take(LONGEST_USER)
+        .take_while(|character| !NEVER_IN_A_USER.contains(*character))
+        .map(char::len_utf8)
+        .sum()
 }
 
 pub fn starts_with_a_domain(word: &str) -> bool {
@@ -150,13 +158,7 @@ fn starts_a_credential(address: &str, position: usize, next: Option<char>) -> bo
 }
 
 fn user_before_a_secret(text: &str, next: Option<char>) -> Option<&str> {
-    let user_length: usize = text
-        .chars()
-        .take(LONGEST_USER)
-        .take_while(|character| !NEVER_IN_A_USER.contains(*character))
-        .map(char::len_utf8)
-        .sum();
-    let (user, rest) = text.split_at(user_length);
+    let (user, rest) = text.split_at(length_of_a_user(text));
     let first_of_the_secret = rest.strip_prefix(':')?.chars().next().or(next)?;
     let is_a_secret = !first_of_the_secret.is_whitespace()
         && !NEVER_FIRST_IN_A_SECRET.contains(first_of_the_secret);
