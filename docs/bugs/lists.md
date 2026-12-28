@@ -769,3 +769,41 @@ separadores codificados dentro do nome, e `usuario%3Dana%3Bpass%3DAbc123` deixav
 
 `a_password_that_starts_with_an_encoded_symbol_is_reported`, em `crates/wlbr/src/target.rs`, falha sem o conserto.
 `a_password_after_an_encoded_separator_is_reported` guarda o que já funcionava.
+
+## O `wlbr target` não apontava a senha de um `.env` e punha um pedaço dela na lista
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `61ff1c97`
+
+### O que aconteceu
+
+Num arquivo, `DB_PASSWORD=Abc.123` e `DB_PASSWORD="Abc123"` não eram apontadas, e `DB_PASSWORD=Abc/xyz` punha `xyz` na
+lista. Numa pasta, nem `DB_PASSWORD=Abc123` era apontada. A senha de `DATABASE_URL=mysql://root:Abc123@127.0.0.1/loja`
+também passava sem aviso.
+
+### Causa raiz
+
+Uma linha `NOME=valor` não era um formato conhecido. Ela era lida como o nome de um site, se tinha um ponto, ou como um
+caminho, que a barra do valor partia em nomes. Com aspas ou com o nome antes do endereço, a URL não abria.
+
+### Como foi encontrado
+
+Na revisão da leitura de formulários, com linhas inventadas.
+
+### Impacto
+
+Uma senha achada num arquivo de configuração podia passar sem aviso, ou ter um pedaço na lista que vai para o `ffuf`. Não
+se sabe de um caso.
+
+### Correção
+
+Uma linha que é só `NOME=valor` é reconhecida antes de se procurar um endereço. A partir daí só o valor é lido: ele
+passa pela mesma busca de senha e de dado pessoal de uma URL, e só um endereço dá nomes. A primeira versão do conserto
+voltava a ler a linha inteira, e `PASSWORD_RESET_URL=https://loja.exemplo/conta/recuperar` era tomada por senha e perdia
+os nomes: a revisão achou.
+
+### Verificação
+
+`a_setting_with_a_password_is_reported_and_its_value_goes_nowhere`, em `crates/wlbr/src/target.rs`, e
+`target_points_at_the_passwords_of_an_env_file_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
