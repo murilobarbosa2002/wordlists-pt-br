@@ -60,6 +60,9 @@ teste, como a de assinar todo commit. `scripts/changelog/test_release_tag.py` a 
 - Para simular um link que o sistema não consegue seguir, use `link_folder`, em `tests/links/mod.rs`, com um link para
   si mesmo. É o caso em que `Path::exists` e `Path::is_dir` respondem "não" sem ter descoberto, e uma pasta no lugar do
   arquivo não o mostra.
+- Uma variável de teste com nome de senha, como `password`, não entra na mensagem de um `assert!`: o CodeQL lê isso como
+  uma senha gravada em log, e o check fica vermelho mesmo com um valor inventado. Dê a ela o nome do que ela é no teste,
+  como `line`.
 - Um teste que só faz sentido num sistema é pulado nos outros pelo nome (`#[cfg(windows)]` ou `#[ignore = "motivo"]`),
   nunca com um `return` antecipado, que conta como sucesso.
 

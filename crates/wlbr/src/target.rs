@@ -2182,17 +2182,17 @@ mod tests {
     #[test]
     fn a_password_below_a_cut_key_is_still_reported() {
         for kind in ["CERTIFICATE", "PRIVATE KEY"] {
-            for password in [
+            for line in [
                 "DB_PASSWORD=Abc123",
                 "loja.exemplo/entrar:maria:Abc123",
                 "mysql://root:Abc/xyz@10.0.0.5/Loja",
                 "$senha = /Ab1/Cd2;",
             ] {
                 let body = "/Abc/xyz+D3f0uVw".repeat(4);
-                let text = format!("-----BEGIN {kind}-----\n{body}\n{password}\n/fim");
+                let text = format!("-----BEGIN {kind}-----\n{body}\n{line}\n/fim");
                 let (_, report) = read_as(LoneWord::IsAPath, &text);
                 let lines = report.lines_with_personal_data;
-                assert!(lines.ends_with(&[3]), "{kind} {password}");
+                assert!(lines.ends_with(&[3]), "{kind} {line}");
             }
         }
     }
