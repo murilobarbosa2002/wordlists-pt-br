@@ -625,3 +625,59 @@ texto com `&nome=`, uma query. A primeira versão do conserto não olhava o `&` 
 `a_login_with_a_plus_is_reported_inside_a_value`, em `crates/wlbr/src/target.rs`, falha sem o conserto.
 `a_plus_that_is_a_space_is_not_a_login`, no mesmo arquivo, guarda as buscas e os links comuns. Dos mesmos 14.900 logins,
 7 ficam sem aviso.
+
+## O `wlbr target` perdia os nomes depois de uma senha vazia ou com aspa
+
+- **Data:** 2026-12-29
+- **Severidade:** média
+- **Commit:** `3199c00a`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `curl -d 'usuario=ana&senha=' https://loja.exemplo/entrar/cliente`, nenhum nome saía. De
+`?usuario=admin&senha='&entrar=1&perfil=2`, sumiam `entrar` e `perfil`. O mesmo acontecia num log com a senha vazia,
+como `user=ana password= referer=https://loja.exemplo/area`, num CSV com uma coluna entre aspas, em código sem espaço,
+como `$senha=$_POST['senha'];header("Location:https://loja.exemplo/area");`, e em `-PWD=/var/www/loja`, de um
+`git diff`.
+
+### Causa raiz
+
+A trava contra o pedaço de senha apaga o valor de um campo de senha. Ela tomava toda aspa depois do `=` pelo começo de um
+texto e apagava até a próxima aspa igual ou, sem outra, até o fim da linha. Uma aspa ali também pode fechar o texto em
+volta ou ser uma sonda de injeção. E, com a senha vazia, o espaço depois do `=` fazia do campo seguinte o valor dela.
+
+### Como foi encontrado
+
+Na última conferência antes de publicar a `0.1.0-rc.3`, ao comparar uma pasta de reconhecimento inventada com a
+`0.1.0-rc.2`. As medições anteriores já comparavam com ela, mas nenhuma linha tinha um campo de senha vazio nem um com
+aspa.
+
+### Impacto
+
+De 10.800 linhas inventadas com a senha vazia, uma aspa ou uma sonda, em 45 formas, 5.526 perdiam um nome. A linha era
+apontada, sem dizer que um nome saiu. O defeito entrou na `main` em 2026-12-28, com o conserto do pedaço de senha, e
+nenhuma versão saiu com ele.
+
+### Correção
+
+O valor entre aspas acaba na próxima aspa igual, mas nunca passa de uma URL nem de uma requisição, como `POST /area`. Num
+parâmetro, a aspa seguida de outro `&nome=` é de uma sonda, a não ser que o texto comece por letra ou número e feche no
+fim do parâmetro.
+
+Foram recusadas duas versões que devolviam um pedaço de senha à lista. A primeira encerrava toda senha no primeiro
+`&nome=`. A segunda contava as aspas da linha para saber se uma estava aberta: a senha dentro de um JSON, como em
+`"DB_PASSWORD=\"Abc /xyz\""`, vazava sem aviso. O custo da que ficou é a senha entre aspas num parâmetro que tem um
+`&nome=` no meio e se parece com uma sonda, como `?senha='!Abc&xyz=1'`. O `README.md` já dizia que o valor de um parâmetro
+com um `&` pode ir para a lista.
+
+### Verificação
+
+`an_empty_password_keeps_the_names_after_it` e `a_quote_sent_as_a_password_keeps_the_next_parameters`, em
+`crates/wlbr/src/target.rs`, falham sem o conserto, e `a_password_in_quotes_never_reaches_the_list` falha com a segunda
+versão recusada. De 21.600 linhas das 45 formas, 14 perdem um nome, todas parecidas com `senha='abc&perfil=1'`, que é
+também a forma de uma senha entre aspas. De 240 mil senhas inventadas, em 40 formas, uma deixa um pedaço que não deixava
+antes, e ela é igual a uma sonda.
+
+**Lição:** uma comparação só vê as formas que estão nas linhas. Ponha nelas o campo de senha: vazio, com aspa, com uma
+sonda de injeção e dentro de um JSON. A regra está em [testes](../contributing/testing.md).

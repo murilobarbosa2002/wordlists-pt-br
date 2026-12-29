@@ -10,11 +10,13 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
   interna foi chamada.
 - **O nome diz o comportamento,** não a função: `target_refuses_to_write_inside_the_repository`.
 - **Cubra as bordas:** vazio, falha, resposta cortada, duas vezes seguidas, a API que responde 500.
-- **Compare com a última versão publicada** uma mudança no que o `wlbr target` lê ou aponta, e não só com a `main`. Passe
-  as mesmas linhas de reconhecimento, inventadas, com site interno, porta, e-mail e JSON, à versão publicada e ao
-  programa com a mudança, e veja que nomes e avisos somem. Um defeito que entrou depois da versão não aparece na
-  comparação com a `main`, e [já
-  aconteceu](../bugs/target.md#o-wlbr-target-perdia-os-nomes-de-um-site-interno-com-porta). Nada faz isso sozinho.
+- **Compare com a última versão publicada** uma mudança no que o `wlbr target` lê ou aponta, e não só com a `main`.
+  Passe as mesmas linhas de reconhecimento, inventadas, com site interno, porta, e-mail, JSON e um campo de senha vazio,
+  com aspa e com uma sonda de injeção, à versão publicada e ao programa com a mudança, e veja que nomes e avisos somem.
+  Um defeito que entrou depois da versão não aparece na comparação com a `main`, e [já
+  aconteceu](../bugs/target.md#o-wlbr-target-perdia-os-nomes-de-um-site-interno-com-porta). Uma forma que falta nas
+  linhas inventadas [também
+  passa](../bugs/target.md#o-wlbr-target-perdia-os-nomes-depois-de-uma-senha-vazia-ou-com-aspa). Nada faz isso sozinho.
 - **Um teste que falha é um defeito,** no código ou no teste. Descubra qual antes de mudar qualquer um dos dois. "Já
   estava falhando" não é resposta, e nunca se enfraquece um teste para ele passar.
 

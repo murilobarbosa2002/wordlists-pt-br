@@ -1,4 +1,5 @@
 mod credentials;
+mod field_values;
 mod grep;
 mod logins;
 mod multipart;
@@ -1680,6 +1681,78 @@ mod tests {
                 let (lists, report) = read_as(lone_word, line);
                 assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
                 assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn an_empty_password_keeps_the_names_after_it() {
+        for line in [
+            "curl -d 'usuario=ana&senha=' https://loja.exemplo/area",
+            "url=\"https://loja.exemplo?senha=\" referer=https://loja.exemplo/area status=200",
+            "\"https://loja.exemplo?senha=\",https://loja.exemplo/area,200",
+            "\"GET /?senha=' HTTP/1.1\" 500 12 \"https://loja.exemplo/area\"",
+            "level=info user=ana password= referer=https://loja.exemplo/area status=200",
+            "DB_PASSWORD= APP_URL=https://loja.exemplo/area php artisan serve",
+            "$senha=$_POST['senha'];header(\"Location:https://loja.exemplo/area\");",
+            "$.get('/?senha='+senha.value,volta)</script><a href=\"https://loja.exemplo/area\">",
+            "LoginForm(usuario=ana, senha=', url=https://loja.exemplo/area, perfil=')",
+            "curl -d \"senha='&usuario=ana\" https://loja.exemplo/area -H 'X-Teste: 1'",
+            "curl -d'senha=' https://loja.exemplo/area -H'X-Teste: 1'",
+            "- senha=' em https://loja.exemplo/area deu 'erro de sintaxe'",
+            "https://loja.exemplo?senha= [https://loja.exemplo/area]",
+            "user=ana senha= GET /area 200",
+            "user=ana senha= \"GET /area HTTP/1.1\" 200",
+            "- senha='-- em POST /area deu erro 500",
+            "| `senha='--` | `POST /area` | 500 |",
+            "10.0.0.5 \"usuario=ana&senha=\" POST /area 200 \"Mozilla/5.0\"",
+            "{\"body\":\"senha='--\",\"request\":\"POST /area HTTP/1.1\"}",
+            "10.0.0.5|usuario=ana&senha=Abc123|POST /area HTTP/1.1|200",
+            "- sem senha= **https://loja.exemplo/area** 200",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let paths = read_as(lone_word, line).0.paths;
+                assert!(paths.iter().any(|path| path == "area"), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_password_in_quotes_never_reaches_the_list() {
+        for line in [
+            r#"        "DB_PASSWORD=\"!Abc /xyz\"","#,
+            r#"{"level":"info","msg":"login user=ana password=\"Abc1 /xyz\""}"#,
+            r#"{"Env":["PATH=/bin","DB_PASSWORD=\"Abc1 /xyz\""]}"#,
+            r#""dsn": "host=10.0.0.5 user=loja password=\"Abc1 /xyz\"","#,
+            r#""Default": "Server=10.0.0.5;User Id=sa;Password=\"Abc1 /xyz\";""#,
+            r#"level=error msg="tela 24\" quebrada" user=ana password="Abc1 /xyz""#,
+            r#"time=1 msg="login user=ana senha='Abc /xyz/w'""#,
+            "UPDATE USUARIOS SET NOME='O\\'Brien', SENHA='Abc /xyz/w'",
+            "EXEC SP_CRIA @NOME=N'ANA', @SENHA='Abc1 /xyz/w'",
+            "connect(user=b'ana', password='Abc1 /xyz/w')",
+            "senha=Abc!'1 senha_nova='Def1 /xyz/w'",
+            "BANCO = 'Server=10.0.0.5;User Id=sa;Password=' + \"Abc /xyz/w\"",
+            "ERRO empresa=C&A,senha=\"#Abc /xyz/w",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let (lists, report) = read_as(lone_word, line);
+                assert!(!lists.paths.iter().any(|path| path == "xyz"), "{line}");
+                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_quote_sent_as_a_password_keeps_the_next_parameters() {
+        for quote in ["'", "'--", "'%20or%201=1--", "'+or+1=1--+"] {
+            for name in ["senha", "client_secret", "ctl00$main$senha", "form:senha"] {
+                let line = format!(
+                    "https://loja.exemplo/area?{name}={quote}&user%5Bnome%5D={quote}&perfil=2"
+                );
+                let parameters = read(&[&line]).0.parameters;
+                for expected in [name, "user[nome]", "perfil"] {
+                    assert!(parameters.iter().any(|found| found == expected), "{line}");
+                }
             }
         }
     }

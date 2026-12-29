@@ -37,7 +37,8 @@ pub fn setting_in(line: &str) -> Option<(&str, &str)> {
 }
 
 pub fn holds_a_password(name: &str, value: &str) -> bool {
-    let is_a_folder = FOLDERS_OF_THE_SHELL.contains(&name) && value.starts_with('/');
+    let is_a_folder =
+        FOLDERS_OF_THE_SHELL.contains(&name.trim_start_matches('-')) && value.starts_with('/');
     is_a_password_name(name) && !is_a_folder
 }
 
@@ -112,6 +113,7 @@ mod tests {
     fn the_folder_of_the_shell_is_not_a_password() {
         assert!(!holds_a_password("PWD", "/var/www/loja"));
         assert!(!holds_a_password("OLDPWD", "/var/www"));
+        assert!(!holds_a_password("-PWD", "/var/www"));
         for (name, value) in [("PWD", "Abc123"), ("Pwd", "/Abc"), ("DB_PWD", "/Abc")] {
             assert!(holds_a_password(name, value), "{name}");
         }
