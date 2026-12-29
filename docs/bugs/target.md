@@ -681,3 +681,50 @@ antes, e ela é igual a uma sonda.
 
 **Lição:** uma comparação só vê as formas que estão nas linhas. Ponha nelas o campo de senha: vazio, com aspa, com uma
 sonda de injeção e dentro de um JSON. A regra está em [testes](../contributing/testing.md).
+
+## O `wlbr target` apontava uma query comum como senha
+
+- **Data:** 2026-12-29
+- **Severidade:** baixa
+- **Commit:** `7af31e67`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+`https://loja.exemplo/ir?volta=http://intranet:8080&q=@bia` era apontado como senha, e não tem nenhuma. Também eram uma hora
+na query, como `&hora=10:30&autor=@bia`, um link de fonte, com `&family=Inter:wght@400`, o `&scope=read:org+user:email` de
+um login com OAuth e um JavaScript com uma URL entre aspas e um e-mail depois.
+
+### Causa raiz
+
+Duas buscas liam além do endereço. A de `://usuário:senha@` aceitava `&` no usuário e na senha, e tomava o resto da query
+por um dos dois. A que olha a URL depois de um `=` a levava até o próximo espaço, com os outros parâmetros e com o que vem
+depois da aspa que a fecha.
+
+### Como foi encontrado
+
+Na revisão do conserto da senha com `+`, e depois ao comparar 30 mil linhas inventadas com a versão publicada, antes de
+fechar a `0.1.0-rc.3`.
+
+### Impacto
+
+De 8 mil linhas inventadas sem senha, em oito formas, 5.742 eram apontadas. Nenhum nome se perdia. A busca do login é assim
+desde a `0.1.0-rc.2`, e a da URL depois de um `=` entrou na `0.1.0-rc.3`.
+
+### Correção
+
+Num endereço que já está dentro de uma query, o que tem `&nome=` antes do `:`, ou depois de um número que pode ser a
+porta, é o resto dela. Numa URL depois de um `=`, a credencial é procurada só até o primeiro `&nome=`, e, depois da aspa
+simples que a fecha, só um campo com nome de senha é procurado. O custo são formas de senha iguais a uma linha comum: a
+que, num parâmetro, começa por um número de porta seguido de `&nome=`, como em `?u=mysql://ana:8080&b=1@10.0.0.5`,
+depois de um parâmetro com uma URL, `&renew=true:ana:Abc123` e `&proxy=ana:Abc123@10.0.0.5:3128`, e, colado depois da
+aspa, o que não tem nome de senha, como em `'--url=https://loja.exemplo/a','--proxy=ana:Abc123@10.0.0.5:3128'`. O
+`README.md` diz isso. Foi recusada uma versão que cortava na aspa também a busca do campo com nome de senha: num log,
+`http.url=https://loja.exemplo/a,senha='Abc123'` ficava sem aviso.
+
+### Verificação
+
+`a_site_and_the_rest_of_a_query_are_not_a_login`, em `crates/wlbr/src/target.rs`, falha sem o conserto e guarda também
+os logins que continuam apontados. Das mesmas 8 mil linhas, nenhuma é apontada. De 120 mil logins inventados com `://`,
+284 deixam de ser, todos na forma do custo. De 32 mil senhas num campo com nome, em quatro formas com aspas, nenhuma
+deixa.
