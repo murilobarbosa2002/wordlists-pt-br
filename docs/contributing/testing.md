@@ -27,7 +27,7 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | Uma regra | Uma função pura, num `#[cfg(test)] mod` no mesmo arquivo. O padrão |
 | Uma propriedade que vale para toda entrada | `proptest`: todo CPF e CNPJ válido é detectado, todo caminho da lista do alvo cabe numa URL |
 | O CLI inteiro | `assert_cmd` contra uma pasta temporária (`tempfile`): `crates/wlbr/tests/cli.rs` e `tests/target.rs` |
-| Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice e fontes), `tests/third_party.rs` (hash e licença) e `tests/first_pass.rs` (a primeira passada tem todo nome de tecnologia e nenhuma ação) |
+| Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice e fontes), `tests/third_party.rs` (hash e licença), `tests/first_pass.rs` (a primeira passada tem todo nome de tecnologia e nenhuma ação) e `tests/actions.rs` (o filtro tira os nomes de ação e deixa os outros) |
 | Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/`, `scripts/changelog/`, `scripts/release/`, `scripts/refactoring/`, `scripts/site/` e `scripts/writing/` |
 
 Faça mock só do que é lento, pago ou aleatório. O único serviço de fora simulado é a API do GitHub, por um servidor

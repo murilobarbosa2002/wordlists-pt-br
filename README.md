@@ -47,13 +47,22 @@ O repositório usa o formato SHA-256 do Git, que um Git anterior ao 2.29 não l�
 
 Para citar num relatório a lista que você usou, fixe a versão: o [zip do código da 0.1.0-rc.3](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.3.zip) traz as listas dela, e no clone o comando é `git switch --detach v0.1.0-rc.3`.
 
-**Antes de rodar em produção:** as listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`, e eles já aparecem entre as primeiras linhas. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Tire esses nomes antes, ou combine o uso deles com o responsável pelo sistema. A `directories-first-pass.txt` já vem sem os que conhecemos. Para tirá-los de outra lista:
+**Antes de rodar em produção:** as listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`, e eles já aparecem entre as primeiras linhas. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Vale também para um parâmetro: em sistemas antigos, `clientes?excluir=1` apaga o cadastro 1. Tire esses nomes antes, ou combine o uso deles com o responsável pelo sistema. A `directories-first-pass.txt` já vem sem os que conhecemos. Um comando só serve a qualquer outra lista, a de caminhos, a de parâmetros, a de uma tecnologia ou a do alvo:
 
 ```bash
-grep -vixFf vocabulary/sectors/01-actions.txt lists/content/directories-top1k.txt > sem-acoes.txt
+grep -viEf lists/actions.grep lists/content/directories-top1k.txt > sem-acoes.txt
+grep -viEf lists/actions.grep lists/parameters/parameters.txt > parametros-sem-acoes.txt
 ```
 
-O comando tira 147 das 1.000 linhas, inclusive nomes que só mostram algo, como `listar`. Alguns nomes de ação ficam, como `reset-password` e, na lista completa, `signout` e `logout_all`: leia o resultado antes de usá-lo.
+O primeiro tira 125 das 1.000 linhas. Para ver na tela o que ele tira, sem gravar nada:
+
+```bash
+grep -iEf lists/actions.grep lists/content/directories-top1k.txt
+```
+
+O filtro procura a raiz do verbo, e por isso pega `gerar-boleto`, `gera_boleto.php`, `cancelaPedido` e `restoreBackup`. Os nomes que só mostram algo ficam, como `listar`. Dos de formulário, `edit`, `new` e `novo` ficam, e `create`, `editar` e `cadastrar` saem, porque em alguns sistemas gravam na hora. Ele também tira algum nome que não age, como `pagar-me`, e nenhum filtro conhece toda ação de um sistema, como `sangria.php` ou `clone.php`: leia o que ficou antes de rodar. No Windows, use o Git Bash ou o WSL. O arquivo não existe nas versões até a rc.3: quem fixou uma delas usa o da `main`.
+
+Nos exemplos abaixo, a `sem-acoes.txt` e a `parametros-sem-acoes.txt` são as duas listas desse comando. Os que usam `directories.txt`, `laravel.txt` ou a lista combinada pedem a lista inteira: em produção, passe cada uma pelo filtro antes, com outro nome de saída.
 
 **Arquivos com segredo:** a primeira passada e a `-top1k.txt` pedem também arquivos que podem trazer senhas ou dados pessoais, como `.env`, `actuator/env`, `backup.zip` e `dump.sql`. Se um deles responder, pare na primeira evidência, não guarde a resposta e avise o responsável pelo sistema. As listas de `lists/frameworks/` pedem mais cuidado ainda: leia os [avisos delas](lists/frameworks/README.md#cuidados).
 
@@ -61,23 +70,24 @@ O comando tira 147 das 1.000 linhas, inclusive nomes que só mostram algo, como 
 # Primeira passada: 150 linhas, a 3 por segundo (sem o -rate, o ffuf não limita a velocidade)
 ffuf -w lists/content/directories-first-pass.txt -rate 3 -u https://alvo.exemplo/FUZZ
 
-# Depois, as linhas mais prováveis
-ffuf -w lists/content/directories-top1k.txt -u https://alvo.exemplo/FUZZ
+# Depois, as linhas mais prováveis, já sem os nomes de ação
+ffuf -w sem-acoes.txt -u https://alvo.exemplo/FUZZ
 
 # PHP antigo: sem a extensão, nomes como conexao e cadastro não são encontrados
 # (para nomes gerais em inglês, como lib e fonts, rode a lista combinada, abaixo)
 # Cada extensão repete a lista inteira: com estas cinco, são 6 vezes mais requisições
 ffuf -w lists/content/directories.txt -e .php,.bak,.old,.zip,.sql -u https://alvo.exemplo/FUZZ
 
-# Parâmetros: -ac descarta as respostas iguais às de um parâmetro inexistente
-ffuf -w lists/parameters/parameters.txt -u "https://alvo.exemplo/pagina?FUZZ=1" -ac
+# Parâmetros: -ac descarta as respostas iguais às de um parâmetro inexistente. O valor não é um número, para um nome de
+# ação que escapou do filtro não achar o registro 1. Alguns só reagem ao 1, como debug: rode de novo com ele
+ffuf -w parametros-sem-acoes.txt -u "https://alvo.exemplo/pagina?FUZZ=zz9" -ac
 
 # Tecnologia conhecida: a lista dela
 ffuf -w lists/frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
 
 # feroxbuster: sem as duas últimas opções, ele repete a lista em cada pasta achada, até 4 níveis,
 # e visita os links das páginas, inclusive os de sair e de excluir
-feroxbuster -u https://alvo.exemplo -w lists/content/directories-top1k.txt --no-recursion --dont-extract-links
+feroxbuster -u https://alvo.exemplo -w sem-acoes.txt --no-recursion --dont-extract-links
 ```
 
 Para cobertura máxima, use a lista combinada. Ela começa por esta lista e continua com o `raft` e com a do SecLists. São cerca de 32.900 linhas, contra cerca de 2.000 da lista deste projeto, então ela faz cerca de 16 vezes mais requisições. Ela não inclui os arquivos de `lists/frameworks/`:
@@ -102,8 +112,12 @@ O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir da
 # Na pasta do teste, fora deste repositório: lê tudo o que está em recon/ e só aproveita o site do alvo
 wlbr target --urls recon --host alvo.exemplo --max 500 --output alvo.txt
 
-ffuf -w alvo.txt -u https://alvo.exemplo/FUZZ
-ffuf -w alvo-parameters.txt -u "https://alvo.exemplo/pagina?FUZZ=1" -ac
+# Os nomes de ação do próprio alvo saem com o filtro do repositório, sem sair da pasta do teste
+grep -viEf ../wordlists-pt-br/lists/actions.grep alvo.txt > alvo-sem-acoes.txt
+grep -viEf ../wordlists-pt-br/lists/actions.grep alvo-parameters.txt > alvo-parametros-sem-acoes.txt
+
+ffuf -w alvo-sem-acoes.txt -u https://alvo.exemplo/FUZZ
+ffuf -w alvo-parametros-sem-acoes.txt -u "https://alvo.exemplo/pagina?FUZZ=zz9" -ac
 
 # As URLs também podem vir de um arquivo só ou direto de outro comando
 wlbr target --urls urls.txt --output alvo-2.txt

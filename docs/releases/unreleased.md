@@ -4,7 +4,8 @@
 - **Resumo:** O `wlbr target` deixa fora da lista a senha de uma credencial com um CPF, um telefone ou uma matrícula
   como usuário, a que vem depois de `usuario:https://endereço:` e a de um usuário escrito com sinais, como um CNPJ
   pontuado, que iam para ela quase sempre sem aviso. Ele também deixa de apontar como senha um site com porta, uma hora
-  ou um link de fonte dentro de uma query.
+  ou um link de fonte dentro de uma query. O `README.md` ganha um filtro que tira de qualquer lista os nomes que
+  executam uma ação, e os exemplos deixam de mandar `excluir=1`.
 
 ## Corrigido
 
@@ -114,6 +115,45 @@ nada mudou.
 endereço, e a de um usuário escrito com sinais, como um CNPJ pontuado ou uma agência e conta, e aponta a linha. Num
 endereço sem o `https://`, algumas ainda podem entrar: leia a lista antes de usá-la. Uma lista feita com uma versão
 anterior a partir de credenciais assim pode ter senhas: gere-a de novo.
+
+### Os comandos do `README.md` pediam nomes que executam uma ação
+
+O exemplo de parâmetros rodava a lista inteira com `?FUZZ=1`, e ela tem `excluir`, `editar` e `enviar`. O comando que
+tira os nomes de ação só tirava a grafia exata de `01-actions.txt`: `gerar-boleto`, `estornar`, `finalizar-compra`,
+`sign-out` e `logout_all` ficavam. Ele só servia às listas de `lists/content/`, e nenhum exemplo usava a lista filtrada.
+
+**Por quê.** Quem segue o `README.md` num sistema em produção podia apagar um registro, emitir uma cobrança ou encerrar
+a própria sessão.
+
+**Como funciona.** O arquivo `lists/actions.grep` tem uma expressão por linha, e um comando só, `grep -viEf`, serve a
+qualquer lista, inclusive a do alvo. Ele procura a raiz do verbo e, nos verbos que também começam uma palavra comum, o
+verbo seguido do objeto. Por isso tira `gerar-boleto`, `gera_boleto.php`, `cancelaPedido` e `restoreBackup`. Os exemplos
+com a `-top1k`, com os parâmetros e com a lista do alvo usam a lista já filtrada. O valor dos parâmetros passa a ser
+`zz9`, que não é o número de um registro.
+
+Da `-top1k` saem 125 linhas, da completa, 179, dos parâmetros, 25, da combinada, 564, e das listas por tecnologia, 358
+linhas diferentes. Os nomes que só mostram algo, como `listar` e `detalhes`, agora ficam. Nenhuma lista muda.
+
+**Onde está.** `lists/actions.grep`, o `README.md`, os cuidados de `lists/frameworks/README.md` e a regra em
+`docs/contributing/lists.md`.
+
+**Limites.** O filtro só conhece os verbos e os objetos escritos nele. De 750 nomes de ação montados para conferi-lo, 92
+passam, como `copiar_pedido.php`, `sangria.php` e `clone.php`. Ele foi ajustado com esses mesmos nomes, então num
+sistema de verdade a sobra pode ser maior. Ele tira alguns nomes que não agem, como `pagar-me`, `estornos`,
+`refresh_token`, a tela `setup/` do phpMyAdmin e tudo de uma pasta `install/`. Um parâmetro que só reage ao `1`, como
+`debug`, não aparece com `zz9`. O `grep` não existe no PowerShell: é preciso o Git Bash ou o WSL. O arquivo foi lido
+pelo `grep` do GNU, 3.0 e 3.12, e não pelo do BSD nem pelo do BusyBox. Nada foi testado contra um sistema de verdade.
+
+**Testes.** `crates/wlbr/tests/actions.rs` confere os nomes que têm de sair, cada verbo com um objeto em seis grafias, e
+os que têm de ficar, que a lista da primeira passada não tem nenhum, e que o `README.md` só manda parâmetros de uma
+lista filtrada. Sem qualquer uma das expressões, um teste falha.
+
+**Referências.** [ADR-0020](../adr/0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md) e
+[ADR-0023](../adr/0023-the-first-pass-list-is-a-separate-selection-without-actions.md).
+
+**Para quem usa:** o comando que tira os nomes de ação antes de um teste em produção agora serve a todas as listas e
+tira também nomes como `gerar-boleto`, `estornar` e `sign-out`. Os exemplos de parâmetros deixam de mandar `excluir=1`.
+Se você salvou os comandos antigos, troque-os.
 
 ### O `wlbr target` apontava uma query comum como senha
 

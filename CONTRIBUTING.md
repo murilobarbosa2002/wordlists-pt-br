@@ -26,7 +26,7 @@ Toda mudança conserta, no mesmo pull request, as páginas que deixou erradas: v
 
 As regras completas (onde cada termo entra, formato, diretivas, fontes e licenças) estão em [docs/contributing/lists.md](docs/contributing/lists.md). Leia essa página antes de mexer numa lista. O essencial:
 
-- **Edite só o que é escrito à mão:** `vocabulary/sectors/`, `vocabulary/seeds/` e `lists/frameworks/`. O que está em `lists/content/`, `lists/parameters/` e `lists/combined/directories.txt` é gerado. Depois de mudar `vocabulary/sectors/` ou `vocabulary/seeds/`, rode `cargo run -p wlbr -- generate` e em seguida `cargo run -p wlbr -- combine`. O CI falha se os arquivos gerados não estiverem em sincronia.
+- **Edite só o que é escrito à mão:** `vocabulary/sectors/`, `vocabulary/seeds/`, `lists/frameworks/` e, para um nome que executa uma ação, `lists/actions.grep`. O que está em `lists/content/`, `lists/parameters/` e `lists/combined/directories.txt` é gerado. Depois de mudar `vocabulary/sectors/` ou `vocabulary/seeds/`, rode `cargo run -p wlbr -- generate` e em seguida `cargo run -p wlbr -- combine`. O CI falha se os arquivos gerados não estiverem em sincronia.
 - **Todo termo é genérico,** de fonte pública ou de conhecimento geral. Não copie nada de outra lista pronta, nem das que estão em `third-party/` e `lists/combined/`.
 - **Em `lists/frameworks/`** entra o caminho exato do produto, com fonte pública, mesmo que o SecLists já o tenha. Um arquivo novo entra também em `lists/frameworks/README.md` e em `docs/framework-sources.md`.
 - **Formato:** UTF-8, quebra de linha LF, um termo por linha, sem linha vazia nem duplicada. O termo não tem acento, espaço, barra no começo ou no fim, nem `://`. `cargo run -p wlbr -- verify` confere.

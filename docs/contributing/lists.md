@@ -12,6 +12,7 @@ para cá.
 | `vocabulary/sectors/*.txt` | Uma pessoa | **Fonte da verdade** dos caminhos: o núcleo, as ações, os caminhos que revelam a tecnologia e os setores |
 | `vocabulary/seeds/*.txt` | Uma pessoa | **Fonte da verdade** dos parâmetros: os comuns (`common-params.txt`) e os de produtos (`product-params.txt`) |
 | `lists/frameworks/**/*.txt` | Uma pessoa | Os caminhos de um framework, produto ou plataforma, um arquivo para cada. Os do Brasil ficam em `br/` |
+| `lists/actions.grep` | Uma pessoa | As expressões que tiram os nomes de ação de qualquer lista, com o `grep` |
 | `lists/content/directories.txt` | `wlbr generate` | Caminhos: termos manuais primeiro, depois as variações |
 | `lists/content/directories-first-pass.txt` | `wlbr generate` | Até 150 caminhos para a primeira passada: os que revelam a tecnologia e, antes deles, o começo do núcleo. Os que executam uma ação ficam de fora ([ADR-0023](../adr/0023-the-first-pass-list-is-a-separate-selection-without-actions.md)) |
 | `lists/parameters/parameters.txt` | `wlbr generate` | Parâmetros, na mesma ordem |
@@ -81,6 +82,11 @@ Vale para todas as listas escritas à mão:
 - **Um termo do núcleo que executa uma ação numa visita,** como `logout`, `cancelar` ou `cron`, entra também em
   `01-actions.txt`. É o que o tira da primeira passada, e nada confere se faltou. A lista principal não muda, porque o
   termo repetido fica na posição do primeiro. Não faça isso com um termo de setor: ele subiria na lista principal.
+- **Todo termo que muda algo numa visita, de qualquer arquivo,** tem de sair pelo `lists/actions.grep`, o filtro que o
+  `README.md` manda usar em produção. Ele tem uma expressão por linha, pela raiz do verbo, sem comentário nem linha
+  vazia: para o `grep`, uma vazia casa com tudo. O teste `actions.rs` cobra os nomes de `01-actions.txt`, menos os que
+  só mostram algo, e os que não podem sair por engano, como `banco` e `.env.save`. Um termo de setor não é cobrado:
+  ponha o nome no teste.
 - As listas de `vocabulary/sectors/` e `vocabulary/seeds/` ficam todas no primeiro nível: o `generate` recusa uma
   subpasta.
 - Os arquivos entram em ordem alfabética, e por isso o núcleo, as ações e os caminhos que revelam a tecnologia têm um

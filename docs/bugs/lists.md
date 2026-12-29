@@ -643,3 +643,54 @@ O comando leva `--no-recursion` e `--dont-extract-links`, e o comentário dele d
 Contra um servidor local de teste, o comando antigo pediu `/clientes/5/excluir`, que só estava num link da página, e fez
 2.023 requisições. O novo não o pediu e fez 1.009. Nada confere um exemplo do `README.md`: ao pôr nele uma ferramenta
 nova, leia o que ela faz sem nenhuma opção.
+
+## Os comandos do `README.md` pediam nomes que executam uma ação
+
+- **Data:** 2026-12-29
+- **Severidade:** alta
+- **Commit:** `f92e8071`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+O `README.md` mandava rodar a lista de parâmetros com `?FUZZ=1`, sem dizer que ela tem `excluir`, `editar` e `enviar`. O
+comando que tira os nomes de ação deixava `sign-out`, `signout`, `logout_all`, `estornar`, `gerar-boleto`,
+`emitir-nota-fiscal` e `finalizar-compra`, e só servia às listas de `lists/content/`.
+
+### Causa raiz
+
+O aviso de produção foi escrito pensando nos caminhos, e o exemplo de parâmetros copiou o valor mais comum das
+ferramentas, o `1`, que num sistema é também o número do primeiro registro. O filtro comparava a linha inteira com
+`01-actions.txt`, que tem uma grafia de cada nome. As variações são geradas, e as ações de um setor não podem ir para
+esse arquivo, porque subiriam na lista principal.
+
+### Como foi encontrado
+
+Ao seguir o `README.md` do começo ao fim, como quem nunca viu o projeto, e ler o que sobrava depois do filtro.
+
+### Impacto
+
+Quem seguiu os exemplos num sistema em produção pode ter apagado um registro, emitido uma cobrança ou encerrado a
+própria sessão. O efeito não foi testado em nenhum sistema, e não se sabe de um caso. O exemplo de parâmetros está em
+todas as versões publicadas até a `0.1.0-rc.3`, e o filtro, desde a `0.1.0-rc.2`.
+
+### Correção
+
+Um filtro pela raiz do verbo, `lists/actions.grep`, serve a todas as listas, e os exemplos da `-top1k`, dos parâmetros e
+da lista do alvo usam o resultado dele. O valor dos parâmetros não é um número.
+
+A primeira versão do filtro conhecia só o infinitivo e a palavra inteira, e a revisão achou `gera_boleto.php`,
+`cancelaPedido.php` e `enviarEmail` passando, que são as formas comuns num sistema brasileiro. A segunda cobria a
+terceira pessoa, mas deixava `restoreBackup` e `closeOrder`: com o `-i`, o `grep` não vê a maiúscula que separa as
+palavras. O filtro passou a cruzar o verbo com o objeto. Cruzar demais também erra: `change` com `log` tirava o
+`CHANGELOG.txt`, e `make` com `file`, o `Makefile`.
+
+### Verificação
+
+`crates/wlbr/tests/actions.rs` falha se um nome de ação de `01-actions.txt` ou da lista do teste passar pelo filtro, se
+um nome bom sair, ou se o `README.md` mandar parâmetros de uma lista sem filtro. Uma ação com um verbo ou um objeto que
+ninguém pôs no filtro ainda passa.
+
+**Lição:** um exemplo é copiado como está. O valor de exemplo de um comando que faz pedidos não pode ser um que exista
+no sistema, e um filtro de segurança é testado pelo que ele deixa passar, com as formas que um sistema usa, e não só com
+as da nossa lista.

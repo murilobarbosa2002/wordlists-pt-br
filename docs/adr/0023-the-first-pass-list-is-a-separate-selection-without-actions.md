@@ -35,7 +35,8 @@ Três caminhos foram descartados:
 - São mais 150 requisições para quem roda também a `-top1k`, porque os termos se repetem.
 - A ordem da lista não foi medida: a amostra usada na medição não tem as rotas dos produtos instalados.
 - Um termo novo em `02-stack-markers.txt` tira o último do núcleo. Com 150 deles, o núcleo some da lista.
-- Nada confere se um nome de ação do núcleo falta em `01-actions.txt`. Um teste confere que os que estão lá não entram.
+- Nada confere se um nome de ação do núcleo falta em `01-actions.txt`. Um teste confere que os que estão lá não entram, e
+  outro, que nenhum nome da lista casa com o filtro `lists/actions.grep` (2026-12-29).
 
 ## Rever quando
 
