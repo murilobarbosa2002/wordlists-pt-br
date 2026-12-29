@@ -57,19 +57,19 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-27 | Fluxo de trabalho | Os guias contradiziam as páginas das convenções | Média | `8f85f807` | [workflow-and-process.md](workflow-and-process.md) |
 | 2026-12-27 | Fluxo de trabalho | A versão final não fechava depois de um pré-lançamento | Média | `2e2adf9a` | [workflow-and-process.md](workflow-and-process.md) |
 | 2026-12-27 | Fluxo de trabalho | O modelo de sugerir termos aceitava a experiência própria como origem | Média | `f4b076cc` | [workflow-and-process.md](workflow-and-process.md) |
-| 2026-12-27 | Listas | O `wlbr target` prometia apontar senha e só via a que vem antes do `@` | Média | `3d9ff868` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` ignorava uma URL entre aspas ou no meio da linha | Média | `3d8b1bc2` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` punha na lista a senha de uma credencial vazada | Média | `b1add336` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` lia o corpo de um formulário como endereço | Média | `e86edce2` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` tomava por vazia a senha que começa por um símbolo codificado | Média | `d0872bc9` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` não apontava a senha de um `.env` e punha um pedaço dela na lista | Média | `61ff1c97` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` não lia a URL depois de um `:` e punha o nome do arquivo na lista | Média | `786bebe5` | [lists.md](lists.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` prometia apontar senha e só via a que vem antes do `@` | Média | `3d9ff868` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` ignorava uma URL entre aspas ou no meio da linha | Média | `3d8b1bc2` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` punha na lista a senha de uma credencial vazada | Média | `b1add336` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` lia o corpo de um formulário como endereço | Média | `e86edce2` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` tomava por vazia a senha que começa por um símbolo codificado | Média | `d0872bc9` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` não apontava a senha de um `.env` e punha um pedaço dela na lista | Média | `61ff1c97` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` não lia a URL depois de um `:` e punha o nome do arquivo na lista | Média | `786bebe5` | [target.md](target.md) |
 | 2026-12-28 | Listas | O exemplo do `feroxbuster` visitava também os links de sair e de excluir | Alta | `4f0e7c30` | [lists.md](lists.md) |
 | 2026-12-28 | Fluxo de trabalho | A página de montar a máquina dava um comando que o Ubuntu recusa | Média | `4f0e7c30` | [workflow-and-process.md](workflow-and-process.md) |
-| 2026-12-28 | Listas | O `wlbr target` perdia uma URL, um CPF ou um caminho sem dizer | Média | `adc09454` | [lists.md](lists.md) |
-| 2026-12-28 | Listas | O `wlbr target` ainda punha um pedaço de senha na lista | Alta | `90ba5655` | [lists.md](lists.md) |
-| 2026-12-28 | Listas | O `wlbr target` punha pedaços de uma chave privada na lista | Alta | `ddfcb799` | [lists.md](lists.md) |
-| 2026-12-28 | Listas | O `wlbr target` não reconhecia a chave do PuTTY nem uma chave sem o começo | Alta | `eeb04a68` | [lists.md](lists.md) |
+| 2026-12-28 | Lista do alvo | O `wlbr target` perdia uma URL, um CPF ou um caminho sem dizer | Média | `adc09454` | [target.md](target.md) |
+| 2026-12-28 | Lista do alvo | O `wlbr target` ainda punha um pedaço de senha na lista | Alta | `90ba5655` | [target.md](target.md) |
+| 2026-12-28 | Lista do alvo | O `wlbr target` punha pedaços de uma chave privada na lista | Alta | `ddfcb799` | [target.md](target.md) |
+| 2026-12-28 | Lista do alvo | O `wlbr target` não reconhecia a chave do PuTTY nem uma chave sem o começo | Alta | `eeb04a68` | [target.md](target.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
@@ -80,6 +80,7 @@ posterior à do conserto original.
 - [collection.md](collection.md): a coleta, que saiu do `wlbr`. A entrada fica pela lição.
 - [hooks-and-tests.md](hooks-and-tests.md): hooks de commit, de mensagem e de push, e os testes deles.
 - [lists.md](lists.md): o que o gerador produz e o que a conferência das listas aceita ou recusa.
+- [target.md](target.md): o `wlbr target`, com o que ele lê, o que vai para a lista do alvo e o que ele aponta.
 - [workflow-and-process.md](workflow-and-process.md): worktrees, branches, commits, envio, versões e as instruções de
   trabalho.
 

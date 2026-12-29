@@ -1,0 +1,439 @@
+# Bugs: lista do alvo
+
+O `wlbr target`: o que ele lê de um arquivo ou de uma pasta, o que vai para a lista do alvo e o que ele aponta.
+
+O índice, as severidades e o modelo de entrada estão no [README](README.md).
+
+## O `wlbr target` prometia apontar senha e só via a que vem antes do `@`
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `3d9ff868`
+
+### O que aconteceu
+
+O aviso dizia "URLs com documento, e-mail, conta ou senha". Uma URL como `https://loja.exemplo/entrar?senha=abc123` não
+era contada, e a linha dela não aparecia.
+
+### Causa raiz
+
+A conferência olha o texto da URL atrás de um documento, de uma conta ou de um token, e uma senha não tem forma própria. O
+único caso tratado era o de `usuario:senha@`. O nome do parâmetro, que diz o que o valor é, não era consultado.
+
+### Como foi encontrado
+
+Numa leitura de toda a documentação, ao comparar a frase do `README.md` com o código.
+
+### Impacto
+
+Quem confiou no aviso pode ter perdido um achado. A senha não ia para a lista, a não ser o que vem depois de um `&` sem
+codificar, um limite que continua.
+
+### Correção
+
+Um parâmetro com nome de senha e com valor aponta a linha, também depois do `#` e numa URL dentro de outro parâmetro. A
+primeira versão do conserto só via a palavra separada e deixava passar doze nomes de senha da própria lista de
+parâmetros, como `newpassword`: a revisão os achou.
+
+### Verificação
+
+`a_password_in_a_parameter_is_reported_and_its_value_goes_nowhere`, em `crates/wlbr/src/target.rs`, falha sem o conserto.
+O teste do comando inteiro confere que a senha não aparece na mensagem.
+
+## O `wlbr target` ignorava uma URL entre aspas ou no meio da linha
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `3d8b1bc2`
+
+### O que aconteceu
+
+Com a linha `GET,https://app.exemplo.com.br/conta?senha=abc123`, o comando só dizia "1 linhas ignoradas". O nome `conta`
+não ia para a lista, e a senha não era apontada. O mesmo valia para o JSON do `httpx` e do `katana` e para uma URL entre
+aspas.
+
+### Causa raiz
+
+A leitura procurava uma palavra que fosse a URL, separada por espaço. Para uma tabela não virar nomes, uma vírgula ou
+uma aspa antes da primeira barra descartava a linha inteira, com a URL dentro. Um teste fixava esse descarte como certo.
+
+### Como foi encontrado
+
+Numa revisão do `README.md` contra o programa, com URLs inventadas: a página não dizia que uma linha ignorada também
+ficava fora da busca de senha.
+
+### Impacto
+
+Quem passou um CSV ou um JSON recebeu uma lista incompleta ou vazia, e pode ter perdido a senha que estava numa URL. O
+número de linhas ignoradas aparecia, mas não o que isso significava.
+
+### Correção
+
+A leitura procura toda URL que começa num limite, como uma aspa, uma vírgula ou uma tag, em vez de julgar a linha. O
+teste que fixava o descarte passou a exigir a leitura.
+
+### Verificação
+
+`a_url_is_found_anywhere_in_the_line`, em `crates/wlbr/src/target/urls.rs`, e
+`target_says_the_line_of_a_password_wherever_the_url_is`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
+
+## O `wlbr target` punha na lista a senha de uma credencial vazada
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `b1add336`
+
+### O que aconteceu
+
+Com a linha `https://loja.exemplo/entrar:maria:Abc123`, o nome `entrar:maria:Abc123` ia para a lista do alvo, e a linha
+não era apontada. `https://loja.exemplo:maria:Abc123` contava como linha sem URL.
+
+### Causa raiz
+
+O `:` é aceito num nome, para caminhos como `pedidos:cancelar`, e nada contava quantos havia. A busca de senha só olhava
+antes do `@` e o nome dos parâmetros. Com a credencial colada ao site, a URL não abre, porque `maria` não é uma porta.
+
+### Como foi encontrado
+
+Na revisão da leitura de uma pasta inteira, que torna mais comum passar ao comando uma lista de credenciais.
+
+### Impacto
+
+A senha ficava na lista que vai para o `ffuf` e podia chegar aos logs do alvo, e quem testa não era avisado do achado.
+Não se sabe de um caso.
+
+### Correção
+
+O endereço é separado do usuário e da senha no texto, antes de a URL ser aberta, e só ele dá nomes. A primeira versão do
+conserto procurava a credencial nos pedaços da URL já aberta. Uma senha que começava por `/` ou `?` se partia, passava
+sem aviso e ia para a lista. A segunda trocava `%3A` por `:` na linha toda, e um formulário com uma hora deixava de ser
+apontado. A revisão achou os dois.
+
+### Verificação
+
+`a_leaked_credential_is_reported_and_only_the_address_gives_names`, em `crates/wlbr/src/target.rs`, e
+`target_points_at_every_leaked_credential_of_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
+
+## O `wlbr target` lia o corpo de um formulário como endereço
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `e86edce2`
+
+### O que aconteceu
+
+`usuario=ana.silva&senha=Abc123` contava como URL lida, sem nome e sem aviso. `usuario=ana&senha=Abc/xyz` era apontado,
+mas punha `xyz`, um pedaço da senha, na lista. Com `]]></request>` no fim, como o Burp grava, a linha contava como sem
+URL.
+
+### Causa raiz
+
+Uma linha sem `://` podia ser só um site ou um caminho. Um ponto antes da primeira barra fazia o formulário inteiro ser o
+nome do site, onde a busca de senha não olha. Sem o ponto, ele era um caminho, e a barra da senha o partia em dois nomes.
+
+### Como foi encontrado
+
+Ao conferir um teste da correção anterior, que falhou com um valor com ponto e passou sem ele.
+
+### Impacto
+
+Uma senha num formulário salvo podia passar sem aviso, ou ter um pedaço na lista que vai para o `ffuf`. Não se sabe de um
+caso.
+
+### Correção
+
+Um texto com dois campos ou mais, unidos por `&`, é lido como parâmetros: os nomes dos campos vão para a lista de
+parâmetros, e o valor não vira nome. A primeira versão do conserto aceitava um campo só, e `maria:Abc=123` punha um
+pedaço da senha na lista: a revisão achou.
+
+### Verificação
+
+`a_form_gives_its_fields_and_never_a_piece_of_the_password`, em `crates/wlbr/src/target.rs`, e
+`target_points_at_the_password_of_a_form_saved_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
+
+## O `wlbr target` tomava por vazia a senha que começa por um símbolo codificado
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `d0872bc9`
+
+### O que aconteceu
+
+`https://loja.exemplo/entrar?senha=%23Abc123` contava como URL lida, sem aviso de senha. O mesmo acontecia com `%26` e
+`%3B` no começo do valor.
+
+### Causa raiz
+
+A busca decodificava o texto inteiro antes de separar os parâmetros. O `%23` virava `#`, que encerra o valor, e a senha
+parecia vazia.
+
+### Como foi encontrado
+
+Na revisão da leitura de formulários, com um valor inventado.
+
+### Impacto
+
+Uma senha que começa por `#`, `&` ou `;` passava sem aviso. O valor não ia para a lista.
+
+### Correção
+
+A busca decodifica o nome do campo e olha o valor como veio, sem decodificar. A primeira versão do conserto guardava os
+separadores codificados dentro do nome, e `usuario%3Dana%3Bpass%3DAbc123` deixava de ser apontado: a revisão achou.
+
+### Verificação
+
+`a_password_that_starts_with_an_encoded_symbol_is_reported`, em `crates/wlbr/src/target.rs`, falha sem o conserto.
+`a_password_after_an_encoded_separator_is_reported` guarda o que já funcionava.
+
+## O `wlbr target` não apontava a senha de um `.env` e punha um pedaço dela na lista
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `61ff1c97`
+
+### O que aconteceu
+
+Num arquivo, `DB_PASSWORD=Abc.123` e `DB_PASSWORD="Abc123"` não eram apontadas, e `DB_PASSWORD=Abc/xyz` punha `xyz` na
+lista. Numa pasta, nem `DB_PASSWORD=Abc123` era apontada. A senha de `DATABASE_URL=mysql://root:Abc123@127.0.0.1/loja`
+também passava sem aviso.
+
+### Causa raiz
+
+Uma linha `NOME=valor` não era um formato conhecido. Ela era lida como o nome de um site, se tinha um ponto, ou como um
+caminho, que a barra do valor partia em nomes. Com aspas ou com o nome antes do endereço, a URL não abria.
+
+### Como foi encontrado
+
+Na revisão da leitura de formulários, com linhas inventadas.
+
+### Impacto
+
+Uma senha achada num arquivo de configuração podia passar sem aviso, ou ter um pedaço na lista que vai para o `ffuf`. Não
+se sabe de um caso.
+
+### Correção
+
+Uma linha que é só `NOME=valor` é reconhecida antes de se procurar um endereço. A partir daí só o valor é lido: ele
+passa pela mesma busca de senha e de dado pessoal de uma URL, e só um endereço dá nomes. A primeira versão do conserto
+voltava a ler a linha inteira, e `PASSWORD_RESET_URL=https://loja.exemplo/conta/recuperar` era tomada por senha e perdia
+os nomes: a revisão achou.
+
+### Verificação
+
+`a_setting_with_a_password_is_reported_and_its_value_goes_nowhere`, em `crates/wlbr/src/target.rs`, e
+`target_points_at_the_passwords_of_an_env_file_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
+
+## O `wlbr target` não lia a URL depois de um `:` e punha o nome do arquivo na lista
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `786bebe5`
+
+### O que aconteceu
+
+`INFO:root:https://loja.exemplo/painel` contava como URL lida, sem nenhum nome. A saída do `grep -r`, como
+`recon/urls.txt:https://loja.exemplo/painel`, punha `recon` e `urls.txt` na lista e era apontada como se tivesse senha. A
+senha de `maria:Abc123:https://loja.exemplo/entrar` passava sem aviso.
+
+### Causa raiz
+
+A leitura só aceitava uma URL depois de um espaço, de uma aspa ou de outro sinal de abertura, e o `:` não estava entre eles.
+A linha inteira era então lida como um endereço só, com o texto da frente como esquema ou como caminho.
+
+### Como foi encontrado
+
+Na revisão da credencial vazada, com a ordem trocada. O caso do `grep` apareceu ao testar outros textos antes do `:`.
+
+### Impacto
+
+Quem passou um log ou a saída do `grep` recebeu uma lista sem os nomes da URL, ou com os nomes dos próprios arquivos.
+
+### Correção
+
+O `:` passa a contar como começo, menos depois de um `?`. O texto antes dele não dá nomes, e é apontado se for
+`usuário:senha`. O `arquivo:linha:` do `grep` sai antes da leitura. A primeira versão do conserto tomava
+`maria@loja.exemplo:12345` por um arquivo com o número da linha, sem aviso: a revisão achou.
+
+### Verificação
+
+`a_url_after_a_colon_is_read_and_what_comes_before_gives_no_name` e
+`a_leaked_credential_before_the_address_is_reported`, em `crates/wlbr/src/target.rs`, falham sem o conserto. O login ao
+lado de outra URL, que também passava sem aviso, está em `a_login_is_reported_beside_another_url`.
+
+## O `wlbr target` perdia uma URL, um CPF ou um caminho sem dizer
+
+- **Data:** 2026-12-28
+- **Severidade:** média
+- **Commit:** `adc09454`
+
+### O que aconteceu
+
+A URL e a senha de `http.url=https://loja.exemplo/painel?senha=Abc123`, no meio de uma linha, passavam sem nome e sem
+aviso. Um CPF com pontos sozinho na linha não era apontado: num arquivo passado direto, contava como URL lida, e numa
+pasta, como linha sem URL. De um `robots.txt`, `Disallow:/painel` se perdia com o `--host`, porque virava o endereço de
+um site chamado `disallow`, e numa pasta, em que uma palavra sozinha só é lida com a `/` na frente. Uma regra com
+comentário era ignorada sempre.
+
+### Causa raiz
+
+Cada leitura só conhecia a forma mais comum. O nome antes do `=` aceitava letras, números e `_`, com um espaço antes. Um
+texto com ponto antes da primeira barra era sempre um site, e a busca de documento só olha o que vem depois do site. O
+caminho de um `Disallow` só era achado como a última palavra de uma linha com mais de uma.
+
+### Como foi encontrado
+
+Na leitura do `README.md` contra o programa, antes de fechar a `0.1.0-rc.2`: cada frase foi conferida com linhas
+inventadas.
+
+### Impacto
+
+Nomes que faltavam na lista, e uma senha ou um CPF sem aviso. Não se sabe de um caso. A `0.1.0-rc.2` saiu com o defeito, e
+o `README.md` dela o descreve.
+
+### Correção
+
+Uma segunda leitura, num arquivo próprio, procura a URL depois de qualquer nome com `=`, menos dentro de outro endereço.
+O documento sozinho na linha e a regra do `robots.txt` também têm uma leitura própria. As duas primeiras versões do
+conserto mudavam a leitura que já existia, e a revisão as recusou:
+`url=https://loja.exemplo/busca?q=d'agua&senha=Abc123` deixava de ser apontada. A terceira só acrescentava, mas relia o
+resto da linha a cada URL e levava minutos numa linha de 200 KB sem espaço. Na versão final, a leitura antiga não muda,
+e a nova não relê a linha a cada URL.
+
+### Verificação
+
+`a_url_is_found_after_any_name_and_an_equal_sign` e `a_robots_rule_gives_its_path`, em `crates/wlbr/src/target/urls.rs`,
+`each_character_of_a_long_word_is_read_once`, em `target/values.rs`,
+`a_document_alone_in_the_line_is_reported_and_gives_no_name`, em `crates/wlbr/src/target.rs`, e
+`target_reads_a_log_a_robots_file_and_a_document_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
+
+## O `wlbr target` ainda punha um pedaço de senha na lista
+
+- **Data:** 2026-12-28
+- **Severidade:** alta
+- **Commit:** `90ba5655`
+
+### O que aconteceu
+
+`DB_PASSWORD=Abc/xyz;` era apontada, mas `xyz` ia para a lista. De `https://loja.exemplo/entrar:LOJA/maria:Abc123`, a
+senha ia inteira, sem aviso. Um pedaço dela ia também de uma credencial separada por `;` ou `|`, do campo de senha de um
+`multipart/form-data` e de `API_KEY=/abc/xyz`, sem aviso, e da saída do `grep` num arquivo como `.env.production`, com
+aviso.
+
+### Causa raiz
+
+A leitura tenta entender a linha, e o que ela não reconhece vira um caminho. Cada conserto anterior ensinava um formato, e
+o seguinte continuava passando. Nada olhava a linha depois, para perguntar se um nome veio de um trecho com cara de
+segredo.
+
+### Como foi encontrado
+
+Na leitura do `README.md` contra o programa, antes de fechar a `0.1.0-rc.2`. A medição para o conserto achou outras
+formas do mesmo problema, como `+DB_PASSWORD=Abc/xyz`, do `git diff`, `DB_PASSWORD+=Abc/xyz` e
+`loja.exemplo;maria;Abc/xyz`.
+
+### Impacto
+
+O `ffuf` pede cada nome da lista ao alvo, então a senha podia parar nos logs dele. Não se sabe de um caso.
+
+### Correção
+
+Uma trava depois da leitura. Ela acha o trecho com cara de segredo, troca as letras e os números por zeros, lê a linha de
+novo e só deixa na lista o nome que aparece nas duas leituras. Foram recusados um leitor para cada formato antes da
+leitura, porque ele podia criar um vazamento novo, e um arquivo à parte com os nomes em dúvida, porque gravaria a senha.
+
+### Verificação
+
+`a_piece_of_a_password_never_reaches_the_list`, `what_looks_like_a_credential_leaves_the_list_and_is_reported_apart`,
+`the_value_of_a_key_leaves_the_list_and_is_reported_as_a_token`, `the_password_of_a_multipart_form_leaves_the_list` e
+`a_secret_never_reaches_the_list`, em `crates/wlbr/src/target.rs`, falham sem o conserto. As formas conhecidas que ainda
+passam estão no `README.md`.
+
+## O `wlbr target` punha pedaços de uma chave privada na lista
+
+- **Data:** 2026-12-28
+- **Severidade:** alta
+- **Commit:** `ddfcb799`
+
+### O que aconteceu
+
+De um `id_rsa` passado direto, iam para a lista os pedaços da chave entre uma `/` e outra, menos os compridos, que já
+eram tomados por token. Numa pasta, só os de uma linha que começasse por `/`: de 2.400 chaves inventadas, de oito
+formas, 22% puseram um pedaço na lista, e um terço dessas não tinha nenhum aviso. Nas outras, o aviso era o de token.
+
+### Causa raiz
+
+O corpo de uma chave é base64, que usa a `/`. Cada linha era lida sozinha, sem saber que estava dentro de um bloco
+`-----BEGIN ... -----END`, e a forma dela é a de um caminho.
+
+### Como foi encontrado
+
+Na medição do conserto anterior, o do pedaço de senha.
+
+### Impacto
+
+O `ffuf` pede cada nome da lista ao alvo, então pedaços da chave podiam parar nos logs dele. Não se sabe de um caso.
+
+### Correção
+
+`target/pem.rs` acha as linhas de uma chave antes da leitura, e elas não dão nome. A linha em que uma chave privada
+começa é apontada.
+
+Três versões foram recusadas na revisão. A primeira reconhecia o começo da linha: não via a saída do `grep -r -A5`, sem
+o número da linha, e a chave ia para a lista. A segunda confiava nas marcas: tirava os nomes que estivessem entre um
+`-----BEGIN` e um `-----END` só citados, e uma senha logo abaixo de um certificado cortado perdia o aviso. A terceira
+olhava se a linha tinha um trecho que parecia base64, e um log com tokens depois de uma marca citada perdia os nomes. A
+que ficou exige também que as letras em volta do trecho sejam as da linha do `-----BEGIN`, e toda linha continua a
+passar pela busca de senha.
+
+### Verificação
+
+`a_piece_of_a_private_key_never_reaches_the_list` e `a_private_key_in_one_line_is_reported`, em
+`crates/wlbr/src/target.rs`, falham sem o conserto. `a_list_of_paths_after_a_quoted_mark_is_read`,
+`a_line_with_a_token_after_a_quoted_mark_is_read`, `a_password_below_a_cut_key_is_still_reported` e os testes de
+`target/pem.rs` guardam os casos em que as versões recusadas erravam. As formas conhecidas que ainda passam estão no
+`README.md`.
+
+## O `wlbr target` não reconhecia a chave do PuTTY nem uma chave sem o começo
+
+- **Data:** 2026-12-28
+- **Severidade:** alta
+- **Commit:** `eeb04a68`
+
+### O que aconteceu
+
+Com o arquivo passado direto, 201 de 300 `.ppk` inventados e 290 de 300 trechos sem o `-----BEGIN`, como o de um
+`tail id_rsa`, puseram pedaços da chave na lista. Numa pasta, 16 e 29, e em 272 e 267 dos 300 não havia nenhum aviso.
+
+### Causa raiz
+
+O conserto anterior procurava as linhas de uma chave a partir do `-----BEGIN`. Um `.ppk` não tem essa marca: ele diz
+quantas linhas vêm depois, em `Private-Lines: 14`. E um arquivo cortado pode ter só o fim da chave, ou só o meio.
+
+### Como foi encontrado
+
+Na medição do conserto da chave privada. As duas formas ficaram escritas como limite, com uma issue própria.
+
+### Impacto
+
+O mesmo da chave com o `-----BEGIN`: o `ffuf` pediria os pedaços ao alvo. Não se sabe de um caso.
+
+### Correção
+
+Num `.ppk`, saem as linhas que ele próprio conta. Com só o `-----END`, as linhas são procuradas de trás para a frente.
+Sem marca nenhuma, sai a linha só de base64 com 60 sinais ou mais, com as vizinhas da mesma largura. A linha do
+`Private-Lines` e a do `-----END` sozinho são apontadas.
+
+Três versões foram recusadas na revisão. Na primeira, um `-----END` só citado tirava os nomes de todas as linhas de
+cima, porque uma linha sem base64 contava como vizinha de largura zero, e uma lista de rotas prendia o programa num laço
+sem fim. Nas outras duas, o tempo crescia com o quadrado do tamanho: num arquivo com muitos `-----END` e numa linha só
+com muitos `Private-Lines`.
+
+### Verificação
+
+`a_piece_of_a_putty_key_never_reaches_the_list`, `the_end_of_a_private_key_without_its_start_is_reported` e
+`a_line_of_base64_without_any_mark_gives_no_names`, em `crates/wlbr/src/target.rs`, falham sem o conserto.
+`an_end_that_is_only_quoted_hides_nothing`, no mesmo arquivo, `a_line_without_marks_is_found_once`, em `target/pem.rs`,
+e `target_reads_many_ends_of_a_key_in_little_time`, em `crates/wlbr/tests/target.rs`, guardam os erros das versões
+recusadas. O formato do `.ppk` foi conferido no [manual do
+PuTTY](https://the.earth.li/~sgtatham/putty/latest/htmldoc/AppendixC.html), e as chaves do teste são inventadas: nenhuma
+saiu do `puttygen`.

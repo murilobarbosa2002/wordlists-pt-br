@@ -236,7 +236,7 @@ dado pessoal, e o campo nem era obrigatório.
 Na mesma leitura apareceram outras frases que prometiam mais do que o projeto faz. O `README.md` citava listas de API e
 de subdomínios, que só estão planejadas, e não dizia como baixar as listas. O `SECURITY.md` prometia limpar o histórico,
 o que o GitHub não garante. O `README.md` dizia que o `wlbr target` aponta uma senha, e ele só apontava a que vem antes
-do `@` ([consertado depois](lists.md#o-wlbr-target-prometia-apontar-senha-e-só-via-a-que-vem-antes-do-)).
+do `@` ([consertado depois](target.md#o-wlbr-target-prometia-apontar-senha-e-só-via-a-que-vem-antes-do-)).
 
 ### Causa raiz
 
