@@ -25,6 +25,7 @@ use crate::terms::TermKind;
 use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
 use grep::text_after_the_file;
+use logins::has_a_login_with_a_plus;
 use multipart::FormPart;
 use pem::{KeyPart, lines_of_keys};
 use secrets::{Certainty, Secret, SecretKind, secrets_in, without_secrets};
@@ -299,7 +300,8 @@ fn what_to_check(found: &FoundUrl) -> Option<SensitiveData> {
 }
 
 fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
-    let after_the_host = url[Position::BeforePath..].replace('+', " ");
+    let as_written = &url[Position::BeforePath..];
+    let after_the_host = as_written.replace('+', " ");
     let parts: Vec<&str> = after_the_host
         .split('/')
         .filter(|part| !part.is_empty())
@@ -313,6 +315,7 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
     if has_credentials
         || ACCOUNT.is_match(&decoded)
         || LOGIN_BEFORE_A_HOST.is_match(&decoded)
+        || has_a_login_with_a_plus(&percent_decode_str(as_written).decode_utf8_lossy())
         || has_a_password(&after_the_host)
         || is_in_a_part_or_a_pair(contains_document_or_email)
     {
@@ -1402,6 +1405,45 @@ mod tests {
                     "{name} em {line}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn a_login_with_a_plus_is_reported_inside_a_value() {
+        for address in [
+            "root:Abc+123@10.0.0.5",
+            "svc_app:Abc123+@banco",
+            ":+Abc1@10.0.0.5",
+        ] {
+            for line in [
+                format!("DATABASE_URL=postgres://{address}:5432/loja"),
+                format!("https://loja.exemplo/ir?u=postgres://{address}/loja"),
+                format!("https://loja.exemplo/ir?u=postgres%3A%2F%2F{address}%2Floja"),
+                format!("usuario=ana&banco=mysql://{address}/loja"),
+            ] {
+                for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                    let (names, lines, _) = names_and_warnings(lone_word, &line);
+                    assert_eq!(lines, [1], "{line}");
+                    assert!(!has(&names, "Abc") && !has(&names, "123"), "{line}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_plus_that_is_a_space_is_not_a_login() {
+        for line in [
+            "https://loja.exemplo/busca?q=a+b",
+            "https://loja.exemplo/busca?q=ver+http://loja:8080+com+a+@bia",
+            "https://loja.exemplo/enviar?url=http%3A%2F%2Floja%3A8080&text=Veja+isso+de+%40bia",
+            "https://loja.exemplo/busca?q=ver+http%3A%2F%2Floja%3A8080+com+a+%40bia",
+        ] {
+            let (_, report) = read(&[line]);
+            assert_eq!(
+                report.lines_with_personal_data,
+                Vec::<usize>::new(),
+                "{line}"
+            );
         }
     }
 

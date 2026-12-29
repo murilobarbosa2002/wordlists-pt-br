@@ -3,9 +3,9 @@
 - **Situação:** Em desenvolvimento
 - **Resumo:** O `wlbr target` lê mais linhas de um log, de um HTML e de um `robots.txt`, e aponta um CPF ou CNPJ sozinho
   na linha. Ele também deixa fora da lista o pedaço de senha que ainda passava em vários formatos e o texto de uma chave
-  privada, e aponta a linha em que ela começa. A senha com parêntese ou aspas antes do `@` volta a ser apontada. O texto
-  do projeto no perfil do mantenedor no GitHub passa a ser mantido neste repositório, em inglês, e muda junto com o
-  projeto.
+  privada, e aponta a linha em que ela começa. A senha com parêntese ou aspas antes do `@` volta a ser apontada, e a com
+  `+` num `.env` passa a ser. O texto do projeto no perfil do mantenedor no GitHub passa a ser mantido neste
+  repositório, em inglês, e muda junto com o projeto.
 
 ## Corrigido
 
@@ -187,6 +187,32 @@ nome mudou, e de 4 mil linhas de código público com `://` e `@`, só uma passo
 **Para quem usa:** o `wlbr target` volta a apontar a linha com um usuário e uma senha antes do `@` quando a senha tem um
 parêntese, uma chave, `<`, `>` ou aspas, com poucas exceções. Se você conferiu um arquivo com a `0.1.0-rc.2`, rode de
 novo.
+
+### O `wlbr target` não apontava a senha com `+` num `.env` ou num parâmetro
+
+`DATABASE_URL=postgres://ana:Abc+123@10.0.0.5:5432/loja` passava sem aviso. O mesmo valia para o endereço dentro de um
+parâmetro ou de um formulário. Sozinho na linha, ele era apontado.
+
+**Por quê.** Num parâmetro, o `+` vale um espaço, e a busca o trocava antes de procurar o usuário e a senha. Um login não
+tem espaço, então nada era achado.
+
+**Como funciona.** O login é procurado também no texto como ele está escrito. Se o que seria a senha começa por um
+número que pode ser a porta, como em `?q=ver+http://loja:8080+com+a+@bia`, ou se tem `&nome=`, como em
+`?url=http://loja:8080&text=Veja+isso+de+@bia`, o `+` é um espaço, e a linha não é apontada.
+
+**Onde está.** `has_a_login_with_a_plus`, em `crates/wlbr/src/target/logins.rs`, e `find_sensitive_data`, em `target.rs`.
+
+**Limites.** Continuam sem aviso, num `.env` ou num parâmetro, a senha que começa por um número de 80 a 65535 seguido de
+um `+`, como `996+Abc`, a que tem `&nome=` e a de um usuário com um `+`.
+
+**Testes.** Unitários em `target/logins.rs` e `target.rs`. De 14.900 logins inventados com um `+`, num `.env`, num YAML,
+num formulário ou num parâmetro, 5.179 passavam sem aviso, e agora são 7. De 30 mil buscas e links comuns com `+`,
+nenhum passou a ser apontado.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** o `wlbr target` passa a apontar a senha com um `+` num endereço de um `.env`, de um parâmetro ou de um
+formulário. Se você conferiu um arquivo desses com uma versão anterior, rode de novo.
 
 ## Documentação
 
