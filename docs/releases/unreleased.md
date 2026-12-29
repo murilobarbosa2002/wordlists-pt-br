@@ -128,14 +128,15 @@ chave tem cara de token. Numa linha sem marca, ele sai.
 **Limites.** Ainda vão para a lista a linha de uma chave numa saída com cor, como a do `grep --color=always`, e a de um
 log em que as letras antes dela mudam a cada linha. De uma chave cortada, sem marcas ou de um arquivo ordenado, como o
 do `sort -u`, às vezes a última linha dela e, mais raro, uma do meio que começa por `/` e tem um trecho com cara de
-palavra. Na saída do `grep` ou num log, também a que não tem marca nenhuma ou está separada das marcas por 10 linhas
-seguidas de outra coisa. Num arquivo ordenado, os nomes que caem entre as duas marcas podem se perder. Numa pasta, um
-trecho sem marca nenhuma sai da lista sem ser apontado, se não dava nome. Logo depois de uma chave cortada, um caminho
-com número e sem nenhuma palavra, como `/V2/CLIENTES`, pode ser tomado pela última linha dela, e num `.ppk` a que só
-falta a última, a rota seguinte também. Uma rota com um ID comprido e sem uma palavra inteira nem um nome desses, como
-`/NFE/<ID>` ou `/GetConta/<ID>`, também é tomada por linha de chave: perto de uma marca só citada, com 24 sinais ou
-mais, e em qualquer arquivo, com 60. Perto das marcas citadas, ela pode levar as rotas vizinhas. Um texto que só cita o
-`-----BEGIN` de uma chave privada ou o `Private-Lines` de um `.ppk` é apontado à toa.
+palavra. Se o corte cai no meio de uma linha, como o do `tail -c`, também o que sobra dela. Na saída do `grep` ou num
+log, também a que não tem marca nenhuma ou está separada das marcas por 10 linhas seguidas de outra coisa. Num arquivo
+ordenado, os nomes que caem entre as duas marcas podem se perder. Numa pasta, um trecho sem marca nenhuma sai da lista
+sem ser apontado, se não dava nome. Logo depois de uma chave cortada, um caminho com número e sem nenhuma palavra, como
+`/V2/CLIENTES`, pode ser tomado pela última linha dela, e num `.ppk` a que só falta a última, a rota seguinte também.
+Uma rota com um ID comprido e sem uma palavra inteira nem um nome desses, como `/NFE/<ID>` ou `/GetConta/<ID>`, também é
+tomada por linha de chave: perto de uma marca só citada, com 24 sinais ou mais, e em qualquer arquivo, com 60. Perto das
+marcas citadas, ela pode levar as rotas vizinhas. Um texto que só cita o `-----BEGIN` de uma chave privada ou o
+`Private-Lines` de um `.ppk` é apontado à toa.
 
 **Testes.** Unitários em `target/pem.rs` e `target.rs`, e o comando inteiro, com uma pasta, em
 `crates/wlbr/tests/target.rs`. Chaves descartáveis do `openssl` e do `ssh-keygen` foram postas em 59 formas, como a
@@ -143,17 +144,19 @@ saída do `grep`, um `diff` e um log. Das inteiras, nenhuma pôs um pedaço na l
 cortadas num ponto qualquer e passadas direto, cerca de duas em cem deixaram um pedaço de 5 sinais ou mais da última
 linha. De cerca de 40 mil nomes em volta de chaves e de marcas citadas, com tokens, IDs e rotas compridas no meio,
 nenhum se perdeu. Com 300 `.ppk` inventados em cada uma de 11 formas, nenhum deixou um pedaço, contra até 212 antes. Dos
-trechos sem o começo, em 7 formas, no máximo 9 de 300 deixaram, contra até 299. De 177 mil nomes inventados, em 25
-formas de lista com marcas citadas, IDs, siglas e rotas compridas, perderam-se 359, todos em duas formas raras: a rota
-logo depois de um `.ppk` a que só falta a última linha e a rota sem a barra ao lado de um token da mesma largura. De
-6.489 arquivos públicos, só saiu base64.
+trechos sem o começo, em 7 formas, no máximo 9 de 300 deixaram, contra até 299. Com o corte no meio de uma linha, 88 de
+250 deixaram o que sobrou dela, e a chave foi apontada em todos. De 177 mil nomes inventados, em 25 formas de lista com
+marcas citadas, IDs, siglas e rotas compridas, perderam-se 359, todos em duas formas raras: a rota logo depois de um
+`.ppk` a que só falta a última linha e a rota sem a barra ao lado de um token da mesma largura. De 6.489 arquivos
+públicos, só saiu base64.
 
 **Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
 
 **Para quem usa:** o `wlbr target` tira da lista os pedaços de uma chave privada ou de um certificado, e aponta a linha
 em que a chave privada começa. Vale também para a chave do PuTTY e para um trecho sem o começo. Ainda podem entrar os de
-uma saída com cor e os de um trecho solto na saída do `grep` ou num log: leia a lista antes de usá-la. Uma lista feita
-com uma versão anterior a partir de um arquivo com uma chave pode ter pedaços dela: gere-a de novo.
+uma saída com cor, os de um trecho solto na saída do `grep` ou num log, a ponta de uma chave cortada no meio de uma
+linha e, às vezes, a última linha de uma chave num arquivo ordenado: leia a lista antes de usá-la. Uma lista feita com
+uma versão anterior a partir de um arquivo com uma chave pode ter pedaços dela: gere-a de novo.
 
 ### O `wlbr target` deixava passar a senha com parêntese, chave, `<`, `>` ou aspas
 
@@ -203,7 +206,7 @@ número que pode ser a porta, como em `?q=ver+http://loja:8080+com+a+@bia`, ou s
 **Onde está.** `has_a_login_with_a_plus`, em `crates/wlbr/src/target/logins.rs`, e `find_sensitive_data`, em `target.rs`.
 
 **Limites.** Continuam sem aviso, num `.env` ou num parâmetro, a senha que começa por um número de 80 a 65535 seguido de
-um `+`, como `996+Abc`, a que tem `&nome=` e a de um usuário com um `+`.
+um `+`, de um ponto ou de um separador, como `996+Abc` e `996.Abc+1`, a que tem `&nome=` e a de um usuário com um `+`.
 
 **Testes.** Unitários em `target/logins.rs` e `target.rs`. De 14.900 logins inventados com um `+`, num `.env`, num YAML,
 num formulário ou num parâmetro, 5.179 passavam sem aviso, e agora são 7. De 30 mil buscas e links comuns com `+`,
@@ -211,8 +214,9 @@ nenhum passou a ser apontado.
 
 **Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
 
-**Para quem usa:** o `wlbr target` passa a apontar a senha com um `+` num endereço de um `.env`, de um parâmetro ou de um
-formulário. Se você conferiu um arquivo desses com uma versão anterior, rode de novo.
+**Para quem usa:** o `wlbr target` passa a apontar a senha com um `+` num endereço de um `.env`, de um parâmetro ou de
+um formulário, com poucas exceções, como a que começa por um número que pode ser uma porta. Se você conferiu um arquivo
+desses com uma versão anterior, rode de novo.
 
 ## Documentação
 
@@ -261,3 +265,24 @@ legais: um termo de licença que falta conferir trava a versão, também um pré
 **Limites.** Nada confere o campo, nem se "ainda não lançada" foi trocado pelo número ao fechar uma versão.
 
 **Referências.** [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-root-cause.md).
+
+### Limites que faltavam e duas frases erradas do card
+
+A leitura das páginas contra o programa, antes de fechar a versão, achou frases que prometiam mais do que ele faz.
+
+- `README.md` e [privacidade](../contributing/privacy.md): a senha com um espaço antes de uma `/`, num parâmetro ou numa
+  credencial, só é apontada se o endereço começa por algo como `https://` ou por `/`. Com um espaço em volta do `=`, a
+  de `recon/my.cnf:3:password = Abc123` passa sem aviso. De uma chave cortada no meio de uma linha, o que sobra dela
+  pode ir para a lista. Uma linha só de base64 que daria um nome é apontada, e as duas páginas não diziam.
+- O card do perfil dizia que as listas comuns não têm `boleto` e `pix`, e o `raft-medium-directories` tem. Dizia também
+  que as listas vêm só de fontes públicas, e há 41 caminhos de conhecimento geral.
+- [Aspectos legais](../legal.md): a página diz o que a exceção da licença do GCC exige e que o `wlbr` cumpre. A licença da
+  musl, que vai no programa de Linux, entra nas [fontes](../sources.md), com a data em que foi lida.
+- [Arquitetura](../contributing/architecture.md): `find_outdated` acusa também um corte que a lista não alcança mais. O
+  agente `architecture-reviewer` cita `describe_lines`, o nome atual da função.
+
+**Por quê.** Quem confia num aviso que não sai deixa passar uma senha.
+
+**Limites.** O programa não mudou.
+
+**Referências.** [Antes de fechar uma versão](../contributing/documentation-upkeep.md#antes-de-fechar-uma-versão).
