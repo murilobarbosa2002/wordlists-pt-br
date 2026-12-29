@@ -176,3 +176,25 @@ faz o workflow falhar, e o perfil fica como estava. Se o arquivo some ou muda de
 lá, se ainda houver um, ou mantém o que já mostra, sem aviso.
 
 **Referências.** [ADR-0025](../adr/0025-the-profile-card-is-in-english-and-changes-with-the-project.md).
+
+### O registro de bugs diz a versão de cada conserto
+
+Cada entrada de `docs/bugs` ganha o campo **Versão:** a primeira que traz o conserto, ou "ainda não lançada". Os bugs do
+`wlbr target` saem de `lists.md` para `target.md`, e cada página diz no começo o que ela cobre.
+
+**Por quê.** Quem usa uma versão antiga não tinha como saber se ela tem o bug. O registro foi conferido contra as
+issues, os pull requests e os commits, e faltavam cinco casos: a biblioteca de C da Microsoft no programa da
+`0.1.0-rc.0`, o aviso escondido da lista de nomes, o login dentro de um parâmetro, a promessa de publicar todo relato
+privado e a variável de teste que reprovou três pull requests. Uma data, uma categoria e três severidades estavam
+erradas.
+
+**Como funciona.** Uma senha ou chave que vai para a lista do alvo passa a ser de severidade alta, como as entradas mais
+novas já diziam. Ao fechar uma versão, "ainda não lançada" vira o número dela. A leitura de antes inclui os aspectos
+legais: um termo de licença que falta conferir trava a versão, também um pré-lançamento.
+
+**Onde está.** `docs/bugs`, [fechar uma versão](README.md#fechar-uma-versão) e
+[documentação em dia](../contributing/documentation-upkeep.md#antes-de-fechar-uma-versão).
+
+**Limites.** Nada confere o campo, nem se "ainda não lançada" foi trocado pelo número ao fechar uma versão.
+
+**Referências.** [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-root-cause.md).

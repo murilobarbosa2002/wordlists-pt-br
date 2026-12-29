@@ -79,9 +79,9 @@ um `unreleased.md` vazio, e impede fechar a versão, menos a final de um pré-la
 
 ## Fechar uma versão
 
-Antes, leia o `README.md`, o `CONTRIBUTING.md`, o card do perfil, em `.github/profile-card.md`, e as páginas de
-`docs/contributing` contra o código
-([documentação em dia](../contributing/documentation-upkeep.md#antes-de-fechar-uma-versão)). Depois:
+Antes, leia o `README.md`, o `CONTRIBUTING.md`, o card do perfil, em `.github/profile-card.md`, os [aspectos
+legais](../legal.md) e as páginas de `docs/contributing` contra o código ([documentação em
+dia](../contributing/documentation-upkeep.md#antes-de-fechar-uma-versão)). Depois:
 
 ```bash
 just release 0.1.0
@@ -101,9 +101,11 @@ O comando:
 
 Troque também a versão no [`README.md`](../../README.md) da raiz: a situação, com o número, o link e a data, o zip das
 listas, o `git switch` e o nome da pasta do programa. Tire a frase que diz que algo só está na `main`, se ele sai nesta
-versão, e procure o número antigo com `git grep -n -F <versão anterior> -- README.md SECURITY.md`. Nada confere isso.
-Revise o resultado, faça o commit **numa branch de uma issue** (`chore(release): fecha a versão 0.1.0`) e abra o pull
-request. Nada escreve direto na `main`.
+versão, e procure o número antigo com `git grep -n -F <versão anterior> -- README.md SECURITY.md`. No [registro de
+bugs](../bugs/README.md), troque "ainda não lançada" pelo número da versão nas entradas que
+`git grep -n 'Versão:.* ainda não lançada' -- docs/bugs` mostra. Nada confere isso. Revise o resultado, faça o commit
+**numa branch de uma issue** (`chore(release): fecha a versão 0.1.0`) e abra o pull request. Nada escreve direto na
+`main`.
 
 ## Publicar a versão
 

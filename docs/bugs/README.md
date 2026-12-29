@@ -48,6 +48,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-26 | Listas | Três comandos ignoravam listas sem avisar | Alta | `eb905bf4` | [lists.md](lists.md) |
 | 2026-12-26 | Listas | Uma versão `-top1k` antiga sobrava quando a lista encolhia | Média | `07d8fd2f` | [lists.md](lists.md) |
 | 2026-12-26 | Hooks e testes | O bloqueio de nomes de clientes não via tudo o que ia no commit | Alta | `ca1f0e7c` | [hooks-and-tests.md](hooks-and-tests.md) |
+| 2026-12-26 | Hooks e testes | O aviso de que a lista de nomes não existe ficava escondido | Alta | `d928b563` | [hooks-and-tests.md](hooks-and-tests.md) |
 | 2026-12-26 | Listas | O `verify` aprovava uma lista fora das pastas que ele conhece | Alta | `312d129a` | [lists.md](lists.md) |
 | 2026-12-26 | Listas | No Windows, os erros do `combine` misturavam os separadores | Baixa | `b211b125` | [lists.md](lists.md) |
 | 2026-12-26 | Listas | O filtro de dados pessoais não reconhecia o CNPJ com letras | Alta | `c567f12a` | [lists.md](lists.md) |
@@ -56,20 +57,24 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-27 | Listas | A lista combinada que mudava de nome deixava o arquivo antigo | Média | `ab3866ab` | [lists.md](lists.md) |
 | 2026-12-27 | Fluxo de trabalho | Os guias contradiziam as páginas das convenções | Média | `8f85f807` | [workflow-and-process.md](workflow-and-process.md) |
 | 2026-12-27 | Fluxo de trabalho | A versão final não fechava depois de um pré-lançamento | Média | `2e2adf9a` | [workflow-and-process.md](workflow-and-process.md) |
-| 2026-12-27 | Fluxo de trabalho | O modelo de sugerir termos aceitava a experiência própria como origem | Média | `f4b076cc` | [workflow-and-process.md](workflow-and-process.md) |
-| 2026-12-27 | Listas | O `wlbr target` prometia apontar senha e só via a que vem antes do `@` | Média | `3d9ff868` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` ignorava uma URL entre aspas ou no meio da linha | Média | `3d8b1bc2` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` punha na lista a senha de uma credencial vazada | Média | `b1add336` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` lia o corpo de um formulário como endereço | Média | `e86edce2` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` tomava por vazia a senha que começa por um símbolo codificado | Média | `d0872bc9` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` não apontava a senha de um `.env` e punha um pedaço dela na lista | Média | `61ff1c97` | [lists.md](lists.md) |
-| 2026-12-27 | Listas | O `wlbr target` não lia a URL depois de um `:` e punha o nome do arquivo na lista | Média | `786bebe5` | [lists.md](lists.md) |
+| 2026-12-27 | CI e GitHub | O modelo de sugerir termos aceitava a experiência própria como origem | Média | `f4b076cc` | [ci-and-github.md](ci-and-github.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` prometia apontar senha e só via a que vem antes do `@` | Média | `3d9ff868` | [target.md](target.md) |
+| 2026-12-27 | Fluxo de trabalho | O programa de Windows da `0.1.0-rc.0` levava uma biblioteca de licença não conferida | Média | `0d1f0fa2` | [workflow-and-process.md](workflow-and-process.md) |
+| 2026-12-27 | Fluxo de trabalho | O `SECURITY.md` prometia publicar todo relato privado, até o de um dado pessoal | Média | `15a221f6` | [workflow-and-process.md](workflow-and-process.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` ignorava uma URL entre aspas ou no meio da linha | Média | `3d8b1bc2` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` punha na lista a senha de uma credencial vazada | Alta | `b1add336` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` lia o corpo de um formulário como endereço | Alta | `e86edce2` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` não apontava um login dentro de um parâmetro, com um IP ou um símbolo junto do `@` | Média | `e86edce2` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` tomava por vazia a senha que começa por um símbolo codificado | Média | `d0872bc9` | [target.md](target.md) |
+| 2026-12-27 | Lista do alvo | O `wlbr target` não apontava a senha de um `.env` e punha um pedaço dela na lista | Alta | `61ff1c97` | [target.md](target.md) |
+| 2026-12-28 | Lista do alvo | O `wlbr target` não lia a URL depois de um `:` e punha o nome do arquivo na lista | Média | `786bebe5` | [target.md](target.md) |
 | 2026-12-28 | Listas | O exemplo do `feroxbuster` visitava também os links de sair e de excluir | Alta | `4f0e7c30` | [lists.md](lists.md) |
 | 2026-12-28 | Fluxo de trabalho | A página de montar a máquina dava um comando que o Ubuntu recusa | Média | `4f0e7c30` | [workflow-and-process.md](workflow-and-process.md) |
-| 2026-12-28 | Listas | O `wlbr target` perdia uma URL, um CPF ou um caminho sem dizer | Média | `adc09454` | [lists.md](lists.md) |
-| 2026-12-28 | Listas | O `wlbr target` ainda punha um pedaço de senha na lista | Alta | `90ba5655` | [lists.md](lists.md) |
-| 2026-12-28 | Listas | O `wlbr target` punha pedaços de uma chave privada na lista | Alta | `ddfcb799` | [lists.md](lists.md) |
-| 2026-12-28 | Listas | O `wlbr target` não reconhecia a chave do PuTTY nem uma chave sem o começo | Alta | `eeb04a68` | [lists.md](lists.md) |
+| 2026-12-28 | Lista do alvo | O `wlbr target` perdia uma URL, um CPF ou um caminho sem dizer | Média | `adc09454` | [target.md](target.md) |
+| 2026-12-28 | Lista do alvo | O `wlbr target` ainda punha um pedaço de senha na lista | Alta | `90ba5655` | [target.md](target.md) |
+| 2026-12-28 | Lista do alvo | O `wlbr target` punha pedaços de uma chave privada na lista | Alta | `ddfcb799` | [target.md](target.md) |
+| 2026-12-28 | Hooks e testes | O CodeQL e o gitleaks reprovaram três pull requests pelo nome de uma variável de teste | Baixa | `eeb04a68` | [hooks-and-tests.md](hooks-and-tests.md) |
+| 2026-12-28 | Lista do alvo | O `wlbr target` não reconhecia a chave do PuTTY nem uma chave sem o começo | Alta | `eeb04a68` | [target.md](target.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
@@ -78,8 +83,10 @@ posterior à do conserto original.
 
 - [ci-and-github.md](ci-and-github.md): jobs do CI, actions, pull requests e modelos do GitHub.
 - [collection.md](collection.md): a coleta, que saiu do `wlbr`. A entrada fica pela lição.
-- [hooks-and-tests.md](hooks-and-tests.md): hooks de commit, de mensagem e de push, e os testes deles.
-- [lists.md](lists.md): o que o gerador produz e o que a conferência das listas aceita ou recusa.
+- [hooks-and-tests.md](hooks-and-tests.md): hooks de commit, de mensagem e de push, e os testes do repositório.
+- [lists.md](lists.md): o que o gerador produz, o que a conferência das listas aceita ou recusa, e os exemplos de como
+  usar as listas.
+- [target.md](target.md): o `wlbr target`, com o que ele lê, o que vai para a lista do alvo e o que ele aponta.
 - [workflow-and-process.md](workflow-and-process.md): worktrees, branches, commits, envio, versões e as instruções de
   trabalho.
 
@@ -90,7 +97,7 @@ Uma categoria nova é um arquivo novo, com o nome em inglês, e uma linha nesta 
 | Severidade | Quando |
 | --- | --- |
 | Crítica | Um dado de cliente, um dado pessoal ou um segredo chega ao repositório, ou trabalho é perdido |
-| Alta | Uma proteção fica desligada sem ninguém perceber, algo age onde não devia, ou o trabalho de todos para |
+| Alta | Uma proteção fica desligada sem ninguém perceber, algo age onde não devia, o trabalho de todos para, ou uma senha ou chave achada num teste vai para a lista do alvo |
 | Média | Um resultado sai errado, uma instrução leva ao erro, ou um caminho quebra e há contorno |
 | Baixa | Texto, aviso ou incômodo |
 
@@ -107,6 +114,7 @@ Uma categoria nova é um arquivo novo, com o nome em inglês, e uma linha nesta 
 - **Data:** AAAA-MM-DD, a do conserto
 - **Severidade:** baixa | média | alta | crítica
 - **Commit:** `abcdef12`, o do conserto, ou "não há", se a correção não foi um arquivo
+- **Versão:** `X.Y.Z`, a primeira com o conserto, "ainda não lançada" ou "não há", se não há commit
 
 ### O que aconteceu
 
@@ -121,6 +129,10 @@ Uma categoria nova é um arquivo novo, com o nome em inglês, e uma linha nesta 
 ### Verificação
 ```
 
+- **Versão:** é a primeira linha de `git tag --sort=creatordate --contains <commit>`, sem o `v`, com o último commit do
+  conserto. Sem nenhuma tag, escreva "ainda não lançada": quem fecha a versão troca pelo número
+  ([como](../releases/README.md#fechar-uma-versão)). Uma versão anterior à da entrada tem o bug, se ele já existia nela.
+  A `0.1.0-rc.0` foi a primeira: o que ela já trouxe consertado nunca saiu numa versão.
 - **Causa raiz:** se ela não foi encontrada, a entrada diz isso, sem inventar uma.
 - **Como foi encontrado:** se o registro da época não diz, a entrada também diz isso.
 - **Verificação:** o teste que falha sem o conserto, o que foi conferido à mão e o que nada confere.

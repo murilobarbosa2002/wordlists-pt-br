@@ -1,5 +1,7 @@
 # Bugs: CI e GitHub
 
+Os jobs do CI, as actions, os pull requests e os modelos do GitHub.
+
 O índice, as severidades e o modelo de entrada estão no [README](README.md).
 
 ## Todos os jobs falhavam no checkout
@@ -7,6 +9,7 @@ O índice, as severidades e o modelo de entrada estão no [README](README.md).
 - **Data:** 2026-12-23
 - **Severidade:** alta
 - **Commit:** `e4a25394`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -43,6 +46,7 @@ Os mesmos jobs passaram com a v7. Se a versão voltar para a v4, o CI inteiro fa
 - **Data:** 2026-12-23
 - **Severidade:** média
 - **Commit:** `1dda90ae`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -78,6 +82,7 @@ gitleaks no CI não prova que ela acabou.
 - **Data:** 2026-12-23
 - **Severidade:** baixa
 - **Commit:** não há
+- **Versão:** não há
 
 ### O que aconteceu
 
@@ -110,6 +115,7 @@ request.
 - **Data:** 2026-12-24
 - **Severidade:** média
 - **Commit:** `c2835d70`, e antes dele `bb45bcad`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -147,6 +153,7 @@ sem existir.
 - **Data:** 2026-12-24
 - **Severidade:** baixa
 - **Commit:** `44cb2fe7`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -179,6 +186,7 @@ conferência sozinho.
 - **Data:** 2026-12-25
 - **Severidade:** média
 - **Commit:** `5e3c3936`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -215,6 +223,7 @@ ligado no repositório. O formulário não foi aberto com a conta de outra pesso
 - **Data:** 2026-12-25
 - **Severidade:** baixa
 - **Commit:** `5e3c3936`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -246,3 +255,45 @@ As três opções foram conferidas com as pastas do repositório, e `wlbr --vers
 `subdomains/` for criada, a opção volta no mesmo pull request. Nada faz essa conferência sozinho.
 
 **Lição:** uma mudança de linguagem ou de estrutura inclui os textos de `.github`, que nenhum teste lê.
+
+## O modelo de sugerir termos aceitava a experiência própria como origem
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `f4b076cc`
+- **Versão:** `0.1.0-rc.0`
+
+### O que aconteceu
+
+O campo "De onde vêm" do modelo de issue pedia "documentação, código aberto ou experiência própria". Para quem faz teste
+de invasão, a experiência própria é o sistema de um cliente, e um termo de lá não pode entrar nem anonimizado
+([ADR-0012](../adr/0012-client-and-real-test-data-never-enter-the-repository.md)). A única caixa obrigatória falava de
+dado pessoal, e o campo nem era obrigatório.
+
+Na mesma leitura apareceram outras frases que prometiam mais do que o projeto faz. O `README.md` citava listas de API e
+de subdomínios, que só estão planejadas, e não dizia como baixar as listas. O `SECURITY.md` prometia limpar o histórico,
+o que o GitHub não garante. O `README.md` dizia que o `wlbr target` aponta uma senha, e ele só apontava a que vem antes
+do `@` ([consertado depois](target.md#o-wlbr-target-prometia-apontar-senha-e-só-via-a-que-vem-antes-do-)).
+
+### Causa raiz
+
+O modelo foi escrito antes da regra sobre dados de clientes, e quem escreveu a regra não procurou os modelos de
+`.github`. O modelo mudou em quatro commits depois, um deles para corrigir os próprios modelos, e a frase passou. As
+outras frases eram planos ou resumos que ninguém comparou de novo com o código.
+
+### Como foi encontrado
+
+Numa leitura de toda a documentação, em que cada afirmação foi comparada com o código, os arquivos e os ADRs.
+
+### Impacto
+
+Ninguém tinha aberto uma issue por esse modelo.
+
+### Correção
+
+O modelo recusa termo de teste, de cliente ou de sistema real, com uma caixa obrigatória, e pede o link da fonte para
+`lists/frameworks`. As outras frases dizem o que o projeto faz hoje.
+
+### Verificação
+
+Cada frase corrigida foi conferida no código ou no arquivo de que ela fala. Nada confere o texto de um modelo de issue.

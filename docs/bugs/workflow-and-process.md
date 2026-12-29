@@ -1,5 +1,7 @@
 # Bugs: fluxo de trabalho
 
+Worktrees, branches, commits, envio, versões e as instruções de trabalho.
+
 O índice, as severidades e o modelo de entrada estão no [README](README.md).
 
 ## Guardar o trabalho com `git stash -u` desligou o hook que estava em teste
@@ -7,6 +9,7 @@ O índice, as severidades e o modelo de entrada estão no [README](README.md).
 - **Data:** 2026-12-23
 - **Severidade:** média
 - **Commit:** `3dc5cf0a`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -41,6 +44,7 @@ A recusa vale para o Claude Code. Num terminal comum, nada impede o comando.
 - **Data:** 2026-12-23
 - **Severidade:** baixa
 - **Commit:** não há
+- **Versão:** não há
 
 ### O que aconteceu
 
@@ -72,6 +76,7 @@ Nada impede que aconteça de novo.
 - **Data:** 2026-12-24
 - **Severidade:** média
 - **Commit:** `81be1c67`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -109,6 +114,7 @@ Só a revisão confere se uma instrução ainda é verdade.
 - **Data:** 2026-12-24
 - **Severidade:** média
 - **Commit:** `bb45bcad`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -143,6 +149,7 @@ dela.
 - **Data:** 2026-12-27
 - **Severidade:** média
 - **Commit:** `8f85f807`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -190,6 +197,7 @@ branch foram rodados num clone. Nada confere isso sozinho.
 - **Data:** 2026-12-27
 - **Severidade:** média
 - **Commit:** `2e2adf9a`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -220,52 +228,89 @@ continuam recusadas.
 `test_the_final_version_closes_after_its_prereleases_without_new_changes`, em `scripts/changelog/test_changelog.py`,
 falha sem o conserto. A página que o comando gera hoje saiu igual, byte a byte, antes e depois.
 
-## O modelo de sugerir termos aceitava a experiência própria como origem
+## O programa de Windows da `0.1.0-rc.0` levava uma biblioteca de licença não conferida
 
 - **Data:** 2026-12-27
 - **Severidade:** média
-- **Commit:** `f4b076cc`
+- **Commit:** `0d1f0fa2`
+- **Versão:** `0.1.0-rc.1`
 
 ### O que aconteceu
 
-O campo "De onde vêm" do modelo de issue pedia "documentação, código aberto ou experiência própria". Para quem faz teste
-de invasão, a experiência própria é o sistema de um cliente, e um termo de lá não pode entrar nem anonimizado
-([ADR-0012](../adr/0012-client-and-real-test-data-never-enter-the-repository.md)). A única caixa obrigatória falava de
-dado pessoal, e o campo nem era obrigatório.
-
-Na mesma leitura apareceram outras frases que prometiam mais do que o projeto faz. O `README.md` citava listas de API e
-de subdomínios, que só estão planejadas, e não dizia como baixar as listas. O `SECURITY.md` prometia limpar o histórico,
-o que o GitHub não garante. O `README.md` dizia que o `wlbr target` aponta uma senha, e ele só apontava a que vem antes
-do `@` ([consertado depois](lists.md#o-wlbr-target-prometia-apontar-senha-e-só-via-a-que-vem-antes-do-)).
+O `wlbr.exe` da `0.1.0-rc.0` levava dentro a biblioteca de C da Microsoft. A leitura dos termos não achou uma
+autorização clara para distribuí-la assim, e a release foi apagada do GitHub no dia em que saiu.
 
 ### Causa raiz
 
-O modelo foi escrito antes da regra sobre dados de clientes, e quem escreveu a regra não procurou os modelos de
-`.github`. O modelo mudou em quatro commits depois, um deles para corrigir os próprios modelos, e a frase passou. As
-outras frases eram planos ou resumos que ninguém comparou de novo com o código.
+A pendência estava escrita e não parou a publicação. A [página legal](../legal.md) daquela versão já dizia que os termos
+da Microsoft "ainda não foram conferidos", e a issue #112, aberta segundos antes da tag, pedia a leitura até a `0.1.0`.
+Um pré-lançamento também distribui o programa.
 
 ### Como foi encontrado
 
-Numa leitura de toda a documentação, em que cada afirmação foi comparada com o código, os arquivos e os ADRs.
+Na leitura dos termos do Visual Studio, pedida pela issue #112.
 
 ### Impacto
 
-Ninguém tinha aberto uma issue por esse modelo.
+Quem baixou o pacote de Windows dessa versão tem uma cópia sem autorização clara. O registro não diz quantas vezes ele
+foi baixado.
 
 ### Correção
 
-O modelo recusa termo de teste, de cliente ou de sistema real, com uma caixa obrigatória, e pede o link da fonte para
-`lists/frameworks`. As outras frases dizem o que o projeto faz hoje.
+O programa de Windows passou a ser montado com o MinGW-w64 e usa a biblioteca de C do Windows 10 ou mais novo
+([ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)). A release foi apagada, e
+o [`SECURITY.md`](../../SECURITY.md) pede a quem a baixou que troque o programa.
 
 ### Verificação
 
-Cada frase corrigida foi conferida no código ou no arquivo de que ela fala. Nada confere o texto de um modelo de issue.
+O workflow de publicação lista as DLLs que o programa pede, e para se houver uma do Visual C++, do GCC ou do MinGW-w64.
+Nada lê as pendências da página legal: [antes de fechar uma
+versão](../contributing/documentation-upkeep.md#antes-de-fechar-uma-versão), quem mantém confere se sobrou alguma.
+
+**Lição:** o que falta conferir sobre uma licença trava a primeira versão que leva o código, também um pré-lançamento.
+
+## O `SECURITY.md` prometia publicar todo relato privado, até o de um dado pessoal
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `15a221f6`
+- **Versão:** `0.1.0-rc.2`
+
+### O que aconteceu
+
+O [`SECURITY.md`](../../SECURITY.md) dizia que o relato privado é publicado depois da correção. O mesmo arquivo manda
+usar esse canal para um CPF, um e-mail ou uma credencial achada numa lista.
+
+### Causa raiz
+
+A promessa é da primeira versão do arquivo. Ela serve para uma falha no código, e valia para todo relato. Em 2026-12-26
+a frase foi reescrita, e ninguém a comparou com o trecho do dado pessoal, quatro linhas abaixo.
+
+### Como foi encontrado
+
+Ao escrever o que fazer com um dado pessoal numa versão já publicada, na issue #111.
+
+### Impacto
+
+Quem seguisse a página publicaria o dado que o relato pede para tirar, contra o
+[ADR-0012](../adr/0012-client-and-real-test-data-never-enter-the-repository.md). O registro não cita nenhum relato desse
+tipo.
+
+### Correção
+
+Um relato sobre dado pessoal, dado de cliente ou credencial é fechado sem ser publicado. Os passos estão em
+[privacidade](../contributing/privacy.md#numa-versão-publicada).
+
+### Verificação
+
+Os dois trechos foram relidos juntos em 2026-12-28 e dizem o mesmo. Nada confere esse texto sozinho.
 
 ## A página de montar a máquina dava um comando que o Ubuntu recusa
 
 - **Data:** 2026-12-28
 - **Severidade:** média
 - **Commit:** `4f0e7c30`
+- **Versão:** `0.1.0-rc.2`
 
 ### O que aconteceu
 

@@ -3,7 +3,8 @@
 ## Status
 
 Aceito (2026-12-23). Emendado (2026-12-25): a pasta `docs/bugs` passou a existir, e a skill `record-change` e o modelo
-de PR pedem a entrada. A decisão é a mesma.
+de PR pedem a entrada. Emendado (2026-12-28): a entrada diz também a primeira versão com o conserto, e os bugs do
+`wlbr target` ganham uma página própria. A decisão é a mesma.
 
 ## Contexto
 
@@ -17,7 +18,7 @@ próximo hook ou o próximo teste não descobre isso lendo o código.
 ## Decisão
 
 - Todo bug corrigido ganha uma entrada em `docs/bugs/`, na mesma branch da correção: o que aconteceu, a causa raiz, como
-  foi encontrado, o impacto, a correção e como saber que ele não voltou.
+  foi encontrado, o impacto, a correção, a primeira versão com ela e como saber que ele não voltou.
 - Um índice lista todas, e ele é lido antes de um trabalho que não seja trivial.
 - O que o registro da época não diz fica dito, em vez de ser inventado.
 - Um bug aberto fica numa issue. Uma falha de segurança segue o [`SECURITY.md`](../../SECURITY.md) e só é registrada
@@ -25,7 +26,9 @@ próximo hook ou o próximo teste não descobre isso lendo o código.
 
 ## Consequências
 
-- Cada correção custa mais uma entrada, além do changelog.
+- Cada correção custa mais uma entrada, além do changelog. Quem usa uma versão antiga descobre pela entrada se o
+  conserto já está nela.
+- Fechar uma versão custa mais um passo: trocar "ainda não lançada" pelo número. Nada confere isso sozinho.
 - [`docs/bugs`](../bugs/README.md) começa com os bugs corrigidos antes de a pasta existir.
 - Nenhuma ferramenta cobra a entrada. A skill `record-change` e o modelo de PR a pedem, e a revisão confere.
 

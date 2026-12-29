@@ -10,6 +10,7 @@ um nome lido de um arquivo é validado antes de virar nome de arquivo.
 - **Data:** 2026-12-26
 - **Severidade:** alta
 - **Commit:** `3bbbc40d`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
