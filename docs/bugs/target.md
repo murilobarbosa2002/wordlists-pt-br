@@ -728,3 +728,56 @@ aspa, o que não tem nome de senha, como em `'--url=https://loja.exemplo/a','--p
 os logins que continuam apontados. Das mesmas 8 mil linhas, nenhuma é apontada. De 120 mil logins inventados com `://`,
 284 deixam de ser, todos na forma do custo. De 32 mil senhas num campo com nome, em quatro formas com aspas, nenhuma
 deixa.
+
+## O `wlbr target` punha na lista a senha de uma credencial com CPF
+
+- **Data:** 2026-12-29
+- **Severidade:** alta
+- **Commit:** `7d7f5e4b`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `loja.exemplo/login.php:52998224725:Abc123`, `Abc123` ia para a lista, sem aviso. Acontecia com qualquer usuário que
+é um número, num endereço sem o `https://` que acaba numa extensão que o programa conhece, como `.php`, `.html` e `.js`.
+Com outra extensão, como `.aspx`, e um número de até cinco dígitos, a linha não era apontada, e ia só o pedaço da senha
+depois de uma `/`. O mesmo defeito estava no número da coluna: de `recon/vazamento.txt:12:52998224725:Abc123`, a senha
+também ia.
+
+### Causa raiz
+
+O programa tira o `arquivo:linha:` da saída do `grep -rn`, para ler a linha como se estivesse no arquivo. Ele aceitava
+qualquer número como o da linha, e não olhava se o começo era um site. O que sobrava, a senha sozinha, era lido como um
+caminho. A busca de credencial tinha a mesma folga, para um número de até cinco dígitos.
+
+### Como foi encontrado
+
+Ao preparar a #174, que acrescenta extensões à leitura do `grep`: antes de aumentar a lista, foi testado o que mais tem a
+forma de `arquivo:linha:`.
+
+### Impacto
+
+De 12.600 credenciais inventadas com um CPF, um telefone ou uma matrícula de seis dígitos, 7.669 deixavam a senha ou um
+pedaço dela na lista, quase sempre sem aviso. O defeito está na `0.1.0-rc.2` e na `0.1.0-rc.3`. Não se sabe de um caso
+real.
+
+### Correção
+
+A leitura não mudou. A trava do pedaço de senha, que roda depois dela, passa a procurar a senha de um usuário que é um
+número, pelo tamanho dele, pela forma do endereço e pela da palavra. Ela só tira nome e só acrescenta aviso. O que ainda vaza e
+o custo na saída do `grep` estão no `README.md`.
+
+Foram recusadas quatro versões que mudavam a leitura do `arquivo:linha:`. Cada uma consertava o caso da issue e calava o aviso
+de outra linha, como a de uma credencial depois da coluna, a de um formulário num JavaScript minificado e a de
+`arquivo:linha:CPF:123456`.
+
+### Verificação
+
+`the_password_of_a_numeric_user_never_reaches_the_list` e `a_lone_word_that_can_be_a_password_leaves_and_is_reported_apart`,
+em `crates/wlbr/src/target.rs`, falham sem o conserto. `what_was_read_after_a_number_is_still_read` guarda as linhas que as
+versões recusadas calavam. Das mesmas 12.600 credenciais, nenhuma deixa um pedaço.
+
+**Lição:** quando um conserto na leitura é recusado duas vezes por calar outra linha, ele está no lugar errado: a trava, que só
+acrescenta, não tem como calar nada. E um prefixo que o programa tira tem de ser testado também com o que só tem a mesma forma.
+Os testes tinham `arquivo:linha:` e `endereço:usuário:senha`, e nenhum juntava os dois: um endereço sem o `https://` e um
+usuário que é um número.
