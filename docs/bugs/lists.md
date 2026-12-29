@@ -1,5 +1,7 @@
 # Bugs: listas
 
+O que o gerador produz, o que a conferência das listas aceita ou recusa, e os exemplos de como usar as listas.
+
 O índice, as severidades e o modelo de entrada estão no [README](README.md).
 
 ## O gerador criava plurais como `cupoms` e `promocaos`
@@ -7,6 +9,7 @@ O índice, as severidades e o modelo de entrada estão no [README](README.md).
 - **Data:** 2026-12-23
 - **Severidade:** média
 - **Commit:** `2ff4fcdc`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -38,6 +41,7 @@ Cada palavra inexistente é uma requisição gasta à toa. Nenhuma lista com ess
 - **Data:** 2026-12-23
 - **Severidade:** média
 - **Commit:** `b70c52b8`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -76,6 +80,7 @@ plural até entrar na lista ou num arquivo com `#! no-plural`.
 - **Data:** 2026-12-24
 - **Severidade:** média
 - **Commit:** `7935e0a3`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -112,6 +117,7 @@ recusados.
 - **Data:** 2026-12-26
 - **Severidade:** alta
 - **Commit:** `a9e77ed4`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -147,6 +153,7 @@ deixou de citar as pastas que não existem.
 - **Data:** 2026-12-26
 - **Severidade:** média
 - **Commit:** `c0610609`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -184,6 +191,7 @@ fora de sincronia. O erro ao listar uma pasta que abriu não tem teste.
 - **Data:** 2026-12-26
 - **Severidade:** média
 - **Commit:** `8e86416d`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -220,6 +228,7 @@ lista, como o `generate --check`, e só uma lista ausente ou com outro conteúdo
 - **Data:** 2026-12-26
 - **Severidade:** alta
 - **Commit:** `d262daa7`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -259,6 +268,7 @@ tem teste.
 - **Data:** 2026-12-26
 - **Severidade:** alta
 - **Commit:** `eb905bf4`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -302,6 +312,7 @@ com um `.TXT` plantado em cada pasta. Um arquivo com outra extensão, como `.md`
 - **Data:** 2026-12-26
 - **Severidade:** média
 - **Commit:** `07d8fd2f`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -340,6 +351,7 @@ listas, e diz qual apagou. Só avisar deixaria alguém com a tarefa de apagar à
 - **Data:** 2026-12-26
 - **Severidade:** alta
 - **Commit:** `312d129a`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -380,6 +392,7 @@ conserto. Uma lista numa pasta nova da raiz, fora de `lists/` e de `vocabulary/`
 - **Data:** 2026-12-26
 - **Severidade:** baixa
 - **Commit:** `b211b125`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -417,6 +430,7 @@ conserto. No Linux eles passam dos dois jeitos, porque lá o separador já é `/
 - **Data:** 2026-12-26
 - **Severidade:** alta
 - **Commit:** `c567f12a`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -470,6 +484,7 @@ esse último caso apareceu, 17 vezes, e nenhum nome saiu da lista por isso.
 - **Data:** 2026-12-27
 - **Severidade:** média
 - **Commit:** `6135a68c`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -513,6 +528,7 @@ Uma diretiva nova não compila até o `generate` dizer o que ela faz.
 - **Data:** 2026-12-27
 - **Severidade:** média
 - **Commit:** `cb813f27`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -555,6 +571,7 @@ a acusa é o `verify`, e só depois que ela sai de `LIST_FOLDERS`. O `combine --
 - **Data:** 2026-12-27
 - **Severidade:** média
 - **Commit:** `ab3866ab`
+- **Versão:** `0.1.0-rc.0`
 
 ### O que aconteceu
 
@@ -594,6 +611,7 @@ mas nenhuma conferência obriga.
 - **Data:** 2026-12-28
 - **Severidade:** alta
 - **Commit:** `4f0e7c30`
+- **Versão:** `0.1.0-rc.2`
 
 ### O que aconteceu
 

@@ -93,8 +93,10 @@ O perfil só muda depois que o workflow de lá roda e o pull request que ele abr
 ## Antes de fechar uma versão
 
 Leia o `README.md`, o `CONTRIBUTING.md`, o [card do perfil](#o-card-do-perfil) e as páginas de `docs/contributing`
-contra o código, inclusive as que nenhuma mudança tocou. Um texto errado achado aí vira uma issue, e o conserto entra
-na `main` antes do `just release`.
+contra o código, inclusive as que nenhuma mudança tocou. Leia também a página de [aspectos legais](../legal.md): um
+termo de licença que falta conferir no que o programa leva trava a versão, também um pré-lançamento ([já
+aconteceu](../bugs/workflow-and-process.md#o-programa-de-windows-da-010-rc0-levava-uma-biblioteca-de-licença-não-conferida)).
+Um texto errado achado aí vira uma issue, e o conserto entra na `main` antes do `just release`.
 
 ## O que confere cada parte
 

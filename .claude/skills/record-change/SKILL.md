@@ -19,9 +19,10 @@ O `CHANGELOG.md` da raiz é só a tabela de índice, **gerada**: nunca o edite �
    percebe, em palavras simples. Se não muda nada para ela, comece por "não aparece, porque": só assim a linha fica fora
    da GitHub Release. As outras são publicadas: um parágrafo só, sem caminhos, nomes de código, commits, endereços nem
    detalhes de segurança que não sejam públicos.
-4. Se a mudança corrige um bug, registre-o também em `docs/bugs`, no mesmo pull request: a seção no arquivo da
-   categoria e a linha no índice. O modelo está em `docs/bugs/README.md`. Diga a causa raiz e como saber que o bug não
-   voltou, e o que o registro da época não conta, em vez de inventar.
+4. Se a mudança corrige um bug, registre-o também em `docs/bugs`, no mesmo pull request: a seção no arquivo da categoria
+   e a linha no índice. O modelo está em `docs/bugs/README.md`. Diga a causa raiz, a versão do conserto ("ainda não
+   lançada", até alguém fechar a versão) e como saber que o bug não voltou, e o que o registro da época não conta, em
+   vez de inventar.
 5. Atualize o `Resumo` do `unreleased.md` se a mudança altera o que a versão traz.
 6. Rode `just changelog-index` e depois `just changelog-check`.
 

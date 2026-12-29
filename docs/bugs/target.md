@@ -9,6 +9,7 @@ O índice, as severidades e o modelo de entrada estão no [README](README.md).
 - **Data:** 2026-12-27
 - **Severidade:** média
 - **Commit:** `3d9ff868`
+- **Versão:** `0.1.0-rc.1`
 
 ### O que aconteceu
 
@@ -45,6 +46,7 @@ O teste do comando inteiro confere que a senha não aparece na mensagem.
 - **Data:** 2026-12-27
 - **Severidade:** média
 - **Commit:** `3d8b1bc2`
+- **Versão:** `0.1.0-rc.2`
 
 ### O que aconteceu
 
@@ -80,8 +82,9 @@ teste que fixava o descarte passou a exigir a leitura.
 ## O `wlbr target` punha na lista a senha de uma credencial vazada
 
 - **Data:** 2026-12-27
-- **Severidade:** média
+- **Severidade:** alta
 - **Commit:** `b1add336`
+- **Versão:** `0.1.0-rc.2`
 
 ### O que aconteceu
 
@@ -117,8 +120,9 @@ apontado. A revisão achou os dois.
 ## O `wlbr target` lia o corpo de um formulário como endereço
 
 - **Data:** 2026-12-27
-- **Severidade:** média
+- **Severidade:** alta
 - **Commit:** `e86edce2`
+- **Versão:** `0.1.0-rc.2`
 
 ### O que aconteceu
 
@@ -151,11 +155,50 @@ pedaço da senha na lista: a revisão achou.
 `a_form_gives_its_fields_and_never_a_piece_of_the_password`, em `crates/wlbr/src/target.rs`, e
 `target_points_at_the_password_of_a_form_saved_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto.
 
+## O `wlbr target` não apontava um login dentro de um parâmetro, com um IP ou um símbolo junto do `@`
+
+- **Data:** 2026-12-27
+- **Severidade:** média
+- **Commit:** `e86edce2`
+- **Versão:** `0.1.0-rc.2`
+
+### O que aconteceu
+
+`https://loja.exemplo/ir?u=https://ana:Abc123@10.0.0.5/` contava como URL lida, sem aviso de senha. O mesmo valia para
+uma senha que acaba num símbolo como `!`, `$` ou `*`, como em `ana:Abc123!@outra.exemplo`. Com
+`ana:Abc123@outra.exemplo`, o aviso saía.
+
+### Causa raiz
+
+O login só era lido na URL de fora. Na de dentro, que é o valor de um parâmetro, só olhavam o `@` a busca de uma conta,
+com uma letra ou um número antes e uma letra depois, e a de um e-mail, que aceita também `.`, `_`, `%`, `+` e `-` antes
+e pede um domínio. Um IP ou outro símbolo não cabia em nenhuma das duas.
+
+### Como foi encontrado
+
+O registro não diz. O conserto entrou junto com o da leitura de formulários, em que um campo pode ter um endereço.
+
+### Impacto
+
+A senha de um endereço dentro de outro passava sem aviso, na `0.1.0-rc.0` e na `0.1.0-rc.1`. Ela não ia para a lista.
+Não se sabe de um caso.
+
+### Correção
+
+Um `://usuario:senha@` dentro de um parâmetro aponta a linha, seja qual for o site ou o IP depois do `@`.
+
+### Verificação
+
+`a_login_inside_a_parameter_is_reported_whatever_the_host`, em `crates/wlbr/src/target.rs`, falha sem o conserto. Em
+2026-12-28, seis endereços inventados dentro de um parâmetro foram passados à `0.1.0-rc.1`, que apontou um, e ao
+programa atual, que apontou os seis.
+
 ## O `wlbr target` tomava por vazia a senha que começa por um símbolo codificado
 
 - **Data:** 2026-12-27
 - **Severidade:** média
 - **Commit:** `d0872bc9`
+- **Versão:** `0.1.0-rc.2`
 
 ### O que aconteceu
 
@@ -188,8 +231,9 @@ separadores codificados dentro do nome, e `usuario%3Dana%3Bpass%3DAbc123` deixav
 ## O `wlbr target` não apontava a senha de um `.env` e punha um pedaço dela na lista
 
 - **Data:** 2026-12-27
-- **Severidade:** média
+- **Severidade:** alta
 - **Commit:** `61ff1c97`
+- **Versão:** `0.1.0-rc.2`
 
 ### O que aconteceu
 
@@ -225,9 +269,10 @@ os nomes: a revisão achou.
 
 ## O `wlbr target` não lia a URL depois de um `:` e punha o nome do arquivo na lista
 
-- **Data:** 2026-12-27
+- **Data:** 2026-12-28
 - **Severidade:** média
 - **Commit:** `786bebe5`
+- **Versão:** `0.1.0-rc.2`
 
 ### O que aconteceu
 
@@ -265,6 +310,7 @@ lado de outra URL, que também passava sem aviso, está em `a_login_is_reported_
 - **Data:** 2026-12-28
 - **Severidade:** média
 - **Commit:** `adc09454`
+- **Versão:** ainda não lançada
 
 ### O que aconteceu
 
@@ -311,6 +357,7 @@ e a nova não relê a linha a cada URL.
 - **Data:** 2026-12-28
 - **Severidade:** alta
 - **Commit:** `90ba5655`
+- **Versão:** ainda não lançada
 
 ### O que aconteceu
 
@@ -353,6 +400,7 @@ passam estão no `README.md`.
 - **Data:** 2026-12-28
 - **Severidade:** alta
 - **Commit:** `ddfcb799`
+- **Versão:** ainda não lançada
 
 ### O que aconteceu
 
@@ -398,6 +446,7 @@ passar pela busca de senha.
 - **Data:** 2026-12-28
 - **Severidade:** alta
 - **Commit:** `eeb04a68`
+- **Versão:** ainda não lançada
 
 ### O que aconteceu
 
