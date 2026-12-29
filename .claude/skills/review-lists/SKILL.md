@@ -31,6 +31,7 @@ As regras estão em `docs/contributing/lists.md`. Leia-as antes.
    escrito à mão só se justifica se for tão usado quanto o termo. `lists/frameworks/` e os arquivos com `#! literal` não
    ganham variação. Se um termo de `00-core.txt` executa uma ação numa visita, como `logout`, ele está também em
    `01-actions.txt`? Sem isso, ele pode entrar na lista de primeira passada, e nada confere.
+   Um termo de ação de qualquer arquivo sai pelo `lists/actions.grep`?
 6. **Ruído.** Algo que inflaria a lista sem achar nada (variações quase iguais, palavras de uma letra, termos de
    conteúdo como nomes de cidade)? A lista é ordenada por relevância, então entrada fraca tem custo.
 7. **Revisão do mantenedor.** Um PR de listas não é mergeado sem o ok dele. Diga no texto do PR o que foi acrescentado,
