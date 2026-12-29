@@ -3,6 +3,7 @@ mod field_values;
 mod grep;
 mod logins;
 mod multipart;
+mod numeric_users;
 mod pem;
 mod robots;
 mod secrets;
@@ -28,6 +29,7 @@ use crate::variations::{Plural, variations};
 use grep::text_after_the_file;
 use logins::{has_a_login_before_a_host, has_a_login_with_a_plus};
 use multipart::FormPart;
+use numeric_users::password_of_a_numeric_user;
 use pem::{KeyPart, lines_of_keys};
 use secrets::{Certainty, Secret, SecretKind, secrets_in, without_secrets};
 use sites::Site;
@@ -119,7 +121,13 @@ pub fn count_names(
         }
         let urls = find_urls(line, lone_word);
         let text = text_to_read(line);
-        let secrets = secrets_of_a_line(&text, form);
+        let mut secrets = secrets_of_a_line(&text, form);
+        secrets.extend(
+            [line, &text]
+                .map(|line| password_of_a_numeric_user(line, &text))
+                .into_iter()
+                .flatten(),
+        );
         if let Some(part) = parts_of_keys.get(&index) {
             report.lines_without_a_url += 1;
             let names: usize = urls
@@ -1256,6 +1264,105 @@ mod tests {
             let (lists, report) = read(&[&line]);
             assert_eq!(report.lines_with_personal_data, [1], "{line}");
             assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
+        }
+    }
+
+    #[test]
+    fn the_password_of_a_numeric_user_never_reaches_the_list() {
+        for line in [
+            "loja.exemplo/login.php:52998224725:Abc123",
+            "loja.exemplo/login.php:11987654321:flamengo",
+            "loja.exemplo/login.php:52998224725:/Abc123",
+            "loja.exemplo/login.php:52998224725:Abc1/xyz==",
+            "loja.exemplo/login.php:52998224725:Abc1/xyz:1",
+            "loja.exemplo/login.php:52998224725: Abc123",
+            "loja.exemplo/login.php:52998224725:Abc1 /xyz",
+            "recon/vazamento.txt:12:52998224725:Abc1/xyz==",
+            "recon/vazamento.txt:12:loja.exemplo/login.php:12345:Abc1/xyz",
+            "web/dump.sql:loja.exemplo/login.php:12345:Abc1/xyz",
+            "loja.exemplo/aluno/entrar.html:123456:Abc1/xyz",
+            "loja.exemplo:8080/login.php:12345:Abc1/xyz",
+            "loja.exemplo/login.aspx:12345:Abc1/xyz",
+            "10.0.0.5/app/config.js:12345:Abc1@xyz ",
+            "//loja.exemplo/login.php:123456:Abc123",
+            "intranet/login.php:52998224725:Abc123",
+            "recon/vazamento.txt:52998224725:Abc123",
+            "recon/vazamento.txt:12:52998224725:Abc123",
+            "recon/vazamento.txt:52998224725:https://loja.exemplo/entrar:Abc123",
+            "recon/vazamento.txt:52998224725:https://loja.exemplo/entrar:Abc1/xyz",
+            "web/dump.sql:12:52998224725:https://loja.exemplo/entrar:Abc123",
+            "recon/vazamento.txt:12:52998224725:https://loja.exemplo/entrar:Abc123 | 200",
+            "recon/vazamento.txt:12:52998224725:loja.exemplo/entrar:Abc123",
+            "loja.exemplo/login.php:123456: Abc123",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let (lists, report) = read_as(lone_word, line);
+                for piece in ["Abc123", "Abc1", "xyz", "flamengo", "entrar:Abc123"] {
+                    assert!(!lists.paths.iter().any(|path| path == piece), "{line}");
+                }
+                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_lone_word_that_can_be_a_password_leaves_and_is_reported_apart() {
+        for line in [
+            "loja.exemplo/login.php:1234:Abc123",
+            "loja.exemplo/login.php:1234:Abc123\t",
+            "loja.exemplo/login.php:123456:flamengo",
+            "intranet/login.php:123456:Abc123",
+            "/login.php:123456:Abc123",
+            "recon/vazamento.txt:12:1234:Abc123",
+            "recon/vazamento.txt:12:123456:flamengo",
+            "recon/vazamento.txt:123456:https://loja.exemplo/entrar:Abc123",
+            "recon/vazamento.txt:12:123456:loja.exemplo/entrar:Abc123",
+            "recon/vazamento.txt:12:123456: Abc123",
+            "recon/vazamento.txt:12:123456:https://loja.exemplo/entrar:Abc123 | 200",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
+            assert_eq!(report.lines_like_a_credential, [1], "{line}");
+        }
+    }
+
+    #[test]
+    fn what_was_read_after_a_number_is_still_read() {
+        for line in [
+            "loja.exemplo/index.html:12:/painel",
+            "loja.exemplo/index.html:12:painel",
+            "loja.exemplo/index.html:12345:/painel",
+            "loja.exemplo/app.js:12345:  https://loja.exemplo/painel",
+            "loja.exemplo/app.js:12345:  painel2/painel",
+            "loja.exemplo/sitemap.xml:12345:<loc>https://loja.exemplo/painel</loc>",
+            "loja.exemplo/app.js:12:api/v1/painel/",
+            "loja.exemplo/app.min.js:1:93491:/painel",
+            "loja.exemplo/app.min.js:1:93491:v1/painel",
+            "recon/urls.txt:1234567:/painel",
+            "recon/urls.txt:12345:painel",
+            "recon/subs.txt:12:1:api2.loja.exemplo/painel",
+            "recon/urls.txt:12:https://loja.exemplo/painel/Especial:Busca",
+            "recon/httpx.txt:1:https://loja.exemplo/a?hora=10:20 [302] [https://loja.exemplo/painel]",
+            "recon/vazamento.txt:52998224725:https://loja.exemplo/painel",
+            "web/config.php:12345:painel",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert!(lists.paths.iter().any(|path| path == "painel"), "{line}");
+            assert_eq!(report.lines_with_personal_data, [], "{line}");
+            assert_eq!(report.lines_like_a_credential, [], "{line}");
+        }
+        for line in [
+            "recon/vazamento.txt:12:52998224725:123456",
+            "recon/vazamento.txt:12:1:loja.exemplo/entrar:maria:Abc123",
+            "recon/vazamento.txt:108000000:DB_PASSWORD=Abc123",
+            "recon/vazamento.txt:108000000:usuario=ana&senha=Abc123",
+            "loja.exemplo/dump.sql:12345:maria:Abc123:https://loja.exemplo/entrar",
+            "loja.exemplo/dump.sql:12345:maria:https://loja.exemplo/entrar:Abc123",
+            "web/app.min.js:1:12298:usuario=ana&senha=Abc123",
+            "web/app.min.js:1:12298:senha=\"Abc123\"",
+            "web/app.min.js:1:17345:clientes/52998224725",
+        ] {
+            assert_eq!(report_from(&[line]).lines_with_personal_data, [1], "{line}");
         }
     }
 
