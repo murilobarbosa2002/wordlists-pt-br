@@ -585,3 +585,43 @@ nenhum nome da `0.1.0-rc.2` se perde. De 80 mil senhas inventadas com `/` ou `?`
 
 **Lição:** compare uma mudança na leitura com a última versão publicada, e não só com a `main`. A regra está em
 [testes](../contributing/testing.md).
+
+## O `wlbr target` não apontava a senha com `+` num `.env` ou num parâmetro
+
+- **Data:** 2026-12-29
+- **Severidade:** média
+- **Commit:** `74894e4e`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+`DATABASE_URL=postgres://ana:Abc+123@10.0.0.5:5432/loja` e `?u=postgres://root:Abc+123@10.0.0.5/conta` passavam sem aviso.
+Sem o `+`, as duas eram apontadas. Com um domínio depois do `@` e uma letra ou um número antes dele, também.
+
+### Causa raiz
+
+A busca de dado pessoal troca o `+` por espaço, porque num parâmetro ele vale um espaço, e procurava o login no texto já
+trocado. A expressão do login não aceita espaço na senha. O aviso só saía quando o resto tinha a forma do começo de um
+e-mail, com uma letra ou um número antes do `@` e uma letra depois.
+
+### Como foi encontrado
+
+Na revisão do conserto da senha com parêntese, ao olhar os logins inventados que continuavam sem aviso.
+
+### Impacto
+
+De 14.900 logins inventados com um `+`, num `.env`, num YAML, num formulário ou num parâmetro, 5.179 passavam sem aviso.
+A senha não ia para a lista. A `0.1.0-rc.2` tem o defeito nos quatro. A `0.1.0-rc.1` não apontava ali um login com um IP
+depois do `@`, com ou sem o `+`. Não se sabe de um caso real.
+
+### Correção
+
+O login é procurado também no texto como ele está escrito. Um número que pode ser a porta continua a ser a porta, e um
+texto com `&nome=`, uma query. A primeira versão do conserto não olhava o `&` e apontava um link de compartilhar, como
+`?url=http://loja:8080&text=Veja+isso+de+@bia`: a revisão achou.
+
+### Verificação
+
+`a_login_with_a_plus_is_reported_inside_a_value`, em `crates/wlbr/src/target.rs`, falha sem o conserto.
+`a_plus_that_is_a_space_is_not_a_login`, no mesmo arquivo, guarda as buscas e os links comuns. Dos mesmos 14.900 logins,
+7 ficam sem aviso.
