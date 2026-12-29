@@ -486,3 +486,54 @@ e `target_reads_many_ends_of_a_key_in_little_time`, em `crates/wlbr/tests/target
 recusadas. O formato do `.ppk` foi conferido no [manual do
 PuTTY](https://the.earth.li/~sgtatham/putty/latest/htmldoc/AppendixC.html), e as chaves do teste são inventadas: nenhuma
 saiu do `puttygen`.
+
+## O `wlbr target` deixava passar a senha com parêntese, chave, `<`, `>` ou aspas
+
+- **Data:** 2026-12-29
+- **Severidade:** média
+- **Commit:** `288ccab2`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+`https://ana:Abc)123@loja.exemplo/conta`, sozinho na linha, não era apontado, e `conta` não ia para a lista. O mesmo valia
+para `}`, `<`, `>` e `"` na senha.
+
+### Causa raiz
+
+Duas mudanças da `0.1.0-rc.2`. A leitura passou a procurar a URL no meio da linha e a encerrá-la num desses sinais, e o
+que sobrava do endereço não tinha `@`. A busca de `://usuário:senha@` na linha inteira, que cobriria o resto, deixou os
+mesmos sinais de fora, para não tomar por senha um JSON ou um CSS com um `@` adiante. Nenhum teste tinha uma senha com
+eles.
+
+### Como foi encontrado
+
+Na revisão do registro de bugs, ao passar senhas inventadas com vários sinais à `0.1.0-rc.1` e ao programa atual.
+
+### Impacto
+
+De 1.200 logins inventados com um ou dois sinais na senha, sozinhos na linha, a `0.1.0-rc.1` apontava todos, e a
+`0.1.0-rc.2` aponta 875. Em poucos casos, um pedaço da senha também ia para a lista. Não se sabe de um caso real.
+
+### Correção
+
+Uma busca a mais aceita os sinais na senha. Ela se apoia no que cabe num endereço: depois de `://nome:` só vem uma porta,
+e um texto que não é número é senha. A leitura da URL não mudou, e o endereço com uma senha dessas pode não dar nomes.
+
+Três versões foram recusadas na revisão. A primeira atravessava os parâmetros de uma query até um `@` qualquer. De
+`?volta=https%3A%2F%2Floja.exemplo%3A8443%2Fconta&filtro[nome]=ana&perfil=%40loja`, ela tirava `filtro[nome]` e `perfil`
+da lista e apontava a linha. Também parava num `%40` no meio da senha. A segunda fazia o mesmo com um site interno e um
+apóstrofo, como em `http://loja:8080/busca?q=1'&perfil=@ana`. A terceira aceitava um e-mail como usuário e tomava por
+login o endereço de um repositório Git, como `ssh://git@loja.exemplo:grupo/projeto.git`: isso saiu, e ficou como limite.
+
+### Verificação
+
+`a_login_is_reported_whatever_the_signs_in_it`, em `crates/wlbr/src/target.rs`, passa 17 sinais, em quatro lugares da
+senha e três formas de endereço, e falha sem o conserto. `a_piece_of_a_password_with_a_sign_never_reaches_the_list`
+também falha. `an_address_beside_an_at_sign_keeps_its_names`, no mesmo arquivo, e
+`a_port_or_a_placeholder_is_not_a_password`, em `target/logins.rs`, guardam o que não pode ser apontado. As formas
+conhecidas que ainda passam estão no `README.md`.
+
+**Lição:** quando uma leitura passa a cortar o texto, compare com a versão anterior o que ela aponta, com cada sinal que
+encerra o corte. E uma medição só vale pelas formas que o gerador dela tem: a primeira versão passou em 40 mil linhas,
+nenhuma com um endereço dentro de uma query, e a segunda, em 60 mil, nenhuma com um apóstrofo.

@@ -6,6 +6,9 @@ use regex::Regex;
 use crate::pii::is_only_a_document;
 use crate::target::credentials::{NEVER_IN_A_USER, length_of_a_user, starts_with_a_domain};
 use crate::target::is_a_password_name;
+use crate::target::logins::{
+    DETAILS_OF_AN_ADDRESS, has_an_encoded_login, is_a_port, is_a_site, passwords_with_a_sign,
+};
 use crate::target::pem::private_keys_in;
 use crate::target::settings::{SHELL_PREFIX, holds_a_password};
 use crate::target::urls::{REQUEST_METHODS, starts_with_a_scheme};
@@ -23,7 +26,6 @@ const KEY_ENDINGS: [&str; 7] = [
 ];
 const SIGNS_OF_CODE: &str = "(){}[]<>$";
 const QUOTES: [char; 2] = ['"', '\''];
-const DETAILS_OF_AN_ADDRESS: [char; 3] = ['/', '?', '#'];
 const SIGNS_THAT_SPLIT_A_NAME: [char; 3] = ['/', '?', '\\'];
 const SHORTEST_NUMBER_OF_A_USER: usize = 5;
 
@@ -102,6 +104,13 @@ pub fn secrets_in(text: &str) -> Vec<Secret> {
     secrets.extend(secrets_in_columns(text));
     secrets.extend(accounts_of_a_domain(text));
     secrets.extend(passwords_of_logins(text));
+    let encoded = has_an_encoded_login(text).then_some(0..0);
+    let passwords = passwords_with_a_sign(text).into_iter().chain(encoded);
+    secrets.extend(passwords.map(|range| Secret {
+        range,
+        kind: SecretKind::Password,
+        certainty: Certainty::Sure,
+    }));
     secrets.extend(private_keys_in(text).into_iter().map(|range| Secret {
         range,
         kind: SecretKind::PrivateKey,
@@ -350,18 +359,14 @@ fn passwords_of_logins(text: &str) -> Vec<Secret> {
             let groups = LOGIN.captures(&text[start..login.end()])?;
             let (user, password) = (groups.get(1)?, groups.get(2)?);
             let (first_piece, _) = password.as_str().split_once(DETAILS_OF_AN_ADDRESS)?;
-            let is_a_port = first_piece.is_empty() || first_piece.parse::<u16>().is_ok();
-            (!is_a_port || !is_a_site(user.as_str())).then(|| Secret {
+            let can_be_a_port = first_piece.is_empty() || is_a_port(first_piece);
+            (!can_be_a_port || !is_a_site(user.as_str())).then(|| Secret {
                 range: start + password.start()..start + password.end(),
                 kind: SecretKind::Password,
                 certainty: Certainty::Sure,
             })
         })
         .collect()
-}
-
-fn is_a_site(text: &str) -> bool {
-    text == "localhost" || starts_with_a_domain(text)
 }
 
 fn looks_like_a_credential(range: Range<usize>) -> Secret {

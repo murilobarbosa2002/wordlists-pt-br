@@ -1,5 +1,6 @@
 mod credentials;
 mod grep;
+mod logins;
 mod multipart;
 mod pem;
 mod robots;
@@ -1309,6 +1310,83 @@ mod tests {
         assert_eq!(lists.parameters, ["entrar", "senha", "usuario"]);
         let empty = report_from(&["usuario=ana&senha=]]></request>"]);
         assert_eq!(empty.lines_with_personal_data, Vec::<usize>::new());
+    }
+
+    #[test]
+    fn a_login_is_reported_whatever_the_signs_in_it() {
+        for sign in ")}]><\"'`({[!$*,;|".chars() {
+            for middle in [
+                format!("Abc{sign}123"),
+                format!("Abc123{sign}"),
+                format!("Abc%40{sign}123"),
+                format!("Abc/123{sign}4"),
+            ] {
+                for line in [
+                    format!("https://ana:{middle}@loja.exemplo/conta"),
+                    format!("https://loja.exemplo/ir?u=https://ana:{middle}@10.0.0.5/"),
+                    format!("mysql://root:{middle}@10.0.0.5/conta"),
+                ] {
+                    for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                        let (names, lines, _) = names_and_warnings(lone_word, &line);
+                        assert_eq!(lines, [1], "{line}");
+                        assert!(!has(&names, "123") && !has(&names, "Abc"), "{line}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_piece_of_a_password_with_a_sign_never_reaches_the_list() {
+        for line in [
+            "https://loja.exemplo/ir?u=https://ana:G&Abc>1@10.0.0.5/",
+            "https://loja.exemplo/ir?u=https://ana:G&Abc\"1@10.0.0.5/",
+            "https://loja.exemplo/ir?u=https://ana:G&Abc)1@10.0.0.5/",
+        ] {
+            let (names, lines, _) = names_and_warnings(LoneWord::IsAPath, line);
+            assert_eq!(lines, [1], "{line}");
+            assert!(has(&names, "ir"), "{line}");
+            let (lists, _) = read(&[line]);
+            assert_eq!(lists.parameters, ["u"], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_login_encoded_in_a_parameter_is_reported() {
+        for line in [
+            "https://loja.exemplo/ir?u=https%3A%2F%2Fana%3AAbc)1%40loja.exemplo%2Fconta",
+            "https://loja.exemplo/ir?u=https%3A%2F%2Fana%3AAbc%7D1%4010.0.0.5%2Fconta",
+        ] {
+            let (names, lines, _) = names_and_warnings(LoneWord::IsAPath, line);
+            assert_eq!(lines, [1], "{line}");
+            assert!(has(&names, "ir"), "{line}");
+        }
+    }
+
+    #[test]
+    fn an_address_beside_an_at_sign_keeps_its_names() {
+        for (address, expected) in [
+            (
+                "https://loja.exemplo/a?volta=https%3A%2F%2Floja.exemplo%3A8443%2Fb",
+                vec![],
+            ),
+            (
+                "https://loja.exemplo/a?volta=https://loja.exemplo:8443&b=(c)",
+                vec![],
+            ),
+            ("https://loja.exemplo/a?volta=docker://loja:latest", vec![1]),
+            ("http://loja:8080/a?volta=b'", vec![]),
+        ] {
+            let line = format!("{address}&filtro[nome]=c&perfil=@d");
+            let (lists, report) = read(&[&line]);
+            for name in ["volta", "filtro[nome]", "perfil"] {
+                assert!(
+                    lists.parameters.contains(&name.to_owned()),
+                    "{name} em {line}"
+                );
+            }
+            assert_eq!(report.lines_with_personal_data, expected, "{line}");
+        }
     }
 
     #[test]
