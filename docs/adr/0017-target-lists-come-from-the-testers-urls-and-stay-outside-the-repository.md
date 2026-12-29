@@ -11,7 +11,9 @@ linha de configuração também são apontadas e ficam fora da lista. Emendado (
 CNPJ sozinho na linha e a senha num campo colado a uma URL que vem depois de um `=`. Emendado (2026-12-28): depois da
 leitura, uma trava tira da lista o nome que vem de um trecho com cara de segredo, mesmo que isso custe um nome bom, e a
 linha é apontada. Emendado (2026-12-28): as linhas de uma chave ou de um certificado, entre `-----BEGIN` e `-----END`,
-não dão nome, e a linha em que começa uma chave privada é apontada. A decisão é a mesma.
+não dão nome, e a linha em que começa uma chave privada é apontada. Emendado (2026-12-28): isso vale também para a chave
+do PuTTY, para uma chave sem o começo, em que a linha do `-----END` é apontada, e para uma linha só de base64 com 60
+sinais ou mais, em qualquer arquivo. A decisão é a mesma.
 
 ## Contexto
 
