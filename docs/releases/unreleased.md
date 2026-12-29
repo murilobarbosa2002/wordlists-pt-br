@@ -59,11 +59,13 @@ de um `multipart/form-data` e para `API_KEY=/abc/xyz`. Muitas dessas linhas não
 letras e os números dele por zeros e lê a linha de novo. Só fica na lista o nome que aparece nas duas leituras. Assim ela
 só tira nome e só acrescenta aviso, e toda linha que perde um nome é apontada.
 
-O que tem nome de senha entra no aviso de sempre, e o que tem nome de chave, no de token. O que só tem a forma de uma
-credencial, como `endereço;maria;Abc/xyz`, sai num aviso próprio, para não esconder uma senha entre as linhas de um CSV.
+A senha acaba antes da próxima URL ou de uma requisição, como `POST /area`, e, sem aspas, antes do próximo `&nome=`. A
+aspa de uma sonda de injeção, como em `?senha='&perfil=2`, não abre uma senha. O que tem nome de senha entra no aviso de
+sempre, e o que tem nome de chave, no de token. O que só tem a forma de uma credencial, como `endereço;maria;Abc/xyz`,
+sai num aviso próprio, para não esconder uma senha entre as linhas de um CSV.
 
-**Onde está.** `secrets_in` e `without_secrets`, em `crates/wlbr/src/target/secrets.rs`, `FormPart`, em
-`target/multipart.rs`, e `count_names`, em `target.rs`.
+**Onde está.** `secrets_in` e `without_secrets`, em `crates/wlbr/src/target/secrets.rs`, `value_of_a_field`, em
+`target/field_values.rs`, `FormPart`, em `target/multipart.rs`, e `count_names`, em `target.rs`.
 
 **Limites.** Um texto comum pode ter a forma de uma credencial, e a trava tira o nome: de
 `https://loja.exemplo/pedidos;Vendas;Pedidos/Emitir`, sai `Emitir`, de
@@ -77,10 +79,14 @@ de baixo de `Password:`, a de um usuário em branco e a que começa por um núme
 mesma forma e dá os nomes. O `README.md` tem os casos conhecidos. Em um milhão de linhas de código público, das
 bibliotecas do Rust e do Python, a lista não mudou, e um aviso apareceu à toa. Em 60 mil linhas de reconhecimento
 inventadas, com portas, e-mails, sites internos e endereços dentro de uma query, nenhum nome que a `0.1.0-rc.2` dava se
-perdeu. Num CSV de verdade, o aviso à toa deve ser mais comum, e isso não foi medido.
+perdeu. Em 21.600 com a senha vazia, uma aspa ou uma sonda, em 45 formas, 14 perderam um: `?senha='abc&perfil=1'` tem a
+forma de uma senha entre aspas. Depois de uma senha vazia, ainda se perdem o caminho sozinho numa coluna, como em
+`"usuario=ana&senha=" /entrar`, e a requisição entre colchetes ou com tabulação antes do caminho. Num CSV de verdade, o
+aviso à toa deve ser mais comum, e isso não foi medido.
 
-**Testes.** Unitários em `target.rs`, `target/secrets.rs` e `target/multipart.rs`, com uma propriedade que sorteia a
-senha, e o comando inteiro, com uma pasta e com uma linha longa, em `crates/wlbr/tests/target.rs`.
+**Testes.** Unitários em `target.rs`, `target/secrets.rs`, `target/field_values.rs` e `target/multipart.rs`, com uma
+propriedade que sorteia a senha, e o comando inteiro, com uma pasta e com uma linha longa, em
+`crates/wlbr/tests/target.rs`.
 
 **Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
 

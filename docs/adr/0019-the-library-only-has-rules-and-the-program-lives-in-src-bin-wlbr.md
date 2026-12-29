@@ -5,9 +5,9 @@
 Aceito (2026-12-26). Emendado (2026-12-26): o passo 4 ligou as travas, e cada linha do `clippy.toml` foi vista recusar
 um uso proibido. Uma quinta trava recusa o `dbg!`, que as quatro previstas deixavam passar. Emendado (2026-12-27): os
 cinco passos estão feitos, e falta só a pasta `target/`, que por enquanto tem `urls.rs`, `sites.rs`, `credentials.rs`,
-`settings.rs`, `grep.rs`, `values.rs`, `robots.rs`, `secrets.rs`, `multipart.rs`, `pem.rs` e `logins.rs`. A árvore
-abaixo é a prevista na decisão: a de hoje está em [arquitetura](../contributing/architecture.md#camadas). A decisão é a
-mesma.
+`settings.rs`, `grep.rs`, `values.rs`, `robots.rs`, `secrets.rs`, `multipart.rs`, `pem.rs`, `logins.rs` e
+`field_values.rs`. A árvore abaixo é a prevista na decisão: a de hoje está em
+[arquitetura](../contributing/architecture.md#camadas). A decisão é a mesma.
 
 ## Contexto
 

@@ -5,6 +5,7 @@ use regex::Regex;
 
 use crate::pii::is_only_a_document;
 use crate::target::credentials::{NEVER_IN_A_USER, length_of_a_user, starts_with_a_domain};
+use crate::target::field_values::{Place, QUOTES, place_after, value_of_a_field};
 use crate::target::is_a_password_name;
 use crate::target::logins::{
     DETAILS_OF_AN_ADDRESS, has_a_parameter, has_an_encoded_login, is_a_port, is_a_site,
@@ -26,14 +27,11 @@ const KEY_ENDINGS: [&str; 7] = [
     "secretkey",
 ];
 const SIGNS_OF_CODE: &str = "(){}[]<>$";
-const QUOTES: [char; 2] = ['"', '\''];
 const SIGNS_THAT_SPLIT_A_NAME: [char; 3] = ['/', '?', '\\'];
 const SHORTEST_NUMBER_OF_A_USER: usize = 5;
 
 static FIELD: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"([\w.\[\]-]*\w\]?)["']?(\s*)[+:?]?=+(\s*)"#).unwrap());
-static NEXT_FIELD: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!(r"(?i)^.(?:[\w.\[\]-]+=|{URL_START})")).unwrap());
 static START_OF_THE_ONLY_FIELD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
         r#"(?xi)
@@ -173,19 +171,19 @@ fn secrets_in_fields(text: &str) -> Vec<Secret> {
         if starts_with_a_scheme(inside_the_quotes) || (named.is_none() && line_start.is_none()) {
             continue;
         }
-        let raw_value = match line_start {
-            Some(_) => value_until(rest, char::is_whitespace),
-            None => value_until(rest, |character| {
-                character.is_whitespace() || "&\"'`<>".contains(character)
-            }),
+        let place = match line_start {
+            Some(_) => Place::OnlyFieldOfTheLine,
+            None => place_after(&text[..field.start()]),
         };
+        let value_range = value_of_a_field(rest, place);
+        let raw_value = &rest[value_range.clone()];
         let value = raw_value.trim_matches(QUOTES);
         let kind = named
             .or_else(|| is_a_loose_value(text, value).then_some(SecretKind::LooksLikeACredential));
         let Some(kind) = kind.filter(|_| value.contains(char::is_alphanumeric)) else {
             continue;
         };
-        position += raw_value.len();
+        position += value_range.end;
         let is_alone = named.is_some() && line_start.is_some();
         let has_more_pieces =
             is_alone && !raw_value.starts_with(QUOTES) && has_only_paths(&text[position..]);
@@ -213,19 +211,6 @@ fn secrets_in_fields(text: &str) -> Vec<Secret> {
 fn start_of_the_only_field(before_the_value: &str) -> Option<usize> {
     let found_by_grep = START_OF_THE_ONLY_FIELD.captures(before_the_value)?.get(1);
     Some(found_by_grep.map_or(before_the_value.len(), |prefix| prefix.start()))
-}
-
-fn value_until(text: &str, is_an_end: impl Fn(char) -> bool) -> &str {
-    let quote = text.chars().next().filter(|first| QUOTES.contains(first));
-    let end = match quote {
-        Some(quote) => text[1..].find(quote).map(|position| position + 2),
-        None => text.char_indices().find_map(|(position, character)| {
-            let is_the_end = is_an_end(character)
-                || ("&;,|".contains(character) && NEXT_FIELD.is_match(&text[position..]));
-            is_the_end.then_some(position)
-        }),
-    };
-    &text[..end.unwrap_or(text.len())]
 }
 
 fn is_a_loose_value(text: &str, value: &str) -> bool {
@@ -482,6 +467,8 @@ mod tests {
                 "mysql://ana:12/Ab$c/x@10.0.0.5",
                 "mysql://ana:00/00$0/0@10.0.0.5",
             ),
+            ("\"senha\"=\"Abc /x\"", "\"senha\"=\"000 /0\""),
+            ("-PWD=Abc/x", "-PWD=000/0"),
             (
                 "DB_PASSWORD=mysql://ana:Abc/x@l.br/yz",
                 "DB_PASSWORD=00000://000:000/0@0.00/00",
@@ -531,6 +518,17 @@ mod tests {
             "url=l.br/a;",
             "status=200 /a/b",
             "senha=",
+            "-d 'a=1&senha=' https://l.br/b",
+            "'senha=' https://l.br/b",
+            "\"https://l.br/a?senha=\",https://l.br/b",
+            "https://l.br/a?senha='&b=1&c=2",
+            "https://l.br/a?senha=\"&b=1&c=2",
+            "https://l.br/a?senha='&b=1'",
+            "https://l.br/a?senha='&b=1&c='2",
+            "https://l.br/a?senha=')--&b=1",
+            "a=1 senha= b=https://l.br/c",
+            "senha= b=\"https://l.br/c\"",
+            "-PWD=/var/www",
         ] {
             assert_eq!(masked(text), text, "{text}");
         }
