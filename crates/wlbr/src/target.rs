@@ -1,6 +1,7 @@
 mod credentials;
 mod field_values;
 mod grep;
+mod leading_users;
 mod logins;
 mod multipart;
 mod numeric_users;
@@ -8,6 +9,7 @@ mod pem;
 mod robots;
 mod secrets;
 mod settings;
+mod signed_users;
 pub mod sites;
 mod urls;
 mod values;
@@ -1302,6 +1304,169 @@ mod tests {
                 }
                 assert_eq!(report.lines_with_personal_data, [1], "{line}");
             }
+        }
+    }
+
+    #[test]
+    fn the_password_of_a_user_before_the_address_never_reaches_the_list() {
+        for line in [
+            "maria:https://loja.exemplo/entrar:Abc1/xyz",
+            "maria:https://loja.exemplo/entrar:Abc1/xyz | 200",
+            "ana@loja.exemplo:https://loja.exemplo:8443/entrar.php:Abc1/xyz=",
+            "52998224725:http://intranet/entrar:Abc1/xyz",
+            "123456:https://loja.exemplo/entrar:Abc1/xyz",
+            "recon/vazamento.txt:12:maria:https://loja.exemplo/entrar:Abc1/xyz",
+            "web/dump.sql:maria:https://loja.exemplo/entrar:Abc1/xyz",
+            "web/dump.sql:maria:https://loja.exemplo/entrar:Abc123",
+            "web/dump.sql:ana@loja.exemplo:https://loja.exemplo/entrar:flamengo",
+            "11.222.333/0001-81:https://loja.exemplo/entrar:Abc123",
+            "1234/56789-0:https://loja.exemplo/entrar:Abc1/xyz",
+            "(11) 98765-4321:https://loja.exemplo/entrar:Abc1/xyz",
+            "11.222.333/0001-81:loja.exemplo/entrar:Abc123",
+            "11.222.333/0001-81:intranet/entrar:Abc123",
+            "12.ABC.345/01DE-35:https://loja.exemplo/entrar:Abc123",
+            "maria:https://loja.exemplo/entrar:Abc1.2/xyz",
+            "web/dump.sql:maria:https://loja.exemplo/entrar:Abc1.2/xyz",
+            "12:maria:https://loja.exemplo/entrar:Abc1/xyz",
+            "dump.bak:maria:https://loja.exemplo/entrar:Abc123",
+            "Combo.java:12:maria:https://loja.exemplo/entrar:Abc1/xyz",
+            r"C:\dump\a.bak:12:maria:https://loja.exemplo/entrar:Abc1/xyz",
+            "ERROR:maria:https://loja.exemplo/entrar:Abc1/xyz",
+            "LOJA/maria:https://loja.exemplo/entrar:Abc1/xyz",
+            "web/dump.sql:LOJA/maria:https://loja.exemplo/entrar:Abc123",
+            r#"{"login":"11.222.333/0001-81:https://loja.exemplo/entrar:Abc123"}"#,
+            "INSERT INTO t VALUES ('11.222.333/0001-81:https://loja.exemplo/entrar:Abc123');",
+            "1;1234/56789-0:https://loja.exemplo/entrar:Abc1/xyz;ativo",
+            "recon/vazamento.txt:12:1234/56789-0:loja.exemplo:8443/entrar:Abc1/xyz",
+        ] {
+            assert_no_piece_of_a_password(line);
+        }
+    }
+
+    #[test]
+    fn the_password_of_a_user_written_with_signs_never_reaches_the_list() {
+        for line in [
+            "https://loja.exemplo/entrar:11.222.333/0001-81:Abc1/xyz",
+            "https://loja.exemplo:8443/entrar:1234/56789-0:Abc1/xyz",
+            "https://loja.exemplo:1234/56789-0:Abc1/xyz",
+            "loja.exemplo/entrar:(11)98765-4321:Abc1?xyz",
+            "/entrar:11.222.333/0001-81:Abc1/xyz",
+            "https://loja.exemplo/entrar:12.ABC.345/01DE-35:Abc1/xyz",
+            "dump.bak:12:https://loja.exemplo/entrar:1234/56789-0:Abc1/xyz",
+            "HEAD:web/dump.sql:12:https://loja.exemplo/entrar:1234/56789-0:Abc1/xyz",
+            "https://loja.exemplo/a:52998224725:Abc123,https://loja.exemplo/b:1234/56789-0:Abc1/xyz",
+            "recon/vazamento.txt:12:https://loja.exemplo/entrar:+55 (11) 98765-4321:Abc1/xyz",
+        ] {
+            assert_no_piece_of_a_password(line);
+        }
+        for line in [
+            "https://loja.exemplo/entrar;12.345.678-9;Abc1/xyz",
+            "https://loja.exemplo/entrar|+5511987654321|Abc1/xyz",
+            "https://loja.exemplo/entrar;1234/56789-0;Abc1/xyz",
+            "https://loja.exemplo/entrar;+55-11-98765-4321;Abc1/xyz",
+            "https://loja.exemplo/entrar;(11)-98765-4321;Abc1/xyz",
+            "https://loja.exemplo/entrar|(11)98765-4321|Abc1?xyz",
+            "loja.exemplo/entrar;12345-6;Abc1/xyz",
+            "loja.exemplo/entrar;12.345-maria;Abc1/xyz",
+            "https://loja.exemplo/entrar;1234/56789-0:Abc1/xyz",
+            "web/dump.sql:loja.exemplo/entrar;maria;Abc1/xyz",
+        ] {
+            let (lists, report) = read(&[line]);
+            for piece in ["Abc1", "xyz", "entrar:Abc1"] {
+                assert!(!lists.paths.iter().any(|path| path == piece), "{line}");
+            }
+            assert_eq!(report.lines_without_a_url, 0, "{line}");
+            assert_eq!(
+                report.lines_like_a_credential.len()
+                    + report.lines_with_personal_data.len()
+                    + report.lines_with_token_or_phone.len(),
+                1,
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_text_before_an_address_with_a_colon_is_still_read() {
+        for line in [
+            "recon/urls.txt:https://loja.exemplo/painel/Especial:Busca/abc",
+            "app.cnf:12:https://loja.exemplo/painel/v1:Busca/abc",
+            "12:https://loja.exemplo/painel/Especial:Busca/abc",
+            "Referer:https://loja.exemplo/painel/Especial:Busca/abc",
+            "ERROR:https://loja.exemplo/painel/Especial:Busca/abc",
+            "maria:https://loja.exemplo/painel/2020/https://loja.exemplo/abc",
+            "maria:https://loja.exemplo/painel?hora=10:20/abc",
+            "maria:https://loja.exemplo/painel/projetos:buscar?hora=10h",
+            "12:https://loja.exemplo/inicio,10.0.0.5:8080,/conta/painel",
+            "12:https://loja.exemplo/inicio|10:20|/conta/painel",
+            "retorno:https://loja.exemplo/inicio,ip:10.0.0.5,destino:/conta/painel",
+            r#"{"a":"maria:https://loja.exemplo/entrar:Abc1/xyz","b":"https://loja.exemplo/painel"}"#,
+            r#"{"a":"https://loja.exemplo/a:12345-6:Abc1/xyz","b":"https://loja.exemplo/painel"}"#,
+            "https://loja.exemplo/painel/abc:10.0.0.5:Busca/x",
+            "https://loja.exemplo/painel;2026-12-29;abc/def",
+            "https://loja.exemplo/painel;10.0.0.5;abc/def",
+            "https://loja.exemplo/inicio;5/1/2026;area/painel",
+            "https://loja.exemplo/inicio;2026-1-5;area/painel",
+            "https://loja.exemplo/inicio;29/12/26;area/painel",
+            "https://loja.exemplo/inicio;10.0.0.0/24;area/painel",
+            "origem:https://loja.exemplo/a:Bc/d,https://loja.exemplo/painel",
+            "1;origem:https://loja.exemplo/a:Bc/d;https://loja.exemplo/painel;200",
+            "['maria:https://loja.exemplo/a:Bc/d','https://loja.exemplo/painel']",
+            "https://loja.exemplo/a:1234/56789-0:Abc123,https://loja.exemplo/painel",
+            "https://loja.exemplo/a:1234/56789-0:Abc1/xyz,https://loja.exemplo/painel",
+            r#"["https://loja.exemplo/a:1234/56789-0:Abc1/xyz","https://loja.exemplo/painel"]"#,
+        ] {
+            let (lists, _) = read(&[line]);
+            assert!(lists.paths.iter().any(|path| path == "painel"), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_number_with_signs_in_a_log_is_not_a_user() {
+        for line in [
+            "2026-12-29 10:20:30.123:INFO:oejs.Server:main: Started https://loja.exemplo/painel",
+            "2026-12-29 10:20:30.123:/conta,https://loja.exemplo/painel",
+            "[1:2:1229/102030.123456:ERROR:ssl.cc(980)] GET https://loja.exemplo/painel",
+            "[INFO] com.exemplo:sdk:jar:1.12.261:compile https://loja.exemplo/painel",
+            r#"{"a":"https://loja.exemplo/painel","b":"cpe:2.3:a:x:120.0.6099.109:*:*"}"#,
+            "[29/Dec/2026:10:20:30.123:-0300] https://loja.exemplo/painel",
+            "log/syslog:2026-12-29T10:20:30.123456-03:00 web01 GET https://loja.exemplo/painel",
+            "logs/app.log.1:2026-12-29T10:20:30.123-0300:INFO https://loja.exemplo/painel",
+            "https://loja.exemplo/a/2026-12-29T10:20:30.123-03:00/itens/painel",
+            "logs/app:20261229-102030:INFO https://loja.exemplo/painel",
+            "https://loja.exemplo/inicio;12.345;area/painel",
+            "12345-6:/conta,https://loja.exemplo/painel",
+            "(11)98765-4321:loja.exemplo/a,https://loja.exemplo/painel",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert!(lists.paths.iter().any(|path| path == "painel"), "{line}");
+            assert_eq!(report.lines_with_personal_data, [], "{line}");
+            assert_eq!(report.lines_like_a_credential, [], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_time_with_an_offset_does_not_hide_the_next_parameters() {
+        let line = "https://loja.exemplo/a?inicio=2026-12-29T00:00:00.000-03:00&fim=2026-12-30T23:59:59.999-03:00&pagina=2";
+        let (lists, report) = read(&[line]);
+        assert_eq!(lists.parameters, ["fim", "inicio", "pagina"]);
+        assert_eq!(report.lines_with_personal_data, []);
+    }
+
+    fn assert_no_piece_of_a_password(line: &str) {
+        for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+            let (lists, report) = read_as(lone_word, line);
+            for piece in [
+                "Abc123",
+                "Abc1",
+                "xyz",
+                "flamengo",
+                "entrar:Abc123",
+                "entrar:Abc1",
+            ] {
+                assert!(!lists.paths.iter().any(|path| path == piece), "{line}");
+            }
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
         }
     }
 

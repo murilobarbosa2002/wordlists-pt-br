@@ -781,3 +781,61 @@ versões recusadas calavam. Das mesmas 12.600 credenciais, nenhuma deixa um peda
 acrescenta, não tem como calar nada. E um prefixo que o programa tira tem de ser testado também com o que só tem a mesma forma.
 Os testes tinham `arquivo:linha:` e `endereço:usuário:senha`, e nenhum juntava os dois: um endereço sem o `https://` e um
 usuário que é um número.
+
+## Três formas de credencial ainda deixavam a senha na lista
+
+- **Data:** 2026-12-29
+- **Severidade:** alta
+- **Commit:** `8fefe3fd`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `maria:https://loja.exemplo/entrar:Abc1/xyz`, `entrar:Abc1` e `xyz` iam para a lista, sem aviso. Acontecia também com
+qualquer senha em `web/dump.sql:maria:https://loja.exemplo/entrar:Abc123`, e com um usuário escrito com sinais. Com uma
+`/` no usuário, como em `11.222.333/0001-81`, ia qualquer senha se ele vinha antes do endereço. Depois do endereço, ia a
+que tem uma `/` ou um `?`.
+
+### Causa raiz
+
+A leitura procura a senha para tirá-la, e desiste diante de um sinal que não espera. `read_after_a_colon` só aceitava a
+senha sem uma `/`, para não perder uma rota como `pedidos:cancelar/1a`. `ends_with_a_user` não aceitava um `:` antes do
+usuário, e o do nome do arquivo está ali quando o `grep` roda sem o `-n`. E `length_of_a_user` acabava na `/` ou no
+parêntese do próprio usuário. Nos três casos a leitura desistia sem avisar, e o resto era lido como um caminho.
+
+### Como foi encontrado
+
+Ao escrever os limites do conserto da credencial com CPF, foram cruzados usuários, endereços, tipos de senha e começos
+de linha. O cruzamento mostrou formas que vazavam com qualquer usuário, e não só com um número.
+
+### Impacto
+
+De 12 mil credenciais inventadas nessas formas, 6.069 deixavam a senha ou um pedaço dela na lista, 5.510 delas sem
+aviso. A primeira forma está na `0.1.0-rc.2` e na `0.1.0-rc.3`, e as outras duas, em todas as versões publicadas até a
+`0.1.0-rc.3`. Não se sabe de um caso real.
+
+### Correção
+
+A leitura não mudou. A trava que roda depois dela, em `leading_users.rs` e `signed_users.rs`, tira tudo o que vem depois
+de `usuario:https://endereço:`, menos o que começa como uma rota, e a senha de um usuário escrito com sinais, antes ou
+depois do endereço.
+
+A primeira versão do conserto foi recusada: a trava reconhecia o usuário com as mesmas funções da leitura, e desistia
+nos mesmos lugares. `Abc.1/xyz`, `12:maria:` e `LOJA/maria:` ainda vazavam. Ela também chegou a calar o aviso de
+`;12.345-maria;Abc1/xyz`. A segunda apontava como senha toda linha de um log com milésimos, como `10:20:30.123:INFO`,
+porque não pedia um endereço antes do número. A terceira ainda fazia isso com a hora de fuso negativo, como
+`10:20:30.123-03:00`, e perdia as colunas de `12:https://loja.exemplo/a,10.0.0.5:8080,/conta`.
+
+### Verificação
+
+`the_password_of_a_user_before_the_address_never_reaches_the_list` e
+`the_password_of_a_user_written_with_signs_never_reaches_the_list`, em `crates/wlbr/src/target.rs`, falham sem o
+conserto. `a_text_before_an_address_with_a_colon_is_still_read` guarda as linhas comuns com a mesma forma, e um JSON e
+um CSV em que o conserto chegou a engolir a URL seguinte. `a_number_with_signs_in_a_log_is_not_a_user` guarda as linhas
+de log.
+
+**Lição:** uma trava não pergunta se aquilo é uma senha, e sim se é uma rota: na dúvida, tira e avisa. A conta que media
+o conserto só punha um sinal no fim da senha, e dava zero com `Abc.1/xyz` vazando: uma medição só vale para as formas
+que ela tem, e um sorteio, só depois de pegar um defeito conhecido. E procurar de cada ponto até o fim da linha pode
+levar segundos: as duas primeiras versões levavam mais de nove, uma com cinco mil credenciais numa linha só e a outra
+com um texto em hexadecimal, e agora as duas linhas levam menos de um décimo.

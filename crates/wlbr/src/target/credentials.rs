@@ -10,7 +10,7 @@ const LONGEST_LINE_NUMBER: usize = 5;
 const NAMES_WITH_COLONS_OF_THEIR_OWN: [&str; 5] = ["arn", "http", "https", "scm", "urn"];
 pub const NEVER_IN_A_USER: &str = "/?#&=:(){}[]<>\"'`;,|!";
 const NEVER_FIRST_IN_A_SECRET: &str = ":\"'";
-const LOG_LEVELS: [&str; 10] = [
+pub const LOG_LEVELS: [&str; 10] = [
     "CRITICAL", "DEBUG", "ERROR", "FATAL", "INFO", "NOTICE", "NOTSET", "TRACE", "WARN", "WARNING",
 ];
 const NAMES_OF_AN_ADDRESS: [&str; 10] = [
@@ -25,7 +25,7 @@ const NAMES_OF_AN_ADDRESS: [&str; 10] = [
     "url",
     "view-source",
 ];
-const WORD_SEPARATORS: &str = "(){}[]<>\"'`;,|";
+pub const WORD_SEPARATORS: &str = "(){}[]<>\"'`;,|";
 const PIECE_STARTS: [char; 4] = ['/', '?', '&', '#'];
 
 pub fn address_before_a_credential(address: &str, next: Option<char>) -> Option<String> {

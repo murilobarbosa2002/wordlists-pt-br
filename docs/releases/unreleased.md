@@ -2,8 +2,9 @@
 
 - **Situação:** Em desenvolvimento
 - **Resumo:** O `wlbr target` deixa fora da lista a senha de uma credencial com um CPF, um telefone ou uma matrícula
-  como usuário, que ia para ela sem aviso. Ele também deixa de apontar como senha um site com porta, uma hora ou um link
-  de fonte dentro de uma query.
+  como usuário, a que vem depois de `usuario:https://endereço:` e a de um usuário escrito com sinais, como um CNPJ
+  pontuado, que iam para ela quase sempre sem aviso. Ele também deixa de apontar como senha um site com porta, uma hora
+  ou um link de fonte dentro de uma query.
 
 ## Corrigido
 
@@ -64,6 +65,55 @@ forma que só um usuário numérico deixa passar está nos limites.
 matrícula como usuário, num endereço sem o `https://`, e aponta a linha. Se o usuário tem até quatro números, ou se o
 endereço não tem um domínio, como `intranet/login.php`, a senha ainda pode entrar: leia a lista antes de usá-la. Uma
 lista feita com a `0.1.0-rc.2` ou a `0.1.0-rc.3` a partir de credenciais assim pode ter senhas: gere-a de novo.
+
+### Três formas de credencial ainda deixavam a senha na lista
+
+De `maria:https://loja.exemplo/entrar:Abc1/xyz`, `entrar:Abc1` e `xyz` iam para a lista, sem aviso. O mesmo valia para
+`web/dump.sql:maria:https://loja.exemplo/entrar:Abc123`, a saída do `grep` sem o `-n` de um arquivo de código, e para um
+usuário escrito com sinais, como um CNPJ pontuado, uma agência e conta ou um telefone com parênteses. Com um CNPJ
+pontuado ou uma agência e conta antes do endereço, ia qualquer senha.
+
+**Por quê.** São formatos comuns de uma credencial vazada, e a lista vai para o `ffuf`, que pede cada nome ao alvo: a
+senha iria parar nos logs dele.
+
+**Como funciona.** A leitura só tira a senha quando reconhece o usuário e a senha, e desistia diante de uma `/`, de um
+`:` a mais ou de um sinal no usuário. Ela não muda. A trava que roda depois dela, e que só tira nome e só acrescenta
+aviso, passa a perguntar o contrário: o que vem depois de `usuario:https://endereço:` sai da lista, a não ser que comece
+como uma rota, como `cancelar/1a`. Depois de um número curto, que pode ser a linha do `grep`, ou de um nível de log,
+como `ERROR:`, sai só a palavra que tem um número.
+
+A senha de um usuário escrito com sinais sai antes ou depois de qualquer endereço, até de um que é só um caminho. Conta
+como um usuário desses um número de cinco dígitos ou mais com `-`, `/`, parênteses ou `+`, ou um CNPJ com letras, que
+não seja uma data nem os segundos de uma hora, como em `10:20:30.123-03:00`. Um número só com pontos não conta: é uma
+versão ou um IP. A linha entra no aviso de senha. Com `;` ou `|` entre os campos, no de credencial, e só se um nome
+saiu.
+
+**Onde está.** `passwords_of_leading_users`, em `crates/wlbr/src/target/leading_users.rs`, `passwords_of_signed_users`,
+em `target/signed_users.rs`, e `secret_of_a_user`, em `target/secrets.rs`.
+
+**Limites.** Ainda vai para a lista a senha que começa como uma rota, como em
+`maria:https://loja.exemplo/entrar:flamengo/10`: é igual a `pedidos:cancelar/1a`. Vai também a que vem antes do endereço
+e tem uma `/`, um `?` ou um `#`, e, sem o `https://`, a de um endereço que se confunde com um caminho, como em
+`maria:/entrar:Abc123` e `intranet/entrar;maria;Abc1/xyz`. O `README.md` lista cada caso.
+
+Uma URL com um `:` no caminho, colada depois de uma palavra, como em
+`maria:https://loja.exemplo/wiki/Especial:Busca/abc`, perde o fim dela, e a linha é apontada. Numa coluna depois de um
+número com sinais, como em `https://loja.exemplo/a|12345-6|v1/painel`, sai o caminho, também com aviso.
+
+**Testes.** Unitários em `target/leading_users.rs`, `target/signed_users.rs` e `target.rs`, num arquivo e numa pasta. De
+12 mil credenciais inventadas, em quatro formas, 6.069 deixavam a senha ou um pedaço dela na lista, 5.510 delas sem
+aviso, e agora nenhuma. Em 265 mil linhas que cruzam 18 usuários, nove endereços, treze tipos de senha, sete ordens e
+nove começos de linha, nenhum aviso deixou de sair, e o que ainda passa está nos limites do `README.md`, fora um caso
+raro. Em 300 mil linhas sorteadas, nenhum aviso deixou de sair e nenhum nome saiu sem aviso. Em 41 formas de linha de
+log, de CSV e de saída de ferramenta, só mudam as que têm a forma de uma credencial. Em 57 mil linhas de código público,
+nada mudou.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** o `wlbr target` deixa fora da lista a senha de uma credencial vazada em que o usuário vem antes do
+endereço, e a de um usuário escrito com sinais, como um CNPJ pontuado ou uma agência e conta, e aponta a linha. Num
+endereço sem o `https://`, algumas ainda podem entrar: leia a lista antes de usá-la. Uma lista feita com uma versão
+anterior a partir de credenciais assim pode ter senhas: gere-a de novo.
 
 ### O `wlbr target` apontava uma query comum como senha
 
