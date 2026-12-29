@@ -72,9 +72,12 @@ caminho, e de `tem_senha=sim /conta/entrar`, o caminho. O nome fica se aparecer 
 `CLIENT_SECRET=/conta/chave` também perde os nomes, e num arquivo passado direto, `base=loja/pedidos;`. Entre as que
 ainda vazam estão a credencial separada por vírgula, a senha que começa por `/` depois de `;` ou de `:`, a que tem um
 espaço num formulário, a que está no próprio caminho, a de uma opção de comando, como `/p:Abc123`, a que está na linha
-de baixo de `Password:`, e a de um usuário em branco. O `README.md` tem os casos conhecidos. Em um milhão de linhas de
-código público, das bibliotecas do Rust e do Python, a lista não mudou, e um aviso apareceu à toa. Num CSV de verdade, o
-aviso à toa deve ser mais comum, e isso não foi medido.
+de baixo de `Password:`, a de um usuário em branco e a que começa por um número que pode ser a porta, como em
+`https://ana:3306/Abc/x@loja.exemplo`: um site interno, como `http://intranet:8080/busca?email=ana@loja.exemplo`, tem a
+mesma forma e dá os nomes. O `README.md` tem os casos conhecidos. Em um milhão de linhas de código público, das
+bibliotecas do Rust e do Python, a lista não mudou, e um aviso apareceu à toa. Em 60 mil linhas de reconhecimento
+inventadas, com portas, e-mails, sites internos e endereços dentro de uma query, nenhum nome que a `0.1.0-rc.2` dava se
+perdeu. Num CSV de verdade, o aviso à toa deve ser mais comum, e isso não foi medido.
 
 **Testes.** Unitários em `target.rs`, `target/secrets.rs` e `target/multipart.rs`, com uma propriedade que sorteia a
 senha, e o comando inteiro, com uma pasta e com uma linha longa, em `crates/wlbr/tests/target.rs`.

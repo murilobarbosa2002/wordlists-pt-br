@@ -537,3 +537,51 @@ conhecidas que ainda passam estão no `README.md`.
 **Lição:** quando uma leitura passa a cortar o texto, compare com a versão anterior o que ela aponta, com cada sinal que
 encerra o corte. E uma medição só vale pelas formas que o gerador dela tem: a primeira versão passou em 40 mil linhas,
 nenhuma com um endereço dentro de uma query, e a segunda, em 60 mil, nenhuma com um apóstrofo.
+
+## O `wlbr target` perdia os nomes de um site interno com porta
+
+- **Data:** 2026-12-29
+- **Severidade:** média
+- **Commit:** `2d4b358f`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+`http://intranet:8080/busca?q=abc&email=ana@loja.exemplo` não dava nome nenhum. De um caminho com `@`, como
+`http://intranet:8080/npm/@app/ui`, sumia o que vem antes do `@`. De uma query com um endereço dentro, como
+`?repo=ssh://gitlab.loja.exemplo:grupo/app.git&filtro=x&autor=ana@loja.exemplo`, só ficava `repo`. Um endereço IPv6
+também perdia os nomes.
+
+### Causa raiz
+
+A trava contra o pedaço de senha procura `://usuário:senha@`. Ela só tomava o que vem depois do `:` por porta e caminho
+com duas condições juntas: o nome antes dele tinha um ponto, era um IP ou era `localhost`, e o texto até a primeira `/`
+era vazio ou um número. Um site interno não tem ponto, e no endereço do Git, `grupo` não é um número. Nos dois, o `@` de
+um e-mail na query fechava a forma. A trava foi medida em código de bibliotecas públicas e em sites com ponto, e nenhuma
+medição tinha um site interno.
+
+### Como foi encontrado
+
+Na revisão do conserto da senha com parêntese, ao comparar as linhas de um site interno com a `0.1.0-rc.2`.
+
+### Impacto
+
+De 30 mil linhas de reconhecimento inventadas, quase metade com um site interno, 4.017 perdiam nomes em relação à
+`0.1.0-rc.2`. O defeito entrou na `main` em 2026-12-28, e nenhuma versão saiu com ele.
+
+### Correção
+
+Num endereço `http`, `https`, `ws` ou `wss`, um número de 80 a 65535 seguido de `/`, `?`, `#` ou `&` é a porta. Nos
+outros, como `mysql://`, só é se há um parâmetro, como em `?user=` ou `&filtro=`. Depois de um nome com ponto, um texto
+com `&nome=` é uma query. E o usuário não tem mais `[`, que abre um IPv6, nem `&`. A senha que tem uma dessas formas
+volta a deixar um pedaço na lista, e o `README.md` diz isso.
+
+### Verificação
+
+`an_internal_site_with_a_port_keeps_its_names` e `an_address_inside_a_query_keeps_the_other_parameters`, em
+`crates/wlbr/src/target.rs`, falham sem o conserto. Em 60 mil linhas inventadas, também com um endereço dentro da query,
+nenhum nome da `0.1.0-rc.2` se perde. De 80 mil senhas inventadas com `/` ou `?`, 63 deixam um pedaço na lista, contra
+57 antes do conserto.
+
+**Lição:** compare uma mudança na leitura com a última versão publicada, e não só com a `main`. A regra está em
+[testes](../contributing/testing.md).
