@@ -76,6 +76,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-28 | Hooks e testes | O CodeQL e o gitleaks reprovaram três pull requests pelo nome de uma variável de teste | Baixa | `eeb04a68` | [hooks-and-tests.md](hooks-and-tests.md) |
 | 2026-12-28 | Lista do alvo | O `wlbr target` não reconhecia a chave do PuTTY nem uma chave sem o começo | Alta | `eeb04a68` | [target.md](target.md) |
 | 2026-12-29 | Lista do alvo | O `wlbr target` deixava passar a senha com parêntese, chave, `<`, `>` ou aspas | Média | `288ccab2` | [target.md](target.md) |
+| 2026-12-29 | Lista do alvo | O `wlbr target` perdia os nomes de um site interno com porta | Média | `2d4b358f` | [target.md](target.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
