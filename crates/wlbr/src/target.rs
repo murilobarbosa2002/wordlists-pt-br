@@ -26,7 +26,7 @@ use crate::terms::TermKind;
 use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
 use grep::text_after_the_file;
-use logins::has_a_login_with_a_plus;
+use logins::{has_a_login_before_a_host, has_a_login_with_a_plus};
 use multipart::FormPart;
 use pem::{KeyPart, lines_of_keys};
 use secrets::{Certainty, Secret, SecretKind, secrets_in, without_secrets};
@@ -56,8 +56,6 @@ const STATIC_EXTENSIONS: [&str; 18] = [
 
 static ACCOUNT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[\p{Alphabetic}0-9]@\p{Alphabetic}").unwrap());
-static LOGIN_BEFORE_A_HOST: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"://[^/?#@\s"'<>(){}]*:[^/?#@\s"'<>(){}]+@"#).unwrap());
 static CAMEL_CASE_BOUNDARY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(\p{Lowercase})(\p{Uppercase})").unwrap());
 static SEPARATOR: LazyLock<Regex> =
@@ -312,10 +310,10 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
             || parts.windows(2).any(|pair| is_sensitive(&pair.join("/")))
     };
     let has_credentials = !url.username().is_empty() || url.password().is_some();
-    let decoded = percent_decode_str(&after_the_host).decode_utf8_lossy();
+    let decoded = decoded_query(as_written);
     if has_credentials
         || ACCOUNT.is_match(&decoded)
-        || LOGIN_BEFORE_A_HOST.is_match(&decoded)
+        || has_a_login_before_a_host(&decoded)
         || has_a_login_with_a_plus(&percent_decode_str(as_written).decode_utf8_lossy())
         || has_a_password(&after_the_host)
         || is_in_a_part_or_a_pair(contains_document_or_email)
@@ -326,6 +324,13 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
     } else {
         None
     }
+}
+
+fn decoded_query(text: &str) -> String {
+    let with_spaces = text.replace('+', " ");
+    percent_decode_str(&with_spaces)
+        .decode_utf8_lossy()
+        .into_owned()
 }
 
 fn has_a_password(encoded: &str) -> bool {
@@ -1428,6 +1433,48 @@ mod tests {
                     assert!(!has(&names, "Abc") && !has(&names, "123"), "{line}");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn a_site_and_the_rest_of_a_query_are_not_a_login() {
+        for line in [
+            "https://loja.exemplo/ir?volta=http://intranet:8080&q=@bia",
+            "https://loja.exemplo/ir?volta=http://intranet:8080&q=tenis&canal=@loja",
+            "https://loja.exemplo/ir?volta=http%3A%2F%2Fintranet%3A8080&q=%40bia",
+            "https://loja.exemplo/ir?volta=http://[2001:db8::1]:8080&q=@bia",
+            "https://loja.exemplo/ir?volta=http://loja.exemplo&hora=10:30&autor=@bia",
+            "usuario=ana&volta=http://intranet:8080&q=@bia",
+            "q=ver+http://loja:8080+com+a+@bia&pagina=1",
+            "url=http://loja:8080&text=Veja%20isso%20de%20@bia",
+            "https://loja.exemplo/ir?volta=http://loja&fonte=Inter:wght@400",
+            "axios.post('https://loja.exemplo/a?volta=http://loja',{a:'ana@loja.exemplo'})",
+            "https://loja.exemplo/ir?volta=https://loja.exemplo/b&scope=read:org+user:email",
+            "https://loja.exemplo/ir?volta=https://loja.exemplo/b&id=urn:li:share:1",
+        ] {
+            assert_eq!(report_from(&[line]).lines_with_personal_data, [], "{line}");
+        }
+        for line in [
+            "https://loja.exemplo/ir?u=https://ana:Abc&123@10.0.0.5",
+            "https://loja.exemplo/ir?u=https://ana:Abc&b=1@10.0.0.5",
+            "https://loja.exemplo/ir?u=https://ana:Abc&b=1:c@10.0.0.5",
+            "https://loja.exemplo/ir?u=https://ana:8080&abc@10.0.0.5",
+            "https://loja.exemplo/ir?u=https://ana:8080@10.0.0.5",
+            "https://loja.exemplo/ir?u=https://ana:79&b=1@10.0.0.5",
+            "https://loja.exemplo/ir?u=https://ana&bia:Abc@10.0.0.5",
+            "https://loja.exemplo/ir?volta=http://loja:8080&u=https://ana:Abc@10.0.0.5",
+            "x('url=https://ana:Abc123@10.0.0.5','b')",
+            "DB_URL=mysql://ana:8080&b=1@10.0.0.5",
+            "INFO user='-' http.url=https://loja.exemplo/a,usuario='ana',senha='Abc123'",
+            "INFO user='' http.url=https://loja.exemplo/a,usuario='ana',senha='Abc123'",
+            "msg='GET /' http.url=https://loja.exemplo/a,ip='10.0.0.5',senha=Abc123",
+            "pedido='https://loja.exemplo/a?b=https://loja.exemplo/c',senha='Abc123'",
+            "comando: ['--url=https://loja.exemplo/a','--password=Abc123']",
+            "INFO user='-' http.url=https://loja.exemplo/a,usuario='ana@loja.exemplo'",
+            "level=info db=mysql://ana:8080&b=1@10.0.0.5 status=200",
+            "http.url=https://loja.exemplo/a:ana:Abc123,x=1",
+        ] {
+            assert_eq!(report_from(&[line]).lines_with_personal_data, [1], "{line}");
         }
     }
 

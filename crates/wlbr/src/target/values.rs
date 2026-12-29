@@ -11,6 +11,7 @@ const SYMBOLS_IN_A_NAME: &str = "-_.~";
 const QUOTES_AND_TAGS: &str = "\"`<>\\";
 const ENDS_OF_A_WHOLE_NAME: &str = "&,;|:#)]}\"`<>\\";
 const PUNCTUATION_AFTER_A_VALUE: &str = "'),]}.;:!?*";
+const SIGNS_BEFORE_A_QUOTED_TEXT: &str = "([{,;:=+>";
 const NEVER_FIRST_IN_A_QUOTED_VALUE: &str = "'),]};:+/";
 const QUOTES: [char; 2] = ['"', '\''];
 const OPENINGS_OF_JSON: [char; 4] = ['{', '[', '"', '\''];
@@ -42,11 +43,47 @@ pub fn urls_in_values(line: &str) -> Vec<&str> {
     line.split_whitespace().flat_map(urls_in_a_word).collect()
 }
 
-pub fn whole_values(line: &str) -> impl Iterator<Item = &str> {
-    WHOLE_VALUE.captures_iter(line).map(|groups| {
-        let (_, [value]) = groups.extract();
-        value.trim_end_matches(|end| PUNCTUATION_AFTER_A_VALUE.contains(end))
+pub struct WholeValue<'a> {
+    pub text: &'a str,
+    pub until_the_quote: &'a str,
+}
+
+pub fn whole_values(line: &str) -> impl Iterator<Item = WholeValue<'_>> {
+    let mut read_until = 0;
+    let mut is_in_quotes = false;
+    WHOLE_VALUE.captures_iter(line).filter_map(move |groups| {
+        let value = groups.get(1)?;
+        if let Some(quote) = line[read_until..value.start()].rfind('\'') {
+            is_in_quotes = opens_a_text(&line[..read_until + quote]);
+        }
+        read_until = value.start();
+        let text = value.as_str();
+        let end = text.find('\'').filter(|_| is_in_quotes);
+        Some(WholeValue {
+            text: without_punctuation(text),
+            until_the_quote: without_punctuation(&text[..end.unwrap_or(text.len())]),
+        })
     })
+}
+
+fn opens_a_text(before_the_quote: &str) -> bool {
+    before_the_quote
+        .chars()
+        .next_back()
+        .is_none_or(|character| {
+            character.is_whitespace() || SIGNS_BEFORE_A_QUOTED_TEXT.contains(character)
+        })
+}
+
+fn without_punctuation(value: &str) -> &str {
+    value.trim_end_matches(|end| PUNCTUATION_AFTER_A_VALUE.contains(end))
+}
+
+fn open_quote_in(before: &str) -> Option<char> {
+    before
+        .rfind('\'')
+        .filter(|quote| !before[..*quote].ends_with(char::is_alphanumeric))
+        .map(|_| '\'')
 }
 
 fn urls_in_a_word(word: &str) -> Vec<&str> {
@@ -84,10 +121,7 @@ fn is_in_an_attribute(character: char) -> bool {
 }
 
 fn length_of_the_address(text: &str, before: &str) -> usize {
-    let closing_quote = before
-        .rfind('\'')
-        .filter(|quote| !before[..*quote].ends_with(char::is_alphanumeric))
-        .map(|_| '\'');
+    let closing_quote = open_quote_in(before);
     let mut skipped = LOGIN.find(text).map_or(0, |login| login.end());
     let mut part = Part::Site;
     let mut name_start = 0;
@@ -262,6 +296,45 @@ mod tests {
     }
 
     #[test]
+    fn a_whole_value_also_ends_in_the_quote_opened_before_it() {
+        for (line, expected) in [
+            ("a('b=https://l.br/c',{d:'e'})", "https://l.br/c"),
+            ("a='b=https://l.br/c',d='e'", "https://l.br/c"),
+            ("'b=https://l.br/c',d", "https://l.br/c"),
+            ("a 'b=https://l.br/c',d", "https://l.br/c"),
+            ("a(b=https://l.br/c'd,e)", "https://l.br/c'd,e"),
+            ("d'agua b=https://l.br/c'd", "https://l.br/c'd"),
+            ("a='-' b=https://l.br/c,d='e'f", "https://l.br/c,d='e'f"),
+            ("a='' b=https://l.br/c,d='e'f", "https://l.br/c,d='e'f"),
+            ("a='b /' c=https://l.br/d,e='f'g", "https://l.br/d,e='f'g"),
+        ] {
+            let found: Vec<&str> = whole_values(line)
+                .map(|value| value.until_the_quote)
+                .collect();
+            assert_eq!(found, [expected], "{line}");
+        }
+        for sign in ["(", "[", "{", ",", ";", ":", "=", "+", ">", " "] {
+            let line = format!("a{sign}'b=https://l.br/c',d");
+            let found: Vec<&str> = whole_values(&line)
+                .map(|value| value.until_the_quote)
+                .collect();
+            assert_eq!(found, ["https://l.br/c"], "{line}");
+        }
+        let line = "'b=https://l.br/c d=https://l.br/e',f g=https://l.br/h'i";
+        let found: Vec<(&str, &str)> = whole_values(line)
+            .map(|value| (value.text, value.until_the_quote))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                ("https://l.br/c", "https://l.br/c"),
+                ("https://l.br/e',f", "https://l.br/e"),
+                ("https://l.br/h'i", "https://l.br/h'i"),
+            ]
+        );
+    }
+
+    #[test]
     fn a_whole_value_has_every_field_and_no_punctuation_at_the_end() {
         for (line, expected) in [
             (
@@ -280,7 +353,13 @@ mod tests {
             ),
             ("\"0;url=https://l.br/a?senha=\">", "https://l.br/a?senha="),
         ] {
-            assert_eq!(whole_values(line).collect::<Vec<_>>(), [expected], "{line}");
+            assert_eq!(
+                whole_values(line)
+                    .map(|value| value.text)
+                    .collect::<Vec<_>>(),
+                [expected],
+                "{line}"
+            );
         }
     }
 }

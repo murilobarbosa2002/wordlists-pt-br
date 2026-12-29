@@ -2,17 +2,18 @@ use std::collections::HashSet;
 use std::sync::LazyLock;
 
 use regex::Regex;
-use url::Url;
+use url::{Position, Url};
 
 use crate::pii::is_only_a_document;
 use crate::target::credentials::{
     address_before_a_credential, ends_with_a_credential, ends_with_a_user, starts_with_a_domain,
 };
 use crate::target::grep::{line_found_by_grep, text_after_the_file};
+use crate::target::logins::{has_a_login_before_a_host, text_before_a_parameter};
 use crate::target::robots::{is_the_field_of_a_rule, path_of_a_rule};
 use crate::target::settings::{holds_a_password, setting_in};
 use crate::target::values::{urls_in_values, whole_values};
-use crate::target::{LOGIN_BEFORE_A_HOST, LoneWord, SensitiveData, what_to_check};
+use crate::target::{LoneWord, SensitiveData, decoded_query, has_a_password, what_to_check};
 use crate::url_terms::{URL_START, has_scheme, parse_url};
 
 const PLACEHOLDER_HOST: &str = "host.invalid";
@@ -90,7 +91,12 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
     }
     let has_a_hidden_secret = has_a_secret_in_a_value(&line) || is_a_document(text_in_the_file);
     if let Some(form) = form_in(&line) {
-        return Vec::from_iter(without_a_site(&format!("?{form}"), Ending::AtTheAddress));
+        let ending = if has_a_login_before_a_host(&decoded_query(&line)) {
+            Ending::InACredential
+        } else {
+            Ending::AtTheAddress
+        };
+        return Vec::from_iter(without_a_site(&format!("?{form}"), ending));
     }
     let line = match setting_in(&line) {
         Some((name, value)) if !starts_with_a_scheme(value) => {
@@ -110,8 +116,8 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
         .filter_map(|(text, ending)| parse_address(&text).map(|url| FoundUrl { url, ending }))
         .filter(|found| !is_an_xml_namespace(&found.url) && seen.insert(found.clone()))
         .collect();
-    let has_a_login = |text: &str| LOGIN_BEFORE_A_HOST.is_match(text);
-    if has_a_login(&line) && !found.iter().any(|found| has_a_login(found.url.as_str())) {
+    let has_a_login_in_the_url = |found: &FoundUrl| has_a_login_before_a_host(found.url.as_str());
+    if has_a_login_before_a_host(&line) && !found.iter().any(has_a_login_in_the_url) {
         found.extend(without_a_site("", Ending::InACredential));
     }
     add_the_path_of_a_robots_rule(&line, &mut found);
@@ -135,15 +141,26 @@ fn is_a_document(line: &str) -> bool {
 
 fn has_a_secret_in_a_value(line: &str) -> bool {
     whole_values(line).any(|value| {
-        let value = value.replace("=\"", "=");
-        let value = address_at(&value, 0);
-        let (address, query) = value.split_at(value.find('?').unwrap_or(value.len()));
-        let fields_as_a_path = END_OF_A_FIELD.replace_all(address, "/") + query;
-        let ending = read_address(address, address).1;
-        parse_address(&fields_as_a_path).map_or(ending == Ending::InACredential, |url| {
-            what_to_check(&FoundUrl { url, ending }) == Some(SensitiveData::DocumentOrAccount)
-        })
+        let has_a_named_password = value.until_the_quote.len() < value.text.len()
+            && read_a_value(value.text)
+                .0
+                .is_some_and(|url| has_a_password(&url[Position::BeforePath..]));
+        let (url, ending) = read_a_value(value.until_the_quote);
+        has_a_named_password
+            || url.map_or(ending == Ending::InACredential, |url| {
+                what_to_check(&FoundUrl { url, ending }) == Some(SensitiveData::DocumentOrAccount)
+            })
     })
+}
+
+fn read_a_value(value: &str) -> (Option<Url>, Ending) {
+    let value = value.replace("=\"", "=");
+    let value = address_at(&value, 0);
+    let (address, query) = value.split_at(value.find('?').unwrap_or(value.len()));
+    let fields_as_a_path = END_OF_A_FIELD.replace_all(address, "/") + query;
+    let address = text_before_a_parameter(address);
+    let ending = read_address(address, address).1;
+    (parse_address(&fields_as_a_path), ending)
 }
 
 fn add_the_path_of_a_robots_rule(line: &str, found: &mut Vec<FoundUrl>) {

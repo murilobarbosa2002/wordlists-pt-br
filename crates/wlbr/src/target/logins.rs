@@ -22,6 +22,8 @@ const LOWEST_PORT_WITH_A_PATH: u16 = 80;
 
 static LOGIN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"://([^/?\#@&\s"'`<>(){}\[\]:]*)(:[^@\s]+)@"#).unwrap());
+static LOGIN_BEFORE_A_HOST: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"://([^/?\#@\s"'<>(){}:]*):([^/?\#@\s"'<>(){}]+)@"#).unwrap());
 static LOGIN_WITH_A_PLUS: LazyLock<Regex> = LazyLock::new(|| {
     let user = r#"[^/?\#@&\s"'<>(){}:+]*"#;
     let password = r#"[^/?\#@\s"'<>(){}]*"#;
@@ -46,10 +48,9 @@ pub fn starts_with_the_port_of_a_site(after_the_user: &str, before_the_user: &st
     let is_a_page = SCHEMES_OF_A_PAGE
         .iter()
         .any(|page| page.eq_ignore_ascii_case(scheme));
-    let has_a_port = after_the_user
-        .split(|character| character == '&' || DETAILS_OF_AN_ADDRESS.contains(&character))
-        .next()
-        .is_some_and(is_the_port_of_a_site);
+    let has_a_port = is_the_port_of_a_site(text_before_a_sign(after_the_user, |sign| {
+        sign == '&' || DETAILS_OF_AN_ADDRESS.contains(&sign)
+    }));
     has_a_port
         && (is_a_page
             || FIRST_PARAMETER.is_match(after_the_user)
@@ -61,19 +62,43 @@ fn is_the_port_of_a_site(text: &str) -> bool {
         .is_ok_and(|port| port >= LOWEST_PORT_WITH_A_PATH)
 }
 
+pub fn has_a_login_before_a_host(text: &str) -> bool {
+    let start_of_a_query = text.find(['?', '&']).unwrap_or(text.len());
+    LOGIN_BEFORE_A_HOST.captures_iter(text).any(|groups| {
+        let (_, [user, password]) = groups.extract();
+        let is_in_a_query = start_of_a_query < groups.get_match().start();
+        !(is_in_a_query && is_a_site_and_a_query(user, password))
+    })
+}
+
+fn is_a_site_and_a_query(user: &str, password: &str) -> bool {
+    let has_a_port = user.starts_with('[')
+        || is_the_port_of_a_site(text_before_a_sign(password, |sign| sign == '&'));
+    has_a_parameter(user) || (has_a_port && has_a_parameter(password))
+}
+
 pub fn has_a_login_with_a_plus(text: &str) -> bool {
     LOGIN_WITH_A_PLUS.captures_iter(text).any(|groups| {
         let after_the_user = &groups[1];
-        let is_a_port = after_the_user
-            .split(|sign| sign == '+' || sign == '.' || SIGNS_AFTER_A_PORT.contains(sign))
-            .next()
-            .is_some_and(is_the_port_of_a_site);
+        let is_a_port = is_the_port_of_a_site(text_before_a_sign(after_the_user, |sign| {
+            sign == '+' || sign == '.' || SIGNS_AFTER_A_PORT.contains(sign)
+        }));
         !is_a_port && !has_a_parameter(after_the_user)
     })
 }
 
 pub fn has_a_parameter(text: &str) -> bool {
     PARAMETER.is_match(text)
+}
+
+pub fn text_before_a_parameter(text: &str) -> &str {
+    &text[..PARAMETER
+        .find(text)
+        .map_or(text.len(), |parameter| parameter.start())]
+}
+
+fn text_before_a_sign(text: &str, is_the_sign: impl Fn(char) -> bool) -> &str {
+    text.split(is_the_sign).next().unwrap_or_default()
 }
 
 pub fn is_a_site(text: &str) -> bool {
@@ -256,6 +281,34 @@ mod tests {
         for sign in "&%,;|*\\`".chars() {
             let line = format!("http://loja:8080{sign}a(b)@l.br");
             assert_eq!(found(&line), Vec::<&str>::new(), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_login_before_a_host_is_not_a_site_and_a_query() {
+        for (text, expected) in [
+            ("https://ana:Abc@b", true),
+            ("https://ana:Abc:d@b", true),
+            ("https://ana:Abc&d=1@b", true),
+            ("https://ana:Abc&d=1:e@b", true),
+            ("https://ana:79&d=1@b", true),
+            ("https://ana:8080@b", true),
+            ("https://ana:8080&d@b", true),
+            ("https://ana&bia:Abc@b", true),
+            ("https://ana:80&d=1@b", true),
+            ("https://ana&d=1:Abc@b", true),
+            ("https://ana:80&d=1@b?c=2", true),
+            ("a?b=https://ana:80&d@b", true),
+            ("a?b=https://ana:79&d=1@b", true),
+            ("a?b=https://ana:Abc&d=1:e@b", true),
+            ("a?b=https://loja:80&a=1&b=c://d:e@f", true),
+            ("a?b=https://loja:80&d=@b", false),
+            ("a=1&b=https://loja:80&d=@b", false),
+            ("a?b=https://[::1]:80&d=@b", false),
+            ("a?b=https://loja&d=1:2&e=@b", false),
+            ("https://loja/a:b@c", false),
+        ] {
+            assert_eq!(has_a_login_before_a_host(text), expected, "{text}");
         }
     }
 
