@@ -310,7 +310,7 @@ lado de outra URL, que também passava sem aviso, está em `a_login_is_reported_
 - **Data:** 2026-12-28
 - **Severidade:** média
 - **Commit:** `adc09454`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.3`
 
 ### O que aconteceu
 
@@ -357,7 +357,7 @@ e a nova não relê a linha a cada URL.
 - **Data:** 2026-12-28
 - **Severidade:** alta
 - **Commit:** `90ba5655`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.3`
 
 ### O que aconteceu
 
@@ -400,7 +400,7 @@ passam estão no `README.md`.
 - **Data:** 2026-12-28
 - **Severidade:** alta
 - **Commit:** `ddfcb799`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.3`
 
 ### O que aconteceu
 
@@ -446,7 +446,7 @@ passar pela busca de senha.
 - **Data:** 2026-12-28
 - **Severidade:** alta
 - **Commit:** `eeb04a68`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.3`
 
 ### O que aconteceu
 
@@ -492,7 +492,7 @@ saiu do `puttygen`.
 - **Data:** 2026-12-29
 - **Severidade:** média
 - **Commit:** `288ccab2`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.3`
 
 ### O que aconteceu
 
@@ -543,7 +543,7 @@ nenhuma com um endereço dentro de uma query, e a segunda, em 60 mil, nenhuma co
 - **Data:** 2026-12-29
 - **Severidade:** média
 - **Commit:** `2d4b358f`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.3`
 
 ### O que aconteceu
 
@@ -591,7 +591,7 @@ nenhum nome da `0.1.0-rc.2` se perde. De 80 mil senhas inventadas com `/` ou `?`
 - **Data:** 2026-12-29
 - **Severidade:** média
 - **Commit:** `74894e4e`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.3`
 
 ### O que aconteceu
 
@@ -631,7 +631,7 @@ texto com `&nome=`, uma query. A primeira versão do conserto não olhava o `&` 
 - **Data:** 2026-12-29
 - **Severidade:** média
 - **Commit:** `3199c00a`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.3`
 
 ### O que aconteceu
 
