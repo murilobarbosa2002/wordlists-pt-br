@@ -17,10 +17,13 @@ const OPENING_AND_CLOSING_SIGNS: [(char, char); 6] = [
 ];
 const SIGNS_AFTER_A_PORT: &str = "&%,;|*\\`";
 pub const DETAILS_OF_AN_ADDRESS: [char; 3] = ['/', '?', '#'];
+const SCHEMES_OF_A_PAGE: [&str; 4] = ["http", "https", "ws", "wss"];
+const LOWEST_PORT_WITH_A_PATH: u16 = 80;
 
 static LOGIN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"://([^/?\#@&\s"'`<>(){}\[\]:]*)(:[^@\s]+)@"#).unwrap());
 static PARAMETER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"&[\w.\[\]-]+=").unwrap());
+static FIRST_PARAMETER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\?[\w.\[\]-]+=").unwrap());
 static QUOTE_OF_A_FIELD: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"["'][,:;)\]}>]|[,:;=(\[{]["']"#).unwrap());
 static PLACEHOLDER: LazyLock<Regex> =
@@ -28,6 +31,29 @@ static PLACEHOLDER: LazyLock<Regex> =
 
 pub fn is_a_port(text: &str) -> bool {
     text.parse::<u16>().is_ok()
+}
+
+pub fn starts_with_the_port_of_a_site(after_the_user: &str, before_the_user: &str) -> bool {
+    let scheme = before_the_user
+        .rsplit(|character: char| !character.is_ascii_alphanumeric())
+        .next()
+        .unwrap_or_default();
+    let is_a_page = SCHEMES_OF_A_PAGE
+        .iter()
+        .any(|page| page.eq_ignore_ascii_case(scheme));
+    let has_a_port = after_the_user
+        .split(|character| character == '&' || DETAILS_OF_AN_ADDRESS.contains(&character))
+        .next()
+        .and_then(|port| port.parse::<u16>().ok())
+        .is_some_and(|port| port >= LOWEST_PORT_WITH_A_PATH);
+    has_a_port
+        && (is_a_page
+            || FIRST_PARAMETER.is_match(after_the_user)
+            || has_a_parameter(after_the_user))
+}
+
+pub fn has_a_parameter(text: &str) -> bool {
+    PARAMETER.is_match(text)
 }
 
 pub fn is_a_site(text: &str) -> bool {
@@ -54,7 +80,7 @@ pub fn passwords_with_a_sign(text: &str) -> Vec<Range<usize>> {
             let is_something_else = !password.contains(is_a_sign)
                 || starts_with_a_port(password, user.as_str(), |sign| can_close(sign, start))
                 || PLACEHOLDER.is_match(password)
-                || PARAMETER.is_match(password)
+                || has_a_parameter(password)
                 || QUOTE_OF_A_FIELD.is_match(after_the_user.as_str());
             (!is_something_else).then_some(range)
         })

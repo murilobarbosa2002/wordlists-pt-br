@@ -7,7 +7,8 @@ use crate::pii::is_only_a_document;
 use crate::target::credentials::{NEVER_IN_A_USER, length_of_a_user, starts_with_a_domain};
 use crate::target::is_a_password_name;
 use crate::target::logins::{
-    DETAILS_OF_AN_ADDRESS, has_an_encoded_login, is_a_port, is_a_site, passwords_with_a_sign,
+    DETAILS_OF_AN_ADDRESS, has_a_parameter, has_an_encoded_login, is_a_port, is_a_site,
+    passwords_with_a_sign, starts_with_the_port_of_a_site,
 };
 use crate::target::pem::private_keys_in;
 use crate::target::settings::{SHELL_PREFIX, holds_a_password};
@@ -76,7 +77,7 @@ static ONLY_AN_ACCOUNT_OF_A_DOMAIN: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 static LOGIN: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"://([^/?\#@\s"'<>:]*):([^@\s"'<>{}]*)@[\w\[]"#).unwrap());
+    LazyLock::new(|| Regex::new(r#"://([^/?\#@&\s"'<>:\[]*):([^@\s"'<>{}]*)@[\w\[]"#).unwrap());
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SecretKind {
@@ -360,7 +361,10 @@ fn passwords_of_logins(text: &str) -> Vec<Secret> {
             let (user, password) = (groups.get(1)?, groups.get(2)?);
             let (first_piece, _) = password.as_str().split_once(DETAILS_OF_AN_ADDRESS)?;
             let can_be_a_port = first_piece.is_empty() || is_a_port(first_piece);
-            (!can_be_a_port || !is_a_site(user.as_str())).then(|| Secret {
+            let is_an_address = starts_with_the_port_of_a_site(password.as_str(), &text[..start])
+                || (is_a_site(user.as_str())
+                    && (can_be_a_port || has_a_parameter(password.as_str())));
+            (!is_an_address).then(|| Secret {
                 range: start + password.start()..start + password.end(),
                 kind: SecretKind::Password,
                 certainty: Certainty::Sure,
@@ -388,6 +392,13 @@ mod tests {
     #[test]
     fn only_the_secret_is_masked() {
         for (text, expected) in [
+            ("https://ana:Abc/x&b=1@l.br", "https://ana:000/0&0=0@l.br"),
+            ("mysql://ana:4?Abc=1@l.br", "mysql://ana:0?000=0@l.br"),
+            ("https://ana:79/Abc@l.br", "https://ana:00/000@l.br"),
+            ("mysql://ana:3306/Abc@l.br", "mysql://ana:0000/000@l.br"),
+            ("mysql://ana:3306?Abc@l.br", "mysql://ana:0000?000@l.br"),
+            ("xhttp://ana:8080/Abc@l.br", "xhttp://ana:0000/000@l.br"),
+            ("https://ana:99999/Abc@l.br", "https://ana:00000/000@l.br"),
             ("DB_PASSWORD=Abc/x;", "DB_PASSWORD=000/0;"),
             ("DB_PASSWORD='Abc x/y'; # a", "DB_PASSWORD='000 0/0'; # a"),
             ("DB_PASSWORD=Abc /x", "DB_PASSWORD=000 /0"),
@@ -483,6 +494,18 @@ mod tests {
     #[test]
     fn a_line_without_a_secret_stays_whole() {
         for text in [
+            "https://l.br/a?b=http://loja:8080&c=/d&e=ana@l.br",
+            "https://l.br/a?b=redis://loja:6379/0&c=d&e=ana@l.br",
+            "https://l.br/a?b=http://loja&c=10:30&d=/e&f=ana@l.br",
+            "http://[2001:db8::1]:8080/a?b=c&d=ana@l.br",
+            "http://loja:8080/a?b=c&d=ana@l.br",
+            "HTTP://loja:80/a/@b/c",
+            "https://loja:8443/a/@b/c",
+            "ws://loja:3000/a/@b/c",
+            "wss://loja:3000/a/@b/c",
+            "http://loja:8080/a/ana@l.br/b",
+            "mysql://banco:3306/a?b[c]=ana@l.br",
+            "https://l.br/a?b=ssh://l.br:loja/a.git&c=d&e=ana@l.br",
             "https://l.br/a;200;/b",
             "https://l.br/a;GET;b/c",
             "https://l.br/a;ana;Abc",

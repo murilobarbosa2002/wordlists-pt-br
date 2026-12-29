@@ -1364,6 +1364,48 @@ mod tests {
     }
 
     #[test]
+    fn an_internal_site_with_a_port_keeps_its_names() {
+        for line in [
+            "http://intranet:8080/busca?q=abc&email=ana@loja.exemplo",
+            "[INF] http://intranet:8080/busca/ana@loja.exemplo?q=abc&email=1 [200]",
+            "{\"url\":\"http://intranet:8080/busca?q=abc&email=ana@loja.exemplo\"}",
+            "http://intranet:8080/busca?q=abc&email=@ana;200;nginx",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let (lists, _) = read_as(lone_word, line);
+                assert!(lists.paths.contains(&"busca".to_owned()), "{line}");
+                for name in ["q", "email"] {
+                    assert!(
+                        lists.parameters.contains(&name.to_owned()),
+                        "{name} em {line}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn an_address_inside_a_query_keeps_the_other_parameters() {
+        for address in [
+            "ssh://gitlab.loja.exemplo:grupo/app.git",
+            "ssh://gitlab:2222/grupo/app.git",
+            "mysql://banco:3306/loja",
+            "http://intranet:8080",
+            "http://[2001:db8::1]:8080/b",
+        ] {
+            let line =
+                format!("https://loja.exemplo/a?url={address}&filtro=/x&autor=ana@loja.exemplo");
+            let (lists, _) = read(&[&line]);
+            for name in ["url", "filtro", "autor"] {
+                assert!(
+                    lists.parameters.contains(&name.to_owned()),
+                    "{name} em {line}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn an_address_beside_an_at_sign_keeps_its_names() {
         for (address, expected) in [
             (
