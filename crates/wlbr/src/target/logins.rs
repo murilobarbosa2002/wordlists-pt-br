@@ -22,6 +22,11 @@ const LOWEST_PORT_WITH_A_PATH: u16 = 80;
 
 static LOGIN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"://([^/?\#@&\s"'`<>(){}\[\]:]*)(:[^@\s]+)@"#).unwrap());
+static LOGIN_WITH_A_PLUS: LazyLock<Regex> = LazyLock::new(|| {
+    let user = r#"[^/?\#@&\s"'<>(){}:+]*"#;
+    let password = r#"[^/?\#@\s"'<>(){}]*"#;
+    Regex::new(&format!(r"://{user}:({password}\+{password})@")).unwrap()
+});
 static PARAMETER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"&[\w.\[\]-]+=").unwrap());
 static FIRST_PARAMETER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\?[\w.\[\]-]+=").unwrap());
 static QUOTE_OF_A_FIELD: LazyLock<Regex> =
@@ -44,12 +49,27 @@ pub fn starts_with_the_port_of_a_site(after_the_user: &str, before_the_user: &st
     let has_a_port = after_the_user
         .split(|character| character == '&' || DETAILS_OF_AN_ADDRESS.contains(&character))
         .next()
-        .and_then(|port| port.parse::<u16>().ok())
-        .is_some_and(|port| port >= LOWEST_PORT_WITH_A_PATH);
+        .is_some_and(is_the_port_of_a_site);
     has_a_port
         && (is_a_page
             || FIRST_PARAMETER.is_match(after_the_user)
             || has_a_parameter(after_the_user))
+}
+
+fn is_the_port_of_a_site(text: &str) -> bool {
+    text.parse::<u16>()
+        .is_ok_and(|port| port >= LOWEST_PORT_WITH_A_PATH)
+}
+
+pub fn has_a_login_with_a_plus(text: &str) -> bool {
+    LOGIN_WITH_A_PLUS.captures_iter(text).any(|groups| {
+        let after_the_user = &groups[1];
+        let is_a_port = after_the_user
+            .split(|sign| sign == '+' || sign == '.' || SIGNS_AFTER_A_PORT.contains(sign))
+            .next()
+            .is_some_and(is_the_port_of_a_site);
+        !is_a_port && !has_a_parameter(after_the_user)
+    })
 }
 
 pub fn has_a_parameter(text: &str) -> bool {
@@ -236,6 +256,28 @@ mod tests {
         for sign in "&%,;|*\\`".chars() {
             let line = format!("http://loja:8080{sign}a(b)@l.br");
             assert_eq!(found(&line), Vec::<&str>::new(), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_login_with_a_plus_is_not_a_port_and_a_space() {
+        for (text, expected) in [
+            ("postgres://ana:Abc+1@10.0.0.5/a", true),
+            ("mysql://ana:Abc1+@banco/a", true),
+            ("redis://:+Abc1@banco", true),
+            ("https://ana:79+Abc@l.br", true),
+            ("https://ana:99999+Abc@l.br", true),
+            ("http://loja:80+a+@b", false),
+            ("http://loja:8080&c=a+b+@d", false),
+            ("http://loja:8080,+a+@b", false),
+            ("http://loja:8080.+a+@b", false),
+            ("docker://loja:latest&c=a+@b", false),
+            ("http://loja:8080+a:b+c@d", false),
+            ("http://loja+a:b+c@d", false),
+            ("https://ana:Abc1@l.br+a", false),
+            ("a:b+c@d", false),
+        ] {
+            assert_eq!(has_a_login_with_a_plus(text), expected, "{text}");
         }
     }
 
