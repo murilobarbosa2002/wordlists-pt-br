@@ -31,7 +31,7 @@ Procure:
   O que mais de um módulo usa fica num módulo próprio, como `pii`, `terms`, `directives`, `variations` e
   `text_decoding`.
 - **Dado pessoal sem filtro:** um texto de fora que chega ao disco sem passar por `pii`, ou uma mensagem que repete o
-  dado. `find_problems` e `describe` mostram só o número da linha.
+  dado. `find_problems` e `describe_lines` mostram só o número da linha.
 - **Falha escondida:** `.ok()`, `unwrap_or_default` ou `filter_map` que trocam um erro por vazio. Uma pasta que não
   abre passa por uma pasta sem listas.
 - **ADR contrariado:** rede ou dependência nova que a usa (0018), lista embutida no binário (0013), lista do alvo no

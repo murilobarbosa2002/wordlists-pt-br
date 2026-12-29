@@ -43,7 +43,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | O que a lista combinada descarta | `combine.rs`: `combine` |
 | O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, com as frases em `Problem` e `LineProblem`, e `bin/wlbr/text_files.rs`: `describe_folder_without_lists`, para a pasta sem nenhuma lista. A do caminho que ele não conhece está em `bin/wlbr/verify.rs`: `find_problems_in_folders` |
 | Que arquivos de uma pasta são lidos | `bin/wlbr/text_files.rs`: `text_files_in`, para as fontes do `generate`, e `visit_text_files`, para o `verify`, o `diff` e a lista que sobra |
-| O que o `generate --check` e o `combine --check` acusam | `bin/wlbr/generate.rs`: `find_outdated`, e `bin/wlbr/combine.rs`: `run_combine_check`, para uma lista que falta ou difere. `bin/wlbr/text_files.rs`: `find_leftovers`, nos dois, para uma que sobra |
+| O que o `generate --check` e o `combine --check` acusam | `bin/wlbr/generate.rs`: `find_outdated`, para uma lista que falta ou difere e para um corte ou uma `-first-pass` que a lista não alcança mais, e `bin/wlbr/combine.rs`: `run_combine_check`, para a que falta ou difere. `bin/wlbr/text_files.rs`: `find_leftovers`, nos dois, para um `.txt` que o comando nunca gera |
 | As pastas que o `verify` confere, e que regras valem em cada uma | `bin/wlbr/repository.rs`: `LIST_FOLDERS`, com o `ListKind`, de `verify.rs`. Uma pasta desconhecida ou um `.txt` solto ao lado delas é achado em `bin/wlbr/text_files.rs`: `entries_outside` |
 | Quando um termo conta como já presente no SecLists | `diff.rs`: `as_compared`, usada por `compare` e por `seclists_terms` |
 | A partir de que tamanho um texto é um token | `pii.rs`: `SHORTEST_TOKEN`. Vale também para a lista do alvo |
