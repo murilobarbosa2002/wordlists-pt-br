@@ -254,7 +254,7 @@ saída.
 - **Data:** 2026-12-28
 - **Severidade:** baixa
 - **Commit:** `eeb04a68`, e antes dele `520e6c1f` e `33843395`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.3`
 
 ### O que aconteceu
 
