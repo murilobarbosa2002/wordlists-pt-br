@@ -1014,3 +1014,48 @@ passar pela busca de senha.
 `a_line_with_a_token_after_a_quoted_mark_is_read`, `a_password_below_a_cut_key_is_still_reported` e os testes de
 `target/pem.rs` guardam os casos em que as versões recusadas erravam. As formas conhecidas que ainda passam estão no
 `README.md`.
+
+## O `wlbr target` não reconhecia a chave do PuTTY nem uma chave sem o começo
+
+- **Data:** 2026-12-28
+- **Severidade:** alta
+- **Commit:** `54a19eb4`
+
+### O que aconteceu
+
+Com o arquivo passado direto, 201 de 300 `.ppk` inventados e 290 de 300 trechos sem o `-----BEGIN`, como o de um
+`tail id_rsa`, puseram pedaços da chave na lista. Numa pasta, 16 e 29, e em 272 e 267 dos 300 não havia nenhum aviso.
+
+### Causa raiz
+
+O conserto anterior procurava as linhas de uma chave a partir do `-----BEGIN`. Um `.ppk` não tem essa marca: ele diz
+quantas linhas vêm depois, em `Private-Lines: 14`. E um arquivo cortado pode ter só o fim da chave, ou só o meio.
+
+### Como foi encontrado
+
+Na medição do conserto da chave privada. As duas formas ficaram escritas como limite, com uma issue própria.
+
+### Impacto
+
+O mesmo da chave com o `-----BEGIN`: o `ffuf` pediria os pedaços ao alvo. Não se sabe de um caso.
+
+### Correção
+
+Num `.ppk`, saem as linhas que ele próprio conta. Com só o `-----END`, as linhas são procuradas de trás para a frente.
+Sem marca nenhuma, sai a linha só de base64 com 60 sinais ou mais, com as vizinhas da mesma largura. A linha do
+`Private-Lines` e a do `-----END` sozinho são apontadas.
+
+Três versões foram recusadas na revisão. Na primeira, um `-----END` só citado tirava os nomes de todas as linhas de
+cima, porque uma linha sem base64 contava como vizinha de largura zero, e uma lista de rotas prendia o programa num laço
+sem fim. Nas outras duas, o tempo crescia com o quadrado do tamanho: num arquivo com muitos `-----END` e numa linha só
+com muitos `Private-Lines`.
+
+### Verificação
+
+`a_piece_of_a_putty_key_never_reaches_the_list`, `the_end_of_a_private_key_without_its_start_is_reported` e
+`a_line_of_base64_without_any_mark_gives_no_names`, em `crates/wlbr/src/target.rs`, falham sem o conserto.
+`an_end_that_is_only_quoted_hides_nothing`, no mesmo arquivo, `a_line_without_marks_is_found_once`, em `target/pem.rs`,
+e `target_reads_many_ends_of_a_key_in_little_time`, em `crates/wlbr/tests/target.rs`, guardam os erros das versões
+recusadas. O formato do `.ppk` foi conferido no [manual do
+PuTTY](https://the.earth.li/~sgtatham/putty/latest/htmldoc/AppendixC.html), e as chaves do teste são inventadas: nenhuma
+saiu do `puttygen`.

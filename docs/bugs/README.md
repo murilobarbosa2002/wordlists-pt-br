@@ -69,6 +69,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-28 | Listas | O `wlbr target` perdia uma URL, um CPF ou um caminho sem dizer | Média | `adc09454` | [lists.md](lists.md) |
 | 2026-12-28 | Listas | O `wlbr target` ainda punha um pedaço de senha na lista | Alta | `90ba5655` | [lists.md](lists.md) |
 | 2026-12-28 | Listas | O `wlbr target` punha pedaços de uma chave privada na lista | Alta | `ddfcb799` | [lists.md](lists.md) |
+| 2026-12-28 | Listas | O `wlbr target` não reconhecia a chave do PuTTY nem uma chave sem o começo | Alta | `54a19eb4` | [lists.md](lists.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
