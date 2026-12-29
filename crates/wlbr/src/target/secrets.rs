@@ -7,12 +7,16 @@ use crate::pii::is_only_a_document;
 use crate::target::credentials::{NEVER_IN_A_USER, length_of_a_user, starts_with_a_domain};
 use crate::target::field_values::{Place, QUOTES, place_after, value_of_a_field};
 use crate::target::is_a_password_name;
+use crate::target::leading_users::passwords_of_leading_users;
 use crate::target::logins::{
     DETAILS_OF_AN_ADDRESS, has_a_parameter, has_an_encoded_login, is_a_port, is_a_site,
     passwords_with_a_sign, starts_with_the_port_of_a_site,
 };
 use crate::target::pem::private_keys_in;
 use crate::target::settings::{SHELL_PREFIX, holds_a_password};
+use crate::target::signed_users::{
+    is_a_signed_user, passwords_of_signed_users, signed_user_before,
+};
 use crate::target::urls::{REQUEST_METHODS, starts_with_a_scheme};
 use crate::url_terms::URL_START;
 
@@ -45,7 +49,7 @@ static ADDRESS_IN_A_COLUMN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r#"(?xi)
         (?: [a-z][a-z0-9+.-]* :// [^\s"<>?\#|;]+
-          | ^ \s* (?: [\w-]+ (?: \. [\w-]+ )+ (?: : [0-9]+ )? )? (?: / [^\s"<>?\#|;]* )?
+          | ^ \s* (?: [^\s:@|;]* \. \w+ : )? (?: [\w-]+ (?: \. [\w-]+ )+ (?: : [0-9]+ )? )? (?: / [^\s"<>?\#|;]* )?
         ) [|;]
         "#,
     )
@@ -57,7 +61,7 @@ static END_OF_A_SECRET: LazyLock<Regex> = LazyLock::new(|| {
 static MEDIA_TYPE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new("(?i)^(?:application|audio|font|image|message|model|multipart|text|video)/").unwrap()
 });
-static DOMAIN_IN_CAPITALS: LazyLock<Regex> =
+pub static DOMAIN_IN_CAPITALS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new("^[A-Z][A-Z0-9-]*/").unwrap());
 static ACCOUNT_OF_A_DOMAIN: LazyLock<Regex> = LazyLock::new(|| {
     let user = format!(r"[^\s{}]+", regex::escape(NEVER_IN_A_USER));
@@ -103,6 +107,8 @@ pub fn secrets_in(text: &str) -> Vec<Secret> {
     secrets.extend(secrets_in_columns(text));
     secrets.extend(accounts_of_a_domain(text));
     secrets.extend(passwords_of_logins(text));
+    secrets.extend(passwords_of_leading_users(text));
+    secrets.extend(passwords_of_signed_users(text));
     let encoded = has_an_encoded_login(text).then_some(0..0);
     let passwords = passwords_with_a_sign(text).into_iter().chain(encoded);
     secrets.extend(passwords.map(|range| Secret {
@@ -268,7 +274,8 @@ fn secret_of_a_user(columns: &str, separator: char) -> Option<Range<usize>> {
     let domain = DOMAIN_IN_CAPITALS
         .find(columns)
         .map_or(0, |domain| domain.end());
-    let end_of_the_user = domain + length_of_a_user(&columns[domain..]);
+    let end_of_the_user = signed_user_before([separator, ':'], columns)
+        .map_or_else(|| domain + length_of_a_user(&columns[domain..]), str::len);
     let after_the_user = &columns[end_of_the_user..];
     let other_columns = after_the_user.strip_prefix([separator, ':'])?;
     let secret = until_the_end(other_columns.split(separator).next()?);
@@ -286,6 +293,7 @@ fn is_a_user(text: &str) -> bool {
     (is_a_word && !REQUEST_METHODS.contains(&text))
         || (is_a_number && text.len() >= SHORTEST_NUMBER_OF_A_USER)
         || is_only_a_document(text)
+        || is_a_signed_user(text)
 }
 
 fn is_a_split_secret(text: &str) -> bool {

@@ -69,7 +69,7 @@ fn password_after_a_short_number(line: &str) -> Option<(&str, Certainty)> {
     let (column, word) = (groups.get(3), groups.get(4)?.as_str());
     if let Some(password) = password_after_a_url(word) {
         let word = password.split_whitespace().next()?;
-        return (is_a_lone_word(word) && !is_a_path(word) && looks_like_a_password(word))
+        return is_a_password_and_not_code(word)
             .then_some((password, Certainty::OnlyIfANameLeaves));
     }
     let can_be_a_user = match column {
@@ -88,9 +88,17 @@ fn password_after_a_short_number(line: &str) -> Option<(&str, Certainty)> {
     (can_be_a_user && is_a_lone_word(word) && !is_a_path(word)).then_some((word, certainty))
 }
 
-fn password_after_a_url(text: &str) -> Option<&str> {
+pub fn password_after_a_url(text: &str) -> Option<&str> {
     let groups = PASSWORD_AFTER_A_URL.captures(text)?;
     Some(groups.get(1)?.as_str())
+}
+
+pub fn is_a_password_and_not_code(word: &str) -> bool {
+    is_a_lone_word(word) && !is_a_path(word) && looks_like_a_password(word)
+}
+
+pub fn is_a_short_number(user: &str) -> bool {
+    user.len() <= LONGEST_LINE_NUMBER && user.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 fn is_not_a_common_line(file: &str, number: &str, word: &str) -> bool {
