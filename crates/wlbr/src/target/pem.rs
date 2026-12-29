@@ -1,20 +1,28 @@
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::LazyLock;
 
 use regex::Regex;
 
+use crate::target::grep::text_after_the_file;
 use crate::target::urls::{holds_an_address, without_escapes};
 use crate::url_terms::URL_START;
 
 const BEGIN: &str = "BEGIN";
 const EDGE: &str = "-{4,5} ?(BEGIN|END)(?: |\\+|%20)";
 const LINE_BREAK: &str = "\\n";
-const STARTS_OF_A_KEY: [&str; 2] = ["M", "b3BlbnNzaC1rZXk"];
+const LINES_OF_A_PRIVATE_KEY: &str = "Private-Lines: ?[0-9]";
 const MOST_LINES_WITHOUT_A_KEY: usize = 10;
 const SHORTEST_FULL_LINE: usize = 24;
 const SHORTEST_LINE_WITH_A_WORD: usize = 60;
+const SHORTEST_LINE_WITHOUT_MARKS: usize = 60;
+const WIDTH_OF_PUTTY: usize = 64;
+const SHORTEST_LINE_OF_PUTTY: usize = 40;
+const LETTERS_PER_GROUP: usize = 4;
+const START_OF_A_PUTTY_KEY: &str = "AAAA";
 const SHORTEST_WORD: usize = 3;
+const SHORTEST_NAME: usize = 8;
+const SHORTEST_WORD_INSIDE: usize = 5;
 const LETTERS_PER_CHANGE: usize = 3;
 const LETTERS_PER_CHANGE_WITH_A_WORD: usize = 4;
 const WRITTEN_LINES_PER_KEY_LINE: usize = 3;
@@ -27,9 +35,30 @@ static MARK: LazyLock<Regex> = LazyLock::new(|| {
 });
 static PRIVATE_KEY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new("PRIVATE KEY|^OpenVPN .*key").unwrap());
-static END_OF_A_KEY: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!("{EDGE}|(?i:{URL_START})")).unwrap());
+static END_OF_A_KEY: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!("{EDGE}|{LINES_OF_A_PRIVATE_KEY}|(?i:{URL_START})")).unwrap()
+});
 static BASE64: LazyLock<Regex> = LazyLock::new(|| Regex::new("[A-Za-z0-9+/]+={0,2}").unwrap());
+
+static LINES_OF_PUTTY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new("(Public|Private)-Lines: ?([0-9]{1,5})").unwrap());
+static START_OF_A_KEY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^\+*(?:M[A-I]|b3BlbnNzaC1rZXk)").unwrap());
+static WORD: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!("^[A-Z]?[a-z]{{{SHORTEST_WORD},}}$")).unwrap());
+static NAME: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        "^(?:[A-Z]?[a-z]{{{SHORTEST_WORD},}}|[A-Za-z]*[A-Z][a-z]{{{SHORTEST_WORD_INSIDE},}})[A-Za-z]*[0-9]{{0,2}}$"
+    ))
+    .unwrap()
+});
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum KeyPart {
+    Inside,
+    EndWithoutAStart,
+    WithoutMarks,
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Edge {
@@ -63,37 +92,66 @@ enum CharacterKind {
     Digit,
 }
 
-pub fn body_lines(text: &str) -> HashSet<usize> {
+pub fn lines_of_keys(text: &str) -> HashMap<usize, KeyPart> {
     let lines: Vec<&str> = text.lines().collect();
-    let mut body = HashSet::new();
+    let mut parts = HashMap::new();
     let mut open: Option<Block> = None;
+    let mut after_the_last_mark = 0;
     for (index, line) in lines.iter().enumerate() {
+        let putty = lines_of_putty(&lines, index).into_iter();
+        parts.extend(putty.map(|index| (index, KeyPart::Inside)));
         let marks: Vec<Mark> = marks_in(line).collect();
         let (Some(first), Some(last)) = (marks.first(), marks.last()) else {
             continue;
         };
-        if let Some(block) = open {
-            body.extend(match (block.contents, first.edge) {
-                (Contents::PrivateKey, Edge::End) => lines_of_a_whole_key(&lines, &block, index),
-                (Contents::PrivateKey, Edge::Begin)
-                | (Contents::SomethingPublic, Edge::Begin | Edge::End) => {
+        let body = match (open, first.edge) {
+            (Some(block), Edge::End) => match block.contents {
+                Contents::PrivateKey => lines_of_a_whole_key(&lines, &block, index),
+                Contents::SomethingPublic => {
                     lines_of_a_key(&lines[..index], &block, MOST_LINES_WITHOUT_A_KEY)
                 }
-            });
-        }
+            },
+            (Some(block), Edge::Begin) => {
+                lines_of_a_key(&lines[..index], &block, MOST_LINES_WITHOUT_A_KEY)
+            }
+            (None, Edge::End) => {
+                let body = lines_before_an_end(
+                    &lines[..index],
+                    &Block::around(line, first, after_the_last_mark),
+                );
+                match first.contents {
+                    Contents::PrivateKey if !body.is_empty() => {
+                        parts.insert(index, KeyPart::EndWithoutAStart);
+                    }
+                    Contents::PrivateKey | Contents::SomethingPublic => {}
+                }
+                body
+            }
+            (None, Edge::Begin) => Vec::new(),
+        };
+        parts.extend(body.into_iter().map(|index| (index, KeyPart::Inside)));
+        after_the_last_mark = index + 1;
         open = match last.edge {
-            Edge::Begin => Some(Block::after(line, last, index + 1)),
+            Edge::Begin => Some(Block::around(line, last, index + 1)),
             Edge::End => None,
         };
     }
     if let Some(block) = open {
-        body.extend(lines_of_a_key(&lines, &block, MOST_LINES_WITHOUT_A_KEY));
+        let body = lines_of_a_key(&lines, &block, MOST_LINES_WITHOUT_A_KEY);
+        parts.extend(body.into_iter().map(|index| (index, KeyPart::Inside)));
     }
-    body
+    let loose = lines_without_marks(&lines, &parts);
+    parts.extend(
+        loose
+            .into_iter()
+            .map(|index| (index, KeyPart::WithoutMarks)),
+    );
+    parts
 }
 
 pub fn private_keys_in(text: &str) -> Vec<Range<usize>> {
     marks_in(text)
+        .chain(putty_marks_in(text).map(|(mark, _)| mark))
         .filter_map(|mark| match (mark.edge, mark.contents) {
             (Edge::Begin, Contents::PrivateKey) => {
                 let end = END_OF_A_KEY
@@ -125,8 +183,23 @@ fn marks_in(line: &str) -> impl Iterator<Item = Mark> {
     })
 }
 
+fn putty_marks_in(line: &str) -> impl Iterator<Item = (Mark, usize)> {
+    LINES_OF_PUTTY.captures_iter(line).filter_map(|groups| {
+        let mark = Mark {
+            edge: Edge::Begin,
+            contents: if &groups[1] == "Private" {
+                Contents::PrivateKey
+            } else {
+                Contents::SomethingPublic
+            },
+            range: groups.get_match().range(),
+        };
+        Some((mark, groups[2].parse().ok()?))
+    })
+}
+
 impl Block {
-    fn after(line: &str, mark: &Mark, start: usize) -> Self {
+    fn around(line: &str, mark: &Mark, start: usize) -> Self {
         let before = line[..mark.range.start].rsplit(LINE_BREAK).next();
         let after = line[mark.range.end..].split(LINE_BREAK).next();
         Self {
@@ -134,6 +207,15 @@ impl Block {
             start,
             letters_before: letters_of(&without_escapes(before.unwrap_or_default())),
             letters_after: letters_of(&without_escapes(after.unwrap_or_default())),
+        }
+    }
+
+    fn without_marks() -> Self {
+        Self {
+            contents: Contents::SomethingPublic,
+            start: 0,
+            letters_before: String::new(),
+            letters_after: String::new(),
         }
     }
 
@@ -156,15 +238,136 @@ impl Block {
     }
 }
 
+fn lines_of_putty(lines: &[&str], index: usize) -> Vec<usize> {
+    let mut body = Vec::new();
+    let Some((mark, count)) = putty_marks_in(lines[index]).last() else {
+        return body;
+    };
+    let block = Block::around(lines[index], &mark, index + 1);
+    let mut lines_without_a_key = 0;
+    let written =
+        written_lines(lines, block.start).take_while(|(_, line)| !LINES_OF_PUTTY.is_match(line));
+    for (index, line) in written {
+        if body.len() == count || lines_without_a_key == MOST_LINES_WITHOUT_A_KEY {
+            break;
+        }
+        let base64 = block.base64_in(line);
+        let added = "+".repeat(base64.len() % LETTERS_PER_GROUP);
+        let base64 = base64.strip_prefix(&added).unwrap_or(&base64);
+        let is_the_last = body.len() + 1 == count;
+        let has_the_size = base64.len() == WIDTH_OF_PUTTY
+            || (is_the_last && (1..WIDTH_OF_PUTTY).contains(&base64.len()));
+        let is_the_next = !body.is_empty() && lines_without_a_key == 0;
+        let is_a_key = is_the_next
+            || (!is_a_path_with_a_name(base64) && (!body.is_empty() || starts_a_putty_key(base64)));
+        if is_a_key && has_the_size && base64.len() % LETTERS_PER_GROUP == 0 {
+            body.push(index);
+            lines_without_a_key = 0;
+        } else {
+            lines_without_a_key += 1;
+        }
+    }
+    body
+}
+
+fn starts_a_putty_key(base64: &str) -> bool {
+    base64.starts_with(START_OF_A_PUTTY_KEY)
+        || (base64.len() >= SHORTEST_LINE_OF_PUTTY
+            && looks_random(base64, LETTERS_PER_CHANGE_WITH_A_WORD))
+}
+
+fn lines_before_an_end(lines: &[&str], block: &Block) -> Vec<usize> {
+    let written = || {
+        written_lines(lines, block.start)
+            .rev()
+            .map(|(index, line)| (index, block.base64_in(line)))
+    };
+    let width = written()
+        .take(MOST_LINES_WITHOUT_A_KEY + 1)
+        .filter(|(_, base64)| is_a_full_line(base64))
+        .map(|(_, base64)| base64.len())
+        .max();
+    let Some(width) = width else {
+        return Vec::new();
+    };
+    let mut body = Vec::new();
+    let mut lines_without_a_key = 0;
+    for (position, (index, base64)) in written().enumerate() {
+        let is_the_last_line =
+            position == 0 && (1..width).contains(&base64.len()) && !is_a_path_with_a_name(&base64);
+        if is_the_last_line
+            || is_a_full_line(&base64)
+            || has_the_width_of_a_neighbor(&base64, width)
+        {
+            body.push(index);
+            lines_without_a_key = 0;
+            continue;
+        }
+        lines_without_a_key += 1;
+        if lines_without_a_key == MOST_LINES_WITHOUT_A_KEY {
+            break;
+        }
+    }
+    body
+}
+
+fn lines_without_marks(lines: &[&str], parts: &HashMap<usize, KeyPart>) -> Vec<usize> {
+    let block = Block::without_marks();
+    let base64_in = |index: usize| block.base64_in(text_after_the_file(lines[index]));
+    let is_like = |index: &usize, width: usize| {
+        let base64 = base64_in(*index);
+        !parts.contains_key(index)
+            && !is_a_path_with_a_name(&base64)
+            && has_the_width_of_a_neighbor(&base64, width)
+            && (looks_random(&base64, LETTERS_PER_CHANGE) || !has_a_name(&base64))
+    };
+    let mut body = Vec::new();
+    let mut position = 0;
+    while position < lines.len() {
+        let index = position;
+        position += 1;
+        if parts.contains_key(&index) || lines[index].len() < SHORTEST_LINE_WITHOUT_MARKS {
+            continue;
+        }
+        let base64 = base64_in(index);
+        if base64.len() < SHORTEST_LINE_WITHOUT_MARKS || !is_a_full_line(&base64) {
+            continue;
+        }
+        let width = base64.len();
+        let before = (0..index).rev().take_while(|index| is_like(index, width));
+        body.extend(before);
+        let after = (position..lines.len()).take_while(|index| is_like(index, width));
+        position += after.count();
+        if position < lines.len() {
+            let next = base64_in(position);
+            let is_like_base64 = is_padded(&next) || looks_random(&next, LETTERS_PER_CHANGE);
+            let is_the_last_line =
+                is_like_base64 && !next.starts_with('/') && is_a_last_line(&next, width);
+            position += usize::from(is_the_last_line);
+        }
+        body.extend(index..position);
+    }
+    body
+}
+
+fn written_lines<'a>(
+    lines: &'a [&'a str],
+    start: usize,
+) -> impl DoubleEndedIterator<Item = (usize, &'a str)> {
+    lines
+        .iter()
+        .copied()
+        .enumerate()
+        .skip(start)
+        .filter(|(_, line)| !line.trim().is_empty())
+}
+
 fn lines_of_a_whole_key(lines: &[&str], block: &Block, end: usize) -> Vec<usize> {
     let body = lines_of_a_key(&lines[..end], block, usize::MAX);
     let Some(start) = body.first().copied() else {
         return body;
     };
-    let written = lines[start..end]
-        .iter()
-        .filter(|line| !line.trim().is_empty())
-        .count();
+    let written = written_lines(&lines[..end], start).count();
     if body.len() * WRITTEN_LINES_PER_KEY_LINE < written {
         return body;
     }
@@ -174,12 +377,8 @@ fn lines_of_a_whole_key(lines: &[&str], block: &Block, end: usize) -> Vec<usize>
 }
 
 fn lines_of_a_key(lines: &[&str], block: &Block, most_lines_without_a_key: usize) -> Vec<usize> {
-    let written = || {
-        let lines = lines.iter().enumerate().skip(block.start);
-        lines
-            .filter(|(_, line)| !line.trim().is_empty())
-            .map(|(index, line)| (index, block.base64_in(line)))
-    };
+    let written =
+        || written_lines(lines, block.start).map(|(index, line)| (index, block.base64_in(line)));
     let first_full_line = written()
         .take(most_lines_without_a_key)
         .find(|(_, base64)| is_a_full_line(base64));
@@ -211,11 +410,10 @@ fn lines_of_a_key(lines: &[&str], block: &Block, most_lines_without_a_key: usize
 
 fn is_a_full_line(base64: &str) -> bool {
     let has_no_word = base64.len() >= SHORTEST_FULL_LINE
-        && !has_a_word(base64)
+        && !has_a_name(base64)
         && looks_random(base64, LETTERS_PER_CHANGE);
-    let start = base64.trim_start_matches('+');
     let starts_a_key = base64.len() >= SHORTEST_LINE_WITH_A_WORD
-        && STARTS_OF_A_KEY.iter().any(|key| start.starts_with(key))
+        && START_OF_A_KEY.is_match(base64)
         && looks_random(base64, LETTERS_PER_CHANGE_WITH_A_WORD);
     has_no_word || starts_a_key
 }
@@ -227,10 +425,22 @@ fn has_the_width_of_a_neighbor(base64: &str, width: usize) -> bool {
 
 fn is_a_last_line(base64: &str, width: usize) -> bool {
     let capitals = base64.matches(char::is_uppercase).count();
-    base64.len() < width
-        && !has_a_word(base64)
+    let has_no_name = !has_a_name(base64)
         && !is_a_path_of_letters(base64)
-        && (base64.ends_with('=') || capitals > 1 || looks_random(base64, LETTERS_PER_CHANGE))
+        && (base64.ends_with('=') || capitals > 1 || looks_random(base64, LETTERS_PER_CHANGE));
+    base64.len() < width && (is_padded(base64) || has_no_name)
+}
+
+fn is_padded(base64: &str) -> bool {
+    let first = base64.split('/').next().unwrap_or_default();
+    base64.ends_with('=')
+        && base64.len() % LETTERS_PER_GROUP == 0
+        && !is_a_path_with_a_name(base64)
+        && !WORD.is_match(first)
+}
+
+fn is_a_path_with_a_name(text: &str) -> bool {
+    text.starts_with('/') && has_a_name(text)
 }
 
 fn is_a_path_of_letters(text: &str) -> bool {
@@ -253,10 +463,12 @@ fn looks_random(text: &str, letters_per_change: usize) -> bool {
 }
 
 fn has_a_word(text: &str) -> bool {
-    text.split('/').any(|piece| {
-        let letters = piece.strip_prefix(char::is_uppercase).unwrap_or(piece);
-        letters.len() >= SHORTEST_WORD && letters.bytes().all(|byte| byte.is_ascii_lowercase())
-    })
+    text.split('/').any(|piece| WORD.is_match(piece))
+}
+
+fn has_a_name(text: &str) -> bool {
+    let mut pieces = text.split('/');
+    has_a_word(text) || pieces.any(|piece| piece.len() >= SHORTEST_NAME && NAME.is_match(piece))
 }
 
 fn kind_of(byte: u8) -> Option<CharacterKind> {
@@ -315,7 +527,7 @@ mod tests {
     }
 
     fn body_of(kind: &str, lines: &[&str]) -> Vec<usize> {
-        let mut found = Vec::from_iter(body_lines(&text_of(kind, lines)));
+        let mut found = Vec::from_iter(lines_of_keys(&text_of(kind, lines)).into_keys());
         found.sort_unstable();
         found
     }
@@ -357,8 +569,8 @@ mod tests {
                 vec![1, 2, 3, 4],
             ),
             (vec!["BEGIN", "FULL", "https://l.br/a", "END"], vec![1, 3]),
-            (vec!["BEGIN/bEND", "FULL", "END"], vec![]),
-            (vec!["FULL", "END", "FULL"], vec![]),
+            (vec!["BEGIN/bEND", "FULL", "END"], vec![1, 2]),
+            (vec!["FULL", "END", "FULL"], vec![0, 1]),
         ] {
             assert_eq!(body_of("RSA PRIVATE KEY", &lines), expected, "{lines:?}");
         }
@@ -455,6 +667,7 @@ mod tests {
     #[test]
     fn a_key_in_one_line_can_have_a_word_inside() {
         for line in [
+            "++MC4CAQAwBQYDK2VwBCIEIN11xYEkMSSed97GeKjQewqTjpCrPYGF1x/PhsjVvdup",
             "+MC4CAQAwBQYDK2VwBCIEIG/qgn/9NapR9gzti+SDIVVvVVJwm6z9G/8hbhjnoo2h",
             "b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQ/abc/aB3dE6gH9jK2mN5pQ8sT1",
             "MC4CAQAwBQYDK2VwBCIEIG/qgn/9NapR9gzti+SDIVVvVVJwm6z9G/8hbhjnoo2h",
@@ -467,6 +680,54 @@ mod tests {
                 body_of("PRIVATE KEY", &["BEGIN", &path]),
                 Vec::<usize>::new()
             );
+        }
+    }
+
+    #[test]
+    fn a_line_without_marks_is_found_once() {
+        let line = "aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN";
+        let first_line = "MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQFXgD0/WliV/tfg";
+        let route = "ModuloVendas/PedidoDeCompra/V2/ObterItensDoPedido/editar/Anexos";
+        let with_a_slash = format!("/{line}");
+        let with_a_word_first = format!("/doc/{}", &line[4..]);
+        let with_a_name_first = format!("/GetPedidos/{}", &line[11..]);
+        let with_an_acronym = format!("/ConsultarCPF/{}", "aB3dE6gH9jK2mN5pQ8sT1vW4".repeat(2));
+        let with_an_id = format!("/ListarPedidos/{}", "aB3dE6gH9jK2mN5pQ8sT1vW4".repeat(2));
+        for (lines, expected) in [
+            (
+                vec![
+                    line,
+                    "BuscarItem/ObterFatura/ImprimirBoletoDeFaturaComBoletoParaVenda",
+                ],
+                vec![0],
+            ),
+            (vec![line, "/V1/X2Y"], vec![0]),
+            (vec![&with_a_slash, &with_a_name_first], vec![0]),
+            (vec![line, "CNPJ"], vec![0]),
+            (vec![line, "CNPJ="], vec![0]),
+            (vec![line, "LOJA/cd="], vec![0, 1]),
+            (vec![line, "aB3dE6gH9"], vec![0, 1]),
+            (vec![&with_a_slash, "/REST/V1/BOLETOS"], vec![0]),
+            (vec![&with_a_slash, &with_a_word_first], vec![0]),
+            (vec![&with_an_acronym], vec![]),
+            (
+                vec![r"\/aB3\/dE6gH9jK2mN5pQ8sT1vW4aB3\/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2m"],
+                vec![0],
+            ),
+            (vec![line, "/a", first_line, "/b"], vec![0, 2]),
+            (vec![first_line], vec![0]),
+            (vec![line, "/a", "/b", route, "/c"], vec![0]),
+            (vec![&with_an_id, &with_an_id], vec![]),
+            (
+                vec!["/Api/V2/PedidoDeVenda/ObterItensDoPedidoPorIdDoCliente/EnviarNoERP"],
+                vec![],
+            ),
+            (
+                vec!["backup/a.txt:7:/a", &format!("backup/a.txt:8:{line}")],
+                vec![1],
+            ),
+        ] {
+            assert_eq!(body_of("CERTIFICATE", &lines), expected, "{lines:?}");
         }
     }
 
@@ -492,6 +753,64 @@ mod tests {
                 let lines = [vec!["BEGIN", "FULL"], log.clone(), vec!["FULL"], next].concat();
                 assert_eq!(body_of("PRIVATE KEY", &lines), expected, "{others}");
             }
+        }
+    }
+
+    #[test]
+    fn a_putty_key_is_not_searched_after_ten_lines_of_something_else() {
+        let full = format!("INFO {}", "aB3/".repeat(16));
+        for (others, expected) in [(9, vec![1, 11, 21]), (10, vec![1])] {
+            let log = vec!["GET /a 200"; others];
+            let lines = [
+                vec!["INFO Private-Lines: 14", &full],
+                log.clone(),
+                vec![&full],
+                log,
+                vec![&full],
+            ]
+            .concat();
+            assert_eq!(body_of("PRIVATE KEY", &lines), expected, "{others}");
+        }
+    }
+
+    #[test]
+    fn the_end_is_searched_in_the_ten_lines_before_it() {
+        for (others, last, expected) in [
+            (9, vec![], vec![0]),
+            (10, vec![], vec![]),
+            (9, vec!["/bC1"], vec![0, 10]),
+            (10, vec!["/bC1"], vec![]),
+        ] {
+            let lines = [vec!["FULL"], vec!["GET /a 200"; others], last, vec!["END"]].concat();
+            let found = body_of("CERTIFICATE", &lines);
+            assert_eq!(found, expected, "{others}");
+        }
+    }
+
+    #[test]
+    fn a_line_with_the_width_of_the_key_can_have_a_name_inside() {
+        let with_a_name = "NhAAAAAwEAAQAAAYEA/WTAvptvxcQIDA";
+        for lines in [
+            ["BEGIN", "FULL", with_a_name],
+            ["BEGIN", with_a_name, "FULL"],
+        ] {
+            assert_eq!(body_of("PRIVATE KEY", &lines), [1, 2], "{lines:?}");
+        }
+    }
+
+    #[test]
+    fn a_last_line_has_no_name_or_is_padded() {
+        for (last, expected) in [
+            ("/v1/GetPedidos", vec![1]),
+            ("/v1/GetNota", vec![1, 2]),
+            ("aB3dE6gH/word/9jK2mN5pQ=", vec![1, 2]),
+            ("aB3dE6gH/word/9jK2mN5p=", vec![1]),
+            ("/boleto/MTIzNDU2Nzg5MDE=", vec![1]),
+            ("pedidos/MTIzNDU2Nzg5MDE=", vec![1]),
+            ("clientes/aB3d", vec![1]),
+        ] {
+            let lines = ["BEGIN", "FULL", last];
+            assert_eq!(body_of("PRIVATE KEY", &lines), expected, "{last}");
         }
     }
 
@@ -568,6 +887,16 @@ mod tests {
     fn a_path_or_a_token_is_not_a_line_of_a_key() {
         let code = "aB3dE6gH9jK2mN5pQ8sT1vW4";
         for (line, expected) in [
+            (format!("/GetConta/{code}"), true),
+            (format!("/ContaPJ/{code}"), true),
+            (format!("/GetPedidos/{code}"), false),
+            (format!("/PixCobranca/{code}"), false),
+            (format!("/idCliente/{code}"), false),
+            (format!("/EmitirNFe/{code}"), false),
+            (format!("/PedidosV2/{code}"), false),
+            (format!("/ObterPedidoEItem/{code}"), false),
+            (format!("/ListarPedidos/{code}"), false),
+            (format!("/meusPedidos/{code}"), false),
             ("/ObterDadosDoPedidoPorId".to_owned(), false),
             ("/BuscarClientePorCpfOuCnpj".to_owned(), false),
             (format!("usuarios/{code}{code}/pedidos/{code}"), false),
@@ -591,6 +920,158 @@ mod tests {
         ] {
             let found = body_of("CERTIFICATE", &["BEGIN", &line]);
             assert_eq!(!found.is_empty(), expected, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_putty_key_has_the_lines_that_it_counts() {
+        let full = "aB3/".repeat(16);
+        let shorter = "aB3/".repeat(12);
+        let with_a_plus = format!("+{full}");
+        let a_route = format!("/ListarClientes/{}", &full[..48]);
+        let in_a_merge = format!("++{full}");
+        let starts_with_a_plus = format!("+{}", &full[1..]);
+        for (lines, expected) in [
+            (
+                vec![
+                    "Private-Lines: 1",
+                    "/boletos/aB3dE6gH9jK2mN5pQ8sT1vW4aB3dE6g",
+                ],
+                vec![],
+            ),
+            (vec!["Private-Lines: 14", &a_route], vec![]),
+            (
+                vec!["Private-Lines: 2", &full, "GET /a 200", "/pedidos/lista96"],
+                vec![1],
+            ),
+            (
+                vec!["Private-Lines: 2", &full, "GET /a 200", "/bC="],
+                vec![1, 3],
+            ),
+            (
+                vec![
+                    "Private-Lines: 1",
+                    "GET /a 200",
+                    "AAAAFPeqdAp/6xdKSYvEiyCGtkcRMGba",
+                ],
+                vec![2],
+            ),
+            (
+                vec!["Private-Lines: 3", &full, "GET /a 200", &full, "/bC="],
+                vec![1, 3, 4],
+            ),
+            (
+                vec!["++Private-Lines: 2", &in_a_merge, "++/bC=", "++/abc"],
+                vec![1, 2],
+            ),
+            (vec!["Private-Lines: 1", "/aB3dE6g"], vec![]),
+            (vec!["Private-Lines: 1", &full[..42]], vec![]),
+            (vec!["Private-Lines: 14", &full, "/pedidos"], vec![1]),
+            (
+                vec!["Private-Lines: 1", "AAAAFPeqdAp/6xdKSYvEiyCGtkcRMGba"],
+                vec![1],
+            ),
+            (
+                vec![
+                    "Private-Lines: 1",
+                    "/clientes/cadastro/pedidos/emitidos/hoje",
+                ],
+                vec![],
+            ),
+            (
+                vec!["Public-Lines: 2", &starts_with_a_plus, "/bC="],
+                vec![1, 2],
+            ),
+            (vec!["Public-Lines: 2", &full, "/bC=", "/abc"], vec![1, 2]),
+            (vec!["Private-Lines: 1", &shorter, "/abc"], vec![1]),
+            (
+                vec!["Private-Lines: 2", &full, "", "/bcd/efg", "/abc"],
+                vec![1, 3],
+            ),
+            (
+                vec!["a:9:Private-Lines: 2", "a-10-/bC=", "b-11-/bC="],
+                vec![],
+            ),
+            (
+                vec!["+Private-Lines: 2", &with_a_plus, "+/bC=", "+/abc"],
+                vec![1, 2],
+            ),
+            (vec!["Private-Lines: 9", &full], vec![1]),
+            (
+                vec!["Private-Lines: 14", "/clientes", "/pedidos", "/a/b"],
+                vec![],
+            ),
+            (
+                vec!["Private-Lines: 14", &full, "https://l.br/a", "/a/b"],
+                vec![1],
+            ),
+        ] {
+            assert_eq!(body_of("PRIVATE KEY", &lines), expected, "{lines:?}");
+        }
+    }
+
+    #[test]
+    fn a_putty_key_is_found_by_the_width_of_its_lines() {
+        let full = "aB3/".repeat(16);
+        let starts_with_a_plus = format!("+{}", &full[1..]);
+        for (width, plus, expected) in [
+            (64, "", vec![1, 2]),
+            (64, "+", vec![1, 2]),
+            (63, "", vec![]),
+            (42, "", vec![]),
+            (40, "", vec![]),
+        ] {
+            for line in [&full[..width], &starts_with_a_plus[..width]] {
+                let lines =
+                    ["Private-Lines: 2", line, "/bC="].map(|line| format!("a:{plus}{line}"));
+                let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+                assert_eq!(body_of("PRIVATE KEY", &lines), expected, "{lines:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn without_the_start_the_key_is_searched_from_the_end() {
+        for (lines, expected) in [
+            (vec!["FULL", "/clientes/novo", "END"], vec![0]),
+            (vec!["FULL", "GET /b", "FULL", "/bC1", "END"], vec![0, 2, 3]),
+            (
+                vec![
+                    "/word/Gh1i0Jk1Abc/D3f+Gh1i0Jk1x9",
+                    "FULL",
+                    "aB3dE6gH9jK2mN5pQ8sT1vW4",
+                    "END",
+                ],
+                vec![0, 1, 2],
+            ),
+            (vec!["FULL", "FULL", "abcd", "END"], vec![0, 1, 2]),
+            (vec!["https://l.br/a", "GET /b HTTP/1.1", "END"], vec![]),
+            (vec!["https://l.br/a", "/bC1=", "END"], vec![]),
+            (vec!["FULL", "https://l.br/a", "END"], vec![0]),
+            (
+                vec!["FULL", "/word/Gh1i0Jk1Abc/D3f+Gh1i0Jk1x9", "/bC1=", "END"],
+                vec![0, 1, 2],
+            ),
+            (
+                vec!["/a", "FULL", "FULL", "", "/bC1", "END", "/c"],
+                vec![1, 2, 4],
+            ),
+            (vec!["/bC1", "FULL", "END"], vec![1]),
+            (
+                vec!["/word/Gh1i0Jk1Abc/D3f+Gh1i0Jk1x9", "FULL", "END"],
+                vec![0, 1],
+            ),
+            (vec!["FULL", "/bC1", "/dE2", "END"], vec![0, 2]),
+        ] {
+            for kind in ["PRIVATE KEY", "CERTIFICATE"] {
+                let found = lines_of_keys(&text_of(kind, &lines));
+                let mut inside: Vec<usize> = found
+                    .into_iter()
+                    .filter_map(|(index, part)| (part == KeyPart::Inside).then_some(index))
+                    .collect();
+                inside.sort_unstable();
+                assert_eq!(inside, expected, "{kind} {lines:?}");
+            }
         }
     }
 

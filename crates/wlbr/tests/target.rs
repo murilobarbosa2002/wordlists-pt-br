@@ -824,3 +824,30 @@ fn target_reads_a_long_line_without_spaces_in_little_time() {
         .assert()
         .success();
 }
+
+#[test]
+fn target_reads_many_ends_of_a_key_in_little_time() {
+    let folder = tempfile::tempdir().unwrap();
+    let base64 = "aB3/".repeat(16);
+    let end = "-----END CERTIFICATE-----";
+    let lines: Vec<String> = [
+        format!("{base64}\\n{end}"),
+        format!("+ \"\\n{end}\\n\""),
+        format!("{base64}\n{end}"),
+        format!("Private-Lines: 99999\\n{base64}"),
+    ]
+    .iter()
+    .map(|line| format!("{line}\n").repeat(3_000))
+    .collect();
+    fs::write(
+        folder.path().join("urls.txt"),
+        lines.concat() + &"Private-Lines: 1 ".repeat(20_000) + "\nhttps://loja.exemplo/conta\n",
+    )
+    .unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--urls", "urls.txt", "--output", "alvo.txt"])
+        .timeout(Duration::from_secs(60))
+        .assert()
+        .success();
+}
