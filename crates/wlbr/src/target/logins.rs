@@ -61,9 +61,9 @@ pub fn passwords_with_a_sign(text: &str) -> Vec<Range<usize>> {
         .collect()
 }
 
-fn starts_with_a_port(password: &str, user: &str, can_close: impl Fn(char) -> bool) -> bool {
-    let after_the_number = password.trim_start_matches(|digit: char| digit.is_ascii_digit());
-    let has_a_port = is_a_port(&password[..password.len() - after_the_number.len()]);
+fn starts_with_a_port(after_the_user: &str, user: &str, can_close: impl Fn(char) -> bool) -> bool {
+    let after_the_number = after_the_user.trim_start_matches(|digit: char| digit.is_ascii_digit());
+    let has_a_port = is_a_port(&after_the_user[..after_the_user.len() - after_the_number.len()]);
     after_the_number.chars().next().is_some_and(|next| {
         if DETAILS_OF_AN_ADDRESS.contains(&next) {
             has_a_port || is_a_site(user)
