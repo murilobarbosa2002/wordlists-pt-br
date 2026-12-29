@@ -95,46 +95,61 @@ linha que começasse por `/`, e em um terço dessas chaves não havia nenhum avi
 teste, e o `ffuf` pediria os pedaços ao alvo.
 
 **Como funciona.** Uma linha é de chave quando tem um trecho de 24 sinais ou mais em que maiúsculas, minúsculas e
-números se alternam, como em base64, sem uma palavra entre as barras. A partir de 60 sinais, a palavra é aceita, se o
-trecho começa como uma chave começa, por `M` ou por `b3BlbnNzaC1rZXk`: uma chave Ed25519 inteira cabe numa linha só. As
-letras em volta do trecho têm de ser as mesmas da linha do `-----BEGIN`, como o arquivo do `grep` ou a data de um log,
-ou nenhuma. Por isso `GET /convite/<ID>/aceitar` não passa por chave.
+números se alternam, como em base64, sem uma palavra entre as barras. Um nome composto de 8 letras ou mais também conta,
+se começa por uma palavra, como `ConsultarCPF`, ou tem uma de 6 letras ou mais dentro, como `GetPedidos`. A partir de 60
+sinais, a palavra é aceita, se o trecho começa como uma chave começa, por `M` e uma letra de `A` a `I`, ou por
+`b3BlbnNzaC1rZXk`: uma chave Ed25519 inteira cabe numa linha só. As letras em volta do trecho têm de ser as mesmas da
+linha do `-----BEGIN`, como o arquivo do `grep` ou a data de um log, ou nenhuma. Por isso `GET /convite/<ID>/aceitar`
+não passa por chave.
 
 Entre o `-----BEGIN` e o `-----END` de uma chave privada, se ao menos um terço das linhas é assim, nada dá nome, a não
-ser uma linha com uma URL. Num certificado, numa chave pública ou numa chave sem o `-----END`, como na saída de
-`grep -A5`, só saem as linhas de chave e a mais curta que as fecha. Numa chave cortada, a busca para depois de 10 linhas
-seguidas que não são dela. Assim uma marca só citada num código ou numa anotação quase nunca esconde um nome.
+ser uma linha com uma URL. Num `.ppk`, a chave do PuTTY, saem as linhas que o `Public-Lines` e o `Private-Lines` contam,
+se a primeira tem a forma de base64 e todas, menos a última, têm os 64 sinais que o PuTTY põe em cada uma. Num
+certificado, numa chave pública ou numa chave sem o `-----END`, como na saída de `grep -A5`, só saem as linhas de chave
+e a mais curta que as fecha. Numa chave cortada ou num `.ppk`, a busca para depois de 10 linhas seguidas que não são
+dela, para a frente ou para trás. Assim uma marca só citada num código ou numa anotação quase nunca esconde um nome.
+
+Sem o `-----BEGIN`, como num `tail id_rsa`, as linhas são procuradas de trás para a frente, a partir do `-----END`. Sem
+marca nenhuma, como num arquivo ordenado, sai a linha só de base64 com 60 sinais ou mais, com as vizinhas da mesma
+largura, e ela é apontada com os tokens se dava um nome.
 
 A linha do `-----BEGIN` de uma chave privada é apontada, também quando a chave inteira está numa linha, num JSON ou no
-parâmetro de uma URL. O aviso passa a se chamar "documento, e-mail, conta, senha ou chave privada". A linha que sai da
-lista continua a passar pela busca de senha. Nela, só deixa de sair o aviso de token longo ou telefone, porque toda
-linha de uma chave tem cara de token.
+parâmetro de uma URL. Num `.ppk`, é a do `Private-Lines`, e num trecho sem o começo, a do `-----END`. O aviso passa a se
+chamar "documento, e-mail, conta, senha ou chave privada". A linha que sai da lista continua a passar pela busca de
+senha. Numa linha achada pelas marcas, só deixa de sair o aviso de token longo ou telefone, porque toda linha de uma
+chave tem cara de token. Numa linha sem marca, ele sai.
 
-**Onde está.** `body_lines` e `private_keys_in`, em `crates/wlbr/src/target/pem.rs`.
+**Onde está.** `lines_of_keys` e `private_keys_in`, em `crates/wlbr/src/target/pem.rs`.
 
-**Limites.** Ainda vão para a lista a linha de uma chave sem o `-----BEGIN`, a de um `.ppk` do PuTTY, a de uma saída com
-cor, como a do `grep --color=always`, a de um arquivo ordenado, como o do `sort -u`, a de um log em que as letras antes
-dela mudam a cada linha e, numa chave sem o `-----END`, às vezes a última e as que vêm depois de 10 linhas seguidas de
-outra coisa. Num arquivo ordenado, os nomes que caem entre as duas marcas também podem se perder. Logo depois de uma
-chave cortada, um caminho com número e sem um trecho todo em minúsculas entre as barras, como `/v1/ListarPedidos` ou
-`/V2/CLIENTES`, pode ser tomado pela última linha dela. Depois de uma marca só citada, também é tomada por linha de
-chave uma rota sem esse trecho em minúsculas que tenha um ID de 24 sinais ou mais, como `/ListarPedidos/<ID>`, ou um
-número e um nome comprido, como `/v1/EmitirSegundaViaDoBoleto`. Entre as duas marcas citadas, ela pode levar as rotas
-vizinhas. Um código que só cita o `-----BEGIN` de uma chave privada é apontado à toa.
+**Limites.** Ainda vão para a lista a linha de uma chave numa saída com cor, como a do `grep --color=always`, e a de um
+log em que as letras antes dela mudam a cada linha. De uma chave cortada, sem marcas ou de um arquivo ordenado, como o
+do `sort -u`, às vezes a última linha dela e, mais raro, uma do meio que começa por `/` e tem um trecho com cara de
+palavra. Na saída do `grep` ou num log, também a que não tem marca nenhuma ou está separada das marcas por 10 linhas
+seguidas de outra coisa. Num arquivo ordenado, os nomes que caem entre as duas marcas podem se perder. Numa pasta, um
+trecho sem marca nenhuma sai da lista sem ser apontado, se não dava nome. Logo depois de uma chave cortada, um caminho
+com número e sem nenhuma palavra, como `/V2/CLIENTES`, pode ser tomado pela última linha dela, e num `.ppk` a que só
+falta a última, a rota seguinte também. Uma rota com um ID comprido e sem uma palavra inteira nem um nome desses, como
+`/NFE/<ID>` ou `/GetConta/<ID>`, também é tomada por linha de chave: perto de uma marca só citada, com 24 sinais ou
+mais, e em qualquer arquivo, com 60. Perto das marcas citadas, ela pode levar as rotas vizinhas. Um texto que só cita o
+`-----BEGIN` de uma chave privada ou o `Private-Lines` de um `.ppk` é apontado à toa.
 
 **Testes.** Unitários em `target/pem.rs` e `target.rs`, e o comando inteiro, com uma pasta, em
 `crates/wlbr/tests/target.rs`. Chaves descartáveis do `openssl` e do `ssh-keygen` foram postas em 59 formas, como a
 saída do `grep`, um `diff` e um log. Das inteiras, nenhuma pôs um pedaço na lista, nem em outras 66 mil sorteadas. Das
-cortadas num ponto qualquer e passadas direto, cerca de uma em cem deixou um pedaço de 5 sinais ou mais da última linha.
-De cerca de 40 mil nomes em volta de chaves e de marcas citadas, com tokens, IDs e rotas compridas no meio, nenhum se
-perdeu.
+cortadas num ponto qualquer e passadas direto, cerca de duas em cem deixaram um pedaço de 5 sinais ou mais da última
+linha. De cerca de 40 mil nomes em volta de chaves e de marcas citadas, com tokens, IDs e rotas compridas no meio,
+nenhum se perdeu. Com 300 `.ppk` inventados em cada uma de 11 formas, nenhum deixou um pedaço, contra até 212 antes. Dos
+trechos sem o começo, em 7 formas, no máximo 9 de 300 deixaram, contra até 299. De 177 mil nomes inventados, em 25
+formas de lista com marcas citadas, IDs, siglas e rotas compridas, perderam-se 359, todos em duas formas raras: a rota
+logo depois de um `.ppk` a que só falta a última linha e a rota sem a barra ao lado de um token da mesma largura. De
+6.489 arquivos públicos, só saiu base64.
 
 **Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
 
 **Para quem usa:** o `wlbr target` tira da lista os pedaços de uma chave privada ou de um certificado, e aponta a linha
-em que a chave privada começa. Ainda podem entrar os de uma chave sem a linha `-----BEGIN` ou de um `.ppk` do PuTTY:
-leia a lista antes de usá-la. Uma lista feita com uma versão anterior a partir de um arquivo com uma chave pode ter
-pedaços dela: gere-a de novo.
+em que a chave privada começa. Vale também para a chave do PuTTY e para um trecho sem o começo. Ainda podem entrar os de
+uma saída com cor e os de um trecho solto na saída do `grep` ou num log: leia a lista antes de usá-la. Uma lista feita
+com uma versão anterior a partir de um arquivo com uma chave pode ter pedaços dela: gere-a de novo.
 
 ## Documentação
 
