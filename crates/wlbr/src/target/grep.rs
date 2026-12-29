@@ -18,6 +18,9 @@ static FILE_NAME: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
+static DATA_FILE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"(?i)\.(?:{DATA_EXTENSIONS})$")).unwrap());
+
 pub fn text_after_the_file(line: &str) -> &str {
     FILE_AND_LINE
         .find(line)
@@ -31,6 +34,10 @@ pub fn line_found_by_grep(line: &str) -> &str {
     } else {
         found
     }
+}
+
+pub fn is_a_data_file(file: &str) -> bool {
+    DATA_FILE.is_match(file)
 }
 
 pub fn is_a_file(text: &str) -> bool {

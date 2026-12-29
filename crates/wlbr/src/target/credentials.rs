@@ -4,7 +4,7 @@ use crate::target::grep::is_a_file;
 use crate::target::sites::Site;
 use crate::url_terms::has_scheme;
 
-const SCHEME_END: &str = "://";
+pub const SCHEME_END: &str = "://";
 const LONGEST_USER: usize = 100;
 const LONGEST_LINE_NUMBER: usize = 5;
 const NAMES_WITH_COLONS_OF_THEIR_OWN: [&str; 5] = ["arn", "http", "https", "scm", "urn"];

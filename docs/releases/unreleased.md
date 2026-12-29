@@ -1,10 +1,69 @@
 # Não lançado
 
 - **Situação:** Em desenvolvimento
-- **Resumo:** O `wlbr target` deixa de apontar como senha um site com porta, uma hora ou um link de fonte dentro de uma
-  query.
+- **Resumo:** O `wlbr target` deixa fora da lista a senha de uma credencial com um CPF, um telefone ou uma matrícula
+  como usuário, que ia para ela sem aviso. Ele também deixa de apontar como senha um site com porta, uma hora ou um link
+  de fonte dentro de uma query.
 
 ## Corrigido
+
+### O `wlbr target` punha na lista a senha de uma credencial com CPF
+
+De `loja.exemplo/login.php:52998224725:Abc123`, a senha inteira ia para a lista, sem aviso. O mesmo valia para um
+telefone ou uma matrícula como usuário, num endereço sem o `https://` que acaba em `.php`, `.html`, `.js` ou outra
+extensão que o programa conhece.
+
+**Por quê.** É o formato comum de uma credencial vazada, e a lista vai para o `ffuf`, que pede cada nome ao alvo: a
+senha iria parar nos logs dele.
+
+**Como funciona.** O programa tira o `arquivo:linha:` que o `grep -rn` põe no começo, e tomava o CPF pelo número da
+linha. A leitura não muda. A trava que roda depois dela, a mesma do pedaço de senha, passa a procurar a senha de um
+usuário que é um número: a última palavra de `arquivo:número:palavra` ou de `arquivo:linha:número:palavra`, quando ela
+está sozinha. Como a trava só tira nome e só acrescenta aviso, nenhuma linha deixa de ser apontada.
+
+Um número de nove dígitos ou mais é sempre o usuário, e tudo o que vem depois dele, a senha. Com menos, numa página de
+um site, como `loja.exemplo/login.php`, é o usuário se tem de cinco a oito dígitos, ou se tem até quatro e a palavra tem
+um número, como `Abc123`. Em outro arquivo que não é de dados, se tem de cinco a oito e a palavra tem um número. No
+lugar da coluna, a partir de três dígitos. A senha depois de um endereço, como em
+`arquivo:número:https://loja.exemplo/entrar:Abc123`, também sai, se tem um número, com ou sem o `https://`. Um caminho,
+como `/painel` ou `api/v1/pedidos`, não é tomado por senha. Com um CPF ou um telefone, ou com uma matrícula de cinco a
+oito dígitos num site e uma senha que tem um número, a linha entra no aviso de senha. Nos outros casos, no de
+credencial, e só se um nome saiu.
+
+**Onde está.** `password_of_a_numeric_user`, em `crates/wlbr/src/target/numeric_users.rs`, e `count_names`, em
+`target.rs`.
+
+**Limites.** Com um usuário de até oito dígitos, algumas senhas ainda vão para a lista, porque a linha é igual a uma do
+`grep`. Com até quatro dígitos, a senha sem número ou com um sinal de código, como `flamengo` e `Senha;2024`, e, com até
+dois, qualquer uma na saída do `grep -n` de um arquivo de `usuário:senha`. Num endereço sem domínio, como
+`intranet/login.php`, e na saída do `grep` sem o `-n` de um arquivo de código, qualquer senha de um usuário desses, e
+essas duas de um com até oito. Na saída do `grep` sem o `-n` de um arquivo de dados, como em
+`recon/vazamento.txt:123456:Abc123`, qualquer uma. Na ordem `usuario:endereço:senha`, essas duas, e qualquer uma se o
+endereço não tem nem o `https://` nem um domínio. Em todas, a que começa por `/`, a que tem uma `/` e um sinal como `=`
+ou `:`, como `Abc1/xyz=`, a que tem a forma de um caminho, como `flamengo/10/1990`, e a que vem depois de dois espaços
+ou mais.
+
+Na saída do `grep`, uma palavra solta pode sair da lista, e a linha é apontada: num arquivo de código, a que tem um
+número, acima da linha 9.999; quando a primeira pasta tem a forma de um domínio, como `loja.exemplo/` ou `Loja.Web/`, a
+que tem um número, em qualquer linha, e qualquer uma acima da 9.999; e, com a coluna, como na saída do `rg --vimgrep`, a
+que tem um número, a partir da coluna 100, e qualquer uma a partir da 10.000. Sai também o fim de uma URL com um `:` no
+caminho e um número depois dele, como `wiki/Especial:Pagina2`, em qualquer linha, com o texto que vem depois. Com um
+número de nove dígitos, como o do `grep -b` num arquivo de mais de 100 MB, sai todo o texto que não é uma URL.
+
+**Testes.** Unitários em `target/numeric_users.rs` e `target.rs`, num arquivo e numa pasta. De 12.600 credenciais
+inventadas com um CPF, um telefone ou uma matrícula de seis dígitos, sozinhas na linha ou na saída do `grep`, 7.669
+deixavam a senha ou um pedaço dela na lista, e agora nenhuma. Com um número de quatro dígitos, eram 2.529 de 4.200, e
+agora são 542. Num endereço sem domínio, com os três primeiros, eram 2.224 de 3.600, e agora são 159. Em 72 mil
+leituras, com 32 formas de linha do `grep` e do `rg` e 55 tipos de conteúdo, nenhum aviso deixou de sair e nenhum nome
+saiu sem aviso. Cruzados nove usuários, nove endereços, dez tipos de senha, cinco finais e seis começos de linha, toda
+forma que só um usuário numérico deixa passar está nos limites.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** o `wlbr target` deixa fora da lista a senha de uma credencial vazada com um CPF, um telefone ou uma
+matrícula como usuário, num endereço sem o `https://`, e aponta a linha. Se o usuário tem até quatro números, ou se o
+endereço não tem um domínio, como `intranet/login.php`, a senha ainda pode entrar: leia a lista antes de usá-la. Uma
+lista feita com a `0.1.0-rc.2` ou a `0.1.0-rc.3` a partir de credenciais assim pode ter senhas: gere-a de novo.
 
 ### O `wlbr target` apontava uma query comum como senha
 
