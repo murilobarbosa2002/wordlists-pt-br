@@ -3,8 +3,9 @@
 - **Situação:** Em desenvolvimento
 - **Resumo:** O `wlbr target` lê mais linhas de um log, de um HTML e de um `robots.txt`, e aponta um CPF ou CNPJ sozinho
   na linha. Ele também deixa fora da lista o pedaço de senha que ainda passava em vários formatos e o texto de uma chave
-  privada, e aponta a linha em que ela começa. O texto do projeto no perfil do mantenedor no GitHub passa a ser mantido
-  neste repositório, em inglês, e muda junto com o projeto.
+  privada, e aponta a linha em que ela começa. A senha com parêntese ou aspas antes do `@` volta a ser apontada. O texto
+  do projeto no perfil do mantenedor no GitHub passa a ser mantido neste repositório, em inglês, e muda junto com o
+  projeto.
 
 ## Corrigido
 
@@ -150,6 +151,39 @@ logo depois de um `.ppk` a que só falta a última linha e a rota sem a barra ao
 em que a chave privada começa. Vale também para a chave do PuTTY e para um trecho sem o começo. Ainda podem entrar os de
 uma saída com cor e os de um trecho solto na saída do `grep` ou num log: leia a lista antes de usá-la. Uma lista feita
 com uma versão anterior a partir de um arquivo com uma chave pode ter pedaços dela: gere-a de novo.
+
+### O `wlbr target` deixava passar a senha com parêntese, chave, `<`, `>` ou aspas
+
+`https://ana:Abc)123@loja.exemplo/conta` não era apontado. A `0.1.0-rc.1` o apontava, e a `0.1.0-rc.2` deixou de apontar.
+
+**Por quê.** A leitura encerra a URL num sinal desses, para achar a que está entre parênteses, numa tag ou entre aspas. O
+que sobrava, `https://ana:Abc`, não tinha `@`: a linha só entrava na conta das linhas sem URL.
+
+**Como funciona.** Uma busca a mais, na linha inteira, procura `://usuário:senha@` em que a senha tem um desses sinais.
+Depois de `://nome:` só cabe uma porta, então um texto que não é número é senha. Um número também é, se não cabe numa
+porta ou se o sinal logo depois dele não tem nada para fechar, como um `)` sem nenhum `(` antes na linha. Uma aspa junto
+de um separador ou de um sinal de fechar é de um JSON ou de uma tag, `<senha>` ou `${SENHA}` é um modelo, e o que tem
+`&nome=` é uma query: esta busca não os conta. A linha é lida também depois de decodificada, para achar o endereço
+dentro de um parâmetro. Onde a URL acaba não muda.
+
+**Onde está.** `passwords_with_a_sign` e `has_an_encoded_login`, em `crates/wlbr/src/target/logins.rs`.
+
+**Limites.** O endereço com uma senha dessas é apontado, mas pode não dar nomes. Continuam sem aviso a senha que começa
+por aspas ou tem uma aspa junto de um separador, a que começa por um número que pode ser a porta, a que tem `&nome=`, a
+de um usuário com um desses sinais ou que é um e-mail, e a que está codificada num parâmetro e só tem `/`, `?` ou `#`. O
+`README.md` tem os casos conhecidos.
+
+**Testes.** Unitários em `target/logins.rs` e `target.rs`, com cada sinal. De 1.200 logins inventados, sozinhos na
+linha, a `0.1.0-rc.1` apontava todos, a `0.1.0-rc.2`, 875, e agora são 1.188. De 12 mil com qualquer pontuação na senha,
+em sete formas, como num parâmetro ou num `.env`, 680 ficam sem aviso, contra 2.878 antes. Em 36 mil linhas comuns, com
+query, e-mail, tag, JSON, CSV, Markdown, uma sonda de injeção ou o endereço de um repositório Git, nenhum aviso e nenhum
+nome mudou, e de 4 mil linhas de código público com `://` e `@`, só uma passou a ser apontada, e ela tem um login.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** o `wlbr target` volta a apontar a linha com um usuário e uma senha antes do `@` quando a senha tem um
+parêntese, uma chave, `<`, `>` ou aspas, com poucas exceções. Se você conferiu um arquivo com a `0.1.0-rc.2`, rode de
+novo.
 
 ## Documentação
 
