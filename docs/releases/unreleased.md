@@ -151,3 +151,25 @@ nenhuma deixa. Em 57 mil linhas de código público, nenhum nome e nenhum aviso 
 
 **Para quem usa:** o `wlbr target` deixa de apontar como senha um link comum, como o de um login com OAuth, o de uma fonte
 ou o de um site com porta dentro de um parâmetro. A lista não muda.
+
+## Build e publicação
+
+### O job de dependências deixa de usar uma action abandonada
+
+O job `dependencies`, obrigatório para o merge, instala o `cargo-audit` pela `taiki-e/install-action` e roda `cargo
+audit`. Antes, ele usava a `rustsec/audit-check@v2`.
+
+**Por quê.** O repositório da `audit-check` foi arquivado em 14/12/2026, sem suporte, e a `v2` pede o Node 20, que o
+GitHub retirou e hoje força para o 24. Se ela parasse de rodar, nenhum pull request entraria na `main`. Ela também
+compilava o `cargo-audit` em cada rodada, o que levava de dois minutos e meio a três.
+
+**Como funciona.** A `install-action`, que os jobs `quality` e `coverage` já usam, baixa o programa pronto da release do
+`cargo-audit` e confere o hash. O comando é o mesmo do `just audit`. O nome do job não muda, e por isso a proteção da
+`main` também não.
+
+**Onde está.** `.github/workflows/ci.yml`, e a tabela dos jobs em `docs/contributing/ci.md`.
+
+**Limites.** Como antes, só um aviso de vulnerabilidade reprova: um de pacote sem manutenção aparece no log e não
+bloqueia. O resultado continua só no log.
+
+**Testes.** O job só roda no GitHub, e quem o prova é o próprio pull request.

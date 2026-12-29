@@ -10,7 +10,7 @@ ou com um `clippy` mais novo: o CI instala o último Rust estável, e o da sua m
 | --- | --- | --- |
 | `quality` (Linux e Windows) | `just check`: formatação, `clippy` sem avisos, testes, listas em sincronia e changelog. Instala o Python 3.12 por causa do changelog | `just check` |
 | `coverage` | `cargo llvm-cov`. Não bloqueia | `cargo llvm-cov --workspace --summary-only` |
-| `dependencies` | `cargo deny` e `cargo audit` | `just audit` |
+| `dependencies` | `cargo deny` e `cargo audit`. O `cargo-audit` vem pronto da release dele, pela `install-action`, que confere o hash | `just audit` |
 | `hooks` | O `pre-commit` em todos os arquivos: a escrita dos textos, os testes dos scripts Python, YAML e TOML, espaço e quebra de linha e a pasta `data/`. O limite de 2 MB por arquivo só vale no commit local, porque o hook olha o stage, que no CI está vazio. **Sem** `cargo-fmt`, `cargo-clippy`, `cargo-test` e `gitleaks` (já cobertos por outros jobs) nem `no-commit-to-branch` (falharia no push do merge) | `just hooks` |
 | `commits` | Só em PR: `cz check` e `check_commit.py` em cada commit | O hook de mensagem confere cada commit, com o commitizen 4.1.0. O CI instala o mais novo, e os dois podem divergir. O `cz check --rev-range origin/main..HEAD` pede `pip install commitizen` e só faz a primeira metade |
 | `flow` | Só em PR, também quando o título ou o texto muda: `check_flow.py` confere o título, o `Closes #N`, a branch e a issue ([fluxo](issues-branches-and-pull-requests.md#o-que-confere-cada-regra)) | O hook de push confere o nome da branch |
