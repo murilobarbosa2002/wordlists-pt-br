@@ -6,7 +6,7 @@ A data em que cada fonte foi lida está em [fontes](sources.md).
 
 ## Como as listas são feitas
 
-O vocabulário das listas gerais e as listas de `lists/frameworks/` são escritos à mão, sem coleta de sites. As variações das listas gerais, como plural e hífen, são geradas pelo `wlbr generate`. Os termos vêm de documentação oficial, código público e conhecimento geral ([ADR-0018](adr/0018-wlbr-does-not-collect-sites.md)). O `wlbr` não usa a rede. As páginas consultadas estão em [`sources.md`](sources.md) e em [`framework-sources.md`](framework-sources.md).
+O vocabulário das listas gerais e as listas de `lists/frameworks/` são escritos à mão, sem coleta de sites. As variações das listas gerais, como plural e hífen, são geradas pelo `wlbr-lists generate`. Os termos vêm de documentação oficial, código público e conhecimento geral ([ADR-0018](adr/0018-wlbr-does-not-collect-sites.md)). O `wlbr` não usa a rede. As páginas consultadas estão em [`sources.md`](sources.md) e em [`framework-sources.md`](framework-sources.md).
 
 ## A lista do alvo de um teste
 
@@ -14,7 +14,7 @@ O `wlbr target` não consulta nenhum serviço: ele lê as URLs que quem testa j�
 
 ## Dados pessoais
 
-- O `wlbr verify` recusa uma lista com cara de CPF ou de CNPJ (com dígito verificador válido, e o CNPJ também com letras), e-mail, telefone ou token longo, e roda no CI. O `wlbr combine` tira das listas de terceiros o que tem essa cara.
+- O `wlbr-lists verify` recusa uma lista com cara de CPF ou de CNPJ (com dígito verificador válido, e o CNPJ também com letras), e-mail, telefone ou token longo, e roda no CI. O `wlbr-lists combine` tira das listas de terceiros o que tem essa cara.
 - O `wlbr target` tira esses dados da lista do alvo e aponta as primeiras linhas de cada arquivo de URLs em que eles estavam. Os arquivos de URLs continuam com eles, e a guarda é de quem testa.
 - Dados vazados (senhas, e-mails, listas de usuários) nunca são usados.
 

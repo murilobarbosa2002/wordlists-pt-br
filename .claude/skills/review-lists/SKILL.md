@@ -14,16 +14,17 @@ As regras estão em `docs/contributing/lists.md`. Leia-as antes.
    limpos: UTF-8, LF, sem linha vazia, sem duplicada, sem dado pessoal, sem acento, espaço, barra na ponta ou `://` no
    termo, sem comentário fora do vocabulário, e os arquivos gerados em sincronia com as fontes
    manuais.
-2. **Arquivo gerado editado à mão?** `lists/content/` e `lists/parameters/` só mudam por `wlbr generate`, e
-   `lists/combined/directories.txt`, por `wlbr combine`. Se o diff mostra uma edição manual neles, desfaça e regere.
+2. **Arquivo gerado editado à mão?** `lists/content/` e `lists/parameters/` só mudam por `wlbr-lists generate`, e
+   `lists/combined/directories.txt`, por `wlbr-lists combine`. Se o diff mostra uma edição manual neles, desfaça e
+   regere.
 3. **Origem.** Para cada termo novo, a pergunta é: é vocabulário genérico, com fonte pública? Procure o que só existe
    por causa de um cliente ou de um teste real: nome de empresa, de sistema interno, de pessoa, de produto específico
    de uma instalação, um identificador, uma rota com cara de legado de uma organização. Na dúvida, o termo sai. Chame o
    agente `privacy-reviewer` com o diff.
 4. **Fonte registrada.** Uma fonte nova, e a data da consulta, vai em `docs/sources.md`, ou em
    `docs/framework-sources.md` se for de `lists/frameworks/`. Ali o termo é o caminho exato do produto, com fonte
-   pública, e entra mesmo que o SecLists já o tenha: rode `wlbr diff` e cite a sobreposição como métrica. Ficam de fora
-   a rota que só existe numa instalação ou no servidor do fornecedor, a que entrega dado pessoal sem login e a que
+   pública, e entra mesmo que o SecLists já o tenha: rode `wlbr-lists diff` e cite a sobreposição como métrica. Ficam de
+   fora a rota que só existe numa instalação ou no servidor do fornecedor, a que entrega dado pessoal sem login e a que
    desliga algo de terceiros com uma simples visita. Nada confere isso sozinho.
 5. **Utilidade.** O termo faz sentido num sistema brasileiro? Está em português, ou no inglês que é padrão em sistemas
    brasileiros? Está em minúsculas, salvo um parâmetro em `camelCase` ou o caminho exato de um produto? Marcas e

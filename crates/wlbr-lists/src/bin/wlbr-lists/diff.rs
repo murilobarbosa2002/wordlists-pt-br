@@ -3,8 +3,8 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result, bail};
-use wlbr::diff::{compare, seclists_terms};
-use wlbr::terms::parse_terms;
+use wlbr_lists::diff::{compare, seclists_terms};
+use wlbr_lists::term_lines::parse_terms;
 
 use crate::text_files::{describe_folder_without_lists, describe_reading, visit_text_files};
 

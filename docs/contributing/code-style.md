@@ -79,8 +79,8 @@ divisor da conta do CPF são 11: juntar os dois faria um mudar quando só o outr
   uma contagem de caracteres.
 - **Mora no começo do arquivo que o usa, sem `pub`.** Se só uma função o usa, pode ficar dentro dela, como `LONGEST_CODE`.
 - **Quando um segundo arquivo precisa dele,** vai para o módulo do assunto, e os dois o importam de lá: `SHORTEST_TOKEN`
-  fica em `pii.rs`, e as pastas das listas, em `bin/wlbr/repository.rs`. Não existe um `constants.rs`: ele junta valores
-  que não têm nada em comum, e todos os arquivos passam a depender dele.
+  fica em `pii.rs`, e as pastas das listas, em `bin/wlbr-lists/repository.rs`. Não existe um `constants.rs`: ele junta
+  valores que não têm nada em comum, e todos os arquivos passam a depender dele.
 - **O que se calcula a partir de outro não é escrito de novo.** Vale também para uma regex que repete um limite: monte-a
   com a constante, como em `LONG_TOKEN`.
 - Um limite e uma marca escrita dentro de uma lista são regra e ficam na biblioteca. Um caminho do repositório, com o
@@ -124,7 +124,9 @@ O `clippy` não tem lint para número nem para texto solto. Quem confere é a re
 
 ## Compartilhar
 
-- **A mesma função, com o mesmo significado,** vai para o lugar compartilhado quando um segundo módulo precisa dela.
+- **A mesma função, com o mesmo significado,** vai para o lugar compartilhado quando um segundo módulo precisa dela. A
+  exceção é a mensagem ou a leitura do disco que o `wlbr` e o `wlbr-lists` têm igual: fica uma em cada programa
+  ([arquitetura](architecture.md#hoje)).
 - **Uma abstração nova,** com parâmetros que juntam casos que diferem, espera pela terceira ocorrência. Uma abstração
   errada custa mais que uma cópia.
 
@@ -146,7 +148,8 @@ O `clippy` não tem lint para número nem para texto solto. Quem confere é a re
 ## Python (`scripts/`)
 
 O Python fica só nos scripts de apoio: os hooks, o changelog, o empacotamento, a conferência dos textos, o site e a
-comparação da saída do CLI. Tudo o que mexe com listas é do `wlbr`.
+comparação da saída do CLI. Tudo o que mexe com listas é em Rust: do `wlbr-lists`, para as do
+repositório, e do `wlbr`, para a de um alvo ([arquitetura](architecture.md)).
 
 Valem as mesmas regras de idioma, de comentários, de [literais](#literais) e de erros. Uma constante fica em maiúsculas no
 começo do arquivo, um conjunto fechado pelo qual o código decide é um `Enum`, e um código HTTP vem de `http.HTTPStatus`.

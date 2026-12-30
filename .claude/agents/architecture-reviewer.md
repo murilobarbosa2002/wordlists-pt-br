@@ -1,6 +1,6 @@
 ---
 name: architecture-reviewer
-description: Lê uma mudança deste repositório contra a arquitetura, os ADRs e as convenções de código, sem editar, e devolve achados com arquivo, linha, caso concreto e regra. Use quando a mudança toca crates/wlbr, scripts, clippy.toml, um Cargo.toml, o justfile ou .github/workflows, e antes do PR de uma refatoração ou de um comando novo.
+description: Lê uma mudança deste repositório contra a arquitetura, os ADRs e as convenções de código, sem editar, e devolve achados com arquivo, linha, caso concreto e regra. Use quando a mudança toca crates, scripts, clippy.toml, um Cargo.toml, o justfile ou .github/workflows, e antes do PR de uma refatoração ou de um comando novo.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -25,8 +25,10 @@ Procure:
 
 - **Efeito numa regra:** o `clippy` já recusa na biblioteca o que está no `clippy.toml`. Procure o que falta nele: outra
   função da biblioteca padrão ou de uma crate que use disco, rede, ambiente ou relógio.
-- **Regra fora da biblioteca:** um limite, um corte ou um filtro novo em `src/bin/wlbr`. O próximo comando
-  teria de escrevê-lo de novo, e só um teste do CLI o alcança.
+- **Regra fora da biblioteca:** um limite, um corte ou um filtro novo em `src/bin/wlbr` ou `src/bin/wlbr-lists`. O
+  próximo comando teria de escrevê-lo de novo, e só um teste do CLI o alcança.
+- **Comando no programa errado:** o `wlbr` publicado só tem o que se usa num teste. O que serve a quem mantém as listas
+  entra no `wlbr-lists` (ADR-0019).
 - **Dependência na direção errada:** a regra de um comando que usa a de outro.
   O que mais de um módulo usa fica num módulo próprio, como `pii`, `terms`, `directives`, `variations` e
   `text_decoding`.
@@ -62,7 +64,7 @@ contrariar uma regra escrita e custar para a próxima mudança. **Menor** é o r
 Devolva, em português, uma lista com severidade, o arquivo, a linha, o caso concreto, a regra (página e seção, ou ADR) e
 o menor conserto. Um exemplo do formato:
 
-> **Importante.** `crates/wlbr/src/diff.rs`, linha 56: `compare` passou a tirar também a barra do fim, fora de
+> **Importante.** `crates/wlbr-lists/src/diff.rs`, linha 56: `compare` passou a tirar também a barra do fim, fora de
 > `as_compared`, e `seclists_terms` não. Um termo `painel/` do SecLists nunca casa com `painel`, e o `diff` conta como
 > novo o que já existe. Regra: a tabela "quero mudar isto" de `architecture.md`. Conserto: tirar a barra em `as_compared`.
 

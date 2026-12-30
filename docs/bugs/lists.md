@@ -4,6 +4,10 @@ O que o gerador produz, o que a conferência das listas aceita ou recusa, e os e
 
 O índice, as severidades e o modelo de entrada estão no [README](README.md).
 
+Até a `0.1.0-rc.3`, o `generate`, o `combine`, o `verify` e o `diff` eram comandos do `wlbr`. Hoje são do `wlbr-lists`,
+e o que uma entrada antiga cita deles em `crates/wlbr`, um arquivo ou um teste, está com o mesmo nome em
+`crates/wlbr-lists`. Os testes que leem as listas do repositório, como `actions.rs`, foram junto.
+
 ## O gerador criava plurais como `cupoms` e `promocaos`
 
 - **Data:** 2026-12-23

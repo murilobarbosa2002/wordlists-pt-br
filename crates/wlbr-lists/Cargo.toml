@@ -1,0 +1,25 @@
+[package]
+name = "wlbr-lists"
+description = "Ferramenta interna que gera e confere as listas do wordlists-pt-br"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+wlbr = { path = "../wlbr" }
+
+[dev-dependencies]
+assert_cmd = "2.2.2"
+predicates = "3.1.4"
+regex = "1.13.2"
+sha2 = "0.11.0"
+tempfile = "3.27.0"
+toml = "1.2.3"

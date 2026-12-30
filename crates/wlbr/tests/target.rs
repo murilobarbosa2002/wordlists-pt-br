@@ -697,6 +697,25 @@ fn target_never_replaces_a_file() {
 }
 
 #[test]
+fn target_refuses_a_broken_link_in_the_place_of_a_list() {
+    for existing in ["alvo.txt", "alvo-parameters.txt"] {
+        let folder = tempfile::tempdir().unwrap();
+        link_folder(
+            &folder.path().join(existing),
+            &folder.path().join("missing"),
+        );
+        cargo_bin_cmd!("wlbr")
+            .current_dir(folder.path())
+            .args(["target", "--output", "alvo.txt"])
+            .write_stdin(URLS)
+            .assert()
+            .code(1)
+            .stderr(predicate::str::contains("já existe"));
+        assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
+    }
+}
+
+#[test]
 fn target_fails_without_a_useful_name() {
     let folder = tempfile::tempdir().unwrap();
     cargo_bin_cmd!("wlbr")

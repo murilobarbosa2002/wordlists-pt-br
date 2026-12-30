@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use regex::{Regex, RegexBuilder};
-use wlbr::terms::parse_terms;
+use wlbr_lists::term_lines::parse_terms;
 
 const NAMES_THAT_ONLY_SHOW: [&str; 33] = [
     "backup",

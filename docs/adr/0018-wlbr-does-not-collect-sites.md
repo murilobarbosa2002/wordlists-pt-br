@@ -4,7 +4,9 @@
 
 Aceito (2026-12-26). Substitui o [ADR-0016](0016-lists-are-written-from-public-sources-without-collecting-sites.md).
 Emendado (2026-12-26): o `clippy` passa a recusar a rede na biblioteca. Emendado (2026-12-27): o texto lembra que
-`lists/frameworks/` exige fonte pública. A decisão é a mesma.
+`lists/frameworks/` exige fonte pública. Emendado (2026-12-30): a regra da rede vale também para o `wlbr-lists`, para
+onde foram os comandos que cuidam das listas
+([ADR-0019](0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md)). A decisão é a mesma.
 
 ## Contexto
 
@@ -23,7 +25,7 @@ URLs que já tem ([ADR-0017](0017-target-lists-come-from-the-testers-urls-and-st
 
 - **`collect`, `normalize` e `rank` saem do `wlbr`,** com a pasta `config/` e as dependências que só eles usavam. O
   `benchmark`, que só respondia não estar implementado, sai junto.
-- **O `wlbr` não usa a rede.** Um comando que precise dela exige um ADR novo.
+- **Nem o `wlbr` nem o `wlbr-lists` usam a rede.** Um comando que precise dela exige um ADR novo.
 - **As listas são escritas à mão,** a partir de documentação oficial, código público e conhecimento geral. De código
   público entram só palavras genéricas e nomes públicos de caminho e de parâmetro. Em `lists/frameworks/`, um caminho
   novo precisa de fonte pública

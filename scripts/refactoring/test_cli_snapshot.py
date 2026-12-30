@@ -3,12 +3,14 @@ from pathlib import Path
 
 import pytest
 
-from cli_snapshot import CASES, EXIT_CODES_FILE, REPOSITORY, compare, main, record
+from cli_snapshot import CASES, EXIT_CODES_FILE, PROGRAMS, REPOSITORY, compare, main, record
 
-CASES_OF_THE_FAKE = (("generate", 0), ("verify", 1))
+CASES_OF_THE_FAKE = (("wlbr-lists generate", 0), ("wlbr-lists verify", 1))
 
 
-def write_fake_program(folder: Path, word: str = "ok", verify_code: int = 1, output: str = "list.out") -> list[str]:
+def write_fake_program(
+    folder: Path, word: str = "ok", verify_code: int = 1, output: str = "list.out"
+) -> dict[str, list[str]]:
     folder.mkdir(parents=True, exist_ok=True)
     script = folder / f"fake-{word}-{verify_code}-{output}.py"
     script.write_text(
@@ -18,7 +20,7 @@ def write_fake_program(folder: Path, word: str = "ok", verify_code: int = 1, out
         f"sys.exit({verify_code} if sys.argv[1] == 'verify' else 0)\n",
         encoding="utf-8",
     )
-    return [sys.executable, str(script)]
+    return {"wlbr-lists": [sys.executable, str(script)]}
 
 
 def record_fake(tmp_path: Path, name: str, **changes: object) -> tuple[Path, list[str]]:
@@ -49,7 +51,7 @@ def test_a_file_that_moves_is_reported_on_both_sides(tmp_path):
 def test_an_unexpected_exit_code_is_a_problem_and_a_difference(tmp_path):
     before, _ = record_fake(tmp_path, "before")
     after, problems = record_fake(tmp_path, "after", verify_code=0)
-    assert problems == ["o caso 02 (verify) saiu com 0, e não com 1"]
+    assert problems == ["o caso 02 (wlbr-lists verify) saiu com 0, e não com 1"]
     assert compare(before, after) == [f"mudou: {EXIT_CODES_FILE}"]
 
 
@@ -81,12 +83,31 @@ def test_comparing_something_else_is_refused(tmp_path):
     assert compare(before, tmp_path) == [f"{tmp_path} não é uma gravação"]
 
 
-@pytest.mark.parametrize("command", ["generate", "combine", "verify", "diff", "target"])
-def test_every_command_has_a_success_a_failure_and_its_help(command):
-    lines = [(arguments.split(), code) for arguments, code in CASES]
+@pytest.mark.parametrize(
+    ("program", "command"),
+    [
+        ("wlbr-lists", "generate"),
+        ("wlbr-lists", "combine"),
+        ("wlbr-lists", "verify"),
+        ("wlbr-lists", "diff"),
+        ("wlbr", "target"),
+    ],
+)
+def test_every_command_has_a_success_a_failure_and_its_help(program, command):
+    lines = [(words[1:], code) for words, code in ((line.split(), code) for line, code in CASES) if words[0] == program]
     assert any(command in words and "--help" not in words and code == 0 for words, code in lines)
     assert any(command in words and code != 0 for words, code in lines)
     assert any(words == [command, "--help"] for words, _ in lines)
+
+
+def test_each_case_goes_to_the_program_it_names(tmp_path):
+    programs = {
+        name: write_fake_program(tmp_path / name, word=name.replace("-", "_"))["wlbr-lists"] for name in PROGRAMS
+    }
+    folder = tmp_path / "before"
+    assert record(programs, folder, (("wlbr target", 0), ("wlbr-lists generate", 0))) == []
+    assert (folder / "01.stdout").read_text(encoding="utf-8") == "wlbr target\n"
+    assert (folder / "02.stdout").read_text(encoding="utf-8") == "wlbr_lists generate\n"
 
 
 def test_the_exit_code_says_whether_something_changed(tmp_path, capsys):
@@ -100,6 +121,6 @@ def test_the_exit_code_says_whether_something_changed(tmp_path, capsys):
 
 
 def test_record_refuses_a_program_that_does_not_exist(tmp_path, capsys):
-    program = tmp_path / "missing"
-    assert main(["cli_snapshot.py", "record", str(program), str(tmp_path / "before")]) == 1
-    assert capsys.readouterr().err == f"não encontrei o programa {program}\n"
+    programs = tmp_path / "missing"
+    assert main(["cli_snapshot.py", "record", str(programs), str(tmp_path / "before")]) == 1
+    assert capsys.readouterr().err == f"não encontrei o programa {programs / 'wlbr'}\n"

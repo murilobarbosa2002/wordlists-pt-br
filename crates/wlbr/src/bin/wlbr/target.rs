@@ -1,7 +1,7 @@
 mod sources;
 
 use std::fs::OpenOptions;
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 
@@ -10,10 +10,8 @@ use wlbr::target::sites::Site;
 use wlbr::target::{NameUsage, TargetLists, TextReport, build_target_lists, count_names};
 use wlbr::terms::to_file_content;
 
+use crate::messages::{describe_opening, describe_searching};
 use crate::target::sources::{LeftOut, describe_source, visit_sources};
-use crate::text_files::{
-    describe_opening, describe_searching, describe_writing, describe_written, exists,
-};
 
 const REPOSITORY_MARK: [&str; 3] = ["crates", "wlbr", "Cargo.toml"];
 const PARAMETERS_SUFFIX: &str = "-parameters";
@@ -86,7 +84,11 @@ fn describe_lists(files: &TargetFiles, lists: &TargetLists) -> String {
         (&files.parameters, &lists.parameters),
     ] {
         if !terms.is_empty() {
-            report.push(describe_written(path.display(), terms.len()));
+            report.push(format!(
+                "escrito {} ({} linhas)",
+                path.display(),
+                terms.len()
+            ));
         }
     }
     if lists.names_over_the_limit > 0 {
@@ -257,6 +259,14 @@ fn refuse_existing(file: &Path) -> Result<()> {
     Ok(())
 }
 
+fn exists(path: &Path) -> Result<bool> {
+    match path.symlink_metadata() {
+        Ok(_) => Ok(true),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error).with_context(|| describe_searching(path)),
+    }
+}
+
 fn write_new_file(path: &Path, terms: &[String]) -> Result<()> {
     if terms.is_empty() {
         return Ok(());
@@ -266,5 +276,5 @@ fn write_new_file(path: &Path, terms: &[String]) -> Result<()> {
         .create_new(true)
         .open(path)
         .and_then(|mut file| file.write_all(to_file_content(terms).as_bytes()))
-        .with_context(|| describe_writing(path))
+        .with_context(|| format!("escrevendo {}", path.display()))
 }

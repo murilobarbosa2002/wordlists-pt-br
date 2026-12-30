@@ -6,7 +6,7 @@ O projeto roda em Windows e Linux; o CI testa nos dois. O macOS não é testado.
 
 | Ferramenta | Para quê | Como |
 | --- | --- | --- |
-| Rust | Compilar o `wlbr`. O `rust-toolchain.toml` escolhe o canal estável e traz `clippy` e `rustfmt` | [rustup.rs](https://rustup.rs), ou `winget install Rustlang.Rustup` no Windows |
+| Rust | Compilar o `wlbr` e o `wlbr-lists`. O `rust-toolchain.toml` escolhe o canal estável e traz `clippy` e `rustfmt` | [rustup.rs](https://rustup.rs), ou `winget install Rustlang.Rustup` no Windows |
 | Um linker de C | O Rust precisa de um para montar o programa | Windows: aceite o Visual Studio que o `rustup` oferece, ou instale as Build Tools com "Desktop development with C++" ([requisitos](https://rust-lang.github.io/rustup/installation/windows-msvc.html)). Linux: GCC ou Clang, como no pacote `build-essential` do Ubuntu |
 | Git 2.36 ou mais novo | O hook de envio lê os merges com o `--remerge-diff`, que surgiu nessa versão | [git-scm.com](https://git-scm.com) |
 | `just` | Rodar os mesmos comandos do CI | `winget install Casey.Just`, ou `cargo install just` |
@@ -87,7 +87,7 @@ gh pr create --repo murilobarbosa2002/wordlists-pt-br
 | `just fmt` | Formata o código |
 | `just lint` | Confere a formatação e roda o `clippy` sem avisos |
 | `just test` | `cargo test --workspace` |
-| `just lists` | `wlbr verify`, `wlbr generate --check` e `wlbr combine --check` |
+| `just lists` | `wlbr-lists verify`, `wlbr-lists generate --check` e `wlbr-lists combine --check` |
 | `just changelog-index` | Refaz o `CHANGELOG.md` a partir de `docs/releases` |
 | `just changelog-check` | Confere o formato das páginas de `docs/releases` e se o índice está em dia |
 | `just hooks` | Os hooks da etapa de commit, em todos os arquivos, menos o que recusa commit na `main`. O gitleaks, o bloqueio de nomes de clientes e o limite de 2 MB leem só o que está no stage. Os hooks de mensagem e de envio rodam no commit e no push |

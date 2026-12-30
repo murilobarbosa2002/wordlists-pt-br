@@ -37,4 +37,4 @@ agora](https://github.com/murilobarbosa2002/wordlists-pt-br/commits/main/lists/c
 anterior](https://github.com/murilobarbosa2002/wordlists-pt-br/commits/1c092d2128cb5b0750848e254a907c0c2451ce93016ac1774fd697b4eef0e728/combined/directories.txt),
 `combined/`. As cópias sem alteração estão em [`third-party/`](../../third-party/README.md).
 
-O arquivo é gerado por `wlbr combine`. Não o edite à mão: o CI compara o que está no repositório com o que seria gerado.
+O arquivo é gerado por `wlbr-lists combine`. Não o edite à mão: o CI compara o que está no repositório com o que seria gerado.

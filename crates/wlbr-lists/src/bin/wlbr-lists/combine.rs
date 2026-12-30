@@ -3,8 +3,8 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use anyhow::{Context, Result};
-use wlbr::combine::combine;
 use wlbr::terms::to_file_content;
+use wlbr_lists::combine::combine;
 
 use crate::repository::{COMBINED, CONTENT, DIRECTORIES_NAME, LIST_EXTENSION, native_path};
 use crate::text_files::{

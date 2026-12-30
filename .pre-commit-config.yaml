@@ -58,9 +58,9 @@ repos:
         pass_filenames: false
 
       - id: lists-in-sync
-        name: listas verificadas e em sincronia com wlbr generate
+        name: listas verificadas e em sincronia com wlbr-lists generate
         language: system
-        entry: bash -c 'cargo run --quiet -p wlbr -- verify && cargo run --quiet -p wlbr -- generate --check && cargo run --quiet -p wlbr -- combine --check'
+        entry: bash -c 'cargo run --quiet -p wlbr-lists -- verify && cargo run --quiet -p wlbr-lists -- generate --check && cargo run --quiet -p wlbr-lists -- combine --check'
         stages: [pre-push]
         always_run: true
         pass_filenames: false

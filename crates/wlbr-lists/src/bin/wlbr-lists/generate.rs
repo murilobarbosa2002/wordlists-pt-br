@@ -3,11 +3,11 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
-use wlbr::generate::{
+use wlbr::terms::{TermKind, to_file_content};
+use wlbr_lists::generate::{
     HandwrittenTerm, build_first_pass, build_list, parse_handwritten, unused_cuts,
     versions_by_suffix,
 };
-use wlbr::terms::{TermKind, to_file_content};
 
 use crate::repository::{
     CONTENT, DIRECTORIES_NAME, LIST_EXTENSION, PARAMETERS, PARAMETERS_NAME, SECTORS, SEEDS,

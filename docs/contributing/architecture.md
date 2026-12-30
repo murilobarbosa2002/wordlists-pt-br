@@ -5,9 +5,13 @@ Esta página diz onde entra o código novo. O que o projeto faz, e como usar o C
 
 ## O fluxo de dados
 
-O `wlbr` tem dois caminhos, e nenhum usa a rede ([ADR-0018](../adr/0018-wlbr-does-not-collect-sites.md)).
+São dois programas, e nenhum usa a rede ([ADR-0018](../adr/0018-wlbr-does-not-collect-sites.md)). O `wlbr`, em
+`crates/wlbr`, é o que se publica, e só tem o comando de quem está num teste, o `target`. O `wlbr-lists`, em
+`crates/wlbr-lists`, gera e confere as listas, e nunca sai do repositório
+([ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md)).
 
-As listas públicas saem do que está no repositório. Cada comando lê e escreve arquivos, e um não conhece o outro:
+As listas públicas saem do que está no repositório. Cada comando do `wlbr-lists` lê e escreve arquivos, e um não conhece
+o outro:
 
 ```text
 generate   lists/content/ e lists/parameters/   as listas finais, a partir de vocabulary/
@@ -22,31 +26,51 @@ A lista de um alvo sai das URLs de quem testa. O `target` as lê e grava a lista
 
 ## Quero mudar isto, abro aquilo
 
-Os arquivos são os de hoje, em `crates/wlbr/src`. Os de `bin/wlbr/` são o programa, e um comando tem o mesmo nome da
-regra dele: `bin/wlbr/generate.rs` e `generate.rs`. O teste de uma regra está no mesmo arquivo que ela. O programa é
-testado pelo comando inteiro, em `crates/wlbr/tests`.
+O teste de uma regra está no mesmo arquivo que ela. Cada programa é testado pelo comando inteiro, na pasta `tests` do
+pacote dele, e os testes das listas do repositório ficam em `crates/wlbr-lists/tests`.
+
+### O que vale para os dois programas
+
+Os arquivos ficam em `crates/wlbr/src`, e o `wlbr-lists` os importa.
 
 | Quero mudar | Abro |
 | --- | --- |
 | O que conta como dado pessoal | `pii.rs`: `contains_personal_data`, e `is_personal_data_in_curated_list`, a versão com folga para nomes compridos. A lista combinada usa a primeira. O `verify` e o `target`, a segunda. O aviso de documento ou e-mail do `target` usa também `contains_document_or_email` |
 | O plural e as palavras que não têm plural | `variations.rs`: `pluralize` |
 | As variações (hífen, sublinhado, `camelCase`, acento) | `variations.rs`: `variations`. Vale também para a lista do alvo |
-| O que conta como termo em `vocabulary/sectors/`, `vocabulary/seeds/` e no `--list` do `diff` | `terms.rs`: `parse_terms`. O `combine` e o `seclists_terms`, de `diff.rs`, têm cada um a sua regra |
 | A quebra de linha de uma lista gravada | `terms.rs`: `to_file_content` |
+| A partir de que tamanho um texto é um token | `pii.rs`: `SHORTEST_TOKEN`. Vale também para a lista do alvo |
+
+### As listas do repositório
+
+Os arquivos ficam em `crates/wlbr-lists/src`. Os de `bin/wlbr-lists/` são o programa, e um comando tem o mesmo nome da
+regra dele: `bin/wlbr-lists/generate.rs` e `generate.rs`.
+
+| Quero mudar | Abro |
+| --- | --- |
+| O que conta como termo em `vocabulary/sectors/`, `vocabulary/seeds/` e no `--list` do `diff` | `term_lines.rs`: `parse_terms`. O `combine` e o `seclists_terms`, de `diff.rs`, têm cada um a sua regra |
 | As diretivas, como `#! no-plural` e `#! action`, e a frase de uma desconhecida | `directives.rs`. O que cada uma faz está em `generate.rs`: `parse_handwritten` |
 | A ordem das listas geradas | `generate.rs`: `build_list` |
 | Os cortes `-top1k` e `-top10k` | `generate.rs`: `CUTS`, com os limites, `versions_by_suffix`, para os que a lista alcança, e `unused_cuts`, para os que o `generate` apaga |
 | A lista de primeira passada, e o tamanho dela | `generate.rs`: `build_first_pass` e `MOST_FIRST_PASS_TERMS`. Quem entra e quem fica de fora vem das diretivas `#! technology` e `#! action` |
-| Que pasta gera que lista | `bin/wlbr/generate.rs`: `build_generated_lists` |
-| O nome ou o lugar de uma pasta de listas | `bin/wlbr/repository.rs`. O texto de ajuda, em `cli.rs`, repete alguns, e `scripts/refactoring/cli_snapshot.py` repete as seis pastas |
-| As fontes da lista combinada | `bin/wlbr/combine.rs`: `build_combined_list` |
+| Que pasta gera que lista | `bin/wlbr-lists/generate.rs`: `build_generated_lists` |
+| O nome ou o lugar de uma pasta de listas | `bin/wlbr-lists/repository.rs`. O texto de ajuda, em `cli.rs`, repete alguns, e `scripts/refactoring/cli_snapshot.py` repete as seis pastas |
+| As fontes da lista combinada | `bin/wlbr-lists/combine.rs`: `build_combined_list` |
 | O que a lista combinada descarta | `combine.rs`: `combine` |
-| O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, com as frases em `Problem` e `LineProblem`, e `bin/wlbr/text_files.rs`: `describe_folder_without_lists`, para a pasta sem nenhuma lista. A do caminho que ele não conhece está em `bin/wlbr/verify.rs`: `find_problems_in_folders` |
-| Que arquivos de uma pasta são lidos | `bin/wlbr/text_files.rs`: `text_files_in`, para as fontes do `generate`, e `visit_text_files`, para o `verify`, o `diff` e a lista que sobra |
-| O que o `generate --check` e o `combine --check` acusam | `bin/wlbr/generate.rs`: `find_outdated`, para uma lista que falta ou difere e para um corte ou uma `-first-pass` que a lista não alcança mais, e `bin/wlbr/combine.rs`: `run_combine_check`, para a que falta ou difere. `bin/wlbr/text_files.rs`: `find_leftovers`, nos dois, para um `.txt` que o comando nunca gera |
-| As pastas que o `verify` confere, e que regras valem em cada uma | `bin/wlbr/repository.rs`: `LIST_FOLDERS`, com o `ListKind`, de `verify.rs`. Uma pasta desconhecida ou um `.txt` solto ao lado delas é achado em `bin/wlbr/text_files.rs`: `entries_outside` |
+| O que o `verify` recusa, e as frases dele | `verify.rs`: `find_problems`, para o conteúdo de um arquivo, com as frases em `Problem` e `LineProblem`, e `bin/wlbr-lists/text_files.rs`: `describe_folder_without_lists`, para a pasta sem nenhuma lista. A do caminho que ele não conhece está em `bin/wlbr-lists/verify.rs`: `find_problems_in_folders` |
+| Que arquivos de uma pasta são lidos | `bin/wlbr-lists/text_files.rs`: `text_files_in`, para as fontes do `generate`, e `visit_text_files`, para o `verify`, o `diff` e a lista que sobra |
+| O que o `generate --check` e o `combine --check` acusam | `bin/wlbr-lists/generate.rs`: `find_outdated`, para uma lista que falta ou difere e para um corte ou uma `-first-pass` que a lista não alcança mais, e `bin/wlbr-lists/combine.rs`: `run_combine_check`, para a que falta ou difere. `bin/wlbr-lists/text_files.rs`: `find_leftovers`, nos dois, para um `.txt` que o comando nunca gera |
+| As pastas que o `verify` confere, e que regras valem em cada uma | `bin/wlbr-lists/repository.rs`: `LIST_FOLDERS`, com o `ListKind`, de `verify.rs`. Uma pasta desconhecida ou um `.txt` solto ao lado delas é achado em `bin/wlbr-lists/text_files.rs`: `entries_outside` |
 | Quando um termo conta como já presente no SecLists | `diff.rs`: `as_compared`, usada por `compare` e por `seclists_terms` |
-| A partir de que tamanho um texto é um token | `pii.rs`: `SHORTEST_TOKEN`. Vale também para a lista do alvo |
+| Um argumento ou um texto de ajuda | `bin/wlbr-lists/cli.rs`: `Cli` e `Command` |
+| A mensagem de sucesso ou o código de saída | A função `run_`, no arquivo do comando em `bin/wlbr-lists/`. O `1` de todo erro e o `0` de quem só grava ou mostra (`generate`, `combine` e `diff`) estão em `bin/wlbr-lists/main.rs`. As mensagens que mais de um comando diz, como a de um erro de leitura ou de gravação, estão em `bin/wlbr-lists/text_files.rs` |
+
+### A lista do alvo
+
+Os arquivos ficam em `crates/wlbr/src`. Os de `bin/wlbr/` são o programa.
+
+| Quero mudar | Abro |
+| --- | --- |
 | Que nome entra na lista do alvo | `target.rs`: `clean_name`, os limites no começo do arquivo e `without_split_documents`, para um documento partido em dois pedaços da URL |
 | A ordem da lista do alvo e as variações dela | `target.rs`: `to_list` e `derived_names` |
 | Que URLs saem de uma linha de texto | `target/urls.rs`: `find_urls`. Ela junta o que outros arquivos acham: `urls_in_values`, em `target/values.rs`, a URL depois de um `=`, e `path_of_a_rule`, em `target/robots.rs`, o caminho de um `Allow` ou `Disallow`. Um documento sozinho na linha é achado por `is_only_a_document`, em `pii.rs`. Os nomes de dentro da URL saem de `url_terms.rs`: `names_in` |
@@ -61,7 +85,7 @@ testado pelo comando inteiro, em `crates/wlbr/tests`.
 | Onde o `target` pode gravar | `bin/wlbr/target.rs`: `choose_files` |
 | A codificação do arquivo de URLs, e o que conta como texto | `text_decoding.rs`: `decode_file` e `looks_like_text` |
 | Um argumento ou um texto de ajuda | `bin/wlbr/cli.rs`: `Cli` e `Command` |
-| A mensagem de sucesso ou o código de saída dos outros comandos | A função `run_`, no arquivo do comando em `bin/wlbr/`. O `1` de todo erro e o `0` de quem só grava ou mostra (`generate`, `combine`, `target` e `diff`) estão em `bin/wlbr/main.rs`. As mensagens que mais de um comando diz, como a de um erro de leitura ou de gravação, estão em `bin/wlbr/text_files.rs` |
+| O código de saída, e as frases de um erro de leitura | `bin/wlbr/main.rs`, para o código, e `bin/wlbr/messages.rs`, para as frases. A de um erro de gravação está em `bin/wlbr/target.rs`: `write_new_file` |
 
 Uma mudança no plural, nas variações, nas diretivas, na ordem, nas fontes ou no filtro de dado pessoal pode mudar uma
 lista gerada. Refaça-as como em [listas](lists.md#o-que-é-escrito-à-mão-e-o-que-é-gerado). O plural e as variações mudam
@@ -76,13 +100,14 @@ a ordem da mudança estão no [ADR-0019](../adr/0019-the-library-only-has-rules-
 
 | Camada | Guarda | Pode usar |
 | --- | --- | --- |
-| Regras | A biblioteca, em `src/`: a regra de cada comando (`generate`, `combine`, `verify`, `diff` e `target`) e o que mais de um módulo usa | A biblioteca padrão, sem disco, tela, rede, ambiente nem relógio, e as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) |
-| Programa | `bin/wlbr/`: `main.rs` (o despacho), `cli.rs` (os argumentos), um arquivo para cada comando, com o que ele lê, grava e diz (o `target` lê os arquivos em `target/sources.rs`), `repository.rs` (onde cada lista fica) e `text_files.rs` (ler as pastas de listas, comparar, gravar e apagar uma lista) | Tudo |
+| Regras | A biblioteca de cada pacote, em `src/`: a regra de cada comando (`target`, no `wlbr`, e `generate`, `combine`, `verify` e `diff`, no `wlbr-lists`) e o que mais de um módulo usa: no `wlbr`, se o `target` também usa, e no `wlbr-lists`, se só os comandos das listas usam | A biblioteca padrão, sem disco, tela, rede, ambiente nem relógio, e as crates de dados (`regex`, `url`, `percent-encoding`, `unicode-normalization`) |
+| Programa | `bin/wlbr/` e `bin/wlbr-lists/`: `main.rs` (o despacho), `cli.rs` (os argumentos) e um arquivo para cada comando, com o que ele lê, grava e diz. No `wlbr`, também `target/sources.rs` (ler os arquivos do teste) e `messages.rs` (as frases de um erro de leitura). No `wlbr-lists`, também `repository.rs` (onde cada lista fica) e `text_files.rs` (ler as pastas de listas, comparar, gravar e apagar uma lista, com as frases) | Tudo |
 
-A biblioteca não consegue importar o programa, porque os dois são crates diferentes. E o `clippy` recusa o disco, a
-tela, a rede, o ambiente e o relógio dentro dela:
+A biblioteca não consegue importar o programa, porque os dois são crates diferentes. O `wlbr-lists` depende do `wlbr`, e
+o compilador recusa o contrário. E o `clippy` recusa o disco, a tela, a rede, o ambiente e o relógio nas duas
+bibliotecas:
 
-- O `lib.rs` liga cinco lints com `forbid`, e nenhum `#[allow]` da biblioteca os desliga. Dois leem a lista do
+- Cada `lib.rs` liga cinco lints com `forbid`, e nenhum `#[allow]` da biblioteca os desliga. Dois leem a lista do
   `clippy.toml`, e três recusam `println!`, `eprintln!`, `dbg!` e parecidos.
 - Quem recusa é o `just lint`, o hook de commit e o CI. O `cargo build` aceita.
 - A lista é função por função: uma função nova da biblioteca padrão ou de uma crate passa até entrar nela. **Ao
@@ -90,8 +115,12 @@ tela, a rede, o ambiente e o relógio dentro dela:
   errado só gera um aviso, e o lint continua verde.
 - Um `println!` dentro de uma `macro_rules!` da própria biblioteca também passa. Ela não tem nenhuma hoje.
 
-A regra de um comando também não usa a de outro, e isso só a revisão confere. O que mais de um módulo usa fica num módulo
-próprio: `pii`, `terms`, `directives`, `variations` e `text_decoding`.
+A regra de um comando também não usa a de outro, e isso só a revisão confere. O que mais de um módulo usa fica num
+módulo próprio: `pii`, `terms`, `variations` e `text_decoding`, no `wlbr`, e `directives` e `term_lines`, no
+`wlbr-lists`.
+
+As frases de abrir, procurar e ler, e a função `exists`, estão nos dois programas. A biblioteca não pode tê-las, porque
+são a mensagem de um comando e uma leitura do disco, e quem pede para mudar a de um não é quem usa o outro.
 
 ### Para onde vai
 
@@ -104,7 +133,8 @@ linha de configuração, em `target/settings.rs`, a saída do `grep`, em `target
 `url_terms.rs`. O pull request que mover algo corrige a tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
 
 A regra nasce na biblioteca, mesmo que só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em
-`bin/wlbr/`.
+`bin/wlbr/` ou em `bin/wlbr-lists/`. Um comando que só serve a quem mantém as listas entra no `wlbr-lists`: o `wlbr` só
+tem o que se usa num teste, e um teste, em `crates/wlbr/tests/cli.rs`, recusa outro comando nele.
 
 ## Onde fica uma regra
 
@@ -130,10 +160,10 @@ formato de uma linha de lista é conferido pelo `verify`.
 | O que mudou | `docs/releases/` | Sim. O `CHANGELOG.md` é gerado a partir dela |
 
 O que pode ser calculado a partir de outra coisa não é guardado à mão. As listas finais são derivadas, e o CI falha se
-elas não batem com o que os comandos produziriam (`wlbr generate --check` e `wlbr combine --check`).
+elas não batem com o que os comandos produziriam (`wlbr-lists generate --check` e `wlbr-lists combine --check`).
 
-O binário nunca embute uma lista: ele as lê do disco, para o código continuar MIT ao lado de uma lista GPL. Um teste
-recusa `include_str!` e parecidos.
+O `wlbr-lists` lê as listas do disco, e nenhum binário embute uma, para o código continuar MIT ao lado de uma lista GPL.
+Um teste recusa `include_str!` e parecidos nos dois pacotes.
 
 ## Arquivos grandes
 
@@ -149,4 +179,4 @@ a pasta `target/`, como está [acima](#para-onde-vai).
 ## Módulo novo
 
 Um módulo novo tem um motivo para mudar, descrito pelo nome. Se o nome precisa de "e", são dois. A biblioteca continua
-sem entrada nem saída: se a regra nova precisa de um arquivo, quem o lê é o programa, em `bin/wlbr/`.
+sem entrada nem saída: se a regra nova precisa de um arquivo, quem o lê é o programa.

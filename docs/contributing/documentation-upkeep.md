@@ -30,7 +30,7 @@ Toda mudança entra na `main` com a documentação dela em dia, no mesmo pull re
 
 | Mudou | Abra |
 | --- | --- |
-| Um comando, uma opção ou uma mensagem do `wlbr` | O `README.md`, a ajuda em `cli.rs`, [arquitetura](architecture.md), com a tabela e o fluxo, os códigos de saída em [estilo](code-style.md#erros) e o número de comandos e de casos em [testes](testing.md). [Segurança](security.md), se ele lê ou grava fora da raiz, e [listas](lists.md), se mexe em listas. Para o `target`, também [privacidade](privacy.md) e [aspectos legais](../legal.md). Se ele aparece no card, o [card do perfil](#o-card-do-perfil) |
+| Um comando, uma opção ou uma mensagem do `wlbr` ou do `wlbr-lists` | O `README.md`, a ajuda em `cli.rs`, [arquitetura](architecture.md), com a tabela e o fluxo, os códigos de saída em [estilo](code-style.md#erros) e o número de casos em [testes](testing.md). [Segurança](security.md), se ele lê ou grava fora da raiz, e [listas](lists.md), se mexe em listas. Para o `target`, também [privacidade](privacy.md) e [aspectos legais](../legal.md). Se ele aparece no card, o [card do perfil](#o-card-do-perfil) |
 | Uma função, um tipo, um teste ou um arquivo que mudou de nome ou de lugar | [Arquitetura](architecture.md), [princípios](design-principles.md), [design patterns](design-patterns.md), [estilo](code-style.md), [testes](testing.md) e `.claude` |
 | O que um script de `scripts/` faz | A página do assunto: [escrita](writing.md), [o fluxo](issues-branches-and-pull-requests.md), [commits](commits.md), [privacidade](privacy.md), [versões](../releases/README.md), [CI](ci.md), [o site](documentation-site.md) ou [testes](testing.md) |
 | Uma lista, um termo ou uma diretiva | O `README.md`, com a tabela das pastas e os tamanhos, [listas](lists.md), o `README.md` da pasta da lista e as fontes: [`docs/sources.md`](../sources.md) ou [`docs/framework-sources.md`](../framework-sources.md). O [card do perfil](#o-card-do-perfil), se muda a medição ou um exemplo que ele cita |
@@ -104,7 +104,7 @@ Um texto errado achado aí vira uma issue, e o conserto entra na `main` antes do
 | --- | --- |
 | Link quebrado numa página que entra no site | O check `site`, com `just site`. Os links de `CLAUDE.md`, `.claude` e `.github`, nada confere |
 | Formato do changelog e índice em dia | `just changelog-check` |
-| A ajuda dos comandos e das opções | `help_describes_every_command` e `help_describes_every_option`, em `tests/cli.rs`. Uma opção nova só é conferida depois de entrar na lista do teste |
+| A ajuda dos comandos e das opções | `help_describes_the_command`, no `wlbr`, `help_describes_every_command`, no `wlbr-lists`, e `help_describes_every_option`, nos dois, em `tests/cli.rs`. Uma opção nova só é conferida depois de entrar na lista do teste |
 | Frase de estoque e símbolo recusado | O hook `check-writing` |
 | Se o texto ainda é verdade, inclusive o do card do perfil, e se faltou uma página | Nada. É a revisão, com a seção "Documentação" do pull request |
 

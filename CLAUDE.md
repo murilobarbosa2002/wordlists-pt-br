@@ -7,9 +7,10 @@ trabalha aqui está neste arquivo.
 
 ## O projeto
 
-`wordlists-pt-br`: listas de palavras em português do Brasil para fuzzing de aplicações web, mais o CLI `wlbr`, em
-Rust, que gera e confere as listas e monta a lista de um alvo. O repositório é **público** e de segurança ofensiva: o
-risco principal é um dado de cliente ou de um teste real chegar a ele.
+`wordlists-pt-br`: listas de palavras em português do Brasil para fuzzing de aplicações web, mais dois
+programas em Rust: o `wlbr`, que se publica e monta a lista de um alvo, e o `wlbr-lists`, interno, que gera e confere as
+listas. O repositório é **público** e de segurança ofensiva: o risco principal é um dado de cliente ou de um teste real
+chegar a ele.
 
 ## Regras de comportamento
 
@@ -53,7 +54,8 @@ risco principal é um dado de cliente ou de um teste real chegar a ele.
   issue, pull request, commit ou mensagem de erro. Isso inclui nomes, domínios, IPs, rotas e termos que só existem
   por causa de um cliente. Não abra pastas de pentest ou de clientes para tirar termos: o vocabulário vem de fonte
   pública ou do que o mantenedor escrever aqui. Se um dado desses aparecer, pare, não faça commit e avise.
-- **O `wlbr` não usa a rede,** e os testes também não. Um comando que precise dela exige um ADR novo.
+- **Nem o `wlbr` nem o `wlbr-lists` usam a rede,** e os testes também não. Um comando que precise dela exige um ADR
+  novo.
 - **As listas do repositório passam pela revisão do mantenedor antes do merge.** Termo novo em `vocabulary/sectors/` ou
   `vocabulary/seeds/` é conteúdo público: um PR de listas não é mergeado sem o ok dele.
 - **Nada que fica no repositório narra a conversa:** nem commit, nem pull request, nem ADR, nem documentação. Escreva o
@@ -77,8 +79,8 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 
 | Você vai mexer em | Leia antes |
 | --- | --- |
-| Código Rust (`crates/wlbr`) | [arquitetura](./docs/contributing/architecture.md), [princípios](./docs/contributing/design-principles.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
-| Mover, dividir ou renomear código do `wlbr`, ou criar um comando | O [ADR-0019](./docs/adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md), que diz para onde cada parte vai e em que ordem, e a skill `refactor` ou `add-command` |
+| Código Rust (`crates/wlbr` e `crates/wlbr-lists`) | [arquitetura](./docs/contributing/architecture.md), [princípios](./docs/contributing/design-principles.md), [estilo](./docs/contributing/code-style.md), [design patterns](./docs/contributing/design-patterns.md), [testes](./docs/contributing/testing.md) e [segurança](./docs/contributing/security.md) |
+| Mover, dividir ou renomear código do `wlbr` ou do `wlbr-lists`, ou criar um comando | O [ADR-0019](./docs/adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md), que diz para onde cada parte vai e em que ordem, e a skill `refactor` ou `add-command` |
 | Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md), [segurança](./docs/contributing/security.md), que diz como ler a saída do `git`, e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
 | Listas | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `lists/frameworks/`) |
 | A lista do alvo (`wlbr target`) | [privacidade](./docs/contributing/privacy.md), [segurança](./docs/contributing/security.md) e o [ADR-0017](./docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) |
@@ -106,13 +108,13 @@ uma página sobre o assunto.
   `workflows.md` e, para todo `.md` e os modelos de issue, `writing.md`. Cada uma aponta para a página de
   `docs/contributing` que a detalha.
 - **Skills do projeto**, no momento de cada uma: `refactor` (mudar a forma do código sem mudar o que ele faz),
-  `add-command` (um comando ou uma opção nova no `wlbr`), `pr-self-review` antes de dizer que terminou, `record-change`
-  (a entrada em `docs/releases/unreleased.md`), `create-adr`, `write-docs` (um texto novo ou reescrito) e `review-lists`
-  (todo PR que mexe em listas).
+  `add-command` (um comando ou uma opção nova no `wlbr` ou no `wlbr-lists`), `pr-self-review` antes de dizer que
+  terminou, `record-change` (a entrada em `docs/releases/unreleased.md`), `create-adr`, `write-docs` (um texto novo ou
+  reescrito) e `review-lists` (todo PR que mexe em listas).
 - **O agente `privacy-reviewer`** faz uma segunda leitura, sem editar, procurando dado de cliente, dado pessoal e
   segredo, quando a mudança toca listas, fixtures, testes, documentação ou configuração.
 - **O agente `architecture-reviewer`** lê o diff contra a arquitetura, os ADRs e as convenções, sem editar, quando a
-  mudança toca `crates/wlbr`, `scripts/`, um `Cargo.toml`, o `clippy.toml`, o `justfile` ou `.github/workflows/`.
+  mudança toca `crates/`, `scripts/`, um `Cargo.toml`, o `clippy.toml`, o `justfile` ou `.github/workflows/`.
   Chame-o com o `just check` já verde, antes de dizer que terminou.
 - **O agente `writing-reviewer`** lê um texto procurando fato errado, frase vaga, padrão de escrita de IA e contradição
   com outra página, sem editar. Chame-o quando a página é nova, quando muda uma regra ou o `README.md` e antes de fechar
@@ -135,7 +137,8 @@ uma página sobre o assunto.
 - Os aspectos legais (LGPD, licenças das listas, termos do Wayback Machine) e as fontes consultadas:
   [`docs/legal.md`](./docs/legal.md), [`docs/sources.md`](./docs/sources.md) e, para `lists/frameworks/`,
   [`docs/framework-sources.md`](./docs/framework-sources.md).
-- O CLI: `crates/wlbr`. Os mesmos comandos do CI rodam local com o `justfile`: `just check`.
+- O CLI que se publica: `crates/wlbr`. O que gera e confere as listas: `crates/wlbr-lists`. Os mesmos comandos do CI
+  rodam local com o `justfile`: `just check`.
 - Os hooks de commit, de mensagem e de push: `.pre-commit-config.yaml`, `scripts/hooks/` e `scripts/writing/`.
 - O card do perfil, o texto do projeto no README do perfil do mantenedor, em inglês: `.github/profile-card.md`. Ele
   muda no mesmo pull request que muda o que descreve
