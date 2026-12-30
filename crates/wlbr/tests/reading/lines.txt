@@ -67,6 +67,21 @@ https://loja.exemplo/entrar%3Amaria%3AAbc123
 //loja.exemplo/entrar/maria:Abc123
 LOGIN_URL=/entrar/maria:Abc123
 [https://loja.exemplo/entrar/maria:Abc123](https://loja.exemplo/painel)
+?:Abc123
+$P$B1234567/abcdefghijklmnopqrstu:Abc123
+?:Abc1/xyz
+$2y$10$abcdefghijklmnopqrstu/ABCDEFGHIJKLMNOPQRSTUVWXYZabcde:Abc123
+maria:$apr1$abcdefgh$ijklmnop/qrstuvwxyz1234:Abc1/xyz
+$6$abcdefgh$ijklmnop/qrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz1234567890abcdef
+recon/hashes.txt:12:$P$B1234567/abcdefghijklmnopqrstu:Abc123
+maria;Abc1/xyz
+1;maria;Abc1/xyz;ativo
+maria@loja.exemplo|Abc1/xyz
+intranet/entrar;maria;Abc1/xyz
+intranet;Abc1/xyz;maria
+{bcrypt}$2a$10$abcdefghijklmnopqrstu/ABCDEFGHIJKLMNOPQRSTUVWXYZabcde:Abc123
+recon/john.txt-3-?:Abc123
+$episerver$*0*abcdefghijklmnop*qrstuvwxyz/1234567890:Abc123
 
 ## Senha antes do @
 
@@ -254,6 +269,9 @@ https://loja.exemplo/a;video/529.982.247-25/ficha
 https://loja.exemplo/a,message/maria@loja.exemplo
 https://loja.exemplo/a;image/foto/novo
 https://loja.exemplo/a,text/xml/pedidos
+loja.exemplo:8443/oauth2/token
+intranet:8080/api/V2/pedidos?id=1
+loja.exemplo:8443/painel/{id}/editar
 
 ## Linhas comuns: logs, código e ferramentas
 
@@ -310,17 +328,27 @@ Referer: https://loja.exemplo/pedidos:cancelar/1a
 config/app.cnf:91:url=https://loja.exemplo/painel/novo
 config/app.cnf:url=https://loja.exemplo/painel/novo
 config/app.cnf:91:5:url=https://loja.exemplo/painel/novo
+pagina;Conta/Entrar;200
+11.222.333/0001-81;loja.exemplo/painel/novo;ativo
+/loja/$1/pedidos/$2/itens/novo
+rota;pedidos/lote2;200
+{"hash":"$2y$10$abcdefghijklmnopqrstu/ABCDEFGHIJKLMNOPQRSTUVWXYZabcde","url":"https://loja.exemplo/painel"}
+https://loja.exemplo/a?h=$1$abcdefgh$ijklmnop/qrstuvwxyz1234&pagina=2
+rota;intranet:8443/oauth2/token;200
+rota;Usuarios/{id}/Editar;200
+11.222.333/0001-81;loja.exemplo/lote2x/itens;ativo
+@loja:registro=https://loja.exemplo/pacotes
+C:\Projetos\Loja2\web
+pagina;Suporte1/Painel;200
+rota;painel/x9k/editar;200
 
 ## Limites conhecidos
 
 maria.silva/Abc123
-?:Abc123
-$P$B1234567/abcdefghijklmnopqrstu:Abc123
 loja.exemplo/maria:Abc123@10.0.0.5
 https://loja.exemplo/entrar;maria;/Abc/xyz
 https://loja.exemplo/entrar;1234;Abc1/xyz
 https://loja.exemplo/entrar;loja/maria;Abc/xyz
-intranet/entrar;maria;Abc1/xyz
 web/dump.sql:1234:Abc123
 loja.exemplo/login.php:1234:flamengo
 recon/vazamento.txt:12:98:Abc123
@@ -354,3 +382,6 @@ https://loja.exemplo/entrar/maria:Flamengo/abc
 https://loja.exemplo/entrar,Abc/xyz,maria
 https://loja.exemplo/entrar,maria,abc/xyz
 https://loja.exemplo/entrar::2024-abc
+maria;loja.exemplo/entrar;Abc1/xyz
+intranet/entrar,maria,Abc1/xyz
+Ab.dEf9Gh/Iz1:flamengo

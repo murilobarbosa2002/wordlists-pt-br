@@ -4,6 +4,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::pii::is_only_a_document;
+use crate::target::cracked_hashes::cracked_hashes_in;
 use crate::target::credentials::{NEVER_IN_A_USER, length_of_a_user, starts_with_a_domain};
 use crate::target::field_values::{Place, QUOTES, place_after, value_of_a_field};
 use crate::target::is_a_password_name;
@@ -12,7 +13,7 @@ use crate::target::logins::{
     DETAILS_OF_AN_ADDRESS, has_a_parameter, has_an_encoded_login, is_a_port, is_a_site,
     passwords_with_a_sign, starts_with_the_port_of_a_site,
 };
-use crate::target::passwords_in_paths::passwords_in_paths;
+use crate::target::passwords_in_paths::{is_a_name, passwords_in_paths};
 use crate::target::pem::private_keys_in;
 use crate::target::settings::{SHELL_PREFIX, holds_a_password};
 use crate::target::signed_users::{
@@ -34,6 +35,7 @@ const KEY_ENDINGS: [&str; 7] = [
 const SIGNS_OF_CODE: &str = "(){}[]<>$";
 const SIGNS_THAT_SPLIT_A_NAME: [char; 3] = ['/', '?', '\\'];
 pub const MEDIA_TYPES: &str = "(?:application|audio|font|image|message|model|multipart|text|video)";
+const SIGNS_AROUND_A_PARAMETER: &str = "{}[]<>:.~";
 const SHORTEST_NUMBER_OF_A_USER: usize = 5;
 
 static FIELD: LazyLock<Regex> =
@@ -72,6 +74,10 @@ static END_OF_A_SECRET: LazyLock<Regex> = LazyLock::new(|| {
 });
 static PART_OF_A_PATH: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(?:[0-9]+|[a-z]{1,2}_[\w.:-]+)/").unwrap());
+static HOST_AND_PORT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[\w.-]+:[0-9]+(?:/|$)").unwrap());
+static NUMBERED_NAME: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^\p{Lu}?\p{Ll}{3,}[0-9]{1,4}$").unwrap());
 static MEDIA_TYPE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!("(?i)^{MEDIA_TYPES}/")).unwrap());
 pub static DOMAIN_IN_CAPITALS: LazyLock<Regex> =
@@ -119,11 +125,13 @@ pub fn secrets_in(text: &str) -> Vec<Secret> {
     let mut secrets = secrets_in_fields(text);
     secrets.extend(secrets_in_columns(text));
     secrets.extend(secrets_between_commas(text));
+    secrets.extend(secrets_without_an_address(text));
     secrets.extend(accounts_of_a_domain(text));
     secrets.extend(passwords_of_logins(text));
     secrets.extend(passwords_of_leading_users(text));
     secrets.extend(passwords_of_signed_users(text));
     secrets.extend(passwords_in_paths(text));
+    secrets.extend(cracked_hashes_in(text));
     let encoded = has_an_encoded_login(text).then_some(0..0);
     let passwords = passwords_with_a_sign(text).into_iter().chain(encoded);
     secrets.extend(passwords.map(|range| Secret {
@@ -275,34 +283,64 @@ fn secrets_between_commas(text: &str) -> Vec<Secret> {
     secrets
 }
 
+fn secrets_without_an_address(text: &str) -> Vec<Secret> {
+    if text.contains("://") {
+        return Vec::new();
+    }
+    let mut secrets = Vec::new();
+    for separator in [';', '|'] {
+        secrets.extend(secrets_of_users(text, 0..text.len(), [separator; 2]));
+    }
+    secrets.retain(|secret| {
+        let column = &text[secret.range.clone()];
+        !starts_with_a_domain(column)
+            && !HOST_AND_PORT.is_match(column)
+            && !starts_with_a_lowercase_word(column)
+            && !is_a_path_of_names(column)
+    });
+    secrets
+}
+
+fn is_a_path_of_names(text: &str) -> bool {
+    text.split(SIGNS_THAT_SPLIT_A_NAME)
+        .map(|piece| piece.trim_matches(|sign| SIGNS_AROUND_A_PARAMETER.contains(sign)))
+        .all(|piece| is_a_name(piece) || NUMBERED_NAME.is_match(piece))
+}
+
 fn secrets_after(address_and_separator: &Regex, text: &str) -> Vec<Secret> {
     let addresses: Vec<_> = address_and_separator.find_iter(text).collect();
     let next_addresses = addresses.iter().skip(1).map(regex::Match::start);
     let mut secrets = Vec::new();
     for (address, end) in addresses.iter().zip(next_addresses.chain([text.len()])) {
         let separator = address.as_str().chars().next_back().unwrap_or_default();
-        let mut position = address.end();
-        for column in text[address.end()..end].split_inclusive(separator) {
-            if let Some(secret) = secret_of_a_user(&text[position..end], separator) {
-                secrets.push(looks_like_a_credential(
-                    position + secret.start..position + secret.end,
-                ));
-            }
-            position += column.len();
-        }
+        secrets.extend(secrets_of_users(text, address.end()..end, [separator, ':']));
     }
     secrets
 }
 
-fn secret_of_a_user(columns: &str, separator: char) -> Option<Range<usize>> {
+fn secrets_of_users(text: &str, columns: Range<usize>, separators: [char; 2]) -> Vec<Secret> {
+    let mut secrets = Vec::new();
+    let mut position = columns.start;
+    for column in text[columns.clone()].split_inclusive(separators[0]) {
+        if let Some(secret) = secret_of_a_user(&text[position..columns.end], separators) {
+            secrets.push(looks_like_a_credential(
+                position + secret.start..position + secret.end,
+            ));
+        }
+        position += column.len();
+    }
+    secrets
+}
+
+fn secret_of_a_user(columns: &str, separators: [char; 2]) -> Option<Range<usize>> {
     let domain = DOMAIN_IN_CAPITALS
         .find(columns)
         .map_or(0, |domain| domain.end());
-    let end_of_the_user = signed_user_before([separator, ':'], columns)
+    let end_of_the_user = signed_user_before(separators, columns)
         .map_or_else(|| domain + length_of_a_user(&columns[domain..]), str::len);
     let after_the_user = &columns[end_of_the_user..];
-    let other_columns = after_the_user.strip_prefix([separator, ':'])?;
-    let secret = until_the_end(other_columns.split(separator).next()?);
+    let other_columns = after_the_user.strip_prefix(separators)?;
+    let secret = until_the_end(other_columns.split(separators[0]).next()?);
     let start = end_of_the_user + 1;
     let has_a_domain = domain > 0 && after_the_user.starts_with(':');
     let is_a_credential =

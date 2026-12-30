@@ -1,3 +1,4 @@
+mod cracked_hashes;
 mod credentials;
 mod field_values;
 mod grep;
