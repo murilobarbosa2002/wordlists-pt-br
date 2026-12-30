@@ -653,7 +653,7 @@ nova, leia o que ela faz sem nenhuma opção.
 - **Data:** 2026-12-29
 - **Severidade:** alta
 - **Commit:** `f92e8071`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.4`
 
 ### O que aconteceu
 

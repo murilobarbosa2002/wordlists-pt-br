@@ -687,7 +687,7 @@ sonda de injeção e dentro de um JSON. A regra está em [testes](../contributin
 - **Data:** 2026-12-29
 - **Severidade:** baixa
 - **Commit:** `7af31e67`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.4`
 
 ### O que aconteceu
 
@@ -734,7 +734,7 @@ deixa.
 - **Data:** 2026-12-29
 - **Severidade:** alta
 - **Commit:** `7d7f5e4b`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.4`
 
 ### O que aconteceu
 
@@ -787,7 +787,7 @@ usuário que é um número.
 - **Data:** 2026-12-29
 - **Severidade:** alta
 - **Commit:** `8fefe3fd`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.4`
 
 ### O que aconteceu
 
@@ -845,7 +845,7 @@ com um texto em hexadecimal, e agora as duas linhas levam menos de um décimo.
 - **Data:** 2026-12-30
 - **Severidade:** alta
 - **Commit:** `5e79ffff`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.4`
 
 ### O que aconteceu
 
@@ -904,7 +904,7 @@ inventadas para ela não tinham nenhuma em camelCase.
 - **Data:** 2026-12-30
 - **Severidade:** alta
 - **Commit:** `804adb06`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.4`
 
 ### O que aconteceu
 
@@ -958,7 +958,7 @@ linhas inventadas à mão não tinham essa forma, e o erro passou por elas.
 - **Data:** 2026-12-30
 - **Severidade:** alta
 - **Commit:** `e2b210d8`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.4`
 
 ### O que aconteceu
 
@@ -1014,7 +1014,7 @@ antes e algo depois do que ela procura.
 - **Data:** 2026-12-30
 - **Severidade:** alta
 - **Commit:** `2a929d24`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.4`
 
 ### O que aconteceu
 
@@ -1071,7 +1071,7 @@ credencial, meça também a mesma forma depois de um endereço e numa coluna.
 - **Data:** 2026-12-30
 - **Severidade:** alta
 - **Commit:** `f6542ef9`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.4`
 
 ### O que aconteceu
 
@@ -1131,7 +1131,7 @@ preço dela é o aviso à toa, e ele se mede em arquivos públicos, não em exem
 - **Data:** 2026-12-30
 - **Severidade:** média
 - **Commit:** `6a25d621`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.4`
 
 ### O que aconteceu
 

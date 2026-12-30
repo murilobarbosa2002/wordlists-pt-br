@@ -63,7 +63,7 @@ Para usar o código de agora, ou num sistema sem pacote, compile com o [Rust](ht
 cargo install --locked --path crates/wlbr
 ```
 
-Se a pasta de uma versão publicada está no `PATH`, tire-a e abra outro terminal, senão é ela que roda. Para saber qual está rodando, veja o fim do `wlbr target --help`: o da `0.1.0-rc.3` não traz o endereço da lista do alvo, e o `wlbr --version` pode ser igual nos dois.
+Se a pasta de uma versão publicada está no `PATH`, tire-a e abra outro terminal, senão é ela que roda. O `wlbr --version` pode ser igual nos dois. Para saber qual está rodando, veja em que pasta ele está, com `command -v wlbr` ou, no PowerShell, `(Get-Command wlbr).Source`: o compilado fica em `.cargo/bin`, na sua pasta de usuário.
 
 ## Onde foi testado
 

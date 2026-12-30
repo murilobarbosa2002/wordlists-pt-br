@@ -4,7 +4,7 @@ O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir da
 
 **A lista pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`.** Siga os passos na ordem: montar, conferir e só então rodar.
 
-**Esta página descreve o código da `main`.** A `0.1.0-rc.3` deixa passar mais senhas, sem aviso, como a de `loja.exemplo/login.php:52998224725:Abc123` e a de `maria:https://loja.exemplo/entrar:Abc1/xyz`. Até a próxima versão, [compile o código de agora](install.md#compilar) ou leia a lista com mais cuidado.
+**Esta página descreve a `0.1.0-rc.4`.** As versões anteriores deixam passar mais senhas, sem aviso, como a de `loja.exemplo/login.php:52998224725:Abc123` e a de `maria:https://loja.exemplo/entrar:Abc1/xyz`: use a [última](install.md#baixar).
 
 ## Montar a lista
 
@@ -41,7 +41,7 @@ grep -viEf ../wordlists-pt-br/lists/actions.grep alvo.txt > alvo-sem-acoes.txt
 grep -viEf ../wordlists-pt-br/lists/actions.grep alvo-parameters.txt > alvo-parametros-sem-acoes.txt
 ```
 
-- **De onde vem o filtro:** ele é um arquivo deste repositório, e não vem no pacote do `wlbr`. O comando supõe o [clone](../../README.md#uso-das-listas) ao lado da pasta do teste. As versões até a `0.1.0-rc.3` não têm o arquivo: use o da `main`.
+- **De onde vem o filtro:** ele é um arquivo deste repositório, e não vem no pacote do `wlbr`. O comando supõe o [clone](../../README.md#uso-das-listas) ao lado da pasta do teste. As versões até a `0.1.0-rc.3` não têm o arquivo: use o da última.
 - **Se o `grep` der erro,** o arquivo de saída fica vazio. Acerte o caminho antes de seguir. Se o que falta é o `alvo-parameters.txt`, as URLs não tinham nenhum parâmetro: pule essa lista.
 - **No Windows,** o PowerShell não tem o `grep`: rode no Git Bash ou no WSL.
 - **Leia o que ficou.** O filtro não conhece toda ação de um sistema: `sangria` e `clone`, por exemplo, passam.
