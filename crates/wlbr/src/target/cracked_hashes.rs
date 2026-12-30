@@ -2,8 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::target::secrets::{Certainty, Secret, SecretKind};
-use crate::url_terms::URL_START;
+use crate::target::secrets::{Certainty, Secret, SecretKind, until_a_space_or_a_url};
 
 const SHORTEST_TEXT_AFTER_THE_MARK: usize = 16;
 
@@ -29,8 +28,6 @@ static HASH: LazyLock<Regex> = LazyLock::new(|| {
 });
 static USER_THAT_JOHN_DOES_NOT_KNOW: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?:^|[\s:+-])\?:(\S)").unwrap());
-static END_OF_THE_PASSWORD: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!(r#"(?i)\s|[:,;|"'(\]]+{URL_START}"#)).unwrap());
 
 pub fn cracked_hashes_in(text: &str) -> Vec<Secret> {
     let mut secrets = Vec::new();
@@ -40,10 +37,7 @@ pub fn cracked_hashes_in(text: &str) -> Vec<Secret> {
             .captures_at(text, position)
             .and_then(|groups| groups.get(1))
         {
-            let rest = &text[found.start()..];
-            let length = END_OF_THE_PASSWORD
-                .find(rest)
-                .map_or(rest.len(), |end| end.start());
+            let length = until_a_space_or_a_url(&text[found.start()..]).len();
             position = found.start() + length.max(found.len());
             secrets.push(Secret {
                 range: found.start()..position,

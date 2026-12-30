@@ -7,13 +7,12 @@ use crate::pii::is_only_a_document;
 use crate::target::cracked_hashes::cracked_hashes_in;
 use crate::target::credentials::{NEVER_IN_A_USER, length_of_a_user, starts_with_a_domain};
 use crate::target::field_values::{Place, QUOTES, place_after, value_of_a_field};
-use crate::target::is_a_password_name;
 use crate::target::leading_users::{passwords_of_leading_users, starts_with_a_lowercase_word};
 use crate::target::logins::{
     DETAILS_OF_AN_ADDRESS, has_a_parameter, has_an_encoded_login, is_a_port, is_a_site,
     passwords_with_a_sign, starts_with_the_port_of_a_site,
 };
-use crate::target::logins_with_a_slash::password_after_a_slash;
+use crate::target::logins_with_a_slash::password_of_a_login;
 use crate::target::passwords_in_paths::{is_a_name, passwords_in_paths};
 use crate::target::pem::private_keys_in;
 use crate::target::settings::{SHELL_PREFIX, holds_a_password};
@@ -21,6 +20,7 @@ use crate::target::signed_users::{
     is_a_signed_user, passwords_of_signed_users, signed_user_before,
 };
 use crate::target::urls::{REQUEST_METHODS, starts_with_a_scheme};
+use crate::target::{PAGE_EXTENSIONS, is_a_password_name, stem_before};
 use crate::url_terms::URL_START;
 
 const MASK: char = '0';
@@ -37,6 +37,7 @@ const SIGNS_OF_CODE: &str = "(){}[]<>$";
 const SIGNS_THAT_SPLIT_A_NAME: [char; 3] = ['/', '?', '\\'];
 pub const MEDIA_TYPES: &str = "(?:application|audio|font|image|message|model|multipart|text|video)";
 const SIGNS_AROUND_A_PARAMETER: &str = "{}[]<>:.~";
+const COLUMN_SEPARATORS: [char; 3] = [';', '|', ','];
 const SHORTEST_NUMBER_OF_A_USER: usize = 5;
 
 static FIELD: LazyLock<Regex> =
@@ -70,6 +71,8 @@ static ADDRESS_BEFORE_A_COMMA: LazyLock<Regex> = LazyLock::new(|| {
     )
     .unwrap()
 });
+static SPACE_OR_URL: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r#"(?i)\s|[:,;|"'(\]]+{URL_START}"#)).unwrap());
 static END_OF_A_SECRET: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(r#"(?i)[\s"]|[:,;|]{URL_START}|\?[\w.\[\]-]+="#)).unwrap()
 });
@@ -133,7 +136,7 @@ pub fn secrets_in(text: &str) -> Vec<Secret> {
     secrets.extend(passwords_of_signed_users(text));
     secrets.extend(passwords_in_paths(text));
     secrets.extend(cracked_hashes_in(text));
-    secrets.extend(password_after_a_slash(text));
+    secrets.extend(logins_with_a_slash(text));
     let encoded = has_an_encoded_login(text).then_some(0..0);
     let passwords = passwords_with_a_sign(text).into_iter().chain(encoded);
     secrets.extend(passwords.map(|range| Secret {
@@ -276,6 +279,63 @@ fn secrets_in_columns(text: &str) -> Vec<Secret> {
     secrets_after(&ADDRESS_IN_A_COLUMN, text)
 }
 
+fn logins_with_a_slash(text: &str) -> Vec<Secret> {
+    COLUMN_SEPARATORS
+        .into_iter()
+        .flat_map(|separator| logins_in_columns(text, separator))
+        .chain(logins_after_a_path_and_a_colon(text))
+        .collect()
+}
+
+fn logins_in_columns(text: &str, separator: char) -> Vec<Secret> {
+    let mut position = 0;
+    let mut secrets = Vec::new();
+    for column in text.split_inclusive(separator) {
+        secrets.extend(login_in(column.trim_end_matches(separator), position));
+        position += column.len();
+    }
+    secrets
+}
+
+fn logins_after_a_path_and_a_colon(text: &str) -> Vec<Secret> {
+    let mut position = 0;
+    let mut is_after_a_path = false;
+    let mut is_after_a_site = false;
+    let mut secrets = Vec::new();
+    for field in text.split_inclusive(':') {
+        let before_the_colon = field.trim_end_matches(':');
+        if is_after_a_path && !(is_after_a_site && starts_with_a_port(before_the_colon)) {
+            secrets.extend(login_in(before_the_colon, position));
+        }
+        let last_column = before_the_colon
+            .rsplit(|sign: char| sign.is_whitespace() || COLUMN_SEPARATORS.contains(&sign))
+            .next()
+            .unwrap_or_default();
+        let is_the_same_column = last_column.len() == before_the_colon.len();
+        let (before, last_piece) = last_column.rsplit_once('/').unwrap_or(("", last_column));
+        let is_the_start_of_a_url = before.ends_with('/');
+        is_after_a_path = !is_the_start_of_a_url
+            && (last_column.contains('/') || (is_after_a_path && is_the_same_column));
+        is_after_a_site =
+            is_a_site(last_piece) && stem_before(last_piece, &PAGE_EXTENSIONS).is_none();
+        position += field.len();
+    }
+    secrets
+}
+
+fn starts_with_a_port(text: &str) -> bool {
+    text.split_once('/')
+        .is_some_and(|(port, _)| is_a_port(port))
+}
+
+fn login_in(column: &str, start_of_the_column: usize) -> Option<Secret> {
+    let trimmed = column.trim_start();
+    let login = until_a_space_or_a_url(trimmed);
+    let password = password_of_a_login(login)?;
+    let end = start_of_the_column + column.len() - trimmed.len() + login.len();
+    Some(looks_like_a_credential(end - password.len()..end))
+}
+
 fn secrets_between_commas(text: &str) -> Vec<Secret> {
     let mut secrets = secrets_after(&ADDRESS_BEFORE_A_COMMA, text);
     secrets.retain(|secret| {
@@ -400,6 +460,12 @@ fn account_in(text: &str, range: Range<usize>) -> Option<Secret> {
     let is_a_number = password.bytes().all(|byte| byte.is_ascii_digit());
     let is_a_credential = !is_a_number || DOMAIN_IN_CAPITALS.is_match(account);
     is_a_credential.then(|| looks_like_a_credential(range.start..range.start + account.len()))
+}
+
+pub fn until_a_space_or_a_url(text: &str) -> &str {
+    &text[..SPACE_OR_URL
+        .find(text)
+        .map_or(text.len(), |end| end.start())]
 }
 
 fn until_the_end(text: &str) -> &str {
@@ -554,6 +620,72 @@ mod tests {
     }
 
     #[test]
+    fn the_password_of_a_login_with_a_slash_is_masked_in_every_column() {
+        for (text, expected) in [
+            ("  bia.lima/Abc123 ", "  bia.lima/000000 "),
+            ("bia.lima/Abc123 GET /b", "bia.lima/000000 GET /b"),
+            (
+                "https://l.br/a;bia.lima/Abc123",
+                "https://l.br/a;bia.lima/000000",
+            ),
+            (
+                "https://l.br/a|bia.lima/Abc123|b",
+                "https://l.br/a|bia.lima/000000|b",
+            ),
+            (
+                "https://l.br/a,bia.lima/Abc123,b",
+                "https://l.br/a,bia.lima/000000,b",
+            ),
+            (
+                "https://l.br/a:bia.lima/Abc123",
+                "https://l.br/a:bia.lima/000000",
+            ),
+            (
+                "https://l.br:8443/a:bia.lima/Abc123",
+                "https://l.br:8443/a:bia.lima/000000",
+            ),
+            (
+                "https://l.br/a;200;bia.lima/Abc123",
+                "https://l.br/a;200;bia.lima/000000",
+            ),
+            (
+                "https://l.br/é; bia.lima/Abc123",
+                "https://l.br/é; bia.lima/000000",
+            ),
+            (
+                "https://l.br/a;11.222.333/0001-81/Abc123",
+                "https://l.br/a;11.222.333/0001-81/000000",
+            ),
+            ("/a;bia.lima/Abc123", "/a;bia.lima/000000"),
+            ("/a:bia.lima/Abc123", "/a:bia.lima/000000"),
+            ("/a.php:12345/Abc123", "/a.php:12345/000000"),
+            ("/a/l.br:bia.lima/Abc123", "/a/l.br:bia.lima/000000"),
+            ("GET /a:bia.lima/Abc123", "GET /a:bia.lima/000000"),
+            ("intranet/a:bia.lima/Abc123", "intranet/a:bia.lima/000000"),
+            ("l.br:8443/a:bia.lima/Abc123", "l.br:8443/a:bia.lima/000000"),
+            (
+                "http://[::1]:8080/a:bia.lima/Abc123",
+                "http://[::1]:8080/a:bia.lima/000000",
+            ),
+            (
+                "https://l.br/a::bia.lima/Abc123",
+                "https://l.br/a::bia.lima/000000",
+            ),
+            (
+                "https://l.br/a:200:bia.lima/Abc123",
+                "https://l.br/a:200:bia.lima/000000",
+            ),
+            (
+                "https://l.br/a;bia.lima/Abc123,https://l.br/b",
+                "https://l.br/a;bia.lima/000000,https://l.br/b",
+            ),
+            ("intranet/a;bia.lima/Abc123", "intranet/a;bia.lima/000000"),
+        ] {
+            assert_eq!(masked(text), expected, "{text}");
+        }
+    }
+
+    #[test]
     fn a_line_without_a_secret_stays_whole() {
         for text in [
             "https://l.br/a?b=http://loja:8080&c=/d&e=ana@l.br",
@@ -569,6 +701,19 @@ mod tests {
             "mysql://banco:3306/a?b[c]=ana@l.br",
             "https://l.br/a?b=ssh://l.br:loja/a.git&c=d&e=ana@l.br",
             "https://l.br/a;200;/b",
+            "https://l.br/a;ws/NFeAutorizacao4;200",
+            "https://l.br/a,200,jetty/9.4z",
+            "https://l.br/a;l.br/B2x;200",
+            "https://l.br/web/2026/https://api.l.br:8443/12345/b-2026/c",
+            "https://l.br/a?u=http://loja:8080/12345/b2/c&d=e",
+            "10482 /b2/c?d=1",
+            "https://l.br/a,loja.br:10443/B2x",
+            "https://l.br/a loja:10443/B2x",
+            "/a:200 loja:10443/B2x",
+            "GET /a/loja.br:10443/B2x",
+            "https://loja:10443/B2x",
+            "http://[::1]:10443/B2x",
+            "https://l.br/a,'//loja.br:10443/B2x'",
             "https://l.br/a;GET;b/c",
             "https://l.br/a;ana;Abc",
             "https://l.br/a;nginx;text/html",
