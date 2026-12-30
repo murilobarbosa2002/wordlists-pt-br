@@ -17,7 +17,7 @@ fica dentro. Que módulo está de cada lado está em [arquitetura](architecture.
 
 | O que se confere | Quem confere |
 | --- | --- |
-| A direção | O compilador. A biblioteca e o binário de um pacote são duas crates, e só o binário enxerga a outra |
+| A direção | O compilador. A biblioteca e o binário de um pacote são duas crates, e só o binário enxerga a outra. O `wlbr-lists` importa o `wlbr`, e o contrário não compila |
 | A pureza | O `clippy`, que recusa disco, tela, rede, ambiente e relógio na biblioteca, pelo `just lint` |
 
 O que nenhuma ferramenta vê está no
@@ -84,8 +84,8 @@ qualquer contrato, e não só para herança.
 **D, inversão de dependência.** A regra não depende do detalhe. A dependência aponta para a regra.
 
 - Segue: `find_problems` recebe bytes e não sabe de onde vieram.
-- Fere: uma regra escrita dentro de um comando, como um corte ou um filtro em `bin/wlbr/`. O próximo comando teria de
-  escrevê-la de novo.
+- Fere: uma regra escrita dentro de um comando, como um corte ou um filtro em `bin/wlbr/` ou `bin/wlbr-lists/`. O
+  próximo comando teria de escrevê-la de novo.
 - Confere: o compilador e o `clippy` recusam a regra que busca o disco. A que nasce dentro de um comando nenhum dos dois
   vê, e ela fica com a revisão.
 - Inverta passando o dado já lido, e não com uma `trait`.

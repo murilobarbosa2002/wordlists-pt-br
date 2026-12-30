@@ -16,7 +16,7 @@ função corrige o caminho aqui no mesmo pull request.
 | Uma decisão que não precisa de disco nem de tela | Função pura | `contains_personal_data`, `pluralize`, `build_target_lists` |
 | Um processamento em etapas | Linha de montagem: cada etapa lê e escreve arquivos | `generate` e `combine` |
 | Dado que pode ser calculado | Derivado: calculado, nunca guardado à mão | As listas em `lists/content/`, `lists/parameters/` e `lists/combined/`, e o `CHANGELOG.md` |
-| Garantir que o derivado está em dia | Comparar o que está no Git com o que seria gerado | `wlbr generate --check`, `wlbr combine --check` e `just changelog-check`, no CI |
+| Garantir que o derivado está em dia | Comparar o que está no Git com o que seria gerado | `wlbr-lists generate --check`, `wlbr-lists combine --check` e `just changelog-check`, no CI |
 | Uma entrada que pode conter dado pessoal | Filtro antes de qualquer escrita. Na lista combinada, sai a linha inteira. Na do alvo, só o pedaço | `contains_personal_data` no `combine`, e `clean_name` no `target` |
 | Um texto de fora que o resto do código vai usar | [Analise, não valide](#analise-não-valide): a entrada vira um tipo | `parse_url` devolve `Option<Url>`, e `names_in` só aceita `&Url` |
 | Uma propriedade que vale para qualquer entrada | Teste de propriedades | Todo CPF válido é detectado, e todo caminho da lista do alvo cabe numa URL (`proptest`) |
@@ -33,7 +33,7 @@ Fique com a primeira opção que resolve:
 2. **Um `enum` com `match`,** quando os casos são conhecidos. Com um caso novo, o código
    [não compila](https://doc.rust-lang.org/book/ch06-02-match.html) até cada `match` tratá-lo. Um `==` e uma tabela não
    avisam: ao mexer em `TermKind`, procure também `clean_name`, `derived_names` e
-   `is_a_split_document`, em `target.rs`, e `build_generated_lists`, em `bin/wlbr/generate.rs`.
+   `is_a_split_document`, em `target.rs`, e `build_generated_lists`, em `bin/wlbr-lists/generate.rs`.
 3. **Um passo recebido como parâmetro,** com `impl Fn`, como em `has_number`, em `pii.rs`.
 4. **Uma `trait` da biblioteca padrão,** como `Iterator`, `TryFrom` ou `Display`.
 5. **Uma `trait` nossa,** só com duas implementações reais e uma função genérica que receba as duas. Sem essa função, a
@@ -104,9 +104,9 @@ Estes dois não entram hoje:
 | Builder | Nossas `struct` têm poucos campos. Basta o literal com os nomes, como em `TargetLists`, ou o `Default`, como em `TextReport`. O que usamos é o da biblioteca padrão: `OpenOptions`, em `write_new_file` | Criar um só com [muitos campos opcionais ou uma construção com efeito](https://rust-lang.github.io/api-guidelines/type-safety.html) |
 | Template Method | [Rust não tem herança de `struct`](https://doc.rust-lang.org/book/ch18-01-what-is-oo.html) | Uma função para a parte comum, que recebe pronto o que varia. Não uma `trait` com método padrão só para dividir código |
 
-Os comandos `generate` e `combine`, em `bin/wlbr/`, parecem pedir um Template Method, porque os dois geram, comparam ou
-gravam e avisam. O que têm em comum coube em `text_files.rs`: `is_in_sync` compara uma lista com o texto esperado,
-`write_list` a grava, com a pasta dela, `find_leftovers` acha a que sobrou, e as mensagens iguais saem de
+Os comandos `generate` e `combine`, em `bin/wlbr-lists/`, parecem pedir um Template Method, porque os dois geram,
+comparam ou gravam e avisam. O que têm em comum coube em `text_files.rs`: `is_in_sync` compara uma lista com o texto
+esperado, `write_list` a grava, com a pasta dela, `find_leftovers` acha a que sobrou, e as mensagens iguais saem de
 `describe_written`, `describe_outdated` e `describe_leftovers`. O resto é de cada um.
 
 ## Quando não usar

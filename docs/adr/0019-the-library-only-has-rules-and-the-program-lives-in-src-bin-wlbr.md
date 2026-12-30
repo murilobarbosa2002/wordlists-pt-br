@@ -7,7 +7,9 @@ um uso proibido. Uma quinta trava recusa o `dbg!`, que as quatro previstas deixa
 cinco passos estão feitos, e falta só a pasta `target/`, que por enquanto tem `urls.rs`, `sites.rs`, `credentials.rs`,
 `settings.rs`, `grep.rs`, `values.rs`, `robots.rs`, `secrets.rs`, `multipart.rs`, `pem.rs`, `logins.rs`,
 `field_values.rs`, `numeric_users.rs`, `leading_users.rs` e `signed_users.rs`. A árvore abaixo é a prevista na decisão:
-a de hoje está em [arquitetura](../contributing/architecture.md#camadas). A decisão é a mesma.
+a de hoje está em [arquitetura](../contributing/architecture.md#camadas). Emendado (2026-12-30): os comandos que cuidam
+das listas do repositório foram para um pacote próprio, o [`wlbr-lists`](#o-pacote-das-listas), e cada pacote tem as
+duas partes. A decisão é a mesma.
 
 ## Contexto
 
@@ -42,7 +44,7 @@ deles é o lugar dos arquivos, e não a biblioteca sem disco.
 
 ## Decisão
 
-- **Um pacote, com duas partes.** `src/` é a biblioteca e só tem regras: texto entra, dado sai, sem disco nem tela.
+- **Cada pacote tem duas partes.** `src/` é a biblioteca e só tem regras: texto entra, dado sai, sem disco nem tela.
   `src/bin/wlbr/` é o programa: argumentos, leitura, gravação, mensagens e código de saída.
 - **Cada comando tem dois arquivos com o mesmo nome.** A regra do comando X fica em `src/X.rs`, e o comando, em
   `src/bin/wlbr/X.rs`.
@@ -61,6 +63,31 @@ crates/wlbr/src/
     generate.rs  combine.rs  verify.rs  diff.rs  target.rs   o que cada comando lê, grava e diz
     text_files.rs                                            as pastas de listas: ler, comparar e gravar
 ```
+
+### O pacote das listas
+
+O programa publicado tinha cinco comandos, e quem está num teste só usa o `target`. O `generate`, o `verify` e o
+`combine` leem as pastas deste repositório, e fora dele não têm o que ler. O `diff` compara qualquer lista com o
+SecLists, mas a sobreposição é uma métrica de quem mantém as listas
+([ADR-0014](0014-frameworks-has-one-list-per-technology-and-accepts-seclists-overlap.md)). Os quatro apareciam na ajuda
+ao lado do que interessa num teste.
+
+- **`crates/wlbr` é o que se publica,** e só tem o que se usa num teste.
+- **`crates/wlbr-lists` tem os quatro,** com as regras e os testes deles e os testes que leem as listas do repositório.
+  Ele importa do `wlbr` o que os dois usam, como `pii` e `variations`, e o contrário não compila.
+- **Cada pacote tem as duas partes** desta decisão, com as mesmas travas.
+- **O `wlbr-lists` não se publica:** tem `publish = false` e a versão fixa `0.0.0`, que o `just release` não precisa
+  mudar.
+
+O contexto acima recusa um segundo pacote só para as regras, e isso continua valendo. Este separa o que se publica do
+que é interno. Ele custa mais um manifesto e a exceção no `deny.toml`, `allow-wildcard-paths`, que só aceita uma
+dependência por caminho num pacote que não se publica.
+
+Dois caminhos foram testados num projeto mínimo e descartados:
+
+- **Um segundo programa no mesmo pacote:** o `cargo install` instala os dois.
+- **O mesmo, desligado por `required-features`:** o `cargo install` instala só o `wlbr`, mas o `clippy` e os testes de
+  hoje pulam o outro, e um erro nele passa.
 
 ### As travas
 
@@ -130,4 +157,4 @@ separadas e protegidas, e a série pode parar sem deixar a `main` pela metade.
 ## Rever quando
 
 Alguém de fora precisar das regras como biblioteca, ou voltar uma dependência pesada, como a de rede, que valha isolar
-num manifesto próprio. Com as regras já separadas, criar o segundo pacote é quase só mover a pasta.
+num manifesto próprio. Com as regras já separadas, dar um pacote só a elas é quase só mover a pasta.

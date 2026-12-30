@@ -206,7 +206,7 @@ O cuidado com `excluir`, `delete` e `logout` vale ainda mais aqui, porque são a
 
 ## O CLI `wlbr`
 
-Para usar as listas prontas, você não precisa do `wlbr`. Ele serve para montar a [lista do alvo](#uma-lista-sob-medida-para-o-alvo) e para gerar e conferir as listas deste repositório. É escrito em Rust, e o CI testa em Linux e Windows. O macOS não é testado no CI, embora o código seja Rust puro e deva compilar lá.
+Para usar as listas prontas, você não precisa do `wlbr`. Ele serve para montar a [lista do alvo](#uma-lista-sob-medida-para-o-alvo), com o comando `wlbr target`. É escrito em Rust, e o CI testa em Linux e Windows. O macOS não é testado no CI, embora o código seja Rust puro e deva compilar lá.
 
 ### Instalar
 
@@ -229,14 +229,7 @@ cargo install --locked --path crates/wlbr
 
 ### Para quem mantém as listas
 
-Os outros comandos só interessam a quem mantém as listas, e rodam na pasta do repositório:
-
-```bash
-wlbr generate     # vocabulary/ -> lists/content/ e lists/parameters/ (completa, top1k e first-pass)
-wlbr verify       # duplicadas, linhas vazias, UTF-8, LF, forma do termo e dados pessoais
-wlbr combine      # lists/content/ + raft + SecLists -> lists/combined/directories.txt (GPL-3.0 ou posterior)
-wlbr diff --seclists <pasta> --list <arquivo>   # sobreposição com o SecLists
-```
+Quem gera e confere as listas deste repositório é outro programa, o `wlbr-lists`, que não vem no pacote publicado e roda na pasta do repositório. Os comandos dele estão em [listas](docs/contributing/lists.md#os-comandos). Até a `0.1.0-rc.3`, eles vinham dentro do `wlbr`.
 
 ## Resultados
 

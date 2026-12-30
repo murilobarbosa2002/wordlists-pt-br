@@ -13,28 +13,41 @@ para cá.
 | `vocabulary/seeds/*.txt` | Uma pessoa | **Fonte da verdade** dos parâmetros: os comuns (`common-params.txt`) e os de produtos (`product-params.txt`) |
 | `lists/frameworks/**/*.txt` | Uma pessoa | Os caminhos de um framework, produto ou plataforma, um arquivo para cada. Os do Brasil ficam em `br/` |
 | `lists/actions.grep` | Uma pessoa | As expressões que tiram os nomes de ação de qualquer lista, com o `grep` |
-| `lists/content/directories.txt` | `wlbr generate` | Caminhos: termos manuais primeiro, depois as variações |
-| `lists/content/directories-first-pass.txt` | `wlbr generate` | Até 150 caminhos para a primeira passada: os que revelam a tecnologia e, antes deles, o começo do núcleo. Os que executam uma ação ficam de fora ([ADR-0023](../adr/0023-the-first-pass-list-is-a-separate-selection-without-actions.md)) |
-| `lists/parameters/parameters.txt` | `wlbr generate` | Parâmetros, na mesma ordem |
+| `lists/content/directories.txt` | `wlbr-lists generate` | Caminhos: termos manuais primeiro, depois as variações |
+| `lists/content/directories-first-pass.txt` | `wlbr-lists generate` | Até 150 caminhos para a primeira passada: os que revelam a tecnologia e, antes deles, o começo do núcleo. Os que executam uma ação ficam de fora ([ADR-0023](../adr/0023-the-first-pass-list-is-a-separate-selection-without-actions.md)) |
+| `lists/parameters/parameters.txt` | `wlbr-lists generate` | Parâmetros, na mesma ordem |
 | `third-party/**/*.txt` | Outros projetos | O `raft` e a lista em português do SecLists, sem alteração, cada uma com a sua licença |
-| `lists/combined/directories.txt` | `wlbr combine` | `lists/content/directories.txt`, o `raft` e a do SecLists, nessa ordem e sem repetições |
+| `lists/combined/directories.txt` | `wlbr-lists combine` | `lists/content/directories.txt`, o `raft` e a do SecLists, nessa ordem e sem repetições |
 
 **Nunca edite um arquivo gerado à mão.** Edite a fonte e rode os dois comandos nesta ordem, porque a combinada começa
 por `lists/content/directories.txt`:
 
 ```bash
-cargo run -p wlbr -- generate
-cargo run -p wlbr -- combine
+cargo run -p wlbr-lists -- generate
+cargo run -p wlbr-lists -- combine
 ```
 
-O CI roda `wlbr generate --check` e `wlbr combine --check`, e falha se o que está no Git difere do que seria gerado. O
-`generate` também escreve uma versão `-top1k` quando a lista passa de 1.000 linhas, e uma `-top10k` quando passa de
-10.000 (nenhuma passa hoje). A de primeira passada é gerada quando a lista de caminhos passa de 150. Se a lista encolhe
-e não passa mais de um desses limites, ele apaga a versão antiga, e o `--check` falha enquanto ela estiver lá.
+### Os comandos
+
+São do `wlbr-lists`, um programa interno, que não vai no `wlbr` publicado
+([ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md#o-pacote-das-listas)).
+Rode-os na pasta do repositório, com `cargo run -p wlbr-lists --` na frente:
+
+| Comando | O que faz |
+| --- | --- |
+| `generate` | De `vocabulary/`, grava `lists/content/` e `lists/parameters/` |
+| `combine` | Junta `lists/content/directories.txt`, o `raft` e a do SecLists em `lists/combined/directories.txt` |
+| `verify` | Confere o [formato](#formato) de todas as listas e recusa a que parece ter dado pessoal |
+| `diff --seclists <pasta> --list <arquivo>` | Mostra quanto de uma lista o SecLists já tem |
+
+O CI roda `wlbr-lists generate --check` e `wlbr-lists combine --check`, e falha se o que está no Git difere do que seria
+gerado. O `generate` também escreve uma versão `-top1k` quando a lista passa de 1.000 linhas, e uma `-top10k` quando
+passa de 10.000 (nenhuma passa hoje). A de primeira passada é gerada quando a lista de caminhos passa de 150. Se a lista
+encolhe e não passa mais de um desses limites, ele apaga a versão antiga, e o `--check` falha enquanto ela estiver lá.
 
 `lists/content/`, `lists/parameters/` e `lists/combined/` só têm listas geradas. Se uma delas muda de nome ou deixa de
-existir, apague o arquivo antigo: nenhum dos dois comandos o apaga, e o `--check` falha enquanto houver ali um `.txt`
-que o comando não gera.
+existir, apague o arquivo antigo: nem o `generate` nem o `combine` o apaga, e o `--check` falha enquanto houver ali um
+`.txt` que o comando não gera.
 
 Uma pasta de listas nova, renomeada ou removida muda também as opções de `.github/ISSUE_TEMPLATE/new-term.yml`, no mesmo
 pull request. Nada confere essas opções sozinho.
@@ -44,15 +57,15 @@ pull request. Nada confere essas opções sozinho.
 Vale para todas as listas escritas à mão:
 
 - Um termo por linha, em UTF-8, com quebra de linha LF e uma quebra no final do arquivo.
-- Sem linha vazia, sem duplicada, sem espaço nas pontas e sem dado pessoal. `wlbr verify` confere isso em todas as
+- Sem linha vazia, sem duplicada, sem espaço nas pontas e sem dado pessoal. `wlbr-lists verify` confere isso em todas as
   pastas de listas, menos em `third-party/`. Uma pasta que falta ou não tem lista é um erro. Uma pasta que ele não
   conhece em `lists/` ou em `vocabulary/`, e um `.txt` solto numa das duas, também: uma pasta nova ou renomeada muda a
-  lista de pastas do comando, `LIST_FOLDERS`, em `crates/wlbr/src/bin/wlbr/repository.rs`.
+  lista de pastas do comando, `LIST_FOLDERS`, em `crates/wlbr-lists/src/bin/wlbr-lists/repository.rs`.
 - Um termo que se junta ao endereço do alvo: sem acento nem caractere invisível ou fora do ASCII, sem espaço no meio,
   sem barra no começo nem no fim, e sem `://`. O `verify` confere isso nas listas deste projeto. Um endereço sem o
   `://`, como `loja.exemplo/admin`, só a revisão pega. A combinada fica de fora, porque herda do `raft` 15 termos fora
   do ASCII. Uma lista de endpoints de API, quando existir, pode precisar da barra no início: aí ela ganha um `ListKind`
-  próprio, em `crates/wlbr/src/verify.rs`.
+  próprio, em `crates/wlbr-lists/src/verify.rs`.
 - A ordem importa: a lista é lida de cima para baixo, e o que está no topo é o que acha mais coisa nas primeiras
   requisições. Nenhuma lista fica em ordem alfabética.
 
@@ -133,7 +146,7 @@ documentação oficial ou código aberto. Cada arquivo precisa servir sozinho, e
 já o tenha**. A sobreposição é só uma métrica: rode o comando abaixo e cite o resultado no PR.
 
 ```bash
-wlbr diff --seclists <pasta-do-seclists> --list lists/frameworks/<arquivo>.txt
+cargo run -p wlbr-lists -- diff --seclists <pasta-do-seclists> --list lists/frameworks/<arquivo>.txt
 ```
 
 Ficam de fora:

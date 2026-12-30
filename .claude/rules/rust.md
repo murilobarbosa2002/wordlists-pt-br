@@ -16,8 +16,10 @@ Convenções completas em `docs/contributing`: `architecture.md`, `design-princi
 - `unsafe` é proibido (lint do workspace). Nenhum `unwrap` nem `expect` fora de testes, menos numa regex fixa dentro de
   um `LazyLock`: o erro sobe com `?` e `anyhow::Context`, e uma leitura que falhou não vira uma lista vazia.
 - A biblioteca só tem regras: texto entra, dado sai. O `clippy` recusa disco, tela, rede, ambiente e relógio nela, pela
-  lista do `clippy.toml`. O que lê, grava e diz fica no arquivo do comando, em `src/bin/wlbr`, e o `main.rs` só despacha.
-  O `wlbr` não usa a rede.
+  lista do `clippy.toml`. O que lê, grava e diz fica no arquivo do comando, em `src/bin/wlbr` ou `src/bin/wlbr-lists`, e
+  o `main.rs` só despacha. Nenhum dos dois usa a rede.
+- O `wlbr` se publica e só tem o que se usa num teste. O que gera ou confere as listas do repositório fica no
+  `wlbr-lists`, que não se publica.
 - Um valor com significado tem nome: `enum` quando o código decide por ele, `const` quando é um limite, um caminho ou uma
   marca, e uma função quando é uma frase repetida. Ele mora no arquivo de quem o usa ou no módulo do assunto, nunca num
   `constants.rs`. Num teste, o valor esperado e o limite testado ficam por extenso. A escolha está em "Literais", de

@@ -5,7 +5,8 @@
   como usuário, a que vem depois de `usuario:https://endereço:` e a de um usuário escrito com sinais, como um CNPJ
   pontuado, que iam para ela quase sempre sem aviso. Ele também deixa de apontar como senha um site com porta, uma hora
   ou um link de fonte dentro de uma query. O `README.md` ganha um filtro que tira de qualquer lista os nomes que
-  executam uma ação, e os exemplos deixam de mandar `excluir=1`.
+  executam uma ação, e os exemplos deixam de mandar `excluir=1`. O `wlbr` publicado fica só com o `target`: os
+  comandos de quem mantém as listas foram para uma ferramenta interna.
 
 ## Corrigido
 
@@ -144,9 +145,9 @@ sistema de verdade a sobra pode ser maior. Ele tira alguns nomes que não agem, 
 `debug`, não aparece com `zz9`. O `grep` não existe no PowerShell: é preciso o Git Bash ou o WSL. O arquivo foi lido
 pelo `grep` do GNU, 3.0 e 3.12, e não pelo do BSD nem pelo do BusyBox. Nada foi testado contra um sistema de verdade.
 
-**Testes.** `crates/wlbr/tests/actions.rs` confere os nomes que têm de sair, cada verbo com um objeto em seis grafias, e
-os que têm de ficar, que a lista da primeira passada não tem nenhum, e que o `README.md` só manda parâmetros de uma
-lista filtrada. Sem qualquer uma das expressões, um teste falha.
+**Testes.** `crates/wlbr-lists/tests/actions.rs` confere os nomes que têm de sair, cada verbo com um objeto em seis
+grafias, e os que têm de ficar, que a lista da primeira passada não tem nenhum, e que o `README.md` só manda parâmetros
+de uma lista filtrada. Sem qualquer uma das expressões, um teste falha.
 
 **Referências.** [ADR-0020](../adr/0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md) e
 [ADR-0023](../adr/0023-the-first-pass-list-is-a-separate-selection-without-actions.md).
@@ -191,6 +192,42 @@ nenhuma deixa. Em 57 mil linhas de código público, nenhum nome e nenhum aviso 
 
 **Para quem usa:** o `wlbr target` deixa de apontar como senha um link comum, como o de um login com OAuth, o de uma fonte
 ou o de um site com porta dentro de um parâmetro. A lista não muda.
+
+## Removido
+
+### O `wlbr` publicado deixa de ter os comandos de quem mantém as listas
+
+O `generate`, o `verify`, o `combine` e o `diff` saíram do `wlbr`, com a opção `--root`, que o `target` não usava. O
+programa fica com o `target`.
+
+**Por quê.** O `generate`, o `verify` e o `combine` leem as pastas deste repositório, e fora dele não têm o que ler. O
+`diff` compara qualquer lista com o SecLists, mas é uma métrica de quem mantém as listas. Os quatro apareciam na ajuda
+ao lado do `target`, e confundiam quem baixou o programa para um teste.
+
+**Como funciona.** Eles são agora do `wlbr-lists`, um pacote interno em `crates/wlbr-lists`, que não se publica e
+importa do `wlbr` as regras que os dois usam. O `just lists`, os hooks e o CI chamam o `wlbr-lists`, com as mesmas
+conferências. A mensagem de uma lista fora de sincronia passa a dar o comando inteiro,
+`cargo run -p wlbr-lists -- generate`.
+
+**Onde está.** `crates/wlbr-lists`, `crates/wlbr/src/bin/wlbr`, `deny.toml`, `justfile`, `.pre-commit-config.yaml` e
+`scripts/refactoring/cli_snapshot.py`, que passa a comparar os dois programas.
+
+**Limites.** Quem chamava um dos quatro pelo programa publicado recebe um erro de argumento, com o código `2`, e precisa
+do repositório e do Rust.
+
+**Testes.** A saída dos cinco comandos nos 31 casos de antes é a mesma, menos a ajuda do `wlbr`, o nome do programa e as
+mensagens que citam o comando. Dois casos novos gravam a ajuda do `wlbr-lists`. Nenhuma lista mudou.
+`the_published_program_only_has_what_a_test_uses` falha se o `wlbr` ganhar outro comando ou voltar a ter o `--root`,
+`the_binary_never_embeds_list_files` lê agora os dois pacotes, e
+`target_refuses_a_broken_link_in_the_place_of_a_list` guarda um caso do `target` que nenhum teste via.
+
+**Referências.**
+[ADR-0019](../adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md#o-pacote-das-listas) e
+[ADR-0008](../adr/0008-the-cli-is-in-rust-and-repository-tools-are-in-python.md).
+
+**Para quem usa:** o `wlbr` só tem o comando `target`, o que se usa num teste. Os que geravam e conferiam as listas do
+projeto, e o que comparava uma lista com o SecLists, não vêm mais no programa: rodam a partir do código. As listas
+prontas não mudam.
 
 ## Build e publicação
 

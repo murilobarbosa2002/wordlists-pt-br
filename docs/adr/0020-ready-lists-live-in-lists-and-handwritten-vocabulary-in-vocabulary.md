@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-26)
+Aceito (2026-12-26). Emendado (2026-12-30): o `generate` é do `wlbr-lists`
+([ADR-0019](0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md)). A decisão é a mesma.
 
 ## Contexto
 

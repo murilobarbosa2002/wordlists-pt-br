@@ -26,8 +26,8 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | --- | --- |
 | Uma regra | Uma função pura, num `#[cfg(test)] mod` no mesmo arquivo. O padrão |
 | Uma propriedade que vale para toda entrada | `proptest`: todo CPF e CNPJ válido é detectado, todo caminho da lista do alvo cabe numa URL |
-| O CLI inteiro | `assert_cmd` contra uma pasta temporária (`tempfile`): `crates/wlbr/tests/cli.rs` e `tests/target.rs` |
-| Os arquivos do próprio repositório | Um teste que os lê direto: `tests/frameworks.rs` (índice e fontes), `tests/third_party.rs` (hash e licença), `tests/first_pass.rs` (a primeira passada tem todo nome de tecnologia e nenhuma ação) e `tests/actions.rs` (o filtro tira os nomes de ação e deixa os outros) |
+| O CLI inteiro | `assert_cmd` contra uma pasta temporária (`tempfile`): `tests/target.rs`, em `crates/wlbr`, e `tests/cli.rs`, em cada pacote |
+| Os arquivos do próprio repositório | Um teste que os lê direto, em `crates/wlbr-lists`: `tests/frameworks.rs` (índice e fontes), `tests/third_party.rs` (hash e licença), `tests/first_pass.rs` (a primeira passada tem todo nome de tecnologia e nenhuma ação) e `tests/actions.rs` (o filtro tira os nomes de ação e deixa os outros) |
 | Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/`, `scripts/changelog/`, `scripts/release/`, `scripts/refactoring/`, `scripts/site/` e `scripts/writing/` |
 
 Faça mock só do que é lento, pago ou aleatório. O único serviço de fora simulado é a API do GitHub, por um servidor
@@ -54,19 +54,19 @@ teste, como a de assinar todo commit. `scripts/changelog/test_release_tag.py` a 
 
 - Um caminho é montado com `Path` e `PathBuf`, também no valor esperado: no Windows o separador é outro. O nome de uma
   pasta de listas, como `lists/content`, tem uma `/`. No programa, ele passa por `native_path` antes de abrir ou gravar.
-  Em `tests/cli.rs`, passa por `native` quando o caminho aparece na mensagem esperada. Ficam com `/` nos dois sistemas o
-  nome da lista combinada, nas mensagens de gravada e de fora de sincronia, e o da pasta sem termos que o `generate`
-  recusa.
+  Em `tests/cli.rs`, do `wlbr-lists`, passa por `native` quando o caminho aparece na mensagem esperada. Ficam com `/`
+  nos dois sistemas o nome da lista combinada, nas mensagens de gravada e de fora de sincronia, e o da pasta sem termos
+  que o `generate` recusa.
 - Quebra de linha é LF, em arquivo gerado e em fixture (`.gitattributes` garante isso no Git).
 - Não dependa do fuso horário, do idioma do sistema nem da ordem dos arquivos numa pasta.
 - Para simular um arquivo que não abre, ponha uma pasta no lugar dele: a leitura e a gravação falham no Windows e no
   Linux. O `verify` e o `diff` entrariam nessa pasta, e o `generate` a recusa em `vocabulary/sectors/` e
-  `vocabulary/seeds/`. Para esses casos há `while_unreadable`, em `tests/cli.rs`: o arquivo existe, e só a leitura dele
-  falha. O `target` não segue um atalho, então `while_closed`, em `tests/target.rs`, trava um arquivo ou uma pasta de
-  verdade.
-- Para simular um link que o sistema não consegue seguir, use `link_folder`, em `tests/links/mod.rs`, com um link para
-  si mesmo. É o caso em que `Path::exists` e `Path::is_dir` respondem "não" sem ter descoberto, e uma pasta no lugar do
-  arquivo não o mostra.
+  `vocabulary/seeds/`. Para esses casos há `while_unreadable`, em `crates/wlbr-lists/tests/cli.rs`: o arquivo existe, e
+  só a leitura dele falha. O `target` não segue um atalho, então `while_closed`, em `crates/wlbr/tests/target.rs`, trava
+  um arquivo ou uma pasta de verdade.
+- Para simular um link que o sistema não consegue seguir, use `link_folder`, em `crates/wlbr/tests/links/mod.rs`, que os
+  dois pacotes usam, com um link para si mesmo. É o caso em que `Path::exists` e `Path::is_dir` respondem "não" sem ter
+  descoberto, e uma pasta no lugar do arquivo não o mostra.
 - Uma variável de teste com nome de senha, como `password`, não entra na mensagem de um `assert!`: o CodeQL lê isso como
   uma senha gravada em log, e o check fica vermelho mesmo com um valor inventado. Dê a ela o nome do que ela é no teste,
   como `line`. Um parâmetro de uma função também não se chama `password`: o CodeQL toma por senha escrita no código todo
@@ -80,7 +80,7 @@ Refatorar é mudar a forma sem mudar o que o programa faz, em passos pequenos qu
 ([Fowler](https://refactoring.com/)). Se muda um byte de uma lista, uma mensagem ou um código de saída, é outro
 trabalho, com a issue dele.
 
-1. **Grave antes de mexer** a saída dos cinco comandos: os arquivos, o stdout, o stderr e o código de saída, como
+1. **Grave antes de mexer** a saída dos dois programas: os arquivos, o stdout, o stderr e o código de saída, como
    [abaixo](#gravar-e-comparar-a-saída). Num script, o `pytest` faz esse papel.
 2. **Cubra o que você vai mexer e nenhum teste vê.** O teste entra num commit só dele, antes da mudança, e você o vê
    falhar com o código quebrado de propósito. A gravação roda só na sua máquina, e não no CI: ela basta para mover código,
@@ -90,7 +90,7 @@ trabalho, com a issue dele.
    acertar os `use` vão juntos. Num commit que troca um tipo, um teste que lê o campo trocado muda a pergunta, e nunca
    o valor esperado. Para revisar, este comando esmaece o que só trocou de lugar:
    `git show --color-moved=dimmed-zebra --color-moved-ws=allow-indentation-change`.
-4. **Um passo verde por vez.** Depois de cada passo, rode `cargo test -p wlbr`, `just lists` e a comparação. Se algo
+4. **Um passo verde por vez.** Depois de cada passo, rode `just test`, `just lists` e a comparação. Se algo
    falhar, desfaça o passo e tente um menor, em vez de consertar por cima.
 5. **Compare de novo no fim** e escreva o resultado no pull request.
 
@@ -104,26 +104,27 @@ No caminho:
   `count_names` e `build_target_lists`: dividir o arquivo não pode mudar nenhum. Uma regra que só um teste do CLI
   alcança, como era a dos cortes, ganha o dela.
 - **Um teste que lê o código não acompanha a mudança.** `the_binary_never_embeds_list_files`, em `tests/third_party.rs`,
-  lê `crates/wlbr/src` com as subpastas. Se o código sair dessa pasta, o teste continua verde sem ler o que saiu.
+  de `crates/wlbr-lists`, lê a pasta `src` de cada pacote, com as subpastas. Se o código sair dali, o teste continua
+  verde sem ler o que saiu.
 
 ### Gravar e comparar a saída
 
-`scripts/refactoring/cli_snapshot.py` roda 31 casos, com sucessos, erros e ajudas dos cinco comandos, numa pasta com
-cópias das listas e URLs inventadas. Ele guarda tudo o que sai, e acusa um caso que termina com um código de saída
-diferente do esperado. A pasta fica fora do repositório, porque o `target` recusa gravar dentro dele.
+`scripts/refactoring/cli_snapshot.py` roda 33 casos, com sucessos, erros e ajudas do `wlbr` e do `wlbr-lists`, numa
+pasta com cópias das listas e URLs inventadas. Ele guarda tudo o que sai, e acusa um caso que termina com um código de
+saída diferente do esperado. A pasta fica fora do repositório, porque o `target` recusa gravar dentro dele.
 
 Antes de mexer:
 
 ```bash
-cargo build -p wlbr
-python scripts/refactoring/cli_snapshot.py record target/debug/wlbr ../wlbr-snapshot/before
+cargo build --workspace
+python scripts/refactoring/cli_snapshot.py record target/debug ../wlbr-snapshot/before
 ```
 
 Depois de cada passo:
 
 ```bash
-cargo build -p wlbr
-python scripts/refactoring/cli_snapshot.py record target/debug/wlbr ../wlbr-snapshot/after
+cargo build --workspace
+python scripts/refactoring/cli_snapshot.py record target/debug ../wlbr-snapshot/after
 python scripts/refactoring/cli_snapshot.py compare ../wlbr-snapshot/before ../wlbr-snapshot/after
 ```
 
@@ -142,9 +143,9 @@ número da issue no nome.
 Nenhum dos dois diz algo sobre o `verify`, o `diff`, o `target` nem sobre as mensagens ao gravar. Quem confere isso são
 os testes do CLI e a gravação acima.
 
-**Não rode `wlbr generate` nem `wlbr combine` no repositório durante uma refatoração.** O código novo regravaria as
-listas, e o `--check` aprovaria o próprio erro. No fim, estes dois comandos não podem mostrar nada nessas pastas, nem
-num arquivo novo nem no que já está num commit: `git status --short` e
+**Não rode `wlbr-lists generate` nem `wlbr-lists combine` no repositório durante uma refatoração.** O código novo
+regravaria as listas, e o `--check` aprovaria o próprio erro. No fim, estes dois comandos não podem mostrar nada nessas
+pastas, nem num arquivo novo nem no que já está num commit: `git status --short` e
 `git diff --stat $(git merge-base origin/main HEAD) -- lists`.
 
 ### Os refactorings que mais servem aqui
@@ -156,7 +157,7 @@ por fazer e outros já feitos.
 | --- | --- | --- |
 | [Move Function](https://refactoring.com/catalog/moveFunction.html) | A função mora longe do assunto dela | `find_sensitive_data`, em `target.rs`, acha um documento ou uma senha na URL e mora com a limpeza dos nomes |
 | [Extract Function](https://refactoring.com/catalog/extractFunction.html) | Um trecho aceita um nome | Em `choose_files`, de `bin/wlbr/target.rs`, o trecho que monta o nome do arquivo de parâmetros |
-| [Split Phase](https://refactoring.com/catalog/splitPhase.html) | Uma função lê, decide e monta a saída | `run_diff`, em `bin/wlbr/diff.rs`, lê, compara e escreve a tabela. A tabela vira uma função que devolve o texto |
+| [Split Phase](https://refactoring.com/catalog/splitPhase.html) | Uma função lê, decide e monta a saída | `run_diff`, em `bin/wlbr-lists/diff.rs`, lê, compara e escreve a tabela. A tabela vira uma função que devolve o texto |
 | [Remove Flag Argument](https://refactoring.com/catalog/removeFlagArgument.html) | Um booleano escolhe entre dois trabalhos | Já feito: `find_unreleased_problems` e `find_version_problems`, em `scripts/changelog/changelog.py`, no lugar de um booleano em `check_page`. Em Rust, o `clippy` recusa um `bool` num parâmetro |
 | [Replace Magic Literal](https://refactoring.com/catalog/replaceMagicLiteral.html) | Um número ou um texto sem nome precisa de explicação, ou se repete | Já feito: `fetch_issue`, em `scripts/hooks/check_flow.py`, compara com `HTTPStatus.GONE`, e não com `410` ([literais](code-style.md#literais)) |
 | [Replace Primitive with Object](https://refactoring.com/catalog/replacePrimitiveWithObject.html) | Um valor simples carrega uma regra | O conjunto que `compare`, em `diff.rs`, recebe ([newtype](design-patterns.md#newtype)) |
@@ -169,7 +170,7 @@ todos num commit só: o compilador acha cada um.
 
 ```bash
 just test                           # cargo test --workspace
-cargo test -p wlbr nome_do_teste    # um teste só
+cargo test nome_do_teste            # um teste só, nos dois pacotes
 python -m pytest scripts            # todos os scripts de scripts/
 just check                          # o job quality do CI: lint, testes, listas e changelog
 ```

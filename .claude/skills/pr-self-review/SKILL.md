@@ -11,8 +11,9 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
 2. **Dados e clientes.** Nenhum nome, domínio, IP, rota ou termo que só exista por causa de um cliente ou de um teste
    real; nenhum dado pessoal; nenhum segredo. Se o diff toca listas, fixtures, testes, documentação ou configuração,
    chame o agente `privacy-reviewer`. Se toca listas, use também a skill `review-lists`.
-3. **Regras e programa** (`docs/contributing/architecture.md`). A regra está numa função pura, na biblioteca, e o disco e
-   as mensagens, em `src/bin/wlbr`? O `main.rs` só despacha? O filtro de dados pessoais vem antes de qualquer escrita?
+3. **Regras e programa** (`docs/contributing/architecture.md`). A regra está numa função pura, na biblioteca, e o disco
+   e as mensagens, em `src/bin/wlbr` ou `src/bin/wlbr-lists`? O `main.rs` só despacha? O filtro de dados pessoais vem
+   antes de qualquer escrita?
 4. **Estilo** (`docs/contributing/code-style.md`). Nomes por extenso e em inglês, nenhum comentário, nenhum `unwrap`
    fora de teste (menos numa regex fixa num `LazyLock`), nenhum `unsafe`, nenhum `#[allow]` sem `reason`. Estados como
    `enum`, e todo limite, caminho, marca ou frase repetida com nome e num lugar só, menos nos testes, que os escrevem
@@ -24,7 +25,7 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
 7. **Testes** (`docs/contributing/testing.md`). Cada um falha sem a mudança, e você o viu falhar. Nenhum faz rede real.
 8. **Verificações.** Rode `just check` e `just hooks` até o fim, `just site` se mudou uma página e `just audit` se mexeu
    em dependências. O `just hooks` roda os testes de `scripts/`. Uma falha que não é sua ainda tem de ser contada, com a
-   causa dela. Com tudo verde, se o diff toca `crates/wlbr`, `scripts/`, um `Cargo.toml`, o `clippy.toml`, o `justfile`
+   causa dela. Com tudo verde, se o diff toca `crates/`, `scripts/`, um `Cargo.toml`, o `clippy.toml`, o `justfile`
    ou `.github/workflows/`, chame o agente `architecture-reviewer`.
 9. **Registros.** Entrada em `docs/releases/unreleased.md` (`record-change`, e `just changelog-check` passando), a causa
    em `docs/bugs` se um bug foi corrigido, um ADR se algo foi decidido (`create-adr`), e o conserto de toda página que a

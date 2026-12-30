@@ -8,12 +8,12 @@ o que fazer se vazar.
 
 - **`data/` nunca vai para o Git.** A pasta é para o que é só da sua máquina: está no `.gitignore`, e um hook de
   pre-commit recusa qualquer arquivo dentro dela.
-- **`wlbr verify` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail, telefone ou token longo. O CNPJ vale também
-  com letras, o formato que a Receita Federal adota a partir de julho de 2026. Um nome comprido passa se for feito de
+- **`wlbr-lists verify` e o CI** recusam uma lista com cara de CPF, CNPJ, e-mail, telefone ou token longo. O CNPJ vale
+  também com letras, o formato que a Receita Federal adota a partir de julho de 2026. Um nome comprido passa se for feito de
   quatro ou mais palavras (com no máximo um código curto, como `g5`), porque plugins e integrações têm nomes assim. Uma
   chave separada em grupos do mesmo tamanho continua recusada.
-- **As listas de terceiros** não passam pelo `verify`, porque ficam sem alteração. O `wlbr combine` tira delas o que
-  tem cara de dado pessoal antes de escrever a combinada.
+- **As listas de terceiros** não passam pelo `verify`, porque ficam sem alteração. O `wlbr-lists combine` tira delas o
+  que tem cara de dado pessoal antes de escrever a combinada.
 - **O `wlbr target` tira só o pedaço da URL** com cara de dado pessoal, de token longo ou de número de identificação, e
   aproveita os nomes em volta. Ele usa a mesma folga do `verify` para nomes compridos e recusa também uma conta sem
   domínio público, como `usuario@intranet`. De uma senha num parâmetro, como em `?senha=`, ou numa linha de
@@ -178,8 +178,8 @@ Na dúvida, siga o primeiro caso. Os passos são de quem mantém o projeto:
       sem abrir pull request com o dado. Ele não foi testado neste repositório, de hashes SHA-256.
 
 6. **Tire o termo da origem,** que é `vocabulary/`, `lists/frameworks/` ou `third-party/`, e gere as listas de novo. Se
-    ele sair só da lista gerada, o `wlbr generate` o traz de volta. Numa cópia de terceiros, mude também o README da
-    pasta e o `SHA256SUMS` ([listas](lists.md#licenças)). Se o dado está na página de uma versão, em `docs/releases`,
+    ele sair só da lista gerada, o `wlbr-lists generate` o traz de volta. Numa cópia de terceiros, mude também o
+    README da pasta e o `SHA256SUMS` ([listas](lists.md#licenças)). Se o dado está na página de uma versão, em `docs/releases`,
     tire-o dela, porque o texto da versão final repete linhas dos pré-lançamentos. Depois do merge, repita a busca do
     passo 3.
 7. **Publique outra versão** ([como fechar e publicar](../releases/README.md#fechar-uma-versão)). O número da apagada não

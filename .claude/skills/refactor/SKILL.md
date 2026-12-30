@@ -1,6 +1,6 @@
 ---
 name: refactor
-description: Mudar a estrutura do código do wlbr sem mudar o que ele faz, com prova a cada passo. Use para mover uma função, dividir um arquivo ou trocar um tipo.
+description: Mudar a estrutura do código do wlbr ou do wlbr-lists sem mudar o que ele faz, com prova a cada passo. Use para mover uma função, dividir um arquivo ou trocar um tipo.
 ---
 
 # Refatorar sem mudar o comportamento
@@ -28,10 +28,10 @@ cliente: pare e avise o mantenedor.
 - **`generate --check` e `combine --check`:** os dois comparam uma lista e acusam uma que sobrou do mesmo jeito, mas só o
   primeiro tem cortes, e as mensagens de fora de sincronia diferem: a do primeiro mostra o caminho com o separador do
   sistema, e a do segundo, sempre com `/`. A frase de uma lista que sobrou usa o separador do sistema nos dois.
-- **As três leituras de pasta, em `text_files.rs`:** todas usam `entries_in`, que para num link que não consegue seguir.
-  Uma regra mudada ali vale para o `generate`, o `verify`, o `diff` e o `combine --check`. O resto difere:
-  `text_files_in` recusa uma subpasta e ordena, `visit_text_files` entra nela, não ordena e lê um arquivo por vez, e
-  `entries_outside` só olha o primeiro nível. A frase de uma pasta que não abre também muda: a do `diff` é outra.
+- **As três leituras de pasta, em `text_files.rs`, do `wlbr-lists`:** todas usam `entries_in`, que para num link que não
+  consegue seguir. Uma regra mudada ali vale para o `generate`, o `verify`, o `diff` e o `combine --check`. O resto
+  difere: `text_files_in` recusa uma subpasta e ordena, `visit_text_files` entra nela, não ordena e lê um arquivo por
+  vez, e `entries_outside` só olha o primeiro nível. A frase de uma pasta que não abre também muda: a do `diff` é outra.
 - **O `diff` aceita um arquivo que não é UTF-8,** com `from_utf8_lossy`, em `read_seclists_terms`. Uma leitura comum com
   `read_to_string` o faria falhar nele.
 - **Dois valores iguais:** só junte numa constante os que mudam pelo mesmo motivo. O 4 de `MAX_DIGITS` e o do ano, em
@@ -39,6 +39,8 @@ cliente: pare e avise o mantenedor.
 - **A ordem do `verify` é a do texto:** "linha 10" vem antes de "linha 2", porque o comando ordena pelas frases. Ordenar
   pelo `Problem` muda a saída.
 - **A ordem de `build_list` é o produto.** Um termo que muda de lugar muda as listas publicadas.
-- **Dois arquivos com o mesmo nome:** `src/generate.rs` é a regra, e `src/bin/wlbr/generate.rs`, o comando. Ao citar um
-  deles, escreva a pasta do segundo.
+- **Dois arquivos com o mesmo nome:** `src/generate.rs` é a regra, e `src/bin/wlbr-lists/generate.rs`, o comando. Ao
+  citar um deles, escreva a pasta do segundo.
+- **As frases de abrir, procurar e ler, em `messages.rs`, do `wlbr`, e em `text_files.rs`, do `wlbr-lists`:** são
+  iguais hoje, mas uma é lida por quem testa, e a outra, por quem mantém as listas. Não as junte.
 - **A pasta `crates/wlbr` não muda de nome:** `is_inside_the_repository` reconhece o repositório por ela.

@@ -27,20 +27,21 @@ uma falha, o [`SECURITY.md`](../../SECURITY.md).
 
 ## Caminhos
 
-- O CLI só escreve abaixo da raiz do repositório (`--root`), em pastas fixas, e só lê fora dela o que quem o roda
-  escolhe: `--seclists` e `--list`, do `diff`. A exceção é o `wlbr target`, que lê e grava onde quem o roda manda, mas
-  nunca dentro do repositório, e só grava em arquivos novos. Numa pasta, ele não segue atalhos, para não ler o que está
+- O `wlbr-lists` só escreve abaixo da raiz do repositório (`--root`), em pastas fixas, e só lê fora dela o que quem o
+  roda escolhe: `--seclists` e `--list`, do `diff`. O `wlbr target` lê e grava onde quem o roda manda, mas nunca dentro
+  do repositório, e só grava em arquivos novos. Numa pasta, ele não segue atalhos, para não ler o que está
   fora dela.
-- O CLI só apaga os cortes `-top1k` e `-top10k` e a `-first-pass` das listas que ele mesmo gera, e só quando a lista não
-  os alcança mais.
+- O `wlbr-lists` só apaga os cortes `-top1k` e `-top10k` e a `-first-pass` das listas que ele mesmo gera, e só quando a
+  lista não os alcança mais.
 - Um dado de fora não compõe um caminho. Se um nome lido de um arquivo precisar virar nome de arquivo, valide antes:
   letras sem acento, números e hífen, sem ponto nem barra. Isso [já deu errado](../bugs/collection.md).
 - `data/` é a pasta para o que é só da sua máquina, e o Git a ignora.
 
 ## Rede
 
-O `wlbr` não usa a rede, e os testes também não ([ADR-0018](../adr/0018-wlbr-does-not-collect-sites.md)). Um comando que
-precise dela exige um ADR novo, que diga com quem ele fala, em que ritmo e o que faz com a resposta.
+Nem o `wlbr` nem o `wlbr-lists` usam a rede, e os testes também não
+([ADR-0018](../adr/0018-wlbr-does-not-collect-sites.md)). Um comando que precise dela exige um ADR novo, que diga com
+quem ele fala, em que ritmo e o que faz com a resposta.
 
 ## Segredos
 

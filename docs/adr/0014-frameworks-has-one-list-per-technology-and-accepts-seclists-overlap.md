@@ -3,8 +3,9 @@
 ## Status
 
 Aceito (2026-12-24). Emendado (2026-12-26): os arquivos, citados aqui em `frameworks/`, ficam em `lists/frameworks/`
-([ADR-0020](0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md)).
-A decisão é a mesma.
+([ADR-0020](0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md)). Emendado (2026-12-30): o
+`diff`, o `generate` e o teste citado aqui em `crates/wlbr` são do `wlbr-lists`
+([ADR-0019](0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md)). A decisão é a mesma.
 
 ## Contexto
 
