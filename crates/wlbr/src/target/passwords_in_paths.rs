@@ -120,7 +120,7 @@ fn is_a_password(piece: &str, colon_and_value: &str, value: &str) -> bool {
         && !starts_with_a_route(value)
 }
 
-fn starts_with_a_route(text: &str) -> bool {
+pub fn starts_with_a_route(text: &str) -> bool {
     let (name, rest) = text.split_at(length_of_a_name(text));
     let mut after_the_name = rest.chars();
     let sign = after_the_name.next();

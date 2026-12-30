@@ -4,6 +4,7 @@ mod field_values;
 mod grep;
 mod leading_users;
 mod logins;
+mod logins_with_a_slash;
 mod multipart;
 mod numeric_users;
 mod passwords_in_paths;

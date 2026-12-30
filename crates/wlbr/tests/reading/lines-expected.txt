@@ -200,6 +200,54 @@ recon/john.txt-3-?:Abc123
 $episerver$*0*abcdefghijklmnop*qrstuvwxyz/1234567890:Abc123
     arquivo: URLs: 1; aviso de token ou telefone: 1
     pasta: URLs: 0
+maria.silva/Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+maria.silva2024/Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+maria.silva@loja.exemplo/Abc123
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0
+maria@10.0.0.5/Abc123
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0
+LOJA\maria.silva/Abc123
+    arquivo: URLs: 1; nomes: maria.silva; aviso de cara de credencial: 1
+    pasta: URLs: 0
+loja.local\maria/Abc123
+    arquivo: URLs: 1; nomes: maria marias; aviso de cara de credencial: 1
+    pasta: URLs: 0
+svc.backup$/Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+20241234/Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+529.982.247-25/Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+11.222.333/0001-81/Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
++5511999998888/Abc123
+    arquivo: URLs: 1; aviso de token ou telefone: 1
+    pasta: URLs: 0
+(11)99999-8888/Abc123
+    arquivo: URLs: 1; aviso de token ou telefone: 1
+    pasta: URLs: 0
+login="maria.silva/Abc123"
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+loja.exemplo;maria.silva/Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+recon/notas.txt:12:maria.silva/Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+maria.silva//Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
 
 ## Senha antes do @
 
@@ -415,6 +463,8 @@ Private-Lines: 14¶/ListarClientes/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/b
     arquivo e pasta: URLs: 1; nomes: ListarClientes bC4 listarclientes bc4; aviso de senha ou documento: 1
 {"chave":"-----BEGIN §-----\naB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN\n-----END §-----\n","url":"https://loja.exemplo/painel"}
     arquivo e pasta: URLs: 1; nomes: painel paineis; aviso de senha ou documento: 1
+-----BEGIN CERTIFICATE-----¶aB3/dE6gH9jK2mN5pQ8sT1+vW4aB3dE6gH9jK2mN5pQ8sT1vW4+aB3dE6gH9jK2m¶-----END CERTIFICATE-----
+    arquivo e pasta: URLs: 0
 
 ## Documento e e-mail
 
@@ -580,6 +630,74 @@ intranet:8080/api/V2/pedidos?id=1
 loja.exemplo:8443/painel/{id}/editar
     arquivo: URLs: 1; nomes: editar painel paineis
     pasta: URLs: 0
+loja.app/pedidos
+    arquivo: URLs: 1; nomes: pedidos
+    pasta: URLs: 0
+loja.exemplo/V2x9
+    arquivo: URLs: 1; nomes: V2x9 v2x9
+    pasta: URLs: 0
+pedido.action/X9kP2
+    arquivo: URLs: 1; nomes: X9kP2 x9kp2
+    pasta: URLs: 0
+loja.agency/_log
+    arquivo: URLs: 1; nomes: _log -log log
+    pasta: URLs: 0
+loja.agency/X9kP2.php,200
+    arquivo: URLs: 1; nomes: X9kP2.php x9kp2.php X9kP2 x9kp2
+    pasta: URLs: 0
+Loja.Servicos/Nota2
+    arquivo: URLs: 1; nomes: Nota2 nota2
+    pasta: URLs: 0
+pacote@1.2.3/Umd2
+    arquivo: URLs: 1; nomes: Umd2 umd2; aviso de senha ou documento: 1
+    pasta: URLs: 0
+2024/05/lote2
+    arquivo: URLs: 1; nomes: lote2
+    pasta: URLs: 0
+20241231/lote2
+    arquivo: URLs: 1; nomes: lote2
+    pasta: URLs: 0
+maria.silva/Abc123,https://loja.exemplo/pedidos
+    arquivo e pasta: URLs: 1; nomes: pedidos
+10482 /nfe4/consulta?chave=1
+    arquivo e pasta: URLs: 1; nomes: consulta nfe4 consultas; parâmetros: chave
+maria.silva/ws01 GET /painel
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+processo=12345/2024&vara=3
+    arquivo e pasta: URLs: 1; parâmetros: processo vara
+98765/oauth2/token?state=1
+    arquivo e pasta: URLs: 1; nomes: oauth2 token tokens; parâmetros: state
+LOJA\maria|10.0.0.5|GET|/oauth2/token?state=1|200
+    arquivo e pasta: URLs: 1; nomes: oauth2 token tokens; parâmetros: state
+..\painel/V2x9
+    arquivo: URLs: 1; nomes: V2x9 painel v2x9 paineis
+    pasta: URLs: 0
+cnpj=11222333/0001-81&razao=loja&uf=SP
+    arquivo e pasta: URLs: 1; parâmetros: cnpj razao uf; aviso de senha ou documento: 1
+recon/urls.txt-72-intranet:8080/xs_mod
+    arquivo: URLs: 1; nomes: recon xs_mod recons xs-mod xsmod
+    pasta: URLs: 0
+rest/MATA410
+    arquivo: URLs: 1; nomes: MATA410 rest mata410
+    pasta: URLs: 0
+api/2fa
+    arquivo: URLs: 1; nomes: 2fa api
+    pasta: URLs: 0
+painel/relatorio2024
+    arquivo: URLs: 1; nomes: painel relatorio2024 paineis
+    pasta: URLs: 0
+odata/Pedidos(1)
+    arquivo: URLs: 1; nomes: Pedidos odata pedidos odatas
+    pasta: URLs: 0
+src/app/(loja)/clientes/page.tsx
+    arquivo: URLs: 1; nomes: app clientes page.tsx src
+    pasta: URLs: 0
+js/jquery-3.7.1
+    arquivo: URLs: 1; nomes: jquery-3.7.1 js jquery_3.7.1 jquery3.7.1
+    pasta: URLs: 0
+wsnfselote/RecepcaoNFSePort
+    arquivo: URLs: 1; nomes: RecepcaoNFSePort wsnfselote recepcaonfseport wsnfselotes
+    pasta: URLs: 0
 
 ## Linhas comuns: logs, código e ferramentas
 
@@ -729,9 +847,6 @@ rota;painel/x9k/editar;200
 
 ## Limites conhecidos
 
-maria.silva/Abc123
-    arquivo: URLs: 1; nomes: Abc123 abc123
-    pasta: URLs: 0
 loja.exemplo/maria:Abc123@10.0.0.5
     arquivo: URLs: 1
     pasta: URLs: 0
@@ -825,4 +940,48 @@ intranet/entrar,maria,Abc1/xyz
     pasta: URLs: 0
 Ab.dEf9Gh/Iz1:flamengo
     arquivo: URLs: 1; nomes: Iz1:flamengo iz1:flamengo
+    pasta: URLs: 0
+maria/Abc123
+    arquivo: URLs: 1; nomes: Abc123 maria abc123 marias
+    pasta: URLs: 0
+LOJA/maria/Abc123
+    arquivo: URLs: 1; nomes: Abc123 LOJA maria abc123 loja lojas marias
+    pasta: URLs: 0
+10.0.0.5/maria.silva/Abc123
+    arquivo: URLs: 1; nomes: Abc123 maria.silva abc123
+    pasta: URLs: 0
+1234/Abc123
+    arquivo: URLs: 1; nomes: Abc123 abc123
+    pasta: URLs: 0
+rui.luz/Abc123
+    arquivo: URLs: 1; nomes: Abc123 abc123
+    pasta: URLs: 0
+Maria.Silva/Abc123
+    arquivo: URLs: 1; nomes: Abc123 abc123
+    pasta: URLs: 0
+maria.silva\Abc123
+    arquivo: URLs: 1; nomes: Abc123 abc123
+    pasta: URLs: 0
+maria.silva/flamengo
+    arquivo: URLs: 1; nomes: flamengo flamengos
+    pasta: URLs: 0
+maria.silva/abc/xyz1
+    arquivo: URLs: 1; nomes: abc xyz1
+    pasta: URLs: 0
+maria.silva/Abc123.xyz
+    arquivo: URLs: 1; nomes: Abc123.xyz abc123.xyz
+    pasta: URLs: 0
+https://loja.exemplo/entrar;maria.silva/Abc123
+    arquivo e pasta: URLs: 1; nomes: Abc123 entrar abc123
+loja.agency/suporte2
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+98765/Nota2
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+loja.agency/oauth2/token
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+202405/Abc123
+    arquivo: URLs: 1; nomes: Abc123 abc123
     pasta: URLs: 0

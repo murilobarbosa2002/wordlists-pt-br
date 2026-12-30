@@ -4,11 +4,12 @@
 - **Resumo:** O `wlbr target` deixa fora da lista a senha de uma credencial com um CPF, um telefone ou uma matrícula
   como usuário, a que vem depois de `usuario:https://endereço:` e a de um usuário escrito com sinais, como um CNPJ
   pontuado, que iam para ela quase sempre sem aviso. Fica fora também a que vem depois de um `:` no caminho, como a de
-  um usuário em branco, se não tem a forma de uma rota, e a de um hash quebrado, com o hash. Ele também deixa de apontar
-  como senha um site com porta, uma hora ou um link de fonte dentro de uma query. O `README.md` ganha um filtro que tira
-  de qualquer lista os nomes que executam uma ação, e os exemplos deixam de mandar `excluir=1`. O `wlbr` publicado fica
-  só com o `target`: os comandos de quem mantém as listas foram para uma ferramenta interna. A lista do alvo e a
-  instalação ganham páginas próprias, e a ajuda do `wlbr target` diz o endereço da primeira.
+  um usuário em branco, se não tem a forma de uma rota, a de um hash quebrado, com o hash, e a de um login como
+  `nome.sobrenome/senha`. Ele também deixa de apontar como senha um site com porta, uma hora ou um link de fonte dentro
+  de uma query. O `README.md` ganha um filtro que tira de qualquer lista os nomes que executam uma ação, e os exemplos
+  deixam de mandar `excluir=1`. O `wlbr` publicado fica só com o `target`: os comandos de quem mantém as listas foram
+  para uma ferramenta interna. A lista do alvo e a instalação ganham páginas próprias, e a ajuda do `wlbr target` diz o
+  endereço da primeira.
 
 ## Alterado
 
@@ -219,6 +220,41 @@ uma senha em cada 100, contra 351 antes.
 deles, e a senha da saída do `john --show`, e aponta a linha, se dela saía um nome. Um hash sem começo próprio, como o
 DES crypt, ainda pode deixar um pedaço, e a senha que só tem letras. Uma lista feita com uma versão anterior a partir
 desses arquivos pode ter senhas: gere-a de novo.
+
+### O `wlbr target` punha na lista a senha de um login escrito com uma barra
+
+De `maria.silva/Abc123`, sozinho numa linha de um arquivo passado direto, a senha ia para a lista, inteira ou em pedaço,
+em 40 de cada 100. O mesmo valia para `LOJA\maria/Abc123` e para um e-mail, uma matrícula, um CPF, um CNPJ ou um
+telefone no lugar do usuário. Só com um e-mail, um telefone ou um CPF ou CNPJ sem pontos a linha era apontada.
+
+**Por quê.** A lista vai para o `ffuf`, que pede cada nome ao alvo: a senha de um login anotado assim iria parar nos
+logs dele.
+
+**Como funciona.** Se a linha é só um login e o usuário quase nunca é uma pasta, o que vem depois da `/` sai da lista, a
+não ser que tenha a forma de uma rota, como `pedidos`, ou de um arquivo, como `X9k.php`. O login pode vir depois de um
+`=`, de um `;` ou de aspas. A linha é apontada, se a senha dava um nome.
+
+**Onde está.** `password_after_a_slash`, em `crates/wlbr/src/target/logins_with_a_slash.rs`.
+
+**Limites.** Continua passando a senha quando a linha também pode ser um caminho, como em `maria/Abc123`,
+`rui.luz/Abc123` e `LOJA/maria/Abc123`: ela tem a mesma forma de `rest/MATA410`, e tirá-la tiraria nomes bons. Passa
+também a que tem a forma de uma rota ou de um arquivo, como `maria.silva/flamengo`. Também numa pasta, passa a de um
+login numa coluna depois de um endereço, como em `https://loja.exemplo/entrar;maria.silva/Abc123`: 46 de cada 100.
+Depois de uma pasta que é um número comprido, como em `98765/Nota2`, ou de um site sem o `https://` e com um final
+incomum, como em `loja.agency/oauth2/token`, os nomes podem sair, com aviso.
+
+**Testes.** Unitários em `target/logins_with_a_slash.rs` e as linhas guardadas de `tests/reading`. Com 4.000 senhas em
+cada forma, passa menos de uma em cada 100. Nenhuma das 508 formas de linha medidas antes mudou: a única com este login
+tem um sobrenome de uma letra, e continua passando. Nenhum nome se perde nos 38 mil termos das listas deste projeto nem
+em 580 mil linhas de código público.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** o `wlbr target` deixa fora da lista a senha de um login anotado com uma barra, como
+`nome.sobrenome/senha`, e aponta a linha, se ela dava um nome. Ainda entram, sem aviso, a senha só de letras e a de um
+usuário de um nome só ou com um sobrenome de até três letras, como `usuario/senha` e `rui.luz/senha`: passe a pasta no
+lugar do arquivo e leia a lista antes de usá-la. Uma lista feita com uma versão anterior a partir de anotações assim
+pode ter senhas: gere-a de novo.
 
 ### Os comandos do `README.md` pediam nomes que executam uma ação
 
