@@ -161,11 +161,11 @@ pub fn describe_reading(path: &Path) -> String {
 }
 
 pub fn describe_outdated(lists: &str, command: &str) -> String {
-    format!("fora de sincronia (rode `wlbr {command}`): {lists}")
+    format!("fora de sincronia (rode `cargo run -p wlbr-lists -- {command}`): {lists}")
 }
 
 pub fn describe_leftovers(lists: &str, command: &str) -> String {
-    format!("o `wlbr {command}` não gera (apague, ou mova para a pasta certa): {lists}")
+    format!("o `wlbr-lists {command}` não gera (apague, ou mova para a pasta certa): {lists}")
 }
 
 fn is_text_file(path: &Path) -> bool {

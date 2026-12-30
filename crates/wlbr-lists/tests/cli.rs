@@ -21,8 +21,9 @@ const LIST_FOLDERS: [&str; 6] = [
     "lists/combined",
 ];
 
-const NOT_GENERATED: &str = "o `wlbr generate` não gera (apague, ou mova para a pasta certa): ";
-const NOT_COMBINED: &str = "o `wlbr combine` não gera (apague, ou mova para a pasta certa): ";
+const NOT_GENERATED: &str =
+    "o `wlbr-lists generate` não gera (apague, ou mova para a pasta certa): ";
+const NOT_COMBINED: &str = "o `wlbr-lists combine` não gera (apague, ou mova para a pasta certa): ";
 
 fn native(path: &str) -> PathBuf {
     Path::new(path).components().collect()
@@ -218,7 +219,7 @@ fn generate_writes_the_lists_and_checks_sync() {
         .assert()
         .code(1)
         .stderr(format!(
-            "fora de sincronia (rode `wlbr generate`): {}\n",
+            "fora de sincronia (rode `cargo run -p wlbr-lists -- generate`): {}\n",
             native("lists/content").join("directories.txt").display()
         ));
 }
@@ -277,7 +278,7 @@ fn generate_check_calls_a_missing_or_different_list_outdated() {
     let relative = native("lists/content").join("directories.txt");
     let list = root.path().join(&relative);
     let outdated = format!(
-        "fora de sincronia (rode `wlbr generate`): {}\n",
+        "fora de sincronia (rode `cargo run -p wlbr-lists -- generate`): {}\n",
         relative.display()
     );
     for content in [None, Some("editado\n".as_bytes()), Some(&[0xff, b'\n'])] {
@@ -343,7 +344,7 @@ fn generate_check_says_what_is_outdated_and_what_is_left_over() {
     run_in(root.path(), &["generate", "--check"])
         .code(1)
         .stderr(format!(
-            "fora de sincronia (rode `wlbr generate`): {}, {}\n{NOT_GENERATED}{}, {}, {}\n",
+            "fora de sincronia (rode `cargo run -p wlbr-lists -- generate`): {}, {}\n{NOT_GENERATED}{}, {}, {}\n",
             content.join("directories.txt").display(),
             parameters.join("parameters.txt").display(),
             in_subfolder.display(),
@@ -368,7 +369,7 @@ fn generate_check_says_what_is_outdated_before_a_leftover_it_could_not_read() {
         .code(1)
         .stderr(
             predicate::str::starts_with(format!(
-                "fora de sincronia (rode `wlbr generate`): {}\n",
+                "fora de sincronia (rode `cargo run -p wlbr-lists -- generate`): {}\n",
                 list.display()
             ))
             .and(predicate::str::contains(format!(
@@ -396,7 +397,7 @@ fn generate_check_calls_the_lists_of_a_missing_folder_outdated() {
     run_in(root.path(), &["generate", "--check"])
         .code(1)
         .stderr(format!(
-            "fora de sincronia (rode `wlbr generate`): {}\n",
+            "fora de sincronia (rode `cargo run -p wlbr-lists -- generate`): {}\n",
             native("lists/content").join("directories.txt").display()
         ));
 }
@@ -609,7 +610,7 @@ fn combine_writes_the_three_lists_in_order_and_checks_sync() {
     fs::write(&combined, "login\n").unwrap();
     run(&["combine", "--check"])
         .code(1)
-        .stderr("fora de sincronia (rode `wlbr combine`): lists/combined/directories.txt\n");
+        .stderr("fora de sincronia (rode `cargo run -p wlbr-lists -- combine`): lists/combined/directories.txt\n");
 }
 
 #[test]
@@ -657,7 +658,7 @@ fn combine_check_calls_a_missing_or_different_list_outdated() {
         }
         run_in(root.path(), &["combine", "--check"])
             .code(1)
-            .stderr("fora de sincronia (rode `wlbr combine`): lists/combined/directories.txt\n");
+            .stderr("fora de sincronia (rode `cargo run -p wlbr-lists -- combine`): lists/combined/directories.txt\n");
     }
 }
 
@@ -699,7 +700,7 @@ fn combine_check_says_that_a_renamed_list_is_outdated_and_left_over() {
     run_in(root.path(), &["combine", "--check"])
         .code(1)
         .stderr(format!(
-            "fora de sincronia (rode `wlbr combine`): lists/combined/directories.txt\n\
+            "fora de sincronia (rode `cargo run -p wlbr-lists -- combine`): lists/combined/directories.txt\n\
              {NOT_COMBINED}{}\n",
             old_name.display()
         ));
@@ -715,7 +716,7 @@ fn combine_check_says_what_is_outdated_before_a_leftover_it_could_not_read() {
     link_folder(&broken, &root.path().join("missing"));
     run_in(root.path(), &["combine", "--check"]).code(1).stderr(
         predicate::str::starts_with(
-            "fora de sincronia (rode `wlbr combine`): lists/combined/directories.txt\n",
+            "fora de sincronia (rode `cargo run -p wlbr-lists -- combine`): lists/combined/directories.txt\n",
         )
         .and(predicate::str::contains(format!(
             "erro: lendo {}",
@@ -827,7 +828,7 @@ fn a_cut_that_the_list_no_longer_reaches_is_outdated_and_removed() {
         run_in(root.path(), &["generate", "--check"])
             .code(1)
             .stderr(format!(
-                "fora de sincronia (rode `wlbr generate`): {}, {}\n",
+                "fora de sincronia (rode `cargo run -p wlbr-lists -- generate`): {}, {}\n",
                 list.display(),
                 unused.display()
             ));
