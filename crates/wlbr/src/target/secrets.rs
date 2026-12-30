@@ -20,6 +20,7 @@ use crate::target::signed_users::{
     is_a_signed_user, passwords_of_signed_users, signed_user_before,
 };
 use crate::target::urls::{REQUEST_METHODS, starts_with_a_scheme};
+use crate::target::windows_accounts::account_with_a_password;
 use crate::target::{PAGE_EXTENSIONS, is_a_password_name, stem_before};
 use crate::url_terms::URL_START;
 
@@ -37,7 +38,7 @@ const SIGNS_OF_CODE: &str = "(){}[]<>$";
 const SIGNS_THAT_SPLIT_A_NAME: [char; 3] = ['/', '?', '\\'];
 pub const MEDIA_TYPES: &str = "(?:application|audio|font|image|message|model|multipart|text|video)";
 const SIGNS_AROUND_A_PARAMETER: &str = "{}[]<>:.~";
-const COLUMN_SEPARATORS: [char; 3] = [';', '|', ','];
+pub const COLUMN_SEPARATORS: [char; 3] = [';', '|', ','];
 const SHORTEST_NUMBER_OF_A_USER: usize = 5;
 
 static FIELD: LazyLock<Regex> =
@@ -136,7 +137,7 @@ pub fn secrets_in(text: &str) -> Vec<Secret> {
     secrets.extend(passwords_of_signed_users(text));
     secrets.extend(passwords_in_paths(text));
     secrets.extend(cracked_hashes_in(text));
-    secrets.extend(logins_with_a_slash(text));
+    secrets.extend(logins_in_one_column(text));
     let encoded = has_an_encoded_login(text).then_some(0..0);
     let passwords = passwords_with_a_sign(text).into_iter().chain(encoded);
     secrets.extend(passwords.map(|range| Secret {
@@ -279,7 +280,7 @@ fn secrets_in_columns(text: &str) -> Vec<Secret> {
     secrets_after(&ADDRESS_IN_A_COLUMN, text)
 }
 
-fn logins_with_a_slash(text: &str) -> Vec<Secret> {
+fn logins_in_one_column(text: &str) -> Vec<Secret> {
     COLUMN_SEPARATORS
         .into_iter()
         .flat_map(|separator| logins_in_columns(text, separator))
@@ -291,7 +292,9 @@ fn logins_in_columns(text: &str, separator: char) -> Vec<Secret> {
     let mut position = 0;
     let mut secrets = Vec::new();
     for column in text.split_inclusive(separator) {
-        secrets.extend(login_in(column.trim_end_matches(separator), position));
+        let without_the_separator = column.trim_end_matches(separator);
+        secrets.extend(login_in(without_the_separator, position));
+        secrets.extend(windows_account_in(without_the_separator, position));
         position += column.len();
     }
     secrets
@@ -334,6 +337,15 @@ fn login_in(column: &str, start_of_the_column: usize) -> Option<Secret> {
     let password = password_of_a_login(login)?;
     let end = start_of_the_column + column.len() - trimmed.len() + login.len();
     Some(looks_like_a_credential(end - password.len()..end))
+}
+
+fn windows_account_in(column: &str, start_of_the_column: usize) -> Option<Secret> {
+    let trimmed = column.trim_start();
+    let account = account_with_a_password(until_a_space_or_a_url(trimmed))?;
+    let start = start_of_the_column + column.len() - trimmed.len();
+    Some(looks_like_a_credential(
+        start + account.start..start + account.end,
+    ))
 }
 
 fn secrets_between_commas(text: &str) -> Vec<Secret> {
@@ -686,6 +698,34 @@ mod tests {
     }
 
     #[test]
+    fn a_windows_account_is_masked_in_every_column() {
+        for (text, expected) in [
+            (r"/a;LOJA\ana:Abc123", r"/a;0000\000:000000"),
+            (r"/a|LOJA\ana:Abc123|200", r"/a|0000\000:000000|200"),
+            (r"/a,LOJA\ana:Abc123,200", r"/a,0000\000:000000,200"),
+            (r"/a;200;LOJA\ana:Abc123", r"/a;200;0000\000:000000"),
+            (r"/a; LOJA\ana:Abc123 200", r"/a; 0000\000:000000 200"),
+            (r"200;LOJA\ana:Abc123;/a", r"200;0000\000:000000;/a"),
+            (r"200;/a;LOJA\ana:Abc123", r"200;/a;0000\000:000000"),
+            (r"l.br/a;LOJA\ana:Abc123", r"l.br/a;0000\000:000000"),
+            (r"loja/a;LOJA\ana:Abc123", r"loja/a;0000\000:000000"),
+            (r".\ana:Abc123", r".\000:000000"),
+            (
+                r"200;LOJA\ana:bia.lima/Abc123",
+                r"200;0000\000:000.0000/000000",
+            ),
+            (r"LOJA\ana:Ab;c1/d2", r"0000\000:00;00/00"),
+            (r"/a;.\ana:Abc123", r"/a;.\000:000000"),
+            (
+                r"/a;LOJA\ana:Abc123,https://l.br/b",
+                r"/a;0000\000:000000,https://l.br/b",
+            ),
+        ] {
+            assert_eq!(masked(text), expected, "{text}");
+        }
+    }
+
+    #[test]
     fn a_line_without_a_secret_stays_whole() {
         for text in [
             "https://l.br/a?b=http://loja:8080&c=/d&e=ana@l.br",
@@ -702,6 +742,17 @@ mod tests {
             "https://l.br/a?b=ssh://l.br:loja/a.git&c=d&e=ana@l.br",
             "https://l.br/a;200;/b",
             "https://l.br/a;ws/NFeAutorizacao4;200",
+            r"/a;App\Controller\Painel::index",
+            r"/a;App\Painel::index",
+            r"loja\b2.log:GET /c;/d",
+            r"/a,Usu\u2013rio:novo/c",
+            r"loja\B2.cs:12:GET /c?d=1",
+            r"/b?c=loja\d:e&f=g",
+            r"/a,Usu\u00e1rio:novo/c",
+            r"/a;loja\b2.php:12",
+            r"200;loja\b2.php:/c;/d",
+            r"200;loja\b2:/c;/d",
+            r"/a;loja\b2;200",
             "https://l.br/a,200,jetty/9.4z",
             "https://l.br/a;l.br/B2x;200",
             "https://l.br/web/2026/https://api.l.br:8443/12345/b-2026/c",
