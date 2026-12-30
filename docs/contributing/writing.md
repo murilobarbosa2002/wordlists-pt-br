@@ -60,8 +60,8 @@ sai é o contraste em que ninguém pensaria na primeira metade.
 - **Sem emoji, seta, aspas curvas nem travessão.** Vírgula, dois-pontos, parênteses ou outra frase fazem o mesmo.
 - **Linha de cerca de 120 colunas,** sem contar tabela e link, no `CLAUDE.md`, em `.claude`, no `docs/README.md` e nas
   pastas `adr`, `bugs`, `contributing` e `releases` de `docs/`. O `README.md`, o `CONTRIBUTING.md`, o `SECURITY.md`, o
-  `CODE_OF_CONDUCT.md`, `docs/legal.md` e as páginas de fontes têm um parágrafo por linha. Siga o arquivo que você
-  abriu.
+  `CODE_OF_CONDUCT.md`, `docs/legal.md`, as páginas de fontes e as de `docs/guide` têm um parágrafo por linha. Siga o
+  arquivo que você abriu.
 - **Os exemplos são inventados:** `loja.exemplo`, `alvo.exemplo`. Nada vem de um cliente nem de um teste real
   ([privacidade](privacy.md)).
 
@@ -70,6 +70,7 @@ sai é o contraste em que ninguém pensaria na primeira metade.
 | Texto | Quem lê | O que não pode faltar | Regra completa |
 | --- | --- | --- | --- |
 | `README.md` | Quem nunca viu o projeto | O que é, como usar, o que ainda não foi medido e o aviso legal | Esta página |
+| Página de `docs/guide` | Quem está num teste | O comando que funciona, o que conferir antes e o que ele não faz | Esta página |
 | Página de `docs/contributing` | Quem vai mudar algo | A regra, o motivo e o que a confere, ou que nada a confere | Esta página |
 | ADR | Quem quer saber por quê | O problema, a decisão, o que se perde e quando rever | [ADRs](../adr/README.md) |
 | Registro de bug | Quem vai mexer no mesmo lugar | A causa raiz, como foi achado e como saber que não voltou | [Bugs](../bugs/README.md) |

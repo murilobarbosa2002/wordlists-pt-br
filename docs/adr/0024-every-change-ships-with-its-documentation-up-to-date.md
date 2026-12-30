@@ -2,7 +2,8 @@
 
 ## Status
 
-Aceito (2026-12-27)
+Aceito (2026-12-27). Emendado (2026-12-30): a leitura antes de fechar uma versão inclui as páginas de `docs/guide`, para
+onde foi parte do `README.md`. A decisão é a mesma.
 
 ## Contexto
 
@@ -24,8 +25,8 @@ uma e outra, quem lê o repositório ou o site segue um texto errado.
 - O pull request diz, na seção "Documentação", que páginas mudaram ou por que nenhuma precisou mudar.
 - [Documentação em dia](../contributing/documentation-upkeep.md) diz como procurar e que páginas abrir para cada tipo de
   mudança. As outras páginas apontam para ela.
-- Antes de fechar uma versão, o `README.md`, o `CONTRIBUTING.md` e as páginas de `docs/contributing` são lidos contra o
-  código.
+- Antes de fechar uma versão, o `README.md`, o `CONTRIBUTING.md` e as páginas de `docs/guide` e de `docs/contributing`
+  são lidos contra o código.
 
 ## Consequências
 

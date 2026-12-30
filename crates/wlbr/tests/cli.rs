@@ -1,4 +1,8 @@
+use std::path::Path;
+
 use assert_cmd::cargo_bin_cmd;
+
+const SITE: &str = "https://murilobarbosa2002.github.io/wordlists-pt-br/";
 
 fn help_of(arguments: &[&str]) -> String {
     let assertion = cargo_bin_cmd!("wlbr")
@@ -55,4 +59,15 @@ fn help_describes_every_option() {
             "{option}"
         );
     }
+}
+
+#[test]
+fn help_ends_with_the_address_of_a_page_that_exists() {
+    let help = help_of(&["target"]);
+    let address = help.lines().last().unwrap();
+    let page = address.strip_prefix(SITE).unwrap().trim_end_matches('/');
+    let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../docs")
+        .join(format!("{page}.md"));
+    assert!(file.is_file(), "{address}");
 }

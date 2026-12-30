@@ -283,11 +283,13 @@ fn a_name_that_only_looks_like_an_action_stays() {
 }
 
 #[test]
-fn the_readme_only_sends_parameters_from_a_list_without_actions() {
-    let readme = read("README.md");
-    let with_parameters = || readme.lines().filter(|line| line.contains("?FUZZ="));
-    assert_ne!(with_parameters().count(), 0);
-    for line in with_parameters() {
-        assert!(line.contains("sem-acoes"), "{line}");
+fn no_example_sends_parameters_from_a_list_with_actions() {
+    for page in ["README.md", "docs/guide/target-list.md"] {
+        let text = read(page);
+        let with_parameters = || text.lines().filter(|line| line.contains("?FUZZ="));
+        assert_ne!(with_parameters().count(), 0, "{page}");
+        for line in with_parameters() {
+            assert!(line.contains("sem-acoes"), "{page}: {line}");
+        }
     }
 }

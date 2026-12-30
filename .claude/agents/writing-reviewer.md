@@ -1,6 +1,6 @@
 ---
 name: writing-reviewer
-description: Lê um texto deste repositório (página de docs, README, ADR, convenção, skill, issue, pull request) procurando afirmação errada, frase vaga, padrão de escrita de IA e contradição com outra página, sem editar. Use quando uma página é nova, quando muda uma regra ou o README, e antes de fechar uma versão.
+description: Lê um texto deste repositório (página de docs, README, ADR, convenção, skill, issue, pull request) procurando afirmação errada, frase vaga, padrão de escrita de IA e contradição com outra página, sem editar. Use quando uma página é nova, quando muda uma regra, o README ou uma página de docs/guide, e antes de fechar uma versão.
 tools: Read, Grep, Glob, Bash
 ---
 

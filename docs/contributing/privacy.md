@@ -24,10 +24,10 @@ o que fazer se vazar.
   de 32 caracteres seguidos e, em alguns formatos, uma senha ou um pedaço dela, sem aviso, como numa credencial separada
   por vírgula. O nome que vem de um trecho com cara de segredo sai, e a linha é apontada. As linhas de uma chave ou de
   um certificado não dão nome, e uma linha só de base64 com 60 sinais ou mais também não. É apontada a linha em que a
-  chave privada começa ou, sem ela, a do `-----END`. Os casos conhecidos estão no
-  [`README.md`](../../README.md#uma-lista-sob-medida-para-o-alvo). Não passam por essa busca uma linha sem URL, a não
-  ser um formulário, uma linha de configuração, o campo de senha de um `multipart/form-data`, o começo ou o fim de uma
-  chave privada, um CPF ou CNPJ sozinho na linha ou uma linha só de base64 que daria um nome, nem um arquivo que o
+  chave privada começa ou, sem ela, a do `-----END`. Os casos conhecidos estão em [a lista do
+  alvo](../guide/target-list.md#as-senhas-que-ainda-podem-ir-para-a-lista). Não passam por essa busca uma linha sem URL,
+  a não ser um formulário, uma linha de configuração, o campo de senha de um `multipart/form-data`, o começo ou o fim de
+  uma chave privada, um CPF ou CNPJ sozinho na linha ou uma linha só de base64 que daria um nome, nem um arquivo que o
   comando pulou.
 - O filtro é uma heurística e tem pontos cegos conhecidos, como o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).

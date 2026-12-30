@@ -17,7 +17,8 @@ pub struct Cli {
 #[derive(Subcommand)]
 pub enum Command {
     #[command(
-        about = "Monta listas sob medida para um teste autorizado, a partir das URLs do alvo (não usa a rede)"
+        about = "Monta listas sob medida para um teste autorizado, a partir das URLs do alvo (não usa a rede)",
+        after_help = "Leia a lista antes de usá-la: ela pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`.\nSe o que você juntou pode ter senhas, passe a pasta no --urls, e não os arquivos dela nem a saída de outro comando.\nOs cuidados, o filtro das ações e o que o comando não lê:\nhttps://murilobarbosa2002.github.io/wordlists-pt-br/guide/target-list/"
     )]
     Target {
         #[arg(
