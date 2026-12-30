@@ -289,6 +289,7 @@ O CodeQL e o `secrets` passaram depois de cada conserto. O CodeQL não tem equiv
 ([CI](../contributing/ci.md)), então um caso novo só aparece no GitHub.
 
 Em 2026-12-29, o #168 caiu numa terceira forma: uma função com um parâmetro chamado `password`, em que o CodeQL tomou
-por senha 66 textos dos testes. O parâmetro mudou de nome, e a página de testes cita esse caso.
+por senha 66 textos dos testes. O parâmetro mudou de nome, e a página de testes cita esse caso. Em 2026-12-30, o #235
+caiu com uma variável chamada `account`: a página só falava de senha, e passou a falar também de conta.
 
 **Lição:** um alarme falso que pediu um conserto também vira regra na página da área, no mesmo pull request.

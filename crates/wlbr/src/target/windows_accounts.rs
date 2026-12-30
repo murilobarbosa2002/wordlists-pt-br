@@ -64,13 +64,13 @@ pub fn account_with_a_password(column: &str) -> Option<Range<usize>> {
 mod tests {
     use super::*;
 
-    fn account_in(column: &str) -> Option<&str> {
+    fn found_in(column: &str) -> Option<&str> {
         account_with_a_password(column).map(|range| &column[range])
     }
 
     #[test]
     fn an_account_with_a_password_is_found() {
-        for account in [
+        for column in [
             r"LOJA\maria:Abc123",
             r"LOJA\\maria:Abc123",
             r"LOJA\\\\maria:Abc123",
@@ -88,21 +88,21 @@ mod tests {
             r"LOJA\maria:Abc/123",
             r"LOJA\maria:Loja.segura/Abc123",
         ] {
-            assert_eq!(account_in(account), Some(account), "{account}");
+            assert_eq!(found_in(column), Some(column), "{column}");
         }
     }
 
     #[test]
     fn a_user_that_can_be_a_file_or_a_class_has_a_password_that_is_not_a_route() {
-        for (account, route) in [
+        for (column, route) in [
             (r"LOJA\svc.sql:Abc123", r"LOJA\svc.sql:pedidos"),
             (r"LOJA\ana.pl:Abc123", r"loja\painel.aspx:pedidos"),
             (r"LOJA\TI\maria:Abc123", r"App\Controller\Painel:index"),
             (r"LOJA\u001234:Abc123", r"Usu\u00e1rio:novo/pedido"),
             (r"LOJA\xe1:Abc123", r"Usu\xe1rio:novo/pedido"),
         ] {
-            assert_eq!(account_in(account), Some(account), "{account}");
-            assert_eq!(account_in(route), None, "{route}");
+            assert_eq!(found_in(column), Some(column), "{column}");
+            assert_eq!(found_in(route), None, "{route}");
         }
     }
 
@@ -115,7 +115,7 @@ mod tests {
             r"LOJA\maria:Abc123&ordem=nome",
             r"LOJA\maria:Abc123?ordem=nome",
         ] {
-            assert_eq!(account_in(column), Some(r"LOJA\maria:Abc123"), "{column}");
+            assert_eq!(found_in(column), Some(r"LOJA\maria:Abc123"), "{column}");
         }
     }
 
@@ -139,7 +139,7 @@ mod tests {
             "/entrar=>",
         ] {
             let column = format!(r"{before}LOJA\maria:Abc123");
-            assert_eq!(account_in(&column), Some(r"LOJA\maria:Abc123"), "{column}");
+            assert_eq!(found_in(&column), Some(r"LOJA\maria:Abc123"), "{column}");
         }
     }
 
@@ -178,7 +178,7 @@ mod tests {
             r"LOJA\maria:,/pedidos",
             "loja/maria:Abc123",
         ] {
-            assert_eq!(account_in(column), None, "{column}");
+            assert_eq!(found_in(column), None, "{column}");
         }
     }
 }
