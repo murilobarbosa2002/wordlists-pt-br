@@ -898,3 +898,57 @@ CSV e de lista de URLs e em 580 mil linhas de código público, só somem `html`
 também formas que não estavam na issue, como `ERROR:maria:https://loja.exemplo/entrar:Abc?def` e
 `intranet/entrar:LOJA/maria:Abc123`. E uma regra que tira nome precisa de rotas de verdade para ser testada: as linhas
 inventadas para ela não tinham nenhuma em camelCase.
+
+## O `wlbr target` punha na lista a senha de um hash quebrado
+
+- **Data:** 2026-12-30
+- **Severidade:** alta
+- **Commit:** `804adb06`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `$P$B1234567/abcdefghijklmnopqrstu:Abc123`, uma linha do `hashcat.potfile`, `abcdefghijklmnopqrstu:Abc123` ia para a
+lista, sem aviso. Vale para o bcrypt, às vezes com o aviso de token, o do `.htpasswd`, os do Linux, o do Django e o do
+LDAP. Um hash sozinho, sem a senha, também punha um pedaço dele. De `?:Abc123`, na saída do `john --show`, a senha ia
+para a lista de parâmetros. E de `maria;Abc1/xyz`, num CSV sem o endereço, ia `xyz`. Quase tudo só num arquivo passado
+direto: numa pasta, iam 1 ou 2 senhas em cada 100, como a de `?:Abc123=x`.
+
+### Causa raiz
+
+Num arquivo passado direto, uma palavra sozinha na linha é lida como um caminho. O alfabeto de muitos hashes tem a `/`,
+e o que vem depois da última virava um nome, com a senha junto. A leitura não sabia o que é um hash. O `?` do `john`,
+que é um usuário desconhecido, era lido como o começo de uma query.
+
+### Como foi encontrado
+
+Na medição de 508 formas de linha, feita para decidir quando uma senha que passa vira um conserto. O hash sozinho
+apareceu ao medir a forma sem a senha, para este conserto.
+
+### Impacto
+
+De cada 100 senhas, iam para a lista 10 de um hash quebrado, somando todos os tipos, de 13 a 25 se o hash tem uma `/`,
+40 da saída do `john --show` e 2 do CSV. De um hash sozinho, quase metade das linhas punha um pedaço dele. O defeito
+está em todas as versões publicadas até a `0.1.0-rc.3`. Não se sabe de um caso real.
+
+### Correção
+
+A trava reconhece o começo de um hash, como `$2y$`, `$P$` e `{SSHA}`, e tira a linha dali até um espaço ou outra URL.
+Tira também o que vem depois de `?:`. Num CSV sem endereço, tira a coluna depois de um usuário, se ela tem uma `/` ou um
+`?` e não a forma de um caminho.
+
+A primeira versão tomava por senha a coluna `loja.exemplo/painel` de `11.222.333/0001-81;loja.exemplo/painel;ativo` e a
+de `rota;pedidos/lote2`. A segunda tomava o `:` da porta por um separador, e `intranet:8080/oauth2/token` não dava nome
+nenhum: a revisão achou. Ela não conhecia também um hash depois de `{bcrypt}` nem na saída do `grep -C`.
+
+### Verificação
+
+`every_line_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, `a_hash_and_the_password_after_it_are_a_secret` e
+`the_password_of_a_user_that_john_does_not_know_is_a_secret`, em `crates/wlbr/src/target/cracked_hashes.rs`, falham sem
+o conserto. Nenhuma das 508 formas piorou. Em 24 mil linhas inventadas de log, de CSV e de lista de URLs e em 57 mil de
+código público, nenhum nome se perde. Em 31 mil linhas montadas com nomes das listas deste projeto, em 21 formas, só
+perde nomes o CSV de rotas sem o site e sem a `/` do começo, em 17 de cada 100 linhas, sempre com aviso.
+
+**Lição:** meça também a linha sem a senha: o hash sozinho não tem nenhuma, e por isso nenhuma conta de senhas mostrava
+que ele ia para a lista. E confira os nomes perdidos com nomes de verdade, em endereços com porta e sem o `https://`: as
+linhas inventadas à mão não tinham essa forma, e o erro passou por elas.
