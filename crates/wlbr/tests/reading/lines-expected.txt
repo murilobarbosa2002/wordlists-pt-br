@@ -157,6 +157,49 @@ LOGIN_URL=/entrar/maria:Abc123
     pasta: URLs: 0
 [https://loja.exemplo/entrar/maria:Abc123](https://loja.exemplo/painel)
     arquivo e pasta: URLs: 2; nomes: entrar painel paineis; aviso de cara de credencial: 1
+?:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+$P$B1234567/abcdefghijklmnopqrstu:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+?:Abc1/xyz
+    arquivo: URLs: 1
+    pasta: URLs: 0
+$2y$10$abcdefghijklmnopqrstu/ABCDEFGHIJKLMNOPQRSTUVWXYZabcde:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+maria:$apr1$abcdefgh$ijklmnop/qrstuvwxyz1234:Abc1/xyz
+    arquivo e pasta: URLs: 0
+$6$abcdefgh$ijklmnop/qrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz1234567890abcdef
+    arquivo: URLs: 1; aviso de token ou telefone: 1
+    pasta: URLs: 0
+recon/hashes.txt:12:$P$B1234567/abcdefghijklmnopqrstu:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+maria;Abc1/xyz
+    arquivo: URLs: 1; nomes: maria marias; aviso de cara de credencial: 1
+    pasta: URLs: 0
+1;maria;Abc1/xyz;ativo
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+maria@loja.exemplo|Abc1/xyz
+    arquivo e pasta: URLs: 0
+intranet/entrar;maria;Abc1/xyz
+    arquivo: URLs: 1; nomes: entrar intranet; aviso de cara de credencial: 1
+    pasta: URLs: 0
+intranet;Abc1/xyz;maria
+    arquivo: URLs: 1; nomes: intranet; aviso de cara de credencial: 1
+    pasta: URLs: 0
+{bcrypt}$2a$10$abcdefghijklmnopqrstu/ABCDEFGHIJKLMNOPQRSTUVWXYZabcde:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+recon/john.txt-3-?:Abc123
+    arquivo: URLs: 1; nomes: john.txt-3- recon john.txt_3_ john.txt3 recons; aviso de cara de credencial: 1
+    pasta: URLs: 0
+$episerver$*0*abcdefghijklmnop*qrstuvwxyz/1234567890:Abc123
+    arquivo: URLs: 1; aviso de token ou telefone: 1
+    pasta: URLs: 0
 
 ## Senha antes do @
 
@@ -529,6 +572,14 @@ https://loja.exemplo/a;image/foto/novo
     arquivo e pasta: URLs: 1; nomes: a foto novo fotos novos
 https://loja.exemplo/a,text/xml/pedidos
     arquivo e pasta: URLs: 1; nomes: a pedidos xml
+loja.exemplo:8443/oauth2/token
+    arquivo: URLs: 1; nomes: oauth2 token tokens
+    pasta: URLs: 0
+intranet:8080/api/V2/pedidos?id=1
+    arquivo e pasta: URLs: 1; nomes: V2 api pedidos v2; parâmetros: id
+loja.exemplo:8443/painel/{id}/editar
+    arquivo: URLs: 1; nomes: editar painel paineis
+    pasta: URLs: 0
 
 ## Linhas comuns: logs, código e ferramentas
 
@@ -640,17 +691,46 @@ config/app.cnf:url=https://loja.exemplo/painel/novo
     arquivo e pasta: URLs: 1; nomes: config loja.exemplo novo painel novos paineis
 config/app.cnf:91:5:url=https://loja.exemplo/painel/novo
     arquivo e pasta: URLs: 1; nomes: config loja.exemplo novo painel novos paineis
+pagina;Conta/Entrar;200
+    arquivo: URLs: 1; nomes: Entrar pagina entrar paginas
+    pasta: URLs: 0
+11.222.333/0001-81;loja.exemplo/painel/novo;ativo
+    arquivo: URLs: 1; nomes: novo painel novos paineis
+    pasta: URLs: 0
+/loja/$1/pedidos/$2/itens/novo
+    arquivo e pasta: URLs: 1; nomes: itens loja novo pedidos lojas novos
+rota;pedidos/lote2;200
+    arquivo: URLs: 1; nomes: lote2 rota rotas
+    pasta: URLs: 0
+{"hash":"$2y$10$abcdefghijklmnopqrstu/ABCDEFGHIJKLMNOPQRSTUVWXYZabcde","url":"https://loja.exemplo/painel"}
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+https://loja.exemplo/a?h=$1$abcdefgh$ijklmnop/qrstuvwxyz1234&pagina=2
+    arquivo e pasta: URLs: 1; nomes: a; parâmetros: h pagina
+rota;intranet:8443/oauth2/token;200
+    arquivo: URLs: 1; nomes: oauth2 token tokens
+    pasta: URLs: 0
+rota;Usuarios/{id}/Editar;200
+    arquivo: URLs: 1; nomes: Editar rota editar rotas
+    pasta: URLs: 0
+11.222.333/0001-81;loja.exemplo/lote2x/itens;ativo
+    arquivo: URLs: 1; nomes: itens lote2x
+    pasta: URLs: 0
+@loja:registro=https://loja.exemplo/pacotes
+    arquivo e pasta: URLs: 1; nomes: pacotes
+C:\Projetos\Loja2\web
+    arquivo: URLs: 1; nomes: Loja2 Projetos web loja2 projetos
+    pasta: URLs: 0
+pagina;Suporte1/Painel;200
+    arquivo: URLs: 1; nomes: Painel pagina painel paineis paginas
+    pasta: URLs: 0
+rota;painel/x9k/editar;200
+    arquivo: URLs: 1; nomes: editar rota x9k rotas
+    pasta: URLs: 0
 
 ## Limites conhecidos
 
 maria.silva/Abc123
     arquivo: URLs: 1; nomes: Abc123 abc123
-    pasta: URLs: 0
-?:Abc123
-    arquivo: URLs: 1; parâmetros: :Abc123 :abc123
-    pasta: URLs: 0
-$P$B1234567/abcdefghijklmnopqrstu:Abc123
-    arquivo: URLs: 1; nomes: abcdefghijklmnopqrstu:Abc123 abcdefghijklmnopqrstu:abc123
     pasta: URLs: 0
 loja.exemplo/maria:Abc123@10.0.0.5
     arquivo: URLs: 1
@@ -661,9 +741,6 @@ https://loja.exemplo/entrar;1234;Abc1/xyz
     arquivo e pasta: URLs: 1; nomes: entrar xyz
 https://loja.exemplo/entrar;loja/maria;Abc/xyz
     arquivo e pasta: URLs: 1; nomes: entrar maria xyz marias
-intranet/entrar;maria;Abc1/xyz
-    arquivo: URLs: 1; nomes: entrar intranet xyz
-    pasta: URLs: 0
 web/dump.sql:1234:Abc123
     arquivo: URLs: 1; nomes: Abc123 abc123
     pasta: URLs: 0
@@ -740,3 +817,12 @@ https://loja.exemplo/entrar,maria,abc/xyz
     arquivo e pasta: URLs: 1; nomes: entrar xyz
 https://loja.exemplo/entrar::2024-abc
     arquivo e pasta: URLs: 1; nomes: entrar::2024-abc entrar::2024_abc entrar::2024abc
+maria;loja.exemplo/entrar;Abc1/xyz
+    arquivo: URLs: 1; nomes: entrar xyz
+    pasta: URLs: 0
+intranet/entrar,maria,Abc1/xyz
+    arquivo: URLs: 1; nomes: entrar intranet xyz
+    pasta: URLs: 0
+Ab.dEf9Gh/Iz1:flamengo
+    arquivo: URLs: 1; nomes: Iz1:flamengo iz1:flamengo
+    pasta: URLs: 0

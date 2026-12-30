@@ -149,11 +149,13 @@ O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha o
 
 - `endereço;maria;Abc/xyz`, com `;`, `|` ou `,`, e `endereço:LOJA/maria:senha`, com o domínio do Windows.
 - O que vem depois de um `:` no caminho e não tem a forma de uma rota, como em `https://loja.exemplo/entrar::Abc123`, `https://loja.exemplo/entrar/maria:Abc123`, `maria: https://loja.exemplo/entrar:Abc123` e `/p:Abc123`. Uma palavra, um número e uma versão têm: `pedidos:cancelar`, `wiki/Usuario:Maria`, `/api/:clienteId/itens` e `app:1.2.3` ficam na lista. Uma rota que junta letras e números, como `wiki/Especial:Pagina2` e `project/c-abc12:p-def34`, sai, com o que vem depois dela no caminho. O nome colado ao `:` sai junto: de `https://loja.exemplo/entrar::Abc123`, `entrar` também não entra.
+- Um hash com o começo conhecido, como `$2y$`, `$P$`, `$apr1$`, `$6$` e `{SSHA}`, e a senha que vem depois dele, como no `hashcat.potfile` e no `john.pot`. Também o que vem depois de `?:`, na saída do `john --show`.
+- Num arquivo passado direto, `maria;Abc1/xyz` sem o endereço, com `;` ou `|`, se a senha não tem a forma de um caminho.
 - A credencial pode vir depois de outras colunas, como em `endereço;200;maria;Abc/xyz`.
 - O que parece senha fica fora da lista, e a linha aparece à parte, se a senha dava um nome.
 - Com `|` ou com o domínio do Windows, o último nome do endereço também não entra. Num caminho sem site, ele entra com o domínio junto: de `/entrar:LOJA/maria:Abc123`, `entrar:LOJA`.
 - Um texto comum pode ter a mesma forma: de `https://loja.exemplo/pedidos;Vendas;Pedidos/Emitir`, `pedidos` fica e `Emitir` sai, de `https://loja.exemplo/imoveis,venda,Centro/apartamento`, `apartamento` sai, e de `https://loja.exemplo/wiki/Usuario:Maria/Testes:Rascunho/editar`, saem os dois nomes com `:` e o que vem depois deles no caminho.
-- Num arquivo passado direto, `base=loja/pedidos;` também perde o nome.
+- Num arquivo passado direto, `base=loja/pedidos;` também perde o nome, e um CSV de rotas sem o site e sem a `/` do começo pode perder alguns: de `rota;Pedidos/V2x`, `V2x` sai, e de `rota;Pedidos/Lote2`, `Lote2` fica.
 - Um nome que aparece também em outra linha continua na lista.
 
 ### Chave privada
@@ -200,19 +202,18 @@ Podem ir para a lista o nome de uma pessoa, como `/maria-silva`, um nome com um 
 
 Medimos em 30/12/2026, com 4.000 senhas inventadas em cada forma de linha. Como a conta é feita, e quando uma forma vira um conserto, está no [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#quando-uma-senha-que-ainda-passa-vira-issue).
 
-- **Numa pasta, pouco.** Escrevemos à mão 394 linhas como as de ferramentas e arquivos comuns, da saída do `hydra` e do `netexec` a um `.env` e às senhas exportadas do Chrome. Em 381, passa menos de uma senha em cada 100, e nas outras, até 3. Depois rodamos 13 ferramentas, entre elas o `katana`, o `ffuf`, o `hydra` e o `grep`, contra um site, uma pasta e hashes inventados. Elas gravaram 71 formas de linha com senha: em 67, também passa menos de uma em cada 100, e nas outras 4, do `grep` e do `rg` num arquivo como `.env.producao`, passam 2.
+- **Numa pasta, pouco.** Escrevemos à mão 394 linhas como as de ferramentas e arquivos comuns, da saída do `hydra` e do `netexec` a um `.env` e às senhas exportadas do Chrome. Em 382, passa menos de uma senha em cada 100, e nas outras, até 3. Depois rodamos 13 ferramentas, entre elas o `katana`, o `ffuf`, o `hydra` e o `grep`, contra um site, uma pasta e hashes inventados. Elas gravaram 71 formas de linha com senha: em 67, também passa menos de uma em cada 100, e nas outras 4, do `grep` e do `rg` num arquivo como `.env.producao`, passam 2.
 - **Passe a pasta, e não o arquivo.** Num arquivo passado direto, um texto solto é lido como um nome de wordlist ou um caminho. O que vem por `|` conta como arquivo: se pode ter senhas, grave-o numa pasta. De cada 100 senhas, num arquivo passado direto, vão para a lista:
-    - 40 em `maria.silva/Abc123` e em `?:Abc123`, da saída do `john --show`;
+    - 40 em `maria.silva/Abc123`;
     - 33 quando a senha está sozinha na linha, também depois de um arquivo e números, como em `recon/vazamento.txt:12:98:Abc123`;
-    - 10 depois de um hash quebrado, como no `hashcat.potfile`, somando todos os tipos. Se o hash tem uma `/`, de 13 a 25;
     - 6 em `loja.exemplo/login.php:1234:Abc123`, com um usuário de até quatro números, e nas outras formas que medimos, até 3.
 
 ### As senhas que ainda podem ir para a lista
 
 A senha vai inteira ou em pedaço, quase sempre sem aviso. Estes são os casos conhecidos:
 
-- a de um login com barra, como em `maria.silva/Abc123`, e a que vem depois de `?:`, como na saída do `john --show`;
-- a de um hash quebrado, como em `$P$B1234567/abcdefghijklmnopqrstu:Abc123`;
+- a de um login com barra, como em `maria.silva/Abc123`;
+- a que só tem letras e vem depois de um hash sem um começo próprio, como o DES crypt, em `Ab.dEf9Gh/Iz1:flamengo`, com um pedaço do hash;
 - depois de um `:` no caminho, a que tem a forma de uma rota: só letras, como em `https://loja.exemplo/entrar::flamengo` e `/p:flamengo`, um número de até três dígitos ou com cara de ano, uma versão, como `2024-abc`, e a que começa por uma palavra ou um número antes de uma `/`, de uma `,`, de um `;`, de um `#` ou de algo como `?d=`, como em `https://loja.exemplo/entrar/maria:Flamengo/abc` e `https://loja.exemplo/entrar/maria:Senha;2024`;
 - com `;`, `|` ou `,`, a que começa por `/`, como em `https://loja.exemplo/entrar;maria;/Abc/xyz`, e, com `,`, a que começa por uma palavra em minúsculas e uma `/` ou um `?`, como em `https://loja.exemplo/entrar,maria,abc/xyz`, ou por um número e uma `/`;
 - com `;`, `|` ou `,`, a que vem antes do usuário, a de um usuário com até quatro números e a que tem no meio o próprio separador, um espaço antes de uma `/` ou algo como `?d=`;
@@ -225,10 +226,10 @@ A senha vai inteira ou em pedaço, quase sempre sem aviso. Estes são os casos c
     - em todas, a que começa por `/` e a que tem a forma de um caminho, como `flamengo/10/1990`. Fora da ordem `usuario:endereço:senha`, também a que tem uma `/` e um dos sinais `:`, `=`, `<`, `>`, `{` ou `}`, como `Abc1/xyz=`, a que acaba numa versão, como `abc1/v2`, e a que vem depois de dois espaços ou mais;
 - na ordem `usuario:https://loja.exemplo/entrar:senha`, a que começa como uma rota, com uma palavra em minúsculas antes de uma `/`, um `?` ou um `#`, como em `maria:https://loja.exemplo/entrar:flamengo/10`, a que tem um `@` e uma `/` depois de um endereço sem caminho, como em `maria:https://loja.exemplo:Abc@1/xyz`, e a que vem depois de um `,`, um `;` ou um `|` no endereço, como em `maria:https://loja.exemplo/entrar;id=1:Abc1/xyz`. Numa linha de log, também a que tem a forma de uma rota, como em `ERROR:maria:https://loja.exemplo/entrar:flamengo`;
 - a que vem antes do endereço e tem algo como `?d=`, como em `1234/56789-0:Abc?d=1:https://loja.exemplo/entrar`;
-- sem o `https://`, com `;` ou `|`, a que tem uma `/`, um `?` ou um `#`, se o usuário vem antes do endereço, se o endereço não está na primeira coluna ou se ele não tem um domínio, como em `intranet/entrar;maria;Abc1/xyz`. Com `,`, só no último caso;
+- sem o `https://`, a que tem uma `/` ou um `?` e vem numa coluna depois do usuário e do endereço, nessa ordem, como em `maria;loja.exemplo/entrar;Abc1/xyz`, e, com `,`, a de um endereço sem domínio, como em `intranet/entrar,maria,Abc1/xyz`;
 - a que está na linha de baixo de `Password:`;
 - a que tem uma `,` ou um `;` antes do `@`, na saída do `grep` de um arquivo como `.env.local`, `.env.production` ou `config.old`, de extensão desconhecida, e nas linhas em volta que o `grep -C` mostra, como em `app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque`. A linha é apontada;
 - a que vem antes do `@` e começa por `/` ou `?`, se o usuário tem um ponto, como em `https://joao.silva:/Abc/x@loja.exemplo`, a que começa por um número seguido de `/` ou `?` e tem `{`, `}`, `<`, `>` ou aspas, como em `https://ana:12/xyz}1@loja.exemplo`, e, às vezes sem aviso, a que tem a forma de um site com porta ou de uma query: num endereço `http`, `https`, `ws` ou `wss`, a que começa por um número de 80 a 65535 seguido de `/`, `?` ou `&`, como em `https://ana:3306/Abc/x@loja.exemplo`; em outro, como `mysql://`, só se ela também tem algo como `?nome=` ou `&nome=`; e a de um usuário com ponto que tem algo como `&nome=`;
 - uma linha de uma chave privada de uma saída com cor, como a do `grep --color=always`, ou de um log em que as letras antes dela mudam a cada linha. Na saída do `grep` ou num log, também a que não tem marca nenhuma ou está separada das marcas por 10 linhas seguidas de outra coisa. De uma chave cortada, sem marcas ou de um arquivo ordenado, como o do `sort -u`, às vezes a última linha dela e, mais raro, uma do meio que começa por `/` e tem um trecho com cara de palavra. Se o corte cai no meio de uma linha, como o do `tail -c`, também o que sobra dela;
 - com o domínio do Windows em minúsculas numa coluna, como em `https://loja.exemplo/entrar;loja/maria;Abc/xyz`;
-- num arquivo passado direto, a de `maria;Abc/xyz`, sem o endereço, e a de um `multipart/form-data` na saída do `grep` de um arquivo de extensão desconhecida.
+- num arquivo passado direto, a que tem a forma de um caminho em `maria;Abc/xyz`, sem o endereço, e a de um `multipart/form-data` na saída do `grep` de um arquivo de extensão desconhecida.

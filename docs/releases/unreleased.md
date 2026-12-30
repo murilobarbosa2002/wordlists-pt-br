@@ -4,11 +4,11 @@
 - **Resumo:** O `wlbr target` deixa fora da lista a senha de uma credencial com um CPF, um telefone ou uma matrícula
   como usuário, a que vem depois de `usuario:https://endereço:` e a de um usuário escrito com sinais, como um CNPJ
   pontuado, que iam para ela quase sempre sem aviso. Fica fora também a que vem depois de um `:` no caminho, como a de
-  um usuário em branco, se não tem a forma de uma rota. Ele também deixa de apontar como senha um site com porta, uma
-  hora ou um link de fonte dentro de uma query. O `README.md` ganha um filtro que tira de qualquer lista os nomes que
-  executam uma ação, e os exemplos deixam de mandar `excluir=1`. O `wlbr` publicado fica só com o `target`: os comandos
-  de quem mantém as listas foram para uma ferramenta interna. A lista do alvo e a instalação ganham páginas próprias, e
-  a ajuda do `wlbr target` diz o endereço da primeira.
+  um usuário em branco, se não tem a forma de uma rota, e a de um hash quebrado, com o hash. Ele também deixa de apontar
+  como senha um site com porta, uma hora ou um link de fonte dentro de uma query. O `README.md` ganha um filtro que tira
+  de qualquer lista os nomes que executam uma ação, e os exemplos deixam de mandar `excluir=1`. O `wlbr` publicado fica
+  só com o `target`: os comandos de quem mantém as listas foram para uma ferramenta interna. A lista do alvo e a
+  instalação ganham páginas próprias, e a ajuda do `wlbr target` diz o endereço da primeira.
 
 ## Alterado
 
@@ -116,8 +116,8 @@ em `target/signed_users.rs`, e `secret_of_a_user`, em `target/secrets.rs`.
 
 **Limites.** Ainda vai para a lista a senha que começa como uma rota, como em
 `maria:https://loja.exemplo/entrar:flamengo/10`: é igual a `pedidos:cancelar/1a`. Vai também a que vem antes do endereço
-e tem algo como `?d=`, e, sem o `https://`, a de um endereço que se confunde com um caminho, como em
-`intranet/entrar;maria;Abc1/xyz`. Cada caso está em [a lista do alvo](../guide/target-list.md).
+e tem algo como `?d=`, e, sem o `https://`, a que vem numa coluna depois do usuário e do endereço, nessa ordem, como em
+`maria;loja.exemplo/entrar;Abc1/xyz`. Cada caso está em [a lista do alvo](../guide/target-list.md).
 
 Uma URL com um `:` no caminho, colada depois de uma palavra, como em
 `maria:https://loja.exemplo/wiki/Especial:Busca/abc`, perde o fim dela, e a linha é apontada. Numa coluna depois de um
@@ -182,6 +182,43 @@ no próprio caminho ou separada por vírgula, e aponta a linha, se a senha dava 
 como uma só de letras, ainda pode entrar, sem aviso: leia a lista antes de usá-la. Uma rota que junta letras e números
 depois de um `:` pode sair. Uma lista feita com uma versão anterior a partir de credenciais assim pode ter senhas:
 gere-a de novo.
+
+### O `wlbr target` punha na lista a senha de um hash quebrado
+
+De `$P$B1234567/abcdefghijklmnopqrstu:Abc123`, uma linha do `hashcat.potfile` ou do `john.pot`, um pedaço do hash ia
+para a lista com a senha, sem aviso. De `?:Abc123`, na saída do `john --show`, ia a senha, e de `maria;Abc1/xyz`, num
+CSV sem o endereço, um pedaço dela. Acontecia quase só num arquivo passado direto. Numa pasta, iam 1 ou 2 senhas em cada
+100, como a de `?:Abc123=x`.
+
+**Por quê.** São arquivos comuns num teste, e a lista vai para o `ffuf`, que pede cada nome ao alvo: a senha, ou um
+pedaço do hash, iria parar nos logs dele.
+
+**Como funciona.** A trava reconhece o começo de um hash: os do Linux, como `$1$`, `$2y$`, `$5$`, `$6$` e `$y$`, o do
+WordPress, o do `.htpasswd`, o do Drupal, o do Django, o do LDAP e os que o `hashcat` e o `john` escrevem, como
+`$krb5tgs$`. Sai tudo dali até um espaço ou outra URL, também depois de `{bcrypt}` e na saída do `grep -C`. Sai também o
+que vem depois de `?:` e, num CSV sem endereço, separado por `;` ou `|`, a coluna depois de um usuário, se ela tem uma
+`/` ou um `?` e não a forma de um caminho. Se saiu um nome, a linha entra no aviso do que tem cara de credencial, ou no
+de token, se o hash é comprido.
+
+**Onde está.** `cracked_hashes_in`, em `crates/wlbr/src/target/cracked_hashes.rs`, e `secrets_without_an_address`, em
+`target/secrets.rs`.
+
+**Limites.** Um hash sem começo próprio, como o DES crypt ou um SHA-1 em base64, não é reconhecido: um pedaço dele ainda
+pode ir para a lista, com a senha que só tem letras. No CSV sem endereço, passa a senha que tem a forma de um caminho,
+como `Abc/xyz`, e uma rota sem o site e sem a `/` do começo, como `Pedidos/V2x`, pode sair, com aviso. Uma senha com um
+espaço antes de uma `/` também passa.
+
+**Testes.** Unitários em `target/cracked_hashes.rs` e as linhas guardadas de `tests/reading`. Em 37 tipos de hash, com
+2.000 senhas ou mais em cada um, nenhum dos que têm começo próprio deixa um pedaço na lista. Das 508 formas de linha
+medidas, nenhuma piorou. Num arquivo passado direto, 368 das 394 formas de ferramentas e arquivos comuns ficam abaixo de
+uma senha em cada 100, contra 351 antes.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** o `wlbr target` deixa fora da lista os hashes de começo conhecido, como `$2y$` e `$P$`, com as senhas
+deles, e a senha da saída do `john --show`, e aponta a linha, se dela saía um nome. Um hash sem começo próprio, como o
+DES crypt, ainda pode deixar um pedaço, e a senha que só tem letras. Uma lista feita com uma versão anterior a partir
+desses arquivos pode ter senhas: gere-a de novo.
 
 ### Os comandos do `README.md` pediam nomes que executam uma ação
 
@@ -321,9 +358,9 @@ bloqueia. O resultado continua só no log.
 
 ### O que o `wlbr target` lê passa a ser conferido contra a saída real das ferramentas
 
-Um teste passa ao `target` 280 linhas soltas e a saída de 13 ferramentas, e falha se um nome, um parâmetro ou um aviso é
-outro. Antes, só se via o que mudou comparando à mão com a última versão publicada, com linhas de fora do repositório.
-Por isso, dois defeitos que tiravam nomes chegaram à `main`.
+Um teste passa ao `target` mais de 300 linhas soltas e a saída de 13 ferramentas, e falha se um nome, um parâmetro ou um
+aviso é outro. Antes, só se via o que mudou comparando à mão com a última versão publicada, com linhas de fora do
+repositório. Por isso, dois defeitos que tiravam nomes chegaram à `main`.
 
 **Como funciona.** O resultado de cada linha e de cada saída fica guardado, lido como um arquivo passado direto e como
 um arquivo numa pasta. Quando a leitura muda, o teste mostra cada caso como era e como ficou e diz que arquivo copiar, e

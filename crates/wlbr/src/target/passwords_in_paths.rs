@@ -144,7 +144,7 @@ fn starts_with_a_route(text: &str) -> bool {
         }
 }
 
-fn is_a_name(text: &str) -> bool {
+pub fn is_a_name(text: &str) -> bool {
     let text = decoded(text);
     text.is_empty() || NUMBER_OR_VERSION.is_match(&text) || WORDS.is_match(&text)
 }
