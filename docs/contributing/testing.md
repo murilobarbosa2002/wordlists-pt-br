@@ -10,13 +10,17 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
   interna foi chamada.
 - **O nome diz o comportamento,** não a função: `target_refuses_to_write_inside_the_repository`.
 - **Cubra as bordas:** vazio, falha, resposta cortada, duas vezes seguidas, a API que responde 500.
-- **Compare com a última versão publicada** uma mudança no que o `wlbr target` lê ou aponta, e não só com a `main`.
-  Passe as mesmas linhas de reconhecimento, inventadas, com site interno, porta, e-mail, JSON e um campo de senha vazio,
-  com aspa e com uma sonda de injeção, à versão publicada e ao programa com a mudança, e veja que nomes e avisos somem.
-  Um defeito que entrou depois da versão não aparece na comparação com a `main`, e [já
-  aconteceu](../bugs/target.md#o-wlbr-target-perdia-os-nomes-de-um-site-interno-com-porta). Uma forma que falta nas
-  linhas inventadas [também
-  passa](../bugs/target.md#o-wlbr-target-perdia-os-nomes-depois-de-uma-senha-vazia-ou-com-aspa). Nada faz isso sozinho.
+- **Uma mudança no que o `wlbr target` lê ou aponta aparece em `tests/reading.rs`,** de `crates/wlbr`. Ele passa ao
+  `target` as linhas e as saídas de ferramentas de [`tests/reading`](../../crates/wlbr/tests/reading/README.md) e falha
+  se um nome, um parâmetro ou um aviso é outro. Leia cada caso que ele mostra antes de aceitar o resultado novo: um nome
+  ou um aviso que sumiu pode ser um defeito, e [já
+  foi](../bugs/target.md#o-wlbr-target-perdia-os-nomes-de-um-site-interno-com-porta).
+- **O que falta nessas linhas passa,** e [já
+  passou](../bugs/target.md#o-wlbr-target-perdia-os-nomes-depois-de-uma-senha-vazia-ou-com-aspa). Uma mudança na leitura
+  traz os casos dela: o que tem de mudar e o que não pode. Para achar o que ninguém previu, passe outras linhas
+  inventadas à última versão publicada e ao programa com a mudança, e compare. Só com a `main` não basta: um defeito que
+  já está nela não aparece. Ponha um site interno com porta, um e-mail, um JSON e um campo de senha vazio, com aspa e
+  com uma sonda de injeção. Nada faz isso sozinho.
 - **Um teste que falha é um defeito,** no código ou no teste. Descubra qual antes de mudar qualquer um dos dois. "Já
   estava falhando" não é resposta, e nunca se enfraquece um teste para ele passar.
 
@@ -25,7 +29,8 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | O quê | Como |
 | --- | --- |
 | Uma regra | Uma função pura, num `#[cfg(test)] mod` no mesmo arquivo. O padrão |
-| Uma propriedade que vale para toda entrada | `proptest`: todo CPF e CNPJ válido é detectado, todo caminho da lista do alvo cabe numa URL |
+| Uma propriedade que vale para toda entrada | `proptest`: todo CPF e CNPJ válido é detectado, todo caminho da lista do alvo cabe numa URL, e, numa linha só, fora de uma chave ou de um certificado, a trava contra segredo não põe nome novo, não cala um aviso e não tira um nome sem avisar |
+| O que o `wlbr target` lê de uma linha ou da saída de uma ferramenta | `tests/reading.rs`, em `crates/wlbr`, contra o resultado guardado em `tests/reading` |
 | O CLI inteiro | `assert_cmd` contra uma pasta temporária (`tempfile`): `tests/target.rs`, em `crates/wlbr`, e `tests/cli.rs`, em cada pacote |
 | Os arquivos do próprio repositório | Um teste que os lê direto, em `crates/wlbr-lists`: `tests/frameworks.rs` (índice e fontes), `tests/third_party.rs` (hash e licença), `tests/first_pass.rs` (a primeira passada tem todo nome de tecnologia e nenhuma ação) e `tests/actions.rs` (o filtro tira os nomes de ação e deixa os outros) |
 | Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/`, `scripts/changelog/`, `scripts/release/`, `scripts/refactoring/`, `scripts/site/` e `scripts/writing/` |
@@ -39,6 +44,9 @@ local em `scripts/hooks/test_check_flow.py`. Um mock de um módulo nosso testa o
 - **Nenhum dado real em fixture.** Use valores que você inventou, ou gere (os testes de CPF e CNPJ montam números
   válidos a partir de uma base). Nunca um domínio, um termo ou uma rota que veio de um cliente: veja
   [privacidade](privacy.md).
+- **A saída de uma ferramenta é gravada contra um site ou uma pasta inventados,** na própria máquina e sem rede, e não
+  pode trazer o nome dela nem uma pasta sua: [como
+  gravar](../../crates/wlbr/tests/reading/README.md#gravar-a-saída-de-uma-ferramenta).
 
 ## Um teste que roda `git`
 
@@ -57,7 +65,8 @@ teste, como a de assinar todo commit. `scripts/changelog/test_release_tag.py` a 
   Em `tests/cli.rs`, do `wlbr-lists`, passa por `native` quando o caminho aparece na mensagem esperada. Ficam com `/`
   nos dois sistemas o nome da lista combinada, nas mensagens de gravada e de fora de sincronia, e o da pasta sem termos
   que o `generate` recusa.
-- Quebra de linha é LF, em arquivo gerado e em fixture (`.gitattributes` garante isso no Git).
+- Quebra de linha é LF, em arquivo gerado e em fixture (`.gitattributes` garante isso no Git). A exceção são as saídas
+  de `crates/wlbr/tests/reading/tools`, que ficam como a ferramenta as escreveu.
 - Não dependa do fuso horário, do idioma do sistema nem da ordem dos arquivos numa pasta.
 - Para simular um arquivo que não abre, ponha uma pasta no lugar dele: a leitura e a gravação falham no Windows e no
   Linux. O `verify` e o `diff` entrariam nessa pasta, e o `generate` a recusa em `vocabulary/sectors/` e
@@ -100,9 +109,10 @@ No caminho:
   [alguém pode depender dele](https://michaelfeathers.silvrback.com/characterization-testing). A exceção é dado pessoal
   ou de cliente numa saída: pare e avise quem mantém.
 - **Uma função extraída não ganha um teste só por existir,** se um teste do mesmo arquivo [já passa por
-  ela](https://blog.cleancoder.com/uncle-bob/2017/10/03/TestContravariance.html). Os de `target.rs` entram todos por
-  `count_names` e `build_target_lists`: dividir o arquivo não pode mudar nenhum. Uma regra que só um teste do CLI
-  alcança, como era a dos cortes, ganha o dela.
+  ela](https://blog.cleancoder.com/uncle-bob/2017/10/03/TestContravariance.html). Os de `target.rs` entram por
+  `count_names` e `build_target_lists`: dividir o arquivo não pode mudar nenhum. A exceção é o que sorteia linhas,
+  `the_lock_never_adds_a_name_nor_hides_what_it_takes`, que compara com a leitura sem a trava e muda junto. Uma regra
+  que só um teste do CLI alcança, como era a dos cortes, ganha o dela.
 - **Um teste que lê o código não acompanha a mudança.** `the_binary_never_embeds_list_files`, em `tests/third_party.rs`,
   de `crates/wlbr-lists`, lê a pasta `src` de cada pacote, com as subpastas. Se o código sair dali, o teste continua
   verde sem ler o que saiu.

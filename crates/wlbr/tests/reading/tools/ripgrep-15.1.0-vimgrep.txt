@@ -1,0 +1,38 @@
+projeto/config/.env.producao:1:9:APP_URL=http://loja.exemplo
+projeto/config/.env.producao:1:14:APP_URL=http://loja.exemplo
+projeto/config/.env.producao:1:15:APP_URL=http://loja.exemplo
+projeto/config/.env.producao:2:11:LOGIN_URL=/conta/entrar
+projeto/config/.env.producao:2:17:LOGIN_URL=/conta/entrar
+projeto/config/.env.producao:3:17:DB_PASSWORD=Abc1/xyz
+projeto/config/.env.producao:4:20:DATABASE_URL=mysql://loja:Abc123@10.0.0.5:3306/loja
+projeto/config/.env.producao:4:21:DATABASE_URL=mysql://loja:Abc123@10.0.0.5:3306/loja
+projeto/config/.env.producao:4:47:DATABASE_URL=mysql://loja:Abc123@10.0.0.5:3306/loja
+projeto/src/rotas.js:3:10:app.get("/conta/entrar", mostrarEntrada);
+projeto/src/rotas.js:3:16:app.get("/conta/entrar", mostrarEntrada);
+projeto/src/rotas.js:4:11:app.post("/api/v1/pedidos/cancelar", cancelarPedido);
+projeto/src/rotas.js:4:15:app.post("/api/v1/pedidos/cancelar", cancelarPedido);
+projeto/src/rotas.js:4:18:app.post("/api/v1/pedidos/cancelar", cancelarPedido);
+projeto/src/rotas.js:4:26:app.post("/api/v1/pedidos/cancelar", cancelarPedido);
+projeto/src/rotas.js:5:18:const estoque = "http://loja.exemplo/api/v1/estoque/consultar";
+projeto/src/rotas.js:5:23:const estoque = "http://loja.exemplo/api/v1/estoque/consultar";
+projeto/src/rotas.js:5:24:const estoque = "http://loja.exemplo/api/v1/estoque/consultar";
+projeto/src/rotas.js:5:37:const estoque = "http://loja.exemplo/api/v1/estoque/consultar";
+projeto/src/rotas.js:5:41:const estoque = "http://loja.exemplo/api/v1/estoque/consultar";
+projeto/src/rotas.js:5:44:const estoque = "http://loja.exemplo/api/v1/estoque/consultar";
+projeto/src/rotas.js:5:52:const estoque = "http://loja.exemplo/api/v1/estoque/consultar";
+projeto/src/rotas.js:6:7:const senha = "Abc123";
+recon/notas.txt:1:18:O painel abre em http://loja.exemplo/painel/relatorios depois do login.
+recon/notas.txt:1:23:O painel abre em http://loja.exemplo/painel/relatorios depois do login.
+recon/notas.txt:1:24:O painel abre em http://loja.exemplo/painel/relatorios depois do login.
+recon/notas.txt:1:37:O painel abre em http://loja.exemplo/painel/relatorios depois do login.
+recon/notas.txt:1:44:O painel abre em http://loja.exemplo/painel/relatorios depois do login.
+recon/notas.txt:2:14:Falta testar /api/v1/clientes
+recon/notas.txt:2:18:Falta testar /api/v1/clientes
+recon/notas.txt:2:21:Falta testar /api/v1/clientes
+recon/vazamento.txt:1:1:http://loja.exemplo/conta/entrar:maria:Abc123
+recon/vazamento.txt:1:6:http://loja.exemplo/conta/entrar:maria:Abc123
+recon/vazamento.txt:1:7:http://loja.exemplo/conta/entrar:maria:Abc123
+recon/vazamento.txt:1:20:http://loja.exemplo/conta/entrar:maria:Abc123
+recon/vazamento.txt:1:26:http://loja.exemplo/conta/entrar:maria:Abc123
+recon/vazamento.txt:2:22:ana@loja.exemplo:Abc1/xyz
+recon/vazamento.txt:3:13:loja.exemplo/painel:52998224725:Abc123

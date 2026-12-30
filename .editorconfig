@@ -10,3 +10,8 @@ indent_size = 2
 
 [*.py]
 indent_size = 4
+
+[crates/wlbr/tests/reading/tools/**]
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

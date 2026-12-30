@@ -1,0 +1,643 @@
+## Credencial vazada
+
+https://loja.exemplo/entrar:maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+https://loja.exemplo/entrar:maria:Abc1/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+https://loja.exemplo:maria:Abc123
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+https://loja.exemplo:8443/entrar:maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+https://loja.exemplo/entrar:maria@loja.exemplo:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+https://loja.exemplo/entrar:LOJA/maria:Abc123
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+https://loja.exemplo/entrar;maria;Abc/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/entrar|maria|Abc/xyz
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+https://loja.exemplo/entrar;200;maria;Abc/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/entrar;12.345-maria;Abc1/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/a|12345-6|v1/painel
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+loja.exemplo/entrar:maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+loja.exemplo:maria:Abc123
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+loja.exemplo;maria;Abc/xyz
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+/entrar:maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+maria:Abc123:https://loja.exemplo/entrar
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+maria@loja.exemplo:Abc123:https://loja.exemplo/entrar
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+maria:https://loja.exemplo/entrar:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+maria:https://loja.exemplo/entrar:Abc1/xyz
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+11.222.333/0001-81:https://loja.exemplo/entrar:Abc1/xyz
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+loja.exemplo/login.php:52998224725:Abc123
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+loja.exemplo/login.php:529.982.247-25:Abc123
+    arquivo e pasta: URLs: 1; nomes: login.php login logins; aviso de senha ou documento: 1
+loja.exemplo/login.php:11987654321:flamengo
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+loja.exemplo/login.php:123456:Abc123
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+https://loja.exemplo/login.php:52998224725:Abc123
+    arquivo e pasta: URLs: 1; nomes: login.php login logins; aviso de senha ou documento: 1
+recon/vazamento.txt:12:loja.exemplo/entrar:maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+recon/vazamento.txt:12:52998224725:Abc123
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+recon/vazamento.txt:52998224725:Abc123
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+web/dump.sql:maria:https://loja.exemplo/entrar:Abc123
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+2026-12-29 10:20:30 https://loja.exemplo/entrar:maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+1234/56789:https://loja.exemplo/entrar:Abc123
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+recon/vazamento.txt:1:123:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+recon/vazamento.txt:12:12345:loja.exemplo/entrar:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+x http.url=https://loja.exemplo/entrar;maria;Abc/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar
+loja.exemplo/entrar:1234/56789-0:Abc1/xyz
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+loja.exemplo/entrar:11.222.333/0001-81:Abc123
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+LOJA/maria:https://loja.exemplo/entrar:flamengo
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+maria@loja.exemplo:12345
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0
+recon/vazamento.txt:12:52998224725:123456
+    arquivo: URLs: 1; nomes: recon vazamento.txt:12 recons; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+maria:https://loja.exemplo/entrar:Abc.1/xyz
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+12:maria:https://loja.exemplo/entrar:Abc1/xyz
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+
+## Senha antes do @
+
+https://ana:Abc123@loja.exemplo/conta
+    arquivo e pasta: URLs: 1; nomes: conta contas; aviso de senha ou documento: 1
+https://ana:Abc)123@loja.exemplo/conta
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+https://ana:Abc}123@loja.exemplo/conta
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+https://ana:Abc>123@loja.exemplo/conta
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+https://ana:Abc"123@loja.exemplo/conta
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+https://ana:Abc/xyz@loja.exemplo/conta
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+https://ana.silva:Abc123@loja.exemplo/conta
+    arquivo e pasta: URLs: 1; nomes: conta contas; aviso de senha ou documento: 1
+mysql://root:Abc/xyz@10.0.0.5
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+mysql://root:Abc123@127.0.0.1:3306/loja
+    arquivo e pasta: URLs: 1; nomes: loja lojas; aviso de senha ou documento: 1
+ftp://ana:Abc123@10.0.0.5/pasta
+    arquivo e pasta: URLs: 1; nomes: pasta pastas; aviso de senha ou documento: 1
+DATABASE_URL=mysql://root:Abc123@127.0.0.1/loja
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+DATABASE_URL=postgres://ana:Abc+123@10.0.0.5:5432/loja
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+https://loja.exemplo/ir?u=https://ana:Abc123@10.0.0.5/
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u; aviso de senha ou documento: 1
+https://loja.exemplo/ir?u=postgres://root:Abc+123@10.0.0.5/conta
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u; aviso de senha ou documento: 1
+https://loja.exemplo/ir?u=https://ana:Abc123!@outra.exemplo/
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u; aviso de senha ou documento: 1
+https://loja.exemplo/ir?u=mysql://root:Abc123@127.0.0.1/loja&nome=ana
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: nome u; aviso de senha ou documento: 1
+https://loja.exemplo/ir?u=ana:Abc123@outra.exemplo
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u; aviso de senha ou documento: 1
+(https://ana:)Abc123@loja.exemplo)
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+mysql://ana:4?Abc=1@loja.exemplo
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+**https://loja.exemplo:8443**(@ana)
+    arquivo e pasta: URLs: 1
+https://loja.exemplo/ir?u=https%3A%2F%2Fana%3AAbc)123%40loja.exemplo
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u; aviso de senha ou documento: 1
+
+## Senha num parâmetro ou num formulário
+
+https://loja.exemplo/entrar?senha=abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha; aviso de senha ou documento: 1
+https://loja.exemplo/entrar?senha=%23Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha; aviso de senha ou documento: 1
+https://loja.exemplo/entrar?senha=%26Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha; aviso de senha ou documento: 1
+https://loja.exemplo/entrar?user_pass=Abc123&proximo=conta
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: proximo user_pass userPass userpass; aviso de senha ou documento: 1
+https://loja.exemplo/entrar?newpassword=Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: newpassword; aviso de senha ou documento: 1
+https://loja.exemplo/entrar?usuario=ana&pwd=Abc1/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: pwd usuario; aviso de senha ou documento: 1
+usuario=ana&senha=Abc/xyz
+    arquivo e pasta: URLs: 1; parâmetros: senha usuario; aviso de senha ou documento: 1
+usuario=ana.silva&senha=Abc123
+    arquivo e pasta: URLs: 1; parâmetros: senha usuario; aviso de senha ou documento: 1
+usuario=ana&senha=Abc123&lembrar=1
+    arquivo e pasta: URLs: 1; parâmetros: lembrar senha usuario; aviso de senha ou documento: 1
+recon/dump.txt:12:usuario=ana.silva&senha=Abc/xyz
+    arquivo e pasta: URLs: 1; parâmetros: senha usuario; aviso de senha ou documento: 1
+http.url=https://loja.exemplo/a,senha='Abc123'
+    arquivo e pasta: URLs: 1; nomes: a; aviso de senha ou documento: 1
+http.url=https://loja.exemplo,senha=Abc/xyz
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+http.url=https://loja.exemplo/painel?senha=Abc123
+    arquivo e pasta: URLs: 1; nomes: painel paineis; parâmetros: senha; aviso de senha ou documento: 1
+url=https://loja.exemplo/busca?q=d'agua&senha=Abc123
+    arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: q senha; aviso de senha ou documento: 1
+GET,https://loja.exemplo/conta?senha=abc123
+    arquivo e pasta: URLs: 1; nomes: conta contas; parâmetros: senha; aviso de senha ou documento: 1
+{"url":"https://loja.exemplo/a","origem":"https://loja.exemplo/b?senha=Abc123"}
+    arquivo e pasta: URLs: 2; nomes: a b; parâmetros: senha; aviso de senha ou documento: 1
+"GET /entrar?usuario=ana&senha=Abc123 HTTP/1.1" 200 12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha usuario; aviso de senha ou documento: 1
+Content-Type: multipart/form-data; boundary=limite¶¶--limite¶Content-Disposition: form-data; name="usuario"¶¶ana¶--limite¶Content-Disposition: form-data; name="senha"¶¶Abc/xyz¶--limite--
+    arquivo: URLs: 5; nomes: --limite --limite-- ana __limite limite __limite__; aviso de senha ou documento: 10
+    pasta: URLs: 0; aviso de senha ou documento: 10
+'?senha="Abc&perfil=1"'
+    arquivo e pasta: URLs: 1; parâmetros: senha; aviso de senha ou documento: 1
+?senha='Abc&perfil=''
+    arquivo e pasta: URLs: 1; parâmetros: perfil senha; aviso de senha ou documento: 1
+maria:Abc=1&xyz=2
+    arquivo e pasta: URLs: 0
+ativo=a&&b/c=d;
+    arquivo e pasta: URLs: 0
+https://loja.exemplo/app#/entrar?senha=Abc123
+    arquivo e pasta: URLs: 1; nomes: app; aviso de senha ou documento: 1
+https://loja.exemplo/ir?volta=https://loja.exemplo/entrar?senha=Abc123
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: volta; aviso de senha ou documento: 1
+usuario=ana&senha=Abc/xyz]]></request>
+    arquivo e pasta: URLs: 1; parâmetros: senha usuario; aviso de senha ou documento: 1
+
+## Linha de configuração
+
+DB_PASSWORD = Abc/xyz
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+DB_PASSWORD=Abc123
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+DB_PASSWORD=Abc.123
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+DB_PASSWORD=Abc/xyz
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+DB_PASSWORD=Abc/xyz;
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+DB_PASSWORD==Abc/xyz
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+DB_PASSWORD+=Abc/xyz
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
++DB_PASSWORD=Abc/xyz
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+DB_PASSWORD="Abc123"
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+DB_PASSWORD='Abc/xyz/w';
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+DB_PASSWORD=Abc)/xyz
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+DB_PASSWORD=Abc /xyz
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+"DB_PASSWORD=\"Abc /xyz\""
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+export DB_PASSWORD=Abc/xyz
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+recon/.env:3:DB_PASSWORD=Abc/xyz
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+recon/deploy.sh:12:DB_PASSWORD=Abc/xyz
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+smtp_pass=Abc/xyz
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+level=info,http.url=https://loja.exemplo,senha=Abc123
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+INFO user='-' http.url=https://loja.exemplo/painel,usuario='ana@loja.exemplo'
+    arquivo e pasta: URLs: 1; nomes: painel paineis; aviso de senha ou documento: 1
+x http.url=https://loja.exemplo/a:b=1:c:2
+    arquivo e pasta: URLs: 1; nomes: a; aviso de senha ou documento: 1
+
+## Chave e token
+
+API_KEY=/abc/xyz
+    arquivo: URLs: 1; aviso de token ou telefone: 1
+    pasta: URLs: 0
+CLIENT_SECRET=/conta/chave
+    arquivo: URLs: 1; aviso de token ou telefone: 1
+    pasta: URLs: 0
+AWS_SECRET_ACCESS_KEY=/abc/xyz
+    arquivo: URLs: 1; aviso de token ou telefone: 1
+    pasta: URLs: 0
+recon/.env:3:API_KEY=/abc/xyz
+    arquivo: URLs: 1; aviso de token ou telefone: 1
+    pasta: URLs: 0
+https://loja.exemplo/a/abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1/painel
+    arquivo e pasta: URLs: 1; nomes: a painel paineis; aviso de token ou telefone: 1
+https://loja.exemplo/a?token=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+    arquivo e pasta: URLs: 1; nomes: a; parâmetros: token; aviso de token ou telefone: 1
+CHAVE=Abc/xyz;
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+
+## Chave privada
+
+/antes¶-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/aB3/dE6gH9=¶-----END §-----¶/depois
+    arquivo e pasta: URLs: 2; nomes: antes depois; aviso de senha ou documento: 2
+recon/chave.pem:1:-----BEGIN RSA §-----¶recon/chave.pem:2:aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶recon/chave.pem:3:/aB3/dE6gH9=¶recon/chave.pem:4:-----END RSA §-----
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/aB3/dE6gH9=¶-----END §-----¶/depois
+    arquivo e pasta: URLs: 1; nomes: depois; aviso de senha ou documento: 4
+PuTTY-User-Key-File-3: ssh-rsa¶Encryption: none¶Public-Lines: 2¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/aB3/dE6gH9=¶Private-Lines: 2¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/abc/def/ghi¶Private-MAC: 0123456789abcdef¶/depois
+    arquivo e pasta: URLs: 1; nomes: depois; aviso de senha ou documento: 6
+aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN
+    arquivo: URLs: 0; aviso de token ou telefone: 1
+    pasta: URLs: 0
+-----BEGIN CERTIFICATE-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/aB3/dE6gH9=¶-----END CERTIFICATE-----¶/depois
+    arquivo e pasta: URLs: 1; nomes: depois
+-----BEGIN §-----¶/Abc/xyz+D3f0uVw/Abc/xyz+D3f0uVw/Abc/xyz+D3f0uVw/Abc/xyz+D3f0uVw¶$senha = /Ab1/Cd2;¶/fim
+    arquivo e pasta: URLs: 2; nomes: fim; aviso de senha ou documento: 1 3
+/entrar¶aB3/word/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/word/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9¶aB3/dE6gH9=¶/sair
+    arquivo: URLs: 2; nomes: entrar sair; aviso de token ou telefone: 2 3 4 5
+    pasta: URLs: 2; nomes: entrar sair
+aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/painel/clientes¶-----END §-----
+    arquivo e pasta: URLs: 1; nomes: clientes painel paineis; aviso de senha ou documento: 4
+-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/NF/CTE¶/painel
+    arquivo e pasta: URLs: 2; nomes: CTE NF painel cte nf paineis; aviso de senha ou documento: 1
+aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶abcdefg=¶/sair
+    arquivo: URLs: 1; nomes: sair; aviso de token ou telefone: 1 2
+    pasta: URLs: 1; nomes: sair
+-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶abcdefg=¶/sair
+    arquivo e pasta: URLs: 1; nomes: sair; aviso de senha ou documento: 1
+-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶https://loja.exemplo/painel¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶-----END §-----¶/depois
+    arquivo e pasta: URLs: 2; nomes: depois painel paineis; aviso de senha ou documento: 1
+-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/conta/entrar¶-----END §-----¶/depois
+    arquivo e pasta: URLs: 1; nomes: depois; aviso de senha ou documento: 1
+Private-Lines: 1¶conta/entrar
+    arquivo: URLs: 1; nomes: conta entrar contas; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+Private-Lines: 1¶/boletos/aB3dE6gH9jK2mN5pQ8sT1vW4aB3dE6g
+    arquivo e pasta: URLs: 1; nomes: boletos; aviso de senha ou documento: 1
+Private-Lines: 14¶/ListarClientes/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/
+    arquivo e pasta: URLs: 1; nomes: ListarClientes bC4 listarclientes bc4; aviso de senha ou documento: 1
+{"chave":"-----BEGIN §-----\naB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN\n-----END §-----\n","url":"https://loja.exemplo/painel"}
+    arquivo e pasta: URLs: 1; nomes: painel paineis; aviso de senha ou documento: 1
+
+## Documento e e-mail
+
+529.982.247-25
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+52998224725
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+11.222.333/0001-81
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+https://loja.exemplo/cliente/529.982.247-25/boleto
+    arquivo e pasta: URLs: 1; nomes: boleto cliente boletos clientes; aviso de senha ou documento: 1
+https://loja.exemplo/cliente/52998224725/boleto
+    arquivo e pasta: URLs: 1; nomes: boleto cliente boletos clientes; aviso de senha ou documento: 1
+https://loja.exemplo/busca?cpf=529.982.247-25
+    arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: cpf; aviso de senha ou documento: 1
+https://loja.exemplo/conta/ana@loja.exemplo/pedidos
+    arquivo e pasta: URLs: 1; nomes: conta pedidos contas; aviso de senha ou documento: 1
+http://intranet:8080/busca?q=abc&email=ana@loja.exemplo
+    arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: email q; aviso de senha ou documento: 1
+https://loja.exemplo/contato/11987654321
+    arquivo e pasta: URLs: 1; nomes: contato contatos; aviso de token ou telefone: 1
+https://loja.exemplo/empresa/12ABC345/01DE-35
+    arquivo e pasta: URLs: 1; nomes: empresa empresas; aviso de senha ou documento: 1
+https://loja.exemplo/relatorio-2024
+    arquivo e pasta: URLs: 1; nomes: relatorio-2024 relatorio_2024 relatorio2024
+https://loja.exemplo/arquivos/3f2b8c1e
+    arquivo e pasta: URLs: 1; nomes: arquivos
+https://loja.exemplo/como-pagar-o-seu-boleto-em-atraso
+    arquivo e pasta: URLs: 1
+https://loja.exemplo/dispositivos/00:1a:2b:3c:4d:5e/status
+    arquivo e pasta: URLs: 1; nomes: dispositivos status
+
+## Linhas comuns: endereços
+
+https://loja.exemplo/pedidos/cancelar?pagina=1&ordem=nome
+    arquivo e pasta: URLs: 1; nomes: cancelar pedidos; parâmetros: ordem pagina
+https://loja.exemplo/pedidos:cancelar
+    arquivo e pasta: URLs: 1; nomes: pedidos:cancelar
+https://loja.exemplo/pedidos:cancelar/1a
+    arquivo e pasta: URLs: 1; nomes: 1a pedidos:cancelar
+https://loja.exemplo/wiki/Usuario:Maria
+    arquivo e pasta: URLs: 1; nomes: Usuario:Maria wiki usuario:maria
+https://loja.exemplo/api/v1:batch
+    arquivo e pasta: URLs: 1; nomes: api v1:batch
+https://loja.exemplo/app,v2/pedidos
+    arquivo e pasta: URLs: 1; nomes: app pedidos
+https://loja.exemplo:8443/painel/relatorio
+    arquivo e pasta: URLs: 1; nomes: painel relatorio paineis relatorios
+https://loja.exemplo/login.php
+    arquivo e pasta: URLs: 1; nomes: login.php login logins
+https://loja.exemplo/logo@2x.png
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+https://loja.exemplo/a)b/conta
+    arquivo e pasta: URLs: 1; nomes: a
+https://loja.exemplo/#/painel/clientes
+    arquivo e pasta: URLs: 1
+http://intranet/painel/clientes
+    arquivo e pasta: URLs: 1; nomes: clientes painel paineis
+http://intranet:8080/painel/clientes
+    arquivo e pasta: URLs: 1; nomes: clientes painel paineis
+http://intranet:8080/npm/@app/ui
+    arquivo e pasta: URLs: 1; nomes: @app npm ui
+http://10.0.0.5:8080/painel
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+wss://loja.exemplo/eventos/pedidos
+    arquivo e pasta: URLs: 1; nomes: eventos pedidos
+loja.exemplo/pedidos
+    arquivo: URLs: 1; nomes: pedidos
+    pasta: URLs: 0
+/painel/relat%F3rio.aspx
+    arquivo e pasta: URLs: 1; nomes: painel relat%C3%B3rio.aspx paineis relatorio.aspx relatorio relatorios
+/painel/clientes
+    arquivo e pasta: URLs: 1; nomes: clientes painel paineis
+login.php
+    arquivo: URLs: 1
+    pasta: URLs: 0
+painel
+    arquivo: URLs: 1; nomes: painel paineis
+    pasta: URLs: 0
+https://loja.exemplo/ir?volta=http://intranet:8080&q=@bia
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: q volta
+https://loja.exemplo/ir?volta=http://loja:8080&hora=10:30&autor=@bia
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: autor hora volta
+https://loja.exemplo/fonte?css=http://loja:8080&family=Inter:wght@400
+    arquivo e pasta: URLs: 1; nomes: fonte fontes; parâmetros: css family
+https://loja.exemplo/ir?volta=http://loja:8080&scope=read:org+user:email
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: scope volta
+https://loja.exemplo/ir?volta=https%3A%2F%2Floja.exemplo%3A8443%2Fconta&filtro[nome]=ana&perfil=%40loja
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: filtro[nome] perfil volta
+https://loja.exemplo/ir?repo=ssh://gitlab.loja.exemplo:grupo/app.git&filtro=x&autor=ana@loja.exemplo
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: autor filtro repo; aviso de senha ou documento: 1
+https://loja.exemplo/ir?url=http://loja:8080&text=Veja+isso+de+@bia
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: text url
+http://loja:8080/busca?q=1'&perfil=@ana
+    arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: perfil q
+ssh://git@loja.exemplo:grupo/projeto.git
+    arquivo e pasta: URLs: 0
+https://loja.exemplo/:w:/painel
+    arquivo e pasta: URLs: 1; nomes: :w: painel paineis
+d'agua origem=https://loja.exemplo/painel'novo
+    arquivo e pasta: URLs: 1
+a 'origem=https://loja.exemplo/painel',novo
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+x http.url=https://loja.exemplo/%C3%A7/painel
+    arquivo e pasta: URLs: 1; nomes: painel %C3%A7 paineis c
+x http.url=https://loja.exemplo/painel/Ana%20Lima/fotos
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+x http.url=https://loja.exemplo/painel;jsessionid=9?pagina=1
+    arquivo e pasta: URLs: 1; nomes: painel paineis; parâmetros: pagina
+http://[::1]:8080/painel?email=ana@loja.exemplo
+    arquivo e pasta: URLs: 1; nomes: painel paineis; parâmetros: email; aviso de senha ou documento: 1
+
+## Linhas comuns: logs, código e ferramentas
+
+INFO:root:https://loja.exemplo/painel
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+10:20:30.123:INFO:https://loja.exemplo/painel
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+2026-12-29T10:20:30.123-03:00 GET https://loja.exemplo/painel 200
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+level=info http.url=https://loja.exemplo/pedidos status=200
+    arquivo e pasta: URLs: 1; nomes: pedidos
+10.0.0.9 - - [29/Dec/2026:10:20:30 -0300] "GET /painel/clientes?pagina=2 HTTP/1.1" 200 12
+    arquivo e pasta: URLs: 1; nomes: clientes painel paineis; parâmetros: pagina
+GET /painel/clientes
+    arquivo e pasta: URLs: 1; nomes: clientes painel paineis
+POST /area/pedidos HTTP/1.1
+    arquivo e pasta: URLs: 1; nomes: area pedidos areas
+12:https://loja.exemplo/a,10.0.0.5:8080,/conta
+    arquivo e pasta: URLs: 1; nomes: a conta contas
+https://loja.exemplo/a,200,/conta
+    arquivo e pasta: URLs: 1; nomes: a conta contas
+https://loja.exemplo/pedidos;200;text/html
+    arquivo e pasta: URLs: 1; nomes: html pedidos
+metodo,url,status¶GET,https://loja.exemplo/pedidos?pagina=1,200
+    arquivo e pasta: URLs: 1; nomes: pedidos; parâmetros: pagina
+"https://loja.exemplo/painel"
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+<a href="https://loja.exemplo/painel/novo">novo</a>
+    arquivo e pasta: URLs: 1; nomes: novo painel novos paineis
+<loc>https://loja.exemplo/noticias</loc>
+    arquivo e pasta: URLs: 1; nomes: noticias
+<url><![CDATA[https://loja.exemplo/painel/novo?pagina=1]]></url>
+    arquivo e pasta: URLs: 1; nomes: novo painel novos paineis; parâmetros: pagina
+<path><![CDATA[/painel/novo?pagina=1]]></path>
+    arquivo e pasta: URLs: 0
+Disallow: /painel
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+Disallow:/interno
+    arquivo e pasta: URLs: 1; nomes: interno internos
+Allow: /publico/*
+    arquivo e pasta: URLs: 1; nomes: publico publicos
+Sitemap: https://loja.exemplo/sitemap.xml
+    arquivo e pasta: URLs: 1; nomes: sitemap.xml sitemap
+{"url":"https://loja.exemplo/pedidos?pagina=1\u0026ordem=nome","status_code":200}
+    arquivo e pasta: URLs: 1; nomes: pedidos; parâmetros: ordem pagina
+curl -d 'usuario=ana&senha=' https://loja.exemplo/entrar/cliente
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+user=ana password= referer=https://loja.exemplo/area
+    arquivo e pasta: URLs: 1; nomes: area areas
+https://loja.exemplo/entrar?usuario=admin&senha='&entrar=1&perfil=2
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: entrar perfil senha usuario; aviso de senha ou documento: 1
+https://loja.exemplo/entrar?senha=&proximo=/conta/dados
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: proximo senha
+$senha=$_POST['senha'];header("Location:https://loja.exemplo/area");
+    arquivo e pasta: URLs: 1; nomes: area areas
+DB_PASSWORD="" https://loja.exemplo/area
+    arquivo e pasta: URLs: 1; nomes: area areas
+PASSWORD_RESET_URL=https://loja.exemplo/conta/recuperar
+    arquivo e pasta: URLs: 1; nomes: conta recuperar contas
+LOGIN_URL=/conta/entrar
+    arquivo: URLs: 1; nomes: conta entrar contas
+    pasta: URLs: 0
+BASE_URL=https://loja.exemplo/api
+    arquivo e pasta: URLs: 1; nomes: api
+PASSWORD_MIN_LENGTH=8
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+axios.post('https://loja.exemplo/a?volta=http://loja',{a:'ana@loja.exemplo'})
+    arquivo e pasta: URLs: 1; nomes: a; parâmetros: volta
+fetch("/api/pedidos/novo")
+    arquivo e pasta: URLs: 0
+recon/urls.txt:https://loja.exemplo/painel
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+recon/urls.txt:12:https://loja.exemplo/painel
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+recon/rotas.txt:12:/painel/clientes
+    arquivo e pasta: URLs: 1; nomes: clientes painel paineis
+web/app.js:120:fetch("/api/pedidos")
+    arquivo e pasta: URLs: 0
+web/app.js:12000:https://loja.exemplo/api/pedidos
+    arquivo e pasta: URLs: 1; nomes: api pedidos
+web/rotas.php:12:Route::get('/painel/clientes', 'PainelController@index');
+    arquivo e pasta: URLs: 0
+Uma nota comum, sem nenhum endereço
+    arquivo e pasta: URLs: 0
+12:30:https://loja.exemplo/painel
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+12:30:00 /home/ana/recon/urls:https://loja.exemplo/painel
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+Disallow: /antigo # /novo/painel
+    arquivo e pasta: URLs: 2; nomes: antigo novo painel antigos novos paineis
+recon/urls.txt:12:https://loja.exemplo/a:api/v1
+    arquivo e pasta: URLs: 1; nomes: a:api v1
+-PWD=/var/www/loja
+    arquivo: URLs: 1; nomes: loja var www lojas
+    pasta: URLs: 0
+<a href="/entrar?senha=Abc123"> <a href="https://loja.exemplo/painel">
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+{"url":"https://loja.exemplo/painel","location":"/conta/entrar?proximo=/painel"}
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+
+## Limites conhecidos
+
+maria.silva/Abc123
+    arquivo: URLs: 1; nomes: Abc123 abc123
+    pasta: URLs: 0
+?:Abc123
+    arquivo: URLs: 1; parâmetros: :Abc123 :abc123
+    pasta: URLs: 0
+$P$B1234567/abcdefghijklmnopqrstu:Abc123
+    arquivo: URLs: 1; nomes: abcdefghijklmnopqrstu:Abc123 abcdefghijklmnopqrstu:abc123
+    pasta: URLs: 0
+loja.exemplo/maria:Abc123
+    arquivo: URLs: 1; nomes: maria:Abc123 maria:abc123
+    pasta: URLs: 0
+loja.exemplo/maria:Abc123@10.0.0.5
+    arquivo: URLs: 1
+    pasta: URLs: 0
+https://loja.exemplo/entrar::Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar::Abc123 entrar::abc123
+https://loja.exemplo/entrar/maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar maria:Abc123 maria:abc123
+https://loja.exemplo/entrar,maria,Abc/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar xyz
+https://loja.exemplo/entrar;maria;/Abc/xyz
+    arquivo e pasta: URLs: 1; nomes: Abc entrar xyz abc
+https://loja.exemplo/entrar;1234;Abc1/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar xyz
+https://loja.exemplo/entrar;loja/maria;Abc/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar maria xyz marias
+maria: https://loja.exemplo/entrar:Abc1/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar:Abc1 xyz entrar:abc1
+maria:/entrar:Abc123
+    arquivo: URLs: 1; nomes: entrar:Abc123 entrar:abc123
+    pasta: URLs: 0
+12:/entrar:maria:Abc123
+    arquivo: URLs: 1; nomes: entrar:maria:Abc123 entrar:maria:abc123
+    pasta: URLs: 0
+/entrar:LOJA/maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar:LOJA maria:Abc123 entrar:loja maria:abc123
+intranet/entrar:LOJA/maria:Abc123
+    arquivo: URLs: 1; nomes: entrar:LOJA intranet maria:Abc123 entrar:loja maria:abc123
+    pasta: URLs: 0
+intranet/entrar;maria;Abc1/xyz
+    arquivo: URLs: 1; nomes: entrar intranet xyz
+    pasta: URLs: 0
+web/dump.sql:1;maria:loja.exemplo/entrar:Abc123;ativo
+    arquivo: URLs: 1; nomes: dump.sql:1 entrar:Abc123 web entrar:abc123
+    pasta: URLs: 0
+web/dump.sql:1234:Abc123
+    arquivo: URLs: 1; nomes: Abc123 abc123
+    pasta: URLs: 0
+loja.exemplo/login.php:1234:flamengo
+    arquivo: URLs: 1; nomes: flamengo flamengos
+    pasta: URLs: 0
+recon/vazamento.txt:12:98:Abc123
+    arquivo: URLs: 1; nomes: Abc123 abc123
+    pasta: URLs: 0
+recon/vazamento.txt:123456:Abc123
+    arquivo: URLs: 1; nomes: Abc123 abc123
+    pasta: URLs: 0
+recon/vazamento.txt:12:12345:loja/entrar:Abc123
+    arquivo: URLs: 1; nomes: entrar:Abc123 loja entrar:abc123 lojas
+    pasta: URLs: 0
+12345:https://loja.exemplo/entrar:Abc/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar:Abc xyz entrar:abc
+recon/vazamento.txt-2-ana@loja.exemplo:/Abc/xyz
+    arquivo: URLs: 1; nomes: Abc recon xyz abc recons; aviso de senha ou documento: 1
+    pasta: URLs: 0
+app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque
+    arquivo e pasta: URLs: 1; nomes: ana:Abc1 app estoque ana:abc1 estoques; aviso de senha ou documento: 1
+app/.env-4-DATABASE_URL=mysql://ana:Abc1;xyz9@10.0.0.5/estoque
+    arquivo e pasta: URLs: 1; nomes: ana:Abc1 app estoque ana:abc1 estoques; aviso de senha ou documento: 1
+maria:https://loja.exemplo/entrar:flamengo/10
+    arquivo e pasta: URLs: 1; nomes: entrar:flamengo
+maria:https://loja.exemplo:Abc@1/xyz
+    arquivo e pasta: URLs: 1; nomes: xyz; aviso de senha ou documento: 1
+maria:https://loja.exemplo/entrar;id=1:Abc1/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar xyz
+ERROR:maria:https://loja.exemplo/entrar:flamengo
+    arquivo e pasta: URLs: 1; nomes: entrar:flamengo
+1234/56789-0:Abc1?xyz:https://loja.exemplo/entrar
+    arquivo e pasta: URLs: 1; parâmetros: xyz; aviso de senha ou documento: 1
+/p:Abc123
+    arquivo e pasta: URLs: 1; nomes: p:Abc123 p:abc123
+senha: /Abc/xyz
+    arquivo e pasta: URLs: 1; nomes: Abc xyz abc
+usuario=ana&senha=Abc /xyz
+    arquivo e pasta: URLs: 1; nomes: xyz
+loja.exemplo/entrar:maria:Abc /xyz
+    arquivo e pasta: URLs: 1; nomes: xyz
+https://joao.silva:/Abc/x@loja.exemplo
+    arquivo e pasta: URLs: 1; nomes: Abc abc; aviso de senha ou documento: 1
+maria;Abc/xyz
+    arquivo: URLs: 1; nomes: maria xyz marias
+    pasta: URLs: 0
+https://loja.exemplo/a?id=1:maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: a; parâmetros: id
+https://loja.exemplo/a?pin=Abc123
+    arquivo e pasta: URLs: 1; nomes: a; parâmetros: pin
+API_KEY: /abc/xyz
+    arquivo e pasta: URLs: 1; nomes: abc xyz
+https://loja.exemplo/ir?u=ana:Abc123!@outra.exemplo
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u
+https://loja.exemplo/a?x=1&proxy=ana:Abc123@10.0.0.5:3128
+    arquivo e pasta: URLs: 1; nomes: a; parâmetros: proxy x
+<senha>Abc/xyz</senha>
+    arquivo e pasta: URLs: 0
+AUTH_TOKEN=abc/xyz
+    arquivo e pasta: URLs: 0
+aB3/word/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9
+    arquivo: URLs: 1; nomes: aB3 word ab3
+    pasta: URLs: 0
+https://loja.exemplo/entrar?senha='!Abc&xyz=1'
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha xyz; aviso de senha ou documento: 1
+/entrar¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶abc/xyz=¶/sair
+    arquivo: URLs: 3; nomes: abc entrar sair; aviso de token ou telefone: 2 3
+    pasta: URLs: 2; nomes: entrar sair
+aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/abc/fgh=¶/sair
+    arquivo: URLs: 2; nomes: abc sair; aviso de token ou telefone: 1 2
+    pasta: URLs: 2; nomes: abc sair
+-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶qrs/tuv=¶/sair
+    arquivo: URLs: 2; nomes: qrs sair; aviso de senha ou documento: 1
+    pasta: URLs: 1; nomes: sair; aviso de senha ou documento: 1

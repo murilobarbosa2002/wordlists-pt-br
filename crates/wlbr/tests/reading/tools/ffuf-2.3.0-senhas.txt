@@ -1,0 +1,8 @@
+[Status: 302, Size: 363, Words: 14, Lines: 3, Duration: 10ms]
+    * SENHA: Abc123
+    * USUARIO: maria
+
+[Status: 302, Size: 363, Words: 14, Lines: 3, Duration: 18ms]
+    * SENHA: Abc1/xyz
+    * USUARIO: maria
+

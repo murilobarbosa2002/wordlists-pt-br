@@ -1,0 +1,5 @@
+DEBUG:urllib3.connectionpool:Starting new HTTP connection (1): loja.exemplo:80
+DEBUG:urllib3.connectionpool:http://loja.exemplo:80 "GET /painel HTTP/1.1" 302 0
+DEBUG:urllib3.connectionpool:http://loja.exemplo:80 "GET /pedidos?id_cliente=1042 HTTP/1.1" 200 0
+DEBUG:urllib3.connectionpool:http://loja.exemplo:80 "GET /api/v1/estoque/consultar HTTP/1.1" 200 0
+DEBUG:urllib3.connectionpool:http://loja.exemplo:80 "GET /conta/entrar?usuario=maria&senha=Abc123 HTTP/1.1" 200 0

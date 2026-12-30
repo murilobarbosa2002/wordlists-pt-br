@@ -1,0 +1,13 @@
+projeto/config/.env.producao:APP_URL=http://loja.exemplo
+projeto/config/.env.producao:LOGIN_URL=/conta/entrar
+projeto/config/.env.producao:DB_PASSWORD=Abc1/xyz
+projeto/config/.env.producao:DATABASE_URL=mysql://loja:Abc123@10.0.0.5:3306/loja
+projeto/src/rotas.js:app.get("/conta/entrar", mostrarEntrada);
+projeto/src/rotas.js:app.post("/api/v1/pedidos/cancelar", cancelarPedido);
+projeto/src/rotas.js:const estoque = "http://loja.exemplo/api/v1/estoque/consultar";
+projeto/src/rotas.js:const senha = "Abc123";
+recon/vazamento.txt:http://loja.exemplo/conta/entrar:maria:Abc123
+recon/vazamento.txt:ana@loja.exemplo:Abc1/xyz
+recon/vazamento.txt:loja.exemplo/painel:52998224725:Abc123
+recon/notas.txt:O painel abre em http://loja.exemplo/painel/relatorios depois do login.
+recon/notas.txt:Falta testar /api/v1/clientes

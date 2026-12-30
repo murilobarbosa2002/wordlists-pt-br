@@ -108,3 +108,4 @@ Cada versão fechada ganha uma página `X.Y.Z.md`, com a linha dela no `CHANGELO
 | [`lists/frameworks/README.md`](../lists/frameworks/README.md) | Índice das listas por tecnologia, como usar e os cuidados em produção |
 | [`third-party/README.md`](../third-party/README.md) | As listas de terceiros e a licença de cada uma. O [`raft`](../third-party/raft/README.md) e o [SecLists](../third-party/seclists/README.md) têm a própria página |
 | [`lists/combined/README.md`](../lists/combined/README.md) | A lista combinada: como é feita e o que a GPL pede a quem a redistribui |
+| [`crates/wlbr/tests/reading/README.md`](../crates/wlbr/tests/reading/README.md) | As linhas e as saídas de ferramentas que o teste passa ao `wlbr target`, e como gravar outra |

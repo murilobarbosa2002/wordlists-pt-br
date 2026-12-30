@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/share/nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.98 scan initiated Wed Dec 30 14:18:31 2026 as: nmap -sT -Pn -p80 -&#45;script http-enum,http-robots.txt,http-title,http-sitemap-generator -oN saidas/nmap-7.98.txt -oX saidas/nmap-7.98-xml.txt loja.exemplo -->
+<nmaprun scanner="nmap" args="nmap -sT -Pn -p80 -&#45;script http-enum,http-robots.txt,http-title,http-sitemap-generator -oN saidas/nmap-7.98.txt -oX saidas/nmap-7.98-xml.txt loja.exemplo" start="1798640311" startstr="Wed Dec 30 14:18:31 2026" version="7.98" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="1" services="80"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1798640311" endtime="1798640315"><status state="up" reason="user-set" reason_ttl="0"/>
+<address addr="127.0.0.1" addrtype="ipv4"/>
+<hostnames>
+<hostname name="loja.exemplo" type="user"/>
+<hostname name="localhost" type="PTR"/>
+</hostnames>
+<ports><port protocol="tcp" portid="80"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="http" method="table" conf="3"/><script id="http-sitemap-generator" output="&#xa;  Directory structure:&#xa;    /&#xa;      Other: 4&#xa;    /arquivos/&#xa;      Other: 1; pdf: 1&#xa;    /clientes/529.982.247-25/&#xa;      Other: 1&#xa;    /conta/&#xa;      Other: 2&#xa;    /notas_fiscais/&#xa;      Other: 1&#xa;    /painel/&#xa;      Other: 1&#xa;    /pedidos/3f2b8c1e-9d4a-4f6b-8c2d-1a2b3c4d5e6f/&#xa;      Other: 1&#xa;    /produtos/&#xa;      php: 1&#xa;    /static/&#xa;      js: 1; png: 1&#xa;  Longest directory structure:&#xa;    Depth: 2&#xa;    Dir: /clientes/529.982.247-25/&#xa;  Total files found (by extension):&#xa;    Other: 11; js: 1; pdf: 1; php: 1; png: 1&#xa;"/><script id="http-title" output="Loja Exemplo"><elem key="title">Loja Exemplo</elem>
+</script><script id="http-robots.txt" output="3 disallowed entries &#xa;/painel/ /admin/ /intranet/notas"/><script id="http-enum" output="&#xa;  /admin/: Possible admin folder&#xa;  /robots.txt: Robots file&#xa;"/></port>
+</ports>
+<times srtt="14" rttvar="5000" to="100000"/>
+</host>
+<runstats><finished time="1798640315" timestr="Wed Dec 30 14:18:35 2026" summary="Nmap done at Wed Dec 30 14:18:35 2026; 1 IP address (1 host up) scanned in 3.91 seconds" elapsed="3.91" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>

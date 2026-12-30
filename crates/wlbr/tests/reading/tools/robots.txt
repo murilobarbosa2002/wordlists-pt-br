@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /painel/
+Disallow: /admin/
+Disallow: /intranet/notas
+Allow: /produtos
+Sitemap: http://loja.exemplo/sitemap.xml

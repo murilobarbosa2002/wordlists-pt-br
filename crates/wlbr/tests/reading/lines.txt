@@ -1,0 +1,309 @@
+## Credencial vazada
+
+https://loja.exemplo/entrar:maria:Abc123
+https://loja.exemplo/entrar:maria:Abc1/xyz
+https://loja.exemplo:maria:Abc123
+https://loja.exemplo:8443/entrar:maria:Abc123
+https://loja.exemplo/entrar:maria@loja.exemplo:Abc123
+https://loja.exemplo/entrar:LOJA/maria:Abc123
+https://loja.exemplo/entrar;maria;Abc/xyz
+https://loja.exemplo/entrar|maria|Abc/xyz
+https://loja.exemplo/entrar;200;maria;Abc/xyz
+https://loja.exemplo/entrar;12.345-maria;Abc1/xyz
+https://loja.exemplo/a|12345-6|v1/painel
+loja.exemplo/entrar:maria:Abc123
+loja.exemplo:maria:Abc123
+loja.exemplo;maria;Abc/xyz
+/entrar:maria:Abc123
+maria:Abc123:https://loja.exemplo/entrar
+maria@loja.exemplo:Abc123:https://loja.exemplo/entrar
+maria:https://loja.exemplo/entrar:Abc123
+maria:https://loja.exemplo/entrar:Abc1/xyz
+11.222.333/0001-81:https://loja.exemplo/entrar:Abc1/xyz
+loja.exemplo/login.php:52998224725:Abc123
+loja.exemplo/login.php:529.982.247-25:Abc123
+loja.exemplo/login.php:11987654321:flamengo
+loja.exemplo/login.php:123456:Abc123
+https://loja.exemplo/login.php:52998224725:Abc123
+recon/vazamento.txt:12:loja.exemplo/entrar:maria:Abc123
+recon/vazamento.txt:12:52998224725:Abc123
+recon/vazamento.txt:52998224725:Abc123
+web/dump.sql:maria:https://loja.exemplo/entrar:Abc123
+2026-12-29 10:20:30 https://loja.exemplo/entrar:maria:Abc123
+1234/56789:https://loja.exemplo/entrar:Abc123
+recon/vazamento.txt:1:123:Abc123
+recon/vazamento.txt:12:12345:loja.exemplo/entrar:Abc123
+x http.url=https://loja.exemplo/entrar;maria;Abc/xyz
+loja.exemplo/entrar:1234/56789-0:Abc1/xyz
+loja.exemplo/entrar:11.222.333/0001-81:Abc123
+LOJA/maria:https://loja.exemplo/entrar:flamengo
+maria@loja.exemplo:12345
+recon/vazamento.txt:12:52998224725:123456
+maria:https://loja.exemplo/entrar:Abc.1/xyz
+12:maria:https://loja.exemplo/entrar:Abc1/xyz
+
+## Senha antes do @
+
+https://ana:Abc123@loja.exemplo/conta
+https://ana:Abc)123@loja.exemplo/conta
+https://ana:Abc}123@loja.exemplo/conta
+https://ana:Abc>123@loja.exemplo/conta
+https://ana:Abc"123@loja.exemplo/conta
+https://ana:Abc/xyz@loja.exemplo/conta
+https://ana.silva:Abc123@loja.exemplo/conta
+mysql://root:Abc/xyz@10.0.0.5
+mysql://root:Abc123@127.0.0.1:3306/loja
+ftp://ana:Abc123@10.0.0.5/pasta
+DATABASE_URL=mysql://root:Abc123@127.0.0.1/loja
+DATABASE_URL=postgres://ana:Abc+123@10.0.0.5:5432/loja
+https://loja.exemplo/ir?u=https://ana:Abc123@10.0.0.5/
+https://loja.exemplo/ir?u=postgres://root:Abc+123@10.0.0.5/conta
+https://loja.exemplo/ir?u=https://ana:Abc123!@outra.exemplo/
+https://loja.exemplo/ir?u=mysql://root:Abc123@127.0.0.1/loja&nome=ana
+https://loja.exemplo/ir?u=ana:Abc123@outra.exemplo
+(https://ana:)Abc123@loja.exemplo)
+mysql://ana:4?Abc=1@loja.exemplo
+**https://loja.exemplo:8443**(@ana)
+https://loja.exemplo/ir?u=https%3A%2F%2Fana%3AAbc)123%40loja.exemplo
+
+## Senha num parâmetro ou num formulário
+
+https://loja.exemplo/entrar?senha=abc123
+https://loja.exemplo/entrar?senha=%23Abc123
+https://loja.exemplo/entrar?senha=%26Abc123
+https://loja.exemplo/entrar?user_pass=Abc123&proximo=conta
+https://loja.exemplo/entrar?newpassword=Abc123
+https://loja.exemplo/entrar?usuario=ana&pwd=Abc1/xyz
+usuario=ana&senha=Abc/xyz
+usuario=ana.silva&senha=Abc123
+usuario=ana&senha=Abc123&lembrar=1
+recon/dump.txt:12:usuario=ana.silva&senha=Abc/xyz
+http.url=https://loja.exemplo/a,senha='Abc123'
+http.url=https://loja.exemplo,senha=Abc/xyz
+http.url=https://loja.exemplo/painel?senha=Abc123
+url=https://loja.exemplo/busca?q=d'agua&senha=Abc123
+GET,https://loja.exemplo/conta?senha=abc123
+{"url":"https://loja.exemplo/a","origem":"https://loja.exemplo/b?senha=Abc123"}
+"GET /entrar?usuario=ana&senha=Abc123 HTTP/1.1" 200 12
+Content-Type: multipart/form-data; boundary=limite¶¶--limite¶Content-Disposition: form-data; name="usuario"¶¶ana¶--limite¶Content-Disposition: form-data; name="senha"¶¶Abc/xyz¶--limite--
+'?senha="Abc&perfil=1"'
+?senha='Abc&perfil=''
+maria:Abc=1&xyz=2
+ativo=a&&b/c=d;
+https://loja.exemplo/app#/entrar?senha=Abc123
+https://loja.exemplo/ir?volta=https://loja.exemplo/entrar?senha=Abc123
+usuario=ana&senha=Abc/xyz]]></request>
+
+## Linha de configuração
+
+DB_PASSWORD = Abc/xyz
+DB_PASSWORD=Abc123
+DB_PASSWORD=Abc.123
+DB_PASSWORD=Abc/xyz
+DB_PASSWORD=Abc/xyz;
+DB_PASSWORD==Abc/xyz
+DB_PASSWORD+=Abc/xyz
++DB_PASSWORD=Abc/xyz
+DB_PASSWORD="Abc123"
+DB_PASSWORD='Abc/xyz/w';
+DB_PASSWORD=Abc)/xyz
+DB_PASSWORD=Abc /xyz
+"DB_PASSWORD=\"Abc /xyz\""
+export DB_PASSWORD=Abc/xyz
+recon/.env:3:DB_PASSWORD=Abc/xyz
+recon/deploy.sh:12:DB_PASSWORD=Abc/xyz
+smtp_pass=Abc/xyz
+level=info,http.url=https://loja.exemplo,senha=Abc123
+INFO user='-' http.url=https://loja.exemplo/painel,usuario='ana@loja.exemplo'
+x http.url=https://loja.exemplo/a:b=1:c:2
+
+## Chave e token
+
+API_KEY=/abc/xyz
+CLIENT_SECRET=/conta/chave
+AWS_SECRET_ACCESS_KEY=/abc/xyz
+recon/.env:3:API_KEY=/abc/xyz
+https://loja.exemplo/a/abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1/painel
+https://loja.exemplo/a?token=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+CHAVE=Abc/xyz;
+
+## Chave privada
+
+/antes¶-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/aB3/dE6gH9=¶-----END §-----¶/depois
+recon/chave.pem:1:-----BEGIN RSA §-----¶recon/chave.pem:2:aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶recon/chave.pem:3:/aB3/dE6gH9=¶recon/chave.pem:4:-----END RSA §-----
+aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/aB3/dE6gH9=¶-----END §-----¶/depois
+PuTTY-User-Key-File-3: ssh-rsa¶Encryption: none¶Public-Lines: 2¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/aB3/dE6gH9=¶Private-Lines: 2¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/abc/def/ghi¶Private-MAC: 0123456789abcdef¶/depois
+aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN
+-----BEGIN CERTIFICATE-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/aB3/dE6gH9=¶-----END CERTIFICATE-----¶/depois
+-----BEGIN §-----¶/Abc/xyz+D3f0uVw/Abc/xyz+D3f0uVw/Abc/xyz+D3f0uVw/Abc/xyz+D3f0uVw¶$senha = /Ab1/Cd2;¶/fim
+/entrar¶aB3/word/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/word/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9¶aB3/dE6gH9=¶/sair
+aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/painel/clientes¶-----END §-----
+-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/NF/CTE¶/painel
+aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶abcdefg=¶/sair
+-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶abcdefg=¶/sair
+-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶https://loja.exemplo/painel¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶-----END §-----¶/depois
+-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/conta/entrar¶-----END §-----¶/depois
+Private-Lines: 1¶conta/entrar
+Private-Lines: 1¶/boletos/aB3dE6gH9jK2mN5pQ8sT1vW4aB3dE6g
+Private-Lines: 14¶/ListarClientes/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/
+{"chave":"-----BEGIN §-----\naB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN\n-----END §-----\n","url":"https://loja.exemplo/painel"}
+
+## Documento e e-mail
+
+529.982.247-25
+52998224725
+11.222.333/0001-81
+https://loja.exemplo/cliente/529.982.247-25/boleto
+https://loja.exemplo/cliente/52998224725/boleto
+https://loja.exemplo/busca?cpf=529.982.247-25
+https://loja.exemplo/conta/ana@loja.exemplo/pedidos
+http://intranet:8080/busca?q=abc&email=ana@loja.exemplo
+https://loja.exemplo/contato/11987654321
+https://loja.exemplo/empresa/12ABC345/01DE-35
+https://loja.exemplo/relatorio-2024
+https://loja.exemplo/arquivos/3f2b8c1e
+https://loja.exemplo/como-pagar-o-seu-boleto-em-atraso
+https://loja.exemplo/dispositivos/00:1a:2b:3c:4d:5e/status
+
+## Linhas comuns: endereços
+
+https://loja.exemplo/pedidos/cancelar?pagina=1&ordem=nome
+https://loja.exemplo/pedidos:cancelar
+https://loja.exemplo/pedidos:cancelar/1a
+https://loja.exemplo/wiki/Usuario:Maria
+https://loja.exemplo/api/v1:batch
+https://loja.exemplo/app,v2/pedidos
+https://loja.exemplo:8443/painel/relatorio
+https://loja.exemplo/login.php
+https://loja.exemplo/logo@2x.png
+https://loja.exemplo/a)b/conta
+https://loja.exemplo/#/painel/clientes
+http://intranet/painel/clientes
+http://intranet:8080/painel/clientes
+http://intranet:8080/npm/@app/ui
+http://10.0.0.5:8080/painel
+wss://loja.exemplo/eventos/pedidos
+loja.exemplo/pedidos
+/painel/relat%F3rio.aspx
+/painel/clientes
+login.php
+painel
+https://loja.exemplo/ir?volta=http://intranet:8080&q=@bia
+https://loja.exemplo/ir?volta=http://loja:8080&hora=10:30&autor=@bia
+https://loja.exemplo/fonte?css=http://loja:8080&family=Inter:wght@400
+https://loja.exemplo/ir?volta=http://loja:8080&scope=read:org+user:email
+https://loja.exemplo/ir?volta=https%3A%2F%2Floja.exemplo%3A8443%2Fconta&filtro[nome]=ana&perfil=%40loja
+https://loja.exemplo/ir?repo=ssh://gitlab.loja.exemplo:grupo/app.git&filtro=x&autor=ana@loja.exemplo
+https://loja.exemplo/ir?url=http://loja:8080&text=Veja+isso+de+@bia
+http://loja:8080/busca?q=1'&perfil=@ana
+ssh://git@loja.exemplo:grupo/projeto.git
+https://loja.exemplo/:w:/painel
+d'agua origem=https://loja.exemplo/painel'novo
+a 'origem=https://loja.exemplo/painel',novo
+x http.url=https://loja.exemplo/%C3%A7/painel
+x http.url=https://loja.exemplo/painel/Ana%20Lima/fotos
+x http.url=https://loja.exemplo/painel;jsessionid=9?pagina=1
+http://[::1]:8080/painel?email=ana@loja.exemplo
+
+## Linhas comuns: logs, código e ferramentas
+
+INFO:root:https://loja.exemplo/painel
+10:20:30.123:INFO:https://loja.exemplo/painel
+2026-12-29T10:20:30.123-03:00 GET https://loja.exemplo/painel 200
+level=info http.url=https://loja.exemplo/pedidos status=200
+10.0.0.9 - - [29/Dec/2026:10:20:30 -0300] "GET /painel/clientes?pagina=2 HTTP/1.1" 200 12
+GET /painel/clientes
+POST /area/pedidos HTTP/1.1
+12:https://loja.exemplo/a,10.0.0.5:8080,/conta
+https://loja.exemplo/a,200,/conta
+https://loja.exemplo/pedidos;200;text/html
+metodo,url,status¶GET,https://loja.exemplo/pedidos?pagina=1,200
+"https://loja.exemplo/painel"
+<a href="https://loja.exemplo/painel/novo">novo</a>
+<loc>https://loja.exemplo/noticias</loc>
+<url><![CDATA[https://loja.exemplo/painel/novo?pagina=1]]></url>
+<path><![CDATA[/painel/novo?pagina=1]]></path>
+Disallow: /painel
+Disallow:/interno
+Allow: /publico/*
+Sitemap: https://loja.exemplo/sitemap.xml
+{"url":"https://loja.exemplo/pedidos?pagina=1\u0026ordem=nome","status_code":200}
+curl -d 'usuario=ana&senha=' https://loja.exemplo/entrar/cliente
+user=ana password= referer=https://loja.exemplo/area
+https://loja.exemplo/entrar?usuario=admin&senha='&entrar=1&perfil=2
+https://loja.exemplo/entrar?senha=&proximo=/conta/dados
+$senha=$_POST['senha'];header("Location:https://loja.exemplo/area");
+DB_PASSWORD="" https://loja.exemplo/area
+PASSWORD_RESET_URL=https://loja.exemplo/conta/recuperar
+LOGIN_URL=/conta/entrar
+BASE_URL=https://loja.exemplo/api
+PASSWORD_MIN_LENGTH=8
+axios.post('https://loja.exemplo/a?volta=http://loja',{a:'ana@loja.exemplo'})
+fetch("/api/pedidos/novo")
+recon/urls.txt:https://loja.exemplo/painel
+recon/urls.txt:12:https://loja.exemplo/painel
+recon/rotas.txt:12:/painel/clientes
+web/app.js:120:fetch("/api/pedidos")
+web/app.js:12000:https://loja.exemplo/api/pedidos
+web/rotas.php:12:Route::get('/painel/clientes', 'PainelController@index');
+Uma nota comum, sem nenhum endereço
+12:30:https://loja.exemplo/painel
+12:30:00 /home/ana/recon/urls:https://loja.exemplo/painel
+Disallow: /antigo # /novo/painel
+recon/urls.txt:12:https://loja.exemplo/a:api/v1
+-PWD=/var/www/loja
+<a href="/entrar?senha=Abc123"> <a href="https://loja.exemplo/painel">
+{"url":"https://loja.exemplo/painel","location":"/conta/entrar?proximo=/painel"}
+
+## Limites conhecidos
+
+maria.silva/Abc123
+?:Abc123
+$P$B1234567/abcdefghijklmnopqrstu:Abc123
+loja.exemplo/maria:Abc123
+loja.exemplo/maria:Abc123@10.0.0.5
+https://loja.exemplo/entrar::Abc123
+https://loja.exemplo/entrar/maria:Abc123
+https://loja.exemplo/entrar,maria,Abc/xyz
+https://loja.exemplo/entrar;maria;/Abc/xyz
+https://loja.exemplo/entrar;1234;Abc1/xyz
+https://loja.exemplo/entrar;loja/maria;Abc/xyz
+maria: https://loja.exemplo/entrar:Abc1/xyz
+maria:/entrar:Abc123
+12:/entrar:maria:Abc123
+/entrar:LOJA/maria:Abc123
+intranet/entrar:LOJA/maria:Abc123
+intranet/entrar;maria;Abc1/xyz
+web/dump.sql:1;maria:loja.exemplo/entrar:Abc123;ativo
+web/dump.sql:1234:Abc123
+loja.exemplo/login.php:1234:flamengo
+recon/vazamento.txt:12:98:Abc123
+recon/vazamento.txt:123456:Abc123
+recon/vazamento.txt:12:12345:loja/entrar:Abc123
+12345:https://loja.exemplo/entrar:Abc/xyz
+recon/vazamento.txt-2-ana@loja.exemplo:/Abc/xyz
+app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque
+app/.env-4-DATABASE_URL=mysql://ana:Abc1;xyz9@10.0.0.5/estoque
+maria:https://loja.exemplo/entrar:flamengo/10
+maria:https://loja.exemplo:Abc@1/xyz
+maria:https://loja.exemplo/entrar;id=1:Abc1/xyz
+ERROR:maria:https://loja.exemplo/entrar:flamengo
+1234/56789-0:Abc1?xyz:https://loja.exemplo/entrar
+/p:Abc123
+senha: /Abc/xyz
+usuario=ana&senha=Abc /xyz
+loja.exemplo/entrar:maria:Abc /xyz
+https://joao.silva:/Abc/x@loja.exemplo
+maria;Abc/xyz
+https://loja.exemplo/a?id=1:maria:Abc123
+https://loja.exemplo/a?pin=Abc123
+API_KEY: /abc/xyz
+https://loja.exemplo/ir?u=ana:Abc123!@outra.exemplo
+https://loja.exemplo/a?x=1&proxy=ana:Abc123@10.0.0.5:3128
+<senha>Abc/xyz</senha>
+AUTH_TOKEN=abc/xyz
+aB3/word/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9
+https://loja.exemplo/entrar?senha='!Abc&xyz=1'
+/entrar¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶abc/xyz=¶/sair
+aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/abc/fgh=¶/sair
+-----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶qrs/tuv=¶/sair

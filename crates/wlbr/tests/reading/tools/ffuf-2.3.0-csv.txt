@@ -1,0 +1,11 @@
+FUZZ,url,redirectlocation,position,status_code,content_length,content_words,content_lines,content_type,duration,resultfile,Ffufhash
+admin,http://loja.exemplo/admin,/admin/,1,301,355,14,3,text/html; charset=utf-8,11.119493ms,,6e61f1
+arquivos,http://loja.exemplo/arquivos,/arquivos/,2,301,355,14,3,text/html; charset=utf-8,2.429122ms,,6e61f2
+fale-conosco,http://loja.exemplo/fale-conosco,,8,200,474,18,3,text/html; charset=utf-8,312.021µs,,6e61f8
+painel,http://loja.exemplo/painel,/conta/entrar?proximo=/painel,10,302,355,14,3,text/html; charset=utf-8,400.687µs,,6e61fa
+pedidos,http://loja.exemplo/pedidos,,11,200,558,18,3,text/html; charset=utf-8,296.248µs,,6e61fb
+produtos,http://loja.exemplo/produtos,,12,200,455,16,3,text/html; charset=utf-8,277.616µs,,6e61fc
+robots.txt,http://loja.exemplo/robots.txt,,14,200,135,7,7,text/plain,1.704234ms,,6e61fe
+sitemap.xml,http://loja.exemplo/sitemap.xml,,15,200,253,8,6,application/xml,4.146401ms,,6e61ff
+trabalhe-conosco,http://loja.exemplo/trabalhe-conosco,,16,200,31,2,1,text/html; charset=utf-8,6.758578ms,,6e61f10
+.env,http://loja.exemplo/.env,,17,200,77,1,5,text/plain,3.959253ms,,6e61f11

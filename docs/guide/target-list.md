@@ -80,6 +80,7 @@ Com `--host alvo.exemplo`, só entram os nomes desse site e dos subdomínios del
 
 - Aproveita toda URL `http`, `https`, `ws` ou `wss` que esteja sozinha, entre aspas ou parênteses, ou depois de um espaço, de uma vírgula, de um `;`, de um `|`, de um `:`, como no log do Python, ou de um nome e um `=`, como em `http.url=` e `--url=`.
 - A URL acaba num espaço, numa aspa dupla, em `<`, `>`, `\` ou crase, e num `)`, `]` ou `}` que não foi aberto nela: de `https://loja.exemplo/a)b/conta`, `conta` não vira nome.
+- Um endereço de outro tipo, como `ftp://10.0.0.5/pasta`, também dá nomes, sozinho ou depois de um espaço, se a linha não tem outra URL nem um caminho. De `mysql://ana:Abc123@10.0.0.5/loja`, `loja` vira nome.
 - Aproveita também um caminho que esteja sozinho, no começo, no fim depois de colunas, depois de um método, como em `GET /painel`, ou numa regra de um `robots.txt`, como `Disallow: /painel`.
 - O corpo de um formulário sozinho na linha, com dois campos ou mais, como `usuario=ana&senha=...`, dá o nome deles à lista de parâmetros.
 - Uma linha de configuração, como `LOGIN_URL=/conta/entrar`, só dá nomes se o valor for um endereço, e numa pasta, só se ele começar por `http://`, `https://`, `ws://` ou `wss://`.
@@ -92,17 +93,19 @@ Na saída do `grep -rn`, uma palavra solta depois do número da linha pode ser a
 - quando a primeira pasta tem a forma de um domínio, como em `loja.exemplo/index.html:12:` e `Loja.Web/app.js:12:`, a que tem um número, em qualquer linha, e qualquer uma acima da 9.999;
 - com o número da coluna, como na saída do `rg --vimgrep`, a que tem um número, a partir da coluna 100, e qualquer uma a partir da 10.000, como `api/pedidos` num JavaScript minificado.
 
-Um caminho com a `/` do começo não sai. Em qualquer linha, sai o fim de uma URL com um `:` no caminho e um número depois dele, como `wiki/Especial:Pagina2`, com o texto que vem depois.
+Numa pasta, uma palavra solta não é lida, e só é apontada a que tem um número, depois de um endereço como o de um site e de um número de cinco dígitos ou mais, como em `loja.exemplo/login.php:123456:Abc123`. Um caminho com a `/` do começo não sai. Em qualquer linha, sai o fim de uma URL com um `:` no caminho e um número depois dele, como `wiki/Especial:Pagina2`, com o texto que vem depois.
 
 ### O corpo da página no JSON
 
-Sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela com `http://` ou `https://` também entram na lista. Os relativos, como `/conta`, não.
+Sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela com `http://` ou `https://` também entram na lista. Os relativos, como `/conta`, não, e a senha ou o CPF de um deles, como em `<a href="/entrar?senha=Abc123">`, não é apontado. Vale também para uma página gravada pelo `curl`.
 
 ### O que ele não lê
 
 - Uma linha sem URL **não passa pela busca de dado pessoal nem de senha**, a não ser o corpo de um formulário, uma linha de configuração, o campo de senha de um `multipart/form-data`, o começo ou o fim de uma chave privada, um CPF ou CNPJ sozinho na linha e uma linha só de base64 que daria um nome. O comando diz quantas foram.
 - Numa linha que tem outra URL, a que está colada a um símbolo como `-`, `+`, `#`, `]` ou `)`. A senha num parâmetro dela não é apontada, e nada avisa.
 - O que vem depois do `#` não vira nome, e com ele as rotas de muitas SPAs. Uma URL dentro do parâmetro de outra também não dá nomes, mas a senha dela é apontada.
+- A tela do `ffuf` sem o `-v`, do `gobuster` e do `nikto`, em que o nome vem sem a `/` ou no meio de uma frase, e o CSV do `nikto` e o XML do `nmap`. Do `ffuf`, passe o arquivo do `-of csv`: o do `json` põe também `FUZZ` na lista, e do `gobuster`, o do `-e -o`.
+- O destino de um redirecionamento sem o site, no CSV, no JSON e no Markdown do `ffuf`, no CSV e no JSON do `httpx`, no JSON do `feroxbuster` e entre colchetes no texto do `httpx`: de `/conta/entrar?proximo=/painel`, nada entra.
 - `login.php` sozinho é tomado pelo nome de um site: ponha uma `/` na frente de um caminho que comece por um nome com ponto.
 - O corpo de um formulário entre aspas, dentro de um JSON ou de um comando, não é lido como formulário, e a senha pode não ser apontada. De um `multipart/form-data`, só o campo de senha ou de chave é reconhecido: o valor de outro campo é lido como uma linha qualquer.
 - Numa pasta, uma palavra sozinha na linha só é lida com a `/` na frente, com parâmetros, como `entrar?id=1`, ou com uma credencial depois de um domínio, porque pode vir de uma wordlist ou de uma lista de usuários. Para ler esse arquivo inteiro, passe-o direto no `--urls`.
@@ -117,7 +120,9 @@ Primeiro vêm os nomes que aparecem em mais páginas do alvo, como estão lá. D
 
 ### O que fica de fora
 
-Não entram na lista números de identificação, datas, hashes, nomes com espaço, com símbolos como `!` ou com mais de cinco palavras separadas por hífen ou sublinhado, e imagens, áudio, vídeo, fontes e folhas de estilo nos formatos mais comuns, como `.png`, `.mp3`, `.mp4`, `.woff2` e `.css`. Um `.wav`, um `.avi` ou um `.tiff` entra. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado.
+Não entram na lista números de identificação, datas, hashes, nomes com espaço, com símbolos como `!` ou com mais de cinco palavras separadas por hífen ou sublinhado, e imagens, áudio, vídeo, fontes e folhas de estilo nos formatos mais comuns, como `.png`, `.mp3`, `.mp4`, `.woff2` e `.css`. Um `.wav`, um `.avi` ou um `.tiff` entra. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado. No meio de um log, numa URL colada a um nome com ponto ou hífen, como em `level=info http.url=https://loja.exemplo/painel/Ana%20Lima/fotos`, um trecho com um e-mail ou um espaço codificado leva junto o que vem depois dele.
+
+Um nome com vírgula é cortado nela, e um acento escrito como `%F3`, da codificação antiga, vai para a lista em UTF-8, como `%C3%B3`.
 
 O valor de um parâmetro não vai para a lista, a não ser que tenha um `&` sem codificar, porque o que vem depois dele é lido como outro nome, ou um espaço antes de uma `/`.
 
@@ -138,7 +143,7 @@ O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha o
 - uma linha de configuração, como `DB_PASSWORD=...`, também com `;` no fim, com `==` ou na saída do `grep -rn` de qualquer arquivo;
 - um campo de senha de um `multipart/form-data`;
 - um campo com um desses nomes colado a uma URL que vem depois de um `=`, como em `http.url=https://loja.exemplo,senha=...`;
-- o formato das listas de credenciais vazadas, `loja.exemplo/entrar:usuario:senha` ou `usuario:senha:https://loja.exemplo`, em que só o endereço vira nome.
+- o formato das listas de credenciais vazadas, `loja.exemplo/entrar:usuario:senha` ou `usuario:senha:https://loja.exemplo`, em que só o endereço vira nome. O último nome do endereço também pode sair, com um usuário que tem uma `/`, com um que é um número, sem o `https://`, e, na ordem `usuario:https://loja.exemplo/entrar:senha`, com uma senha que tem uma `/`.
 
 ### O que tem cara de credencial
 
@@ -182,8 +187,9 @@ O comando não é um buscador de segredos. Entre o que passa sem aviso estão:
 - a senha que é um campo de um JSON, de um YAML ou de um XML, que está no meio de um código ou que tem um espaço num formulário;
 - numa linha de configuração que acaba em `;`, que tem `==` ou que vem do `grep` de um arquivo de extensão desconhecida, pode faltar o aviso da senha que tem um espaço entre aspas, da só de letras e da que tem `$`, parênteses ou chaves. Com um espaço em volta do `=`, falta para quase toda senha, como em `DB_PASSWORD = Abc123;` e em `recon/my.cnf:3:password = Abc123`;
 - a saída do `grep` de um arquivo com espaço no nome;
+- um login sem o `://` no valor de um parâmetro, com um sinal antes do `@` ou um IP depois, como em `?u=ana:Abc123!@outra.exemplo` e `&proxy=ana:Abc123@10.0.0.5:3128`. A senha não vai para a lista;
 - a senha antes do `@` que começa por aspas ou tem uma aspa junto de `,`, `:`, `;`, `=`, `>` ou de um sinal de abrir ou de fechar, como num JSON ou numa tag; a que tem um sinal como `)`, ou um `+` num `.env` ou num parâmetro, e começa por um número que pode ser a porta, como em `https://ana:12;abc)x@loja.exemplo` e `DB_URL=mysql://ana:996+Abc@10.0.0.5`; a que começa por um número desses e tem `&nome=` logo depois, num parâmetro, como em `?u=mysql://ana:8080&b=1@10.0.0.5`; a que tem um desses sinais, ou esse `+`, e algo como `&nome=`, que é a forma de uma query; a de um usuário com um desses sinais ou com um `+`, ou que é um e-mail e tem uma senha com um deles; a que começa como um modelo, como `<senha>`; e a que está codificada num parâmetro e só tem `/`, `?` ou `#`;
-- a credencial no valor de um parâmetro, como em `?id=1:usuario:senha`, a separada por `;` ou `|` numa senha sem `/` nem `?`, como `entrar;maria;Abc123`, a que está entre aspas num CSV, a que não tem nome de senha e vem colada depois da aspa simples que fecha uma URL, como em `['--url=https://loja.exemplo/a','--proxy=ana:Abc123@10.0.0.5:3128']`, a que tem o domínio do Windows depois de um endereço sem caminho, como `https://loja.exemplo:LOJA/maria:Abc123`, a que está na ordem `usuario:senha:endereço` sem o `https://`, e a que tem um sinal como `;` ou `?` na senha que vem antes de uma URL.
+- a credencial com `;` no meio de um log, como em `level=info http.url=https://loja.exemplo/entrar;maria;Abc/xyz`, a que está no valor de um parâmetro, como em `?id=1:usuario:senha`, a separada por `;` ou `|` numa senha sem `/` nem `?`, como `entrar;maria;Abc123`, a que está entre aspas num CSV, a que não tem nome de senha e vem colada depois da aspa simples que fecha uma URL, como em `['--url=https://loja.exemplo/a','--proxy=ana:Abc123@10.0.0.5:3128']`, a que tem o domínio do Windows depois de um endereço sem caminho, como `https://loja.exemplo:LOJA/maria:Abc123`, a que está na ordem `usuario:senha:endereço` sem o `https://`, e a que tem um sinal como `;` ou `?` na senha que vem antes de uma URL.
 
 ## O que pode passar
 
@@ -193,7 +199,7 @@ Podem ir para a lista o nome de uma pessoa, como `/maria-silva`, um nome com um 
 
 Medimos no código da `main` de 29/12/2026, com 4.000 senhas inventadas em cada forma de linha. Como a conta é feita, e quando uma forma vira um conserto, está no [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#quando-uma-senha-que-ainda-passa-vira-issue).
 
-- **Na maioria das linhas, pouco.** Escrevemos à mão 394 linhas como as de ferramentas e arquivos comuns, da saída do `hydra` e do `netexec` a um `.env` e às senhas exportadas do Chrome. Em 356, passa menos de uma senha em cada 100. Não rodamos as ferramentas.
+- **Na maioria das linhas, pouco.** Escrevemos à mão 394 linhas como as de ferramentas e arquivos comuns, da saída do `hydra` e do `netexec` a um `.env` e às senhas exportadas do Chrome. Em 356, passa menos de uma senha em cada 100. Depois rodamos 13 ferramentas, entre elas o `katana`, o `ffuf`, o `hydra` e o `grep`, contra um site, uma pasta e hashes inventados. Elas gravaram 71 formas de linha com senha: em 67, também passa menos de uma em cada 100, e nas outras 4, do `grep` e do `rg` num arquivo como `.env.producao`, passam 2.
 - **Passe a pasta, e não o arquivo.** Num arquivo passado direto, um texto solto é lido como um nome de wordlist ou um caminho. O que vem por `|` conta como arquivo: se pode ter senhas, grave-o numa pasta. De cada 100 senhas, num arquivo passado direto, vão para a lista:
     - 40 em `maria.silva/Abc123`, em `loja.exemplo/maria:Abc123`, que é como o Impacket escreve, em `?:Abc123`, da saída do `john --show`, em `maria:/entrar:Abc123`, em `12:/entrar:maria:Abc123`, em `intranet/entrar:LOJA/maria:Abc123` e em `web/dump.sql:1;maria:loja.exemplo/entrar:Abc123;ativo`. Dentro de um JSON, ou com `@10.0.0.5` no fim, 14;
     - 33 quando a senha está sozinha na linha, também depois de um arquivo e números, como em `recon/vazamento.txt:12:98:Abc123`;
@@ -230,6 +236,7 @@ A senha vai inteira ou em pedaço, quase sempre sem aviso. Estes são os casos c
 - a que está no próprio caminho, como em `https://loja.exemplo/entrar/maria:Abc123`;
 - a de uma opção de comando, como em `/p:Abc123`, e a que está na linha de baixo de `Password:`;
 - a de um usuário em branco, como em `https://loja.exemplo/entrar::Abc123`;
+- a que tem uma `,` ou um `;` antes do `@`, na saída do `grep` de um arquivo como `.env.local`, `.env.production` ou `config.old`, de extensão desconhecida, e nas linhas em volta que o `grep -C` mostra, como em `app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque`. A linha é apontada;
 - a que vem antes do `@` e começa por `/` ou `?`, se o usuário tem um ponto, como em `https://joao.silva:/Abc/x@loja.exemplo`, a que começa por um número seguido de `/` ou `?` e tem `{`, `}`, `<`, `>` ou aspas, como em `https://ana:12/xyz}1@loja.exemplo`, e, às vezes sem aviso, a que tem a forma de um site com porta ou de uma query: num endereço `http`, `https`, `ws` ou `wss`, a que começa por um número de 80 a 65535 seguido de `/`, `?` ou `&`, como em `https://ana:3306/Abc/x@loja.exemplo`; em outro, como `mysql://`, só se ela também tem algo como `?nome=` ou `&nome=`; e a de um usuário com ponto que tem algo como `&nome=`;
 - uma linha de uma chave privada de uma saída com cor, como a do `grep --color=always`, ou de um log em que as letras antes dela mudam a cada linha. Na saída do `grep` ou num log, também a que não tem marca nenhuma ou está separada das marcas por 10 linhas seguidas de outra coisa. De uma chave cortada, sem marcas ou de um arquivo ordenado, como o do `sort -u`, às vezes a última linha dela e, mais raro, uma do meio que começa por `/` e tem um trecho com cara de palavra. Se o corte cai no meio de uma linha, como o do `tail -c`, também o que sobra dela;
 - com o domínio do Windows em minúsculas numa coluna, como em `https://loja.exemplo/entrar;loja/maria;Abc/xyz`;

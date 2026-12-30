@@ -1,0 +1,9 @@
+Created directory: /root/.john
+Loaded 2 password hashes with 2 different salts (md5crypt [MD5 32/64 X2])
+Warning: OpenMP is disabled; a non-OpenMP build may be faster
+Press 'q' or Ctrl-C to abort, almost any other key for status
+Abc123           (maria)
+Abc1/xyz         (ana)
+2g 0:00:00:00 100% 200.0g/s 300.0p/s 600.0c/s 600.0C/s flamengo..Abc123
+Use the "--show" option to display all of the cracked passwords reliably
+Session completed

