@@ -94,6 +94,69 @@ maria:https://loja.exemplo/entrar:Abc.1/xyz
     arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
 12:maria:https://loja.exemplo/entrar:Abc1/xyz
     arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+loja.exemplo/maria:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+https://loja.exemplo/entrar::Abc123
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+https://loja.exemplo/entrar/maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/entrar,maria,Abc/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+maria: https://loja.exemplo/entrar:Abc1/xyz
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+maria:/entrar:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+12:/entrar:maria:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+/entrar:LOJA/maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar:LOJA entrar:loja; aviso de cara de credencial: 1
+web/dump.sql:1;maria:loja.exemplo/entrar:Abc123;ativo
+    arquivo: URLs: 1; nomes: dump.sql:1 web; aviso de cara de credencial: 1
+    pasta: URLs: 0
+/p:Abc123
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+loja.exemplo/entrar::Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+https://loja.exemplo/maria:Abc123
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+https://loja.exemplo/entrar/maria:Abc#123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/web/https://loja.exemplo/entrar/maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar https: loja.exemplo web; aviso de cara de credencial: 1
+https://loja.exemplo/entrar,maria,Abc/xyz,,Loja,,0
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+loja.exemplo/entrar,maria,Abc/xyz
+    arquivo: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+    pasta: URLs: 0
+maria:/login.php:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+intranet/entrar:LOJA/maria:Abc123
+    arquivo: URLs: 1; nomes: entrar:LOJA intranet entrar:loja; aviso de cara de credencial: 1
+    pasta: URLs: 0
+intranet/entrar::Abc123
+    arquivo: URLs: 1; nomes: intranet; aviso de cara de credencial: 1
+    pasta: URLs: 0
+recon/vazamento.txt:12:12345:loja/entrar:Abc123
+    arquivo: URLs: 1; nomes: loja lojas; aviso de cara de credencial: 1
+    pasta: URLs: 0
+1234/56789-0:Abc1?xyz:https://loja.exemplo/entrar
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+https://loja.exemplo/entrar/maria%3AAbc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/entrar%3Amaria%3AAbc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
+//loja.exemplo/entrar/maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+LOGIN_URL=/entrar/maria:Abc123
+    arquivo: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+    pasta: URLs: 0
+[https://loja.exemplo/entrar/maria:Abc123](https://loja.exemplo/painel)
+    arquivo e pasta: URLs: 2; nomes: entrar painel paineis; aviso de cara de credencial: 1
 
 ## Senha antes do @
 
@@ -139,6 +202,8 @@ mysql://ana:4?Abc=1@loja.exemplo
     arquivo e pasta: URLs: 1
 https://loja.exemplo/ir?u=https%3A%2F%2Fana%3AAbc)123%40loja.exemplo
     arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u; aviso de senha ou documento: 1
+app/.env-4-DATABASE_URL=mysql://ana:Abc1;xyz9@10.0.0.5/estoque
+    arquivo e pasta: URLs: 1; nomes: app; aviso de senha ou documento: 1
 
 ## Senha num parâmetro ou num formulário
 
@@ -418,6 +483,52 @@ x http.url=https://loja.exemplo/painel;jsessionid=9?pagina=1
     arquivo e pasta: URLs: 1; nomes: painel paineis; parâmetros: pagina
 http://[::1]:8080/painel?email=ana@loja.exemplo
     arquivo e pasta: URLs: 1; nomes: painel paineis; parâmetros: email; aviso de senha ou documento: 1
+https://loja.exemplo/pedidos:cancelar?pagina=1
+    arquivo e pasta: URLs: 1; nomes: pedidos:cancelar; parâmetros: pagina
+https://loja.exemplo/pedidos:cancelar#topo;2026
+    arquivo e pasta: URLs: 1; nomes: pedidos:cancelar
+https://loja.exemplo/v1/projetos/loja:buscarTodos,200,ok
+    arquivo e pasta: URLs: 1; nomes: loja:buscarTodos projetos v1 loja:buscartodos
+https://loja.exemplo/wiki/Usuario:Maria/Testes
+    arquivo e pasta: URLs: 1; nomes: Testes Usuario:Maria wiki testes usuario:maria
+https://loja.exemplo/wiki/Usu%C3%A1rio:Jo%C3%A3o_Silva
+    arquivo e pasta: URLs: 1; nomes: Usu%C3%A1rio:Jo%C3%A3o_Silva wiki usuario:joao_silva usuario:joao-silva usuario:joaosilva
+https://loja.exemplo/docs/App::Modelo
+    arquivo e pasta: URLs: 1; nomes: App::Modelo docs app::modelo
+https://loja.exemplo/imagem/app:18-alpine
+    arquivo e pasta: URLs: 1; nomes: app:18-alpine imagem app:18_alpine app:18alpine imagens
+https://loja.exemplo/combinar/npm:@app/ui
+    arquivo e pasta: URLs: 1; nomes: combinar ui
+https://loja.exemplo/api/:cliente/pedidos/:numero
+    arquivo e pasta: URLs: 1; nomes: :cliente :numero api pedidos
+https://loja.exemplo/arn:aws:lambda:us-east-1:1:function/invocar
+    arquivo e pasta: URLs: 1; nomes: arn:aws:lambda:us-east-1:1:function invocar arn:aws:lambda:us_east_1:1:function arn:aws:lambda:useast1:1:function
+https://loja.exemplo/eventos/2026-12-29T10:20:30.123-03:00/itens
+    arquivo e pasta: URLs: 1; nomes: eventos itens
+https://loja.exemplo/imoveis,venda,sp/campinas/apartamento
+    arquivo e pasta: URLs: 1; nomes: apartamento campinas imoveis apartamentos
+https://loja.exemplo/api/clientes/:clienteId/pedidos/:pedidoId
+    arquivo e pasta: URLs: 1; nomes: :clienteId :pedidoId api clientes pedidos :clienteid :pedidoid
+https://loja.exemplo/v1/contas:signInComSenha?chave=1
+    arquivo e pasta: URLs: 1; nomes: contas:signInComSenha v1 contas:signincomsenha; parâmetros: chave
+https://loja.exemplo/v1/relatorios:exportarCSV
+    arquivo e pasta: URLs: 1; nomes: relatorios:exportarCSV v1 relatorios:exportarcsv
+https://loja.exemplo/imagem/app:3.12-slim-bookworm/camadas
+    arquivo e pasta: URLs: 1; nomes: app:3.12-slim-bookworm camadas imagem app:3.12_slim_bookworm app:3.12slimbookworm imagens
+https://loja.exemplo/repositorios/app/sha256:3f2b8c1e9d4a4f6b8c2d1a2b3c4d5e6f3f2b8c1e9d4a4f6b8c2d1a2b3c4d5e6f/tags
+    arquivo e pasta: URLs: 1; nomes: app repositorios tags; aviso de token ou telefone: 1
+https://loja.exemplo/imagem/w_300,h_200,q_80/v1/foto
+    arquivo e pasta: URLs: 1; nomes: foto imagem v1 w_300 fotos imagens w-300 w300
+https://loja.exemplo/api/clientes/10001,10002,10003/pedidos
+    arquivo e pasta: URLs: 1; nomes: api clientes pedidos
+https://loja.exemplo/a;video/529.982.247-25/ficha
+    arquivo e pasta: URLs: 1; nomes: a ficha fichas; aviso de senha ou documento: 1
+https://loja.exemplo/a,message/maria@loja.exemplo
+    arquivo e pasta: URLs: 1; nomes: a; aviso de senha ou documento: 1
+https://loja.exemplo/a;image/foto/novo
+    arquivo e pasta: URLs: 1; nomes: a foto novo fotos novos
+https://loja.exemplo/a,text/xml/pedidos
+    arquivo e pasta: URLs: 1; nomes: a pedidos xml
 
 ## Linhas comuns: logs, código e ferramentas
 
@@ -440,7 +551,7 @@ POST /area/pedidos HTTP/1.1
 https://loja.exemplo/a,200,/conta
     arquivo e pasta: URLs: 1; nomes: a conta contas
 https://loja.exemplo/pedidos;200;text/html
-    arquivo e pasta: URLs: 1; nomes: html pedidos
+    arquivo e pasta: URLs: 1; nomes: pedidos
 metodo,url,status¶GET,https://loja.exemplo/pedidos?pagina=1,200
     arquivo e pasta: URLs: 1; nomes: pedidos; parâmetros: pagina
 "https://loja.exemplo/painel"
@@ -517,6 +628,18 @@ recon/urls.txt:12:https://loja.exemplo/a:api/v1
     arquivo e pasta: URLs: 1; nomes: painel paineis
 {"url":"https://loja.exemplo/painel","location":"/conta/entrar?proximo=/painel"}
     arquivo e pasta: URLs: 1; nomes: painel paineis
+https://loja.exemplo/a,200,application/json,/conta
+    arquivo e pasta: URLs: 1; nomes: a conta contas
+Referer: https://loja.exemplo/pedidos:cancelar/1a
+    arquivo e pasta: URLs: 1; nomes: 1a pedidos:cancelar
+/var/www/app.js:a2='/api/pedidos'
+    arquivo e pasta: URLs: 1; nomes: api var www
+config/app.cnf:91:url=https://loja.exemplo/painel/novo
+    arquivo e pasta: URLs: 1; nomes: config loja.exemplo novo painel novos paineis
+config/app.cnf:url=https://loja.exemplo/painel/novo
+    arquivo e pasta: URLs: 1; nomes: config loja.exemplo novo painel novos paineis
+config/app.cnf:91:5:url=https://loja.exemplo/painel/novo
+    arquivo e pasta: URLs: 1; nomes: config loja.exemplo novo painel novos paineis
 
 ## Limites conhecidos
 
@@ -529,42 +652,17 @@ maria.silva/Abc123
 $P$B1234567/abcdefghijklmnopqrstu:Abc123
     arquivo: URLs: 1; nomes: abcdefghijklmnopqrstu:Abc123 abcdefghijklmnopqrstu:abc123
     pasta: URLs: 0
-loja.exemplo/maria:Abc123
-    arquivo: URLs: 1; nomes: maria:Abc123 maria:abc123
-    pasta: URLs: 0
 loja.exemplo/maria:Abc123@10.0.0.5
     arquivo: URLs: 1
     pasta: URLs: 0
-https://loja.exemplo/entrar::Abc123
-    arquivo e pasta: URLs: 1; nomes: entrar::Abc123 entrar::abc123
-https://loja.exemplo/entrar/maria:Abc123
-    arquivo e pasta: URLs: 1; nomes: entrar maria:Abc123 maria:abc123
-https://loja.exemplo/entrar,maria,Abc/xyz
-    arquivo e pasta: URLs: 1; nomes: entrar xyz
 https://loja.exemplo/entrar;maria;/Abc/xyz
     arquivo e pasta: URLs: 1; nomes: Abc entrar xyz abc
 https://loja.exemplo/entrar;1234;Abc1/xyz
     arquivo e pasta: URLs: 1; nomes: entrar xyz
 https://loja.exemplo/entrar;loja/maria;Abc/xyz
     arquivo e pasta: URLs: 1; nomes: entrar maria xyz marias
-maria: https://loja.exemplo/entrar:Abc1/xyz
-    arquivo e pasta: URLs: 1; nomes: entrar:Abc1 xyz entrar:abc1
-maria:/entrar:Abc123
-    arquivo: URLs: 1; nomes: entrar:Abc123 entrar:abc123
-    pasta: URLs: 0
-12:/entrar:maria:Abc123
-    arquivo: URLs: 1; nomes: entrar:maria:Abc123 entrar:maria:abc123
-    pasta: URLs: 0
-/entrar:LOJA/maria:Abc123
-    arquivo e pasta: URLs: 1; nomes: entrar:LOJA maria:Abc123 entrar:loja maria:abc123
-intranet/entrar:LOJA/maria:Abc123
-    arquivo: URLs: 1; nomes: entrar:LOJA intranet maria:Abc123 entrar:loja maria:abc123
-    pasta: URLs: 0
 intranet/entrar;maria;Abc1/xyz
     arquivo: URLs: 1; nomes: entrar intranet xyz
-    pasta: URLs: 0
-web/dump.sql:1;maria:loja.exemplo/entrar:Abc123;ativo
-    arquivo: URLs: 1; nomes: dump.sql:1 entrar:Abc123 web entrar:abc123
     pasta: URLs: 0
 web/dump.sql:1234:Abc123
     arquivo: URLs: 1; nomes: Abc123 abc123
@@ -578,17 +676,12 @@ recon/vazamento.txt:12:98:Abc123
 recon/vazamento.txt:123456:Abc123
     arquivo: URLs: 1; nomes: Abc123 abc123
     pasta: URLs: 0
-recon/vazamento.txt:12:12345:loja/entrar:Abc123
-    arquivo: URLs: 1; nomes: entrar:Abc123 loja entrar:abc123 lojas
-    pasta: URLs: 0
 12345:https://loja.exemplo/entrar:Abc/xyz
     arquivo e pasta: URLs: 1; nomes: entrar:Abc xyz entrar:abc
 recon/vazamento.txt-2-ana@loja.exemplo:/Abc/xyz
     arquivo: URLs: 1; nomes: Abc recon xyz abc recons; aviso de senha ou documento: 1
     pasta: URLs: 0
 app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque
-    arquivo e pasta: URLs: 1; nomes: ana:Abc1 app estoque ana:abc1 estoques; aviso de senha ou documento: 1
-app/.env-4-DATABASE_URL=mysql://ana:Abc1;xyz9@10.0.0.5/estoque
     arquivo e pasta: URLs: 1; nomes: ana:Abc1 app estoque ana:abc1 estoques; aviso de senha ou documento: 1
 maria:https://loja.exemplo/entrar:flamengo/10
     arquivo e pasta: URLs: 1; nomes: entrar:flamengo
@@ -598,10 +691,6 @@ maria:https://loja.exemplo/entrar;id=1:Abc1/xyz
     arquivo e pasta: URLs: 1; nomes: entrar xyz
 ERROR:maria:https://loja.exemplo/entrar:flamengo
     arquivo e pasta: URLs: 1; nomes: entrar:flamengo
-1234/56789-0:Abc1?xyz:https://loja.exemplo/entrar
-    arquivo e pasta: URLs: 1; parâmetros: xyz; aviso de senha ou documento: 1
-/p:Abc123
-    arquivo e pasta: URLs: 1; nomes: p:Abc123 p:abc123
 senha: /Abc/xyz
     arquivo e pasta: URLs: 1; nomes: Abc xyz abc
 usuario=ana&senha=Abc /xyz
@@ -641,3 +730,13 @@ aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2m
 -----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶qrs/tuv=¶/sair
     arquivo: URLs: 2; nomes: qrs sair; aviso de senha ou documento: 1
     pasta: URLs: 1; nomes: sair; aviso de senha ou documento: 1
+https://loja.exemplo/entrar::flamengo
+    arquivo e pasta: URLs: 1; nomes: entrar::flamengo
+https://loja.exemplo/entrar/maria:Flamengo/abc
+    arquivo e pasta: URLs: 1; nomes: abc entrar maria:Flamengo maria:flamengo
+https://loja.exemplo/entrar,Abc/xyz,maria
+    arquivo e pasta: URLs: 1; nomes: entrar xyz
+https://loja.exemplo/entrar,maria,abc/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar xyz
+https://loja.exemplo/entrar::2024-abc
+    arquivo e pasta: URLs: 1; nomes: entrar::2024-abc entrar::2024_abc entrar::2024abc

@@ -7,7 +7,7 @@ use crate::url_terms::has_scheme;
 pub const SCHEME_END: &str = "://";
 const LONGEST_USER: usize = 100;
 const LONGEST_LINE_NUMBER: usize = 5;
-const NAMES_WITH_COLONS_OF_THEIR_OWN: [&str; 5] = ["arn", "http", "https", "scm", "urn"];
+pub const NAMES_WITH_COLONS_OF_THEIR_OWN: [&str; 5] = ["arn", "http", "https", "scm", "urn"];
 pub const NEVER_IN_A_USER: &str = "/?#&=:(){}[]<>\"'`;,|!";
 const NEVER_FIRST_IN_A_SECRET: &str = ":\"'";
 pub const LOG_LEVELS: [&str; 10] = [
@@ -179,13 +179,13 @@ fn has_colons_of_its_own(name: &str, user: &str) -> bool {
     NAMES_WITH_COLONS_OF_THEIR_OWN.contains(&first) || (name.is_empty() && user.len() == 1)
 }
 
-fn is_a_time(before: &str, after: &str) -> bool {
+pub fn is_a_time(before: &str, after: &str) -> bool {
     let digits_before = before.bytes().rev().take_while(u8::is_ascii_digit).count();
     let digits_after = after.bytes().take_while(u8::is_ascii_digit).count();
     (digits_before, digits_after) == (2, 2)
 }
 
-fn is_a_mac_address(before: &str, after: &str) -> bool {
+pub fn is_a_mac_address(before: &str, after: &str) -> bool {
     let is_a_separator = |character: char| !character.is_ascii_alphanumeric();
     [
         before.rsplit(is_a_separator).next(),

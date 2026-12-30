@@ -11,6 +11,7 @@ use crate::target::credentials::{
 use crate::target::grep::{line_found_by_grep, text_after_the_file};
 use crate::target::logins::{has_a_login_before_a_host, text_before_a_parameter};
 use crate::target::robots::{is_the_field_of_a_rule, path_of_a_rule};
+use crate::target::secrets::MEDIA_TYPES;
 use crate::target::settings::{holds_a_password, setting_in};
 use crate::target::values::{urls_in_values, whole_values};
 use crate::target::{LoneWord, SensitiveData, decoded_query, has_a_password, what_to_check};
@@ -55,11 +56,15 @@ const ESCAPES: [(&str, &str); 11] = [
     ("&amp;", "&"),
 ];
 const PUNCTUATION_AFTER_AN_ADDRESS: [char; 7] = ['.', ',', ';', ':', '!', '?', '*'];
+const MEDIA_SUBTYPES: &str = r"(?:[\w.-]+\+[a-z]+|(?:x-|vnd\.)[\w.-]+|\*|css|csv|form-data|gif|html|javascript|jpe?g|json|mp4|mpeg|octet-stream|pdf|plain|png|webp|woff2?|xml|zip)";
+const SIGNS_AFTER_A_COLUMN: &str = ",;|\"'<>)]}";
 const PUNCTUATION_AROUND_A_DOCUMENT: &str = "\"'(),.;[]";
 
 static ADDRESS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!("(?i){URL_START}")).unwrap());
 static END_OF_A_FIELD: LazyLock<Regex> = LazyLock::new(|| Regex::new("=?[&,;|]").unwrap());
+static MEDIA_TYPE_IN_A_COLUMN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"(?i)[,;|]\s*{MEDIA_TYPES}/{MEDIA_SUBTYPES}")).unwrap());
 static WINDOWS_USER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#":([\w.-]*[A-Za-z][\w.-]*)\\{1,2}([\w.-]+):([^\s"])"#).unwrap());
 
@@ -80,7 +85,25 @@ pub fn holds_an_address(line: &str) -> bool {
 }
 
 pub fn text_to_read(line: &str) -> String {
-    without_escapes(line_found_by_grep(line))
+    let line = without_escapes(line_found_by_grep(line));
+    without_media_types(&line)
+}
+
+fn without_media_types(line: &str) -> String {
+    let mut text = String::with_capacity(line.len());
+    let mut position = 0;
+    for media_type in MEDIA_TYPE_IN_A_COLUMN.find_iter(line) {
+        let is_the_whole_column = line[media_type.end()..]
+            .chars()
+            .next()
+            .is_none_or(|next| next.is_whitespace() || SIGNS_AFTER_A_COLUMN.contains(next));
+        if is_the_whole_column {
+            text.push_str(&line[position..=media_type.start()]);
+            position = media_type.end();
+        }
+    }
+    text.push_str(&line[position..]);
+    text
 }
 
 pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {

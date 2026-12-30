@@ -3,8 +3,9 @@
 - **Situação:** Em desenvolvimento
 - **Resumo:** O `wlbr target` deixa fora da lista a senha de uma credencial com um CPF, um telefone ou uma matrícula
   como usuário, a que vem depois de `usuario:https://endereço:` e a de um usuário escrito com sinais, como um CNPJ
-  pontuado, que iam para ela quase sempre sem aviso. Ele também deixa de apontar como senha um site com porta, uma hora
-  ou um link de fonte dentro de uma query. O `README.md` ganha um filtro que tira de qualquer lista os nomes que
+  pontuado, que iam para ela quase sempre sem aviso. Fica fora também a que vem depois de um `:` no caminho, como a de
+  um usuário em branco, se não tem a forma de uma rota. Ele também deixa de apontar como senha um site com porta, uma
+  hora ou um link de fonte dentro de uma query. O `README.md` ganha um filtro que tira de qualquer lista os nomes que
   executam uma ação, e os exemplos deixam de mandar `excluir=1`. O `wlbr` publicado fica só com o `target`: os comandos
   de quem mantém as listas foram para uma ferramenta interna. A lista do alvo e a instalação ganham páginas próprias, e
   a ajuda do `wlbr target` diz o endereço da primeira.
@@ -62,10 +63,9 @@ credencial, e só se um nome saiu.
 dois, qualquer uma na saída do `grep -n` de um arquivo de `usuário:senha`. Num endereço sem domínio, como
 `intranet/login.php`, e na saída do `grep` sem o `-n` de um arquivo de código, qualquer senha de um usuário desses, e
 essas duas de um com até oito. Na saída do `grep` sem o `-n` de um arquivo de dados, como em
-`recon/vazamento.txt:123456:Abc123`, qualquer uma. Na ordem `usuario:endereço:senha`, essas duas, e qualquer uma se o
-endereço não tem nem o `https://` nem um domínio. Em todas, a que começa por `/`, a que tem uma `/` e um sinal como `=`
-ou `:`, como `Abc1/xyz=`, a que tem a forma de um caminho, como `flamengo/10/1990`, e a que vem depois de dois espaços
-ou mais.
+`recon/vazamento.txt:123456:Abc123`, qualquer uma. Na ordem `usuario:endereço:senha`, essas duas. Em todas, a que começa
+por `/` e a que tem a forma de um caminho, como `flamengo/10/1990`. Fora dessa ordem, também a que tem uma `/` e um
+sinal como `=` ou `:`, como `Abc1/xyz=`, e a que vem depois de dois espaços ou mais.
 
 Na saída do `grep`, uma palavra solta pode sair da lista, e a linha é apontada: num arquivo de código, a que tem um
 número, acima da linha 9.999; quando a primeira pasta tem a forma de um domínio, como `loja.exemplo/` ou `Loja.Web/`, a
@@ -103,7 +103,7 @@ senha iria parar nos logs dele.
 `:` a mais ou de um sinal no usuário. Ela não muda. A trava que roda depois dela, e que só tira nome e só acrescenta
 aviso, passa a perguntar o contrário: o que vem depois de `usuario:https://endereço:` sai da lista, a não ser que comece
 como uma rota, como `cancelar/1a`. Depois de um número curto, que pode ser a linha do `grep`, ou de um nível de log,
-como `ERROR:`, sai só a palavra que tem um número.
+como `ERROR:`, essa regra tira só a palavra que tem um número.
 
 A senha de um usuário escrito com sinais sai antes ou depois de qualquer endereço, até de um que é só um caminho. Conta
 como um usuário desses um número de cinco dígitos ou mais com `-`, `/`, parênteses ou `+`, ou um CNPJ com letras, que
@@ -116,8 +116,8 @@ em `target/signed_users.rs`, e `secret_of_a_user`, em `target/secrets.rs`.
 
 **Limites.** Ainda vai para a lista a senha que começa como uma rota, como em
 `maria:https://loja.exemplo/entrar:flamengo/10`: é igual a `pedidos:cancelar/1a`. Vai também a que vem antes do endereço
-e tem uma `/`, um `?` ou um `#`, e, sem o `https://`, a de um endereço que se confunde com um caminho, como em
-`maria:/entrar:Abc123` e `intranet/entrar;maria;Abc1/xyz`. Cada caso está em [a lista do alvo](../guide/target-list.md).
+e tem algo como `?d=`, e, sem o `https://`, a de um endereço que se confunde com um caminho, como em
+`intranet/entrar;maria;Abc1/xyz`. Cada caso está em [a lista do alvo](../guide/target-list.md).
 
 Uma URL com um `:` no caminho, colada depois de uma palavra, como em
 `maria:https://loja.exemplo/wiki/Especial:Busca/abc`, perde o fim dela, e a linha é apontada. Numa coluna depois de um
@@ -137,6 +137,51 @@ credencial. Em 57 mil linhas de código público, nada mudou.
 endereço, e a de um usuário escrito com sinais, como um CNPJ pontuado ou uma agência e conta, e aponta a linha. Num
 endereço sem o `https://`, algumas ainda podem entrar: leia a lista antes de usá-la. Uma lista feita com uma versão
 anterior a partir de credenciais assim pode ter senhas: gere-a de novo.
+
+### O `wlbr target` punha na lista a senha que vem depois de um `:` no caminho
+
+De `https://loja.exemplo/entrar::Abc123`, com o usuário em branco, a senha ia inteira para a lista, sem aviso. O mesmo
+valia para `https://loja.exemplo/entrar/maria:Abc123`, `maria: https://loja.exemplo/entrar:Abc123`,
+`maria:/entrar:Abc123`, `loja.exemplo/maria:Abc123` e `/p:Abc123`. De um CSV que começa pelo endereço, como o do
+LastPass, ia um pedaço.
+
+**Por quê.** São formatos comuns de uma credencial vazada e de ferramentas, e a lista vai para o `ffuf`, que pede cada
+nome ao alvo: a senha iria parar nos logs dele.
+
+**Como funciona.** A trava que roda depois da leitura, e que só tira nome e só acrescenta aviso, passa a olhar o que vem
+depois de um `:` num caminho, com ou sem o `https://`. Se tem a forma de uma rota, fica: uma palavra, como em
+`pedidos:cancelar` e `wiki/Usuario:Maria`, um número, como em `app.js:120`, uma versão, como em `app:1.2.3`, ou o nome
+de um parâmetro, como em `/api/:clienteId`. O `%3A` conta como um `:`. O resto sai, com o que vem depois, e a linha
+entra no aviso do que tem cara de credencial. Uma hora, um endereço MAC, um ARN, um hash com o nome dele e o código que
+vem depois do nome de um arquivo não contam. Numa linha com vírgulas, sai a senha que vem depois do endereço e do
+usuário, se tem uma `/` ou um `?`. Um tipo de conteúdo numa coluna, como `application/json`, deixa de virar nome, se é
+um dos comuns.
+
+**Onde está.** `passwords_in_paths`, em `crates/wlbr/src/target/passwords_in_paths.rs`, `secrets_between_commas`, em
+`target/secrets.rs`, e `text_to_read`, em `target/urls.rs`.
+
+**Limites.** Ainda vai para a lista a senha que tem a forma de uma rota, como em `https://loja.exemplo/entrar::flamengo`
+e `https://loja.exemplo/entrar/maria:Flamengo/abc`. Uma rota que junta letras e números depois do `:`, como
+`wiki/Especial:Pagina2`, sai da lista, com aviso. O nome colado ao `:` sai junto com a senha. De um caminho com duas
+vírgulas ou mais, como `/imoveis,venda,Centro/apartamento`, sai o que vem depois da `/`, também com aviso, a não ser que
+a parte dela comece por uma palavra em minúsculas ou por um número. Cada caso está em [a lista do
+alvo](../guide/target-list.md).
+
+**Testes.** Unitários em `target/passwords_in_paths.rs`, as linhas guardadas de `tests/reading` e o teste que sorteia
+senhas. Das 508 formas de linha medidas, com 4.000 senhas em cada uma, nenhuma piorou. Numa pasta, 381 das 394 formas de
+ferramentas e arquivos comuns ficam abaixo de uma senha em cada 100, contra 355 antes, e a pior caiu de 46 para 3. Em 24
+mil linhas inventadas de log, de CSV e de lista de URLs e em 580 mil linhas de código público, só somem `html` e `json`
+e um nome de uma URL malformada. Uma linha de 200 mil caracteres com um nome de arquivo e números repetidos já levava
+segundos, num arquivo passado direto, e a que tem algo com cara de senha leva até o dobro. As outras 25 formas de linha
+enorme medidas continuam rápidas.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** o `wlbr target` deixa fora da lista a senha de uma credencial com o usuário em branco, com o usuário
+no próprio caminho ou separada por vírgula, e aponta a linha, se a senha dava um nome. A que tem a forma de uma rota,
+como uma só de letras, ainda pode entrar, sem aviso: leia a lista antes de usá-la. Uma rota que junta letras e números
+depois de um `:` pode sair. Uma lista feita com uma versão anterior a partir de credenciais assim pode ter senhas:
+gere-a de novo.
 
 ### Os comandos do `README.md` pediam nomes que executam uma ação
 
@@ -340,10 +385,8 @@ uma em cada 10. O resto é um limite, escrito em [a lista do alvo](../guide/targ
 a página de versões dizem o que conferir antes da `0.1.0`: nenhum defeito alto em aberto, nenhuma forma de senha que a
 tabela manda consertar, o ensaio feito, tudo o que está planejado com uma issue, e o código do último pré-lançamento.
 
-A medição está em [a lista do alvo](../guide/target-list.md). De 394 linhas como as que ferramentas e arquivos comuns
-escrevem, em 356 passa menos de uma senha em cada 100. Entre as outras estão o hash quebrado, a credencial do Impacket,
-a saída do `john --show`, o `/p:` no começo da linha e um CSV que começa pelo endereço. Passar a pasta, e não o arquivo,
-resolve boa parte delas. A entrada da senha com parêntese, no registro de bugs, passa de média a alta, como a tabela de
+A medição está em [a lista do alvo](../guide/target-list.md). Passar a pasta, e não o arquivo, resolve boa parte das
+formas que passam mais. A entrada da senha com parêntese, no registro de bugs, passa de média a alta, como a tabela de
 severidade manda.
 
 **Onde está.** `docs/adr/0006`, `docs/adr/0017`, `docs/adr/0021`, `docs/releases/README.md`, `docs/bugs`,
