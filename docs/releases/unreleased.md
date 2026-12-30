@@ -6,7 +6,28 @@
   pontuado, que iam para ela quase sempre sem aviso. Ele também deixa de apontar como senha um site com porta, uma hora
   ou um link de fonte dentro de uma query. O `README.md` ganha um filtro que tira de qualquer lista os nomes que
   executam uma ação, e os exemplos deixam de mandar `excluir=1`. O `wlbr` publicado fica só com o `target`: os comandos
-  de quem mantém as listas foram para uma ferramenta interna. A lista do alvo e a instalação ganham páginas próprias.
+  de quem mantém as listas foram para uma ferramenta interna. A lista do alvo e a instalação ganham páginas próprias, e
+  a ajuda do `wlbr target` diz o endereço da primeira.
+
+## Alterado
+
+### A ajuda do `wlbr target` diz onde estão os cuidados com a lista
+
+O `wlbr target --help` termina com dois cuidados, ler a lista antes de usá-la e passar a pasta no lugar dos arquivos, e
+com o endereço da página que traz o resto.
+
+**Por quê.** O pacote publicado só traz o programa e as licenças. Quem o baixava sem abrir o repositório não via que uma
+senha ainda pode ir para a lista.
+
+**Como funciona.** O comando só mostra o endereço: ele continua sem usar a rede.
+
+**Onde está.** `Command`, em `crates/wlbr/src/bin/wlbr/cli.rs`, e [a lista do alvo](../guide/target-list.md).
+
+**Limites.** O endereço é o da página de hoje no site, e não o da versão instalada.
+
+**Testes.** `help_ends_with_the_address_of_a_page_that_exists` falha se o endereço não for o de uma página de `docs`.
+
+**Para quem usa:** o `wlbr target --help` lembra de ler a lista antes de usá-la e diz em que página estão os cuidados.
 
 ## Corrigido
 
