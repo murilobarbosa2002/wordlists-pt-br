@@ -5,8 +5,8 @@
   como usuário, a que vem depois de `usuario:https://endereço:` e a de um usuário escrito com sinais, como um CNPJ
   pontuado, que iam para ela quase sempre sem aviso. Ele também deixa de apontar como senha um site com porta, uma hora
   ou um link de fonte dentro de uma query. O `README.md` ganha um filtro que tira de qualquer lista os nomes que
-  executam uma ação, e os exemplos deixam de mandar `excluir=1`. O `wlbr` publicado fica só com o `target`: os
-  comandos de quem mantém as listas foram para uma ferramenta interna.
+  executam uma ação, e os exemplos deixam de mandar `excluir=1`. O `wlbr` publicado fica só com o `target`: os comandos
+  de quem mantém as listas foram para uma ferramenta interna. A lista do alvo e a instalação ganham páginas próprias.
 
 ## Corrigido
 
@@ -96,7 +96,7 @@ em `target/signed_users.rs`, e `secret_of_a_user`, em `target/secrets.rs`.
 **Limites.** Ainda vai para a lista a senha que começa como uma rota, como em
 `maria:https://loja.exemplo/entrar:flamengo/10`: é igual a `pedidos:cancelar/1a`. Vai também a que vem antes do endereço
 e tem uma `/`, um `?` ou um `#`, e, sem o `https://`, a de um endereço que se confunde com um caminho, como em
-`maria:/entrar:Abc123` e `intranet/entrar;maria;Abc1/xyz`. O `README.md` lista cada caso.
+`maria:/entrar:Abc123` e `intranet/entrar;maria;Abc1/xyz`. Cada caso está em [a lista do alvo](../guide/target-list.md).
 
 Uma URL com um `:` no caminho, colada depois de uma palavra, como em
 `maria:https://loja.exemplo/wiki/Especial:Busca/abc`, perde o fim dela, e a linha é apontada. Numa coluna depois de um
@@ -105,10 +105,10 @@ número com sinais, como em `https://loja.exemplo/a|12345-6|v1/painel`, sai o ca
 **Testes.** Unitários em `target/leading_users.rs`, `target/signed_users.rs` e `target.rs`, num arquivo e numa pasta. De
 12 mil credenciais inventadas, em quatro formas, 6.069 deixavam a senha ou um pedaço dela na lista, 5.510 delas sem
 aviso, e agora nenhuma. Em 265 mil linhas que cruzam 18 usuários, nove endereços, treze tipos de senha, sete ordens e
-nove começos de linha, nenhum aviso deixou de sair, e o que ainda passa está nos limites do `README.md`, fora um caso
-raro. Em 300 mil linhas sorteadas, nenhum aviso deixou de sair e nenhum nome saiu sem aviso. Em 41 formas de linha de
-log, de CSV e de saída de ferramenta, só mudam as que têm a forma de uma credencial. Em 57 mil linhas de código público,
-nada mudou.
+nove começos de linha, nenhum aviso deixou de sair, e o que ainda passa está nos limites de [a lista do
+alvo](../guide/target-list.md), fora um caso raro. Em 300 mil linhas sorteadas, nenhum aviso deixou de sair e nenhum
+nome saiu sem aviso. Em 41 formas de linha de log, de CSV e de saída de ferramenta, só mudam as que têm a forma de uma
+credencial. Em 57 mil linhas de código público, nada mudou.
 
 **Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
 
@@ -253,6 +253,25 @@ bloqueia. O resultado continua só no log.
 
 ## Documentação
 
+### A lista do alvo e a instalação do `wlbr` ganham páginas próprias
+
+O `README.md` tinha 38 KB, e 60% dele era sobre o `wlbr target`, quase metade disso sobre as senhas que ainda podem
+passar. Ele é também a capa do site, e cada conserto do comando mudava o mesmo trecho.
+
+**Como funciona.** O texto foi para `docs/guide/target-list.md`, com títulos para o menu e a busca, e segue a ordem do
+trabalho: montar, conferir, tirar os nomes de ação e só então rodar, agora com limite de velocidade. A instalação foi
+para `docs/guide/install.md`, com os comandos para descompactar e pôr no `PATH` no Linux e no Windows. No `README.md`
+ficam o comando, três cuidados e os links.
+
+**Onde está.** `docs/guide`, `README.md`, `mkdocs.yml`, o mapa em `docs/README.md` e as páginas que citavam o trecho.
+
+**Limites.** Os comandos de instalação foram rodados com os pacotes da `0.1.0-rc.3`, num Windows 11, com o PowerShell
+5.1, e num Ubuntu 26.04, pelo WSL. O atestado do pacote de Linux foi conferido no Windows, e nada foi testado em outra
+versão do PowerShell.
+
+**Testes.** Os 212 trechos de código que o texto antigo citava estão na página nova, conferidos por um script que não
+está no repositório. `no_example_sends_parameters_from_a_list_with_actions` lê agora as duas páginas.
+
 ### Uma regra diz quando uma senha que passa vira issue, e o que falta para a versão final
 
 O registro de bugs trata a senha na lista do alvo como um defeito alto, e o `README.md` listava várias formas em que ela
@@ -260,17 +279,18 @@ ainda passa, sem dizer quais seriam consertadas.
 
 **Como funciona.** O ADR-0017 passa a decidir pela medida, com 4.000 senhas inventadas em cada forma de linha. Vira
 issue a forma que uma ferramenta ou um arquivo comum escreve, se passa uma senha em cada 100, e qualquer outra, se passa
-uma em cada 10. O resto é um limite, escrito no `README.md` com a proporção. O ADR-0021 e a página de versões dizem o
-que conferir antes da `0.1.0`: nenhum defeito alto em aberto, nenhuma forma de senha que a tabela manda consertar, o
-ensaio feito, tudo o que está planejado com uma issue, e o código do último pré-lançamento.
+uma em cada 10. O resto é um limite, escrito em [a lista do alvo](../guide/target-list.md) com a proporção. O ADR-0021 e
+a página de versões dizem o que conferir antes da `0.1.0`: nenhum defeito alto em aberto, nenhuma forma de senha que a
+tabela manda consertar, o ensaio feito, tudo o que está planejado com uma issue, e o código do último pré-lançamento.
 
-O `README.md` traz a medição. De 394 linhas como as que ferramentas e arquivos comuns escrevem, em 356 passa menos de
-uma senha em cada 100. Entre as outras estão o hash quebrado, a credencial do Impacket, a saída do `john --show`, o
-`/p:` no começo da linha e um CSV que começa pelo endereço. Passar a pasta, e não o arquivo, resolve boa parte delas. A
-entrada da senha com parêntese, no registro de bugs, passa de média a alta, como a tabela de severidade manda.
+A medição está em [a lista do alvo](../guide/target-list.md). De 394 linhas como as que ferramentas e arquivos comuns
+escrevem, em 356 passa menos de uma senha em cada 100. Entre as outras estão o hash quebrado, a credencial do Impacket,
+a saída do `john --show`, o `/p:` no começo da linha e um CSV que começa pelo endereço. Passar a pasta, e não o arquivo,
+resolve boa parte delas. A entrada da senha com parêntese, no registro de bugs, passa de média a alta, como a tabela de
+severidade manda.
 
-**Onde está.** `docs/adr/0006`, `docs/adr/0017`, `docs/adr/0021`, `docs/releases/README.md`, `docs/bugs`, o
-`README.md` e o `CLAUDE.md`.
+**Onde está.** `docs/adr/0006`, `docs/adr/0017`, `docs/adr/0021`, `docs/releases/README.md`, `docs/bugs`,
+`docs/guide/target-list.md` e o `CLAUDE.md`.
 
 **Limites.** As senhas são inventadas, e a proporção numa lista vazada de verdade pode ser outra. As linhas foram
 escritas a partir do formato conhecido de cada ferramenta, sem rodar nenhuma. Nada confere a conta nem a lista da versão

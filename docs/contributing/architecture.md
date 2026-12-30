@@ -1,7 +1,7 @@
 # Convenções de arquitetura
 
-Esta página diz onde entra o código novo. O que o projeto faz, e como usar o CLI, está no
-[`README.md`](../../README.md).
+Esta página diz onde entra o código novo. O que o projeto faz está no [`README.md`](../../README.md), e como usar o
+`wlbr`, em [a lista do alvo](../guide/target-list.md).
 
 ## O fluxo de dados
 

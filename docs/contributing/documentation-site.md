@@ -27,9 +27,9 @@ no seu Python.
 ## O menu
 
 O menu está em `nav`, no `mkdocs.yml`. As pastas `adr/`, `bugs/`, `contributing/` e `releases/` entram inteiras, na
-ordem do nome do arquivo, e o título de cada página é o `#` dela. Uma página nova em outro lugar só aparece no menu se
-for acrescentada ali. Dê sempre um título à pasta, como em `Decisões: adr/`: sem ele, o menu mostra "None", e um teste
-recusa.
+ordem do nome do arquivo, e o título de cada página é o `#` dela. As de `guide/` são postas uma a uma, na ordem em que
+alguém precisa delas. Uma página nova em outro lugar só aparece no menu se for acrescentada ali. Dê sempre um título à
+pasta, como em `Decisões: adr/`: sem ele, o menu mostra "None", e um teste recusa.
 
 ## Links
 
@@ -51,9 +51,11 @@ não tem lugar no site.
 ## Publicação
 
 O workflow `site.yml` monta o site em todo pull request e publica quando a `main` muda
-([CI](ci.md#o-que-cada-job-roda)). O endereço antigo de uma página que mudou de nome para de funcionar. O Pages é ligado
-uma vez, por quem mantém, em Settings, Pages, com a origem "GitHub Actions". Quem impede uma branch de publicar é a
-regra do ambiente `github-pages`, em Settings, Environments: só a `main` pode estar nela.
+([CI](ci.md#o-que-cada-job-roda)). O endereço antigo de uma página que mudou de nome para de funcionar. O de [a lista do
+alvo](../guide/target-list.md) vai na ajuda do `wlbr target` das versões publicadas depois da `0.1.0-rc.3`: não mude o
+nome desse arquivo. O Pages é ligado uma vez, por quem mantém, em Settings, Pages, com a origem "GitHub Actions". Quem
+impede uma branch de publicar é a regra do ambiente `github-pages`, em Settings, Environments: só a `main` pode estar
+nela.
 
 ## Atualizar o Zensical
 

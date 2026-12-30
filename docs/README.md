@@ -12,6 +12,8 @@ Tudo aqui aparece também no [site da documentação](https://murilobarbosa2002.
 ## Por onde começar
 
 - Para usar as listas num teste: o [`README.md`](../README.md#uso-das-listas) e as [listas por tecnologia](../lists/frameworks/README.md).
+- Para montar uma lista com as URLs do seu teste: [a lista do alvo](guide/target-list.md) e [como instalar o
+  `wlbr`](guide/install.md).
 - Para montar a máquina e rodar o projeto: [setup](contributing/setup.md).
 - Antes de abrir uma issue ou um pull request: [o fluxo](contributing/issues-branches-and-pull-requests.md).
 - Antes de mudar código: a página da área em [convenções](contributing/README.md).
@@ -21,6 +23,15 @@ Tudo aqui aparece também no [site da documentação](https://murilobarbosa2002.
 - Para não repetir um erro que já aconteceu: [registro de bugs](bugs/README.md).
 - Para registrar uma mudança ou saber o que mudou: [versões](releases/README.md).
 - Para saber em que base legal o projeto se apoia: [aspectos legais](legal.md) e [fontes](sources.md).
+
+## Guia: `guide/`
+
+Para quem está num teste.
+
+| Arquivo | O que é |
+| --- | --- |
+| [`guide/install.md`](guide/install.md) | **Instalar o `wlbr`.** Baixar, conferir, pôr no `PATH` e compilar |
+| [`guide/target-list.md`](guide/target-list.md) | **A lista do alvo.** Os comandos do `wlbr target`, o que ler antes de usar a lista, o que ele aponta e o que pode passar |
 
 ## Convenções de código: `contributing/`
 
@@ -90,7 +101,7 @@ Cada versão fechada ganha uma página `X.Y.Z.md`, com a linha dela no `CHANGELO
 
 | Arquivo | O que é |
 | --- | --- |
-| [`README.md`](../README.md) | O que é o projeto, como usar as listas e o CLI, a medição e as licenças |
+| [`README.md`](../README.md) | O que é o projeto, como usar as listas, a medição e as licenças |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Como contribuir, do ambiente ao pull request |
 | [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | O que se espera de quem participa e como denunciar |
 | [`SECURITY.md`](../SECURITY.md) | Como reportar uma falha ou um dado pessoal achado numa lista |

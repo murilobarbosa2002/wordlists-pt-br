@@ -83,7 +83,8 @@ Uma versão sem sufixo, como a `0.1.0`, é a que alguém usa num teste sem ler o
 quando:
 
 - nenhuma issue aberta é de um defeito alto ou crítico, pela [tabela de severidade](../bugs/README.md#severidade);
-- nenhuma forma de senha que o `README.md` cita como limite vira issue pela tabela do
+- nenhuma forma de senha que [a lista do alvo](../guide/target-list.md#o-que-pode-passar) cita como limite vira issue
+  pela tabela do
   [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#quando-uma-senha-que-ainda-passa-vira-issue);
 - o ensaio foi feito com o programa do último pré-lançamento e as listas da `main`, contra sistemas de código aberto na
   própria máquina, e o `README.md` diz o que foi medido e o que não foi;
@@ -103,7 +104,7 @@ fecha a versão responde a cada item no pull request.
 ## Fechar uma versão
 
 Antes, leia o `README.md`, o `CONTRIBUTING.md`, o card do perfil, em `.github/profile-card.md`, os [aspectos
-legais](../legal.md) e as páginas de `docs/contributing` contra o código ([documentação em
+legais](../legal.md) e as páginas de `docs/guide` e de `docs/contributing` contra o código ([documentação em
 dia](../contributing/documentation-upkeep.md#antes-de-fechar-uma-versão)). Depois:
 
 ```bash
@@ -123,8 +124,8 @@ O comando:
 6. refaz o `CHANGELOG.md`.
 
 Troque também a versão no [`README.md`](../../README.md) da raiz: a situação, com o número, o link e a data, o zip das
-listas, o `git switch` e o nome da pasta do programa. Tire a frase que diz que algo só está na `main`, se ele sai nesta
-versão, e procure o número antigo com `git grep -n -F <versão anterior> -- README.md SECURITY.md`. No [registro de
+listas e o `git switch`. Tire a frase que diz que algo só está na `main`, se ele sai nesta versão, e procure o número
+antigo com `git grep -n -F <versão anterior> -- README.md SECURITY.md docs/guide`. No [registro de
 bugs](../bugs/README.md), troque "ainda não lançada" pelo número da versão nas entradas que
 `git grep -n 'Versão:.* ainda não lançada' -- docs/bugs` mostra. Nada confere isso. Revise o resultado, faça o commit
 **numa branch de uma issue** (`chore(release): fecha a versão 0.1.0`) e abra o pull request. Nada escreve direto na

@@ -31,7 +31,7 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
    em `docs/bugs` se um bug foi corrigido, um ADR se algo foi decidido (`create-adr`), e o conserto de toda página que a
    mudança deixou errada, pelos passos de `docs/contributing/documentation-upkeep.md`. O texto novo segue
    `docs/contributing/writing.md`: cada afirmação foi conferida, e o que não foi verificado está dito. Se a página é
-   nova, ou se muda uma regra ou o `README.md`, chame o agente `writing-reviewer`.
+   nova, ou se muda uma regra, o `README.md` ou uma página de `docs/guide`, chame o agente `writing-reviewer`.
 10. **Commit e PR.** Cabeçalho `tipo(escopo): descrição` em português, com até 72 caracteres, e corpo de pelo menos 100,
     sem assinatura de IA; o PR começa por `Closes #N` e tem o título no mesmo padrão, com até 110. Mostre a mensagem e
     espere o ok antes de qualquer `git commit`.

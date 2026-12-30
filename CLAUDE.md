@@ -83,7 +83,7 @@ Este arquivo carrega sozinho. O resto, você lê **antes** de mexer, conforme a 
 | Mover, dividir ou renomear código do `wlbr` ou do `wlbr-lists`, ou criar um comando | O [ADR-0019](./docs/adr/0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md), que diz para onde cada parte vai e em que ordem, e a skill `refactor` ou `add-command` |
 | Os scripts Python (`scripts/`) | [estilo](./docs/contributing/code-style.md) (seção Python), [testes](./docs/contributing/testing.md), [segurança](./docs/contributing/security.md), que diz como ler a saída do `git`, e, para o changelog, [`docs/releases/README.md`](./docs/releases/README.md) |
 | Listas | [listas](./docs/contributing/lists.md), [privacidade](./docs/contributing/privacy.md), [`docs/legal.md`](./docs/legal.md) e [`docs/sources.md`](./docs/sources.md) (ou [`docs/framework-sources.md`](./docs/framework-sources.md), para `lists/frameworks/`) |
-| A lista do alvo (`wlbr target`) | [privacidade](./docs/contributing/privacy.md), [segurança](./docs/contributing/security.md) e o [ADR-0017](./docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) |
+| A lista do alvo (`wlbr target`) | [a página dela](./docs/guide/target-list.md), [privacidade](./docs/contributing/privacy.md), [segurança](./docs/contributing/security.md) e o [ADR-0017](./docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) |
 | O site da documentação (`mkdocs.yml`, `scripts/site/`) | [o site](./docs/contributing/documentation-site.md) e o [ADR-0022](./docs/adr/0022-the-documentation-site-is-built-from-docs-with-zensical.md) |
 | CI, hooks, `justfile` ou dependências | [CI](./docs/contributing/ci.md), [montar a máquina](./docs/contributing/setup.md) e, para dependências, [segurança](./docs/contributing/security.md) |
 | Fechar ou publicar uma versão. Enviar a tag publica, sem volta | [`docs/releases/README.md`](./docs/releases/README.md) e o [ADR-0021](./docs/adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md) |
@@ -117,8 +117,8 @@ uma página sobre o assunto.
   mudança toca `crates/`, `scripts/`, um `Cargo.toml`, o `clippy.toml`, o `justfile` ou `.github/workflows/`.
   Chame-o com o `just check` já verde, antes de dizer que terminou.
 - **O agente `writing-reviewer`** lê um texto procurando fato errado, frase vaga, padrão de escrita de IA e contradição
-  com outra página, sem editar. Chame-o quando a página é nova, quando muda uma regra ou o `README.md` e antes de fechar
-  uma versão.
+  com outra página, sem editar. Chame-o quando a página é nova, quando muda uma regra, o `README.md` ou uma página de
+  `docs/guide` e antes de fechar uma versão.
 - **Um subagente não conhece a conversa.** No pedido, diga a tarefa inteira e mande-o ler a página da área em
   `docs/contributing` antes de agir. Os embutidos Explore e Plan também não recebem este arquivo: mande-os lê-lo.
 
@@ -130,8 +130,9 @@ uma página sobre o assunto.
   no `README.md` da pasta. Página nova entra no índice no mesmo commit.
 - Por que o projeto é como é: as decisões em [`docs/adr/`](./docs/adr/README.md).
 - O que já deu errado, por quê e como saber que não voltou: [`docs/bugs/`](./docs/bugs/README.md).
-- O que é o projeto, como usar as listas e o CLI, e o aviso legal: `README.md`. Como contribuir: `CONTRIBUTING.md`.
-  Como reportar falha, inclusive dado pessoal achado numa lista: `SECURITY.md`.
+- O que é o projeto, como usar as listas e o aviso legal: `README.md`. A lista do alvo e a instalação do `wlbr`:
+  [`docs/guide/`](./docs/guide/target-list.md). Como contribuir: `CONTRIBUTING.md`. Como reportar falha, inclusive dado
+  pessoal achado numa lista: `SECURITY.md`.
 - O que mudou: [`docs/releases/`](./docs/releases/README.md), com `unreleased.md` e uma página por versão.
   `CHANGELOG.md` é só a tabela de índice, gerada por `just changelog-index`: nunca o edite à mão.
 - Os aspectos legais (LGPD, licenças das listas, termos do Wayback Machine) e as fontes consultadas:

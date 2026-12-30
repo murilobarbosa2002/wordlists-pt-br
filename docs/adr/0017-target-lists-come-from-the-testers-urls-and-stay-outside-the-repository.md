@@ -14,7 +14,8 @@ linha é apontada. Emendado (2026-12-28): as linhas de uma chave ou de um certif
 não dão nome, e a linha em que começa uma chave privada é apontada. Emendado (2026-12-28): isso vale também para a chave
 do PuTTY, para uma chave sem o começo, em que a linha do `-----END` é apontada, e para uma linha só de base64 com 60
 sinais ou mais, em qualquer arquivo. Emendado (2026-12-29): uma regra diz quando uma senha que ainda passa vira issue e
-quando é um limite. A decisão é a mesma.
+quando é um limite. Emendado (2026-12-30): os limites e os casos conhecidos saíram do `README.md` para [a lista do
+alvo](../guide/target-list.md). A decisão é a mesma.
 
 ## Contexto
 
@@ -70,8 +71,8 @@ A tabela é lida de cima para baixo, e vale a primeira linha que serve:
 | Uma ferramenta ou um arquivo comum a escreve, como um `.env`, a saída do `hydra`, um CSV de senhas ou uma lista vazada na ordem `endereço:usuário:senha` | Se passa 1 em cada 100, ou mais |
 | Tem outra forma | Se passa 1 em cada 10, ou mais |
 
-O que não vira issue é um limite, e fica escrito no `README.md`, com a proporção medida. Nada confere esta conta, e o
-script que a fez não está no repositório.
+O que não vira issue é um limite, e fica escrito em [a lista do alvo](../guide/target-list.md), com a proporção medida.
+Nada confere esta conta, e o script que a fez não está no repositório.
 
 ## Consequências
 
@@ -83,7 +84,8 @@ script que a fez não está no repositório.
   parâmetro, num campo colado a uma URL que vem depois de um `=`, num campo de um `multipart/form-data` ou numa linha
   `NOME=valor` com `senha`, `password`, `passwd` ou `pwd` no nome, ou com `pass` como palavra inteira. O que só tem a
   forma de uma credencial, como `endereço;usuário;senha`, sai num aviso próprio, e só quando dava um nome. Em alguns
-  formatos, um pedaço de senha ainda passa, quase sempre sem aviso: os casos conhecidos estão no `README.md`.
+  formatos, um pedaço de senha ainda passa, quase sempre sem aviso: os casos conhecidos estão em [a lista do
+  alvo](../guide/target-list.md).
 - A trava do repositório procura o arquivo `crates/wlbr/Cargo.toml` nas pastas acima. Um teste a confere contra este
   repositório, para ela não morrer se a pasta mudar de nome.
 

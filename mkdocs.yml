@@ -51,6 +51,9 @@ plugins:
 
 nav:
   - Início: index.md
+  - Guia:
+      - Instalar o wlbr: guide/install.md
+      - A lista do alvo: guide/target-list.md
   - Listas:
       - Por tecnologia: lists/technology.md
       - Combinada: lists/combined.md

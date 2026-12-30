@@ -30,13 +30,13 @@ Toda mudança entra na `main` com a documentação dela em dia, no mesmo pull re
 
 | Mudou | Abra |
 | --- | --- |
-| Um comando, uma opção ou uma mensagem do `wlbr` ou do `wlbr-lists` | O `README.md`, a ajuda em `cli.rs`, [arquitetura](architecture.md), com a tabela e o fluxo, os códigos de saída em [estilo](code-style.md#erros) e o número de casos em [testes](testing.md). [Segurança](security.md), se ele lê ou grava fora da raiz, e [listas](lists.md), se mexe em listas. Para o `target`, também [privacidade](privacy.md) e [aspectos legais](../legal.md). Se ele aparece no card, o [card do perfil](#o-card-do-perfil) |
+| Um comando, uma opção ou uma mensagem do `wlbr` ou do `wlbr-lists` | [A lista do alvo](../guide/target-list.md), para o `target`, o `README.md`, se muda o que o `wlbr` faz ou o exemplo e os cuidados de lá, a ajuda em `cli.rs`, [arquitetura](architecture.md), com a tabela e o fluxo, os códigos de saída em [estilo](code-style.md#erros) e o número de casos em [testes](testing.md). [Segurança](security.md), se ele lê ou grava fora da raiz, e [listas](lists.md), se mexe em listas. Para o `target`, também [privacidade](privacy.md) e [aspectos legais](../legal.md). Se ele aparece no card, o [card do perfil](#o-card-do-perfil) |
 | Uma função, um tipo, um teste ou um arquivo que mudou de nome ou de lugar | [Arquitetura](architecture.md), [princípios](design-principles.md), [design patterns](design-patterns.md), [estilo](code-style.md), [testes](testing.md) e `.claude` |
 | O que um script de `scripts/` faz | A página do assunto: [escrita](writing.md), [o fluxo](issues-branches-and-pull-requests.md), [commits](commits.md), [privacidade](privacy.md), [versões](../releases/README.md), [CI](ci.md), [o site](documentation-site.md) ou [testes](testing.md) |
 | Uma lista, um termo ou uma diretiva | O `README.md`, com a tabela das pastas e os tamanhos, [listas](lists.md), o `README.md` da pasta da lista e as fontes: [`docs/sources.md`](../sources.md) ou [`docs/framework-sources.md`](../framework-sources.md). O [card do perfil](#o-card-do-perfil), se muda a medição ou um exemplo que ele cita |
-| O que conta como dado pessoal ou de cliente | [Privacidade](privacy.md), os pontos fracos em [segurança](security.md#pontos-fracos-conhecidos), [aspectos legais](../legal.md#dados-pessoais) e os limites do `wlbr target` no `README.md` |
+| O que conta como dado pessoal ou de cliente | [Privacidade](privacy.md), os pontos fracos em [segurança](security.md#pontos-fracos-conhecidos), [aspectos legais](../legal.md#dados-pessoais) e os limites em [a lista do alvo](../guide/target-list.md#o-que-pode-passar) |
 | Um job, um hook, um comando do `justfile` ou uma configuração do GitHub | [CI](ci.md), [montar a máquina](setup.md), [o fluxo](issues-branches-and-pull-requests.md), a página do assunto, `CONTRIBUTING.md`, `CLAUDE.md`, `.claude/rules/workflows.md` e o [card do perfil](#o-card-do-perfil), que cita o CI |
-| Uma dependência ou a versão de uma ferramenta | [Montar a máquina](setup.md), [segurança](security.md), [CI](ci.md), [o site](documentation-site.md), as [licenças do programa](../legal.md#código-de-terceiros-no-programa) e os requisitos no `README.md` e no `CONTRIBUTING.md` |
+| Uma dependência ou a versão de uma ferramenta | [Montar a máquina](setup.md), [segurança](security.md), [CI](ci.md), [o site](documentation-site.md), as [licenças do programa](../legal.md#código-de-terceiros-no-programa) e os requisitos em [instalar o `wlbr`](../guide/install.md) e no `CONTRIBUTING.md` |
 | Uma licença, uma fonte ou o uso de um dado | [Aspectos legais](../legal.md), as páginas de fontes, [listas](lists.md#licenças), o `README.md` da raiz, o de `third-party/` e o de `lists/combined/`, o `REUSE.toml` e o [card do perfil](#o-card-do-perfil), que cita as fontes |
 | O que o projeto faz ou a situação dele | O começo do `README.md` e o [card do perfil](#o-card-do-perfil) |
 | Uma regra ou uma decisão | O [ADR](../adr/README.md), a página da área e quem repete a regra: `CONTRIBUTING.md`, `CLAUDE.md`, `.claude` e `.github` |
@@ -92,9 +92,10 @@ O perfil só muda depois que o workflow de lá roda e o pull request que ele abr
 
 ## Antes de fechar uma versão
 
-Leia o `README.md`, o `CONTRIBUTING.md`, o [card do perfil](#o-card-do-perfil) e as páginas de `docs/contributing`
-contra o código, inclusive as que nenhuma mudança tocou. Leia também a página de [aspectos legais](../legal.md): um
-termo de licença que falta conferir no que o programa leva trava a versão, também um pré-lançamento ([já
+Leia o `README.md`, o `CONTRIBUTING.md`, o [card do perfil](#o-card-do-perfil) e as páginas de `docs/guide` e de
+`docs/contributing` contra o código, inclusive as que nenhuma mudança tocou. Leia também a página de [aspectos
+legais](../legal.md): um termo de licença que falta conferir no que o programa leva trava a versão, também um
+pré-lançamento ([já
 aconteceu](../bugs/workflow-and-process.md#o-programa-de-windows-da-010-rc0-levava-uma-biblioteca-de-licença-não-conferida)).
 Um texto errado achado aí vira uma issue, e o conserto entra na `main` antes do `just release`.
 
