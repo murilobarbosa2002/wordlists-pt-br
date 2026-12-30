@@ -286,6 +286,50 @@ https://loja.exemplo/busca?q=1,https://loja.exemplo/entrar/maria:Abc&d=1/xyz1
     arquivo e pasta: URLs: 2; nomes: busca entrar buscas; parâmetros: q; aviso de cara de credencial: 1
 https://loja.exemplo/ir?volta=/conta&u=/entrar:maria:Abc1/xyz&ordem=nome
     arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u volta; aviso de senha ou documento: 1
+/entrar;LOJA\maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+/entrar|LOJA\maria:Abc123
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+/entrar,LOJA\maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+/entrar;200;LOJA\maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+loja.exemplo/entrar;LOJA\maria:Abc123
+    arquivo: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+    pasta: URLs: 0
+200;LOJA\maria:Abc123;/entrar
+    arquivo: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+    pasta: URLs: 0
+/entrar;.\maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+.\maria:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+/entrar;login=LOJA\maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+/entrar;'LOJA\maria:Abc123'
+    arquivo e pasta: URLs: 1; nomes: entrar
+/entrar;10.0.0.5\maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+/entrar;LOJA\svc.sql:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+LOJA\svc.sql:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+LOJA\TI\maria:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+200;LOJA\maria:maria.silva/Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+LOJA\maria:maria.silva/Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+LOJA\maria:Abc;123/xyz
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
+/entrar->LOJA\maria:Abc123
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
 
 ## Senha antes do @
 
@@ -969,6 +1013,34 @@ settings.toml:3:db = "mysql://ana:Abc123@db/x" # ver https://loja.exemplo/docs/b
     arquivo e pasta: URLs: 1; nomes: banco docs bancos; aviso de senha ou documento: 1
 /painel/entrar:password=Abc123
     arquivo e pasta: URLs: 1; nomes: painel paineis; aviso de senha ou documento: 1
+/entrar;App\Controller\LoginController::index
+    arquivo e pasta: URLs: 1; nomes: Controller LoginController::index entrar controller logincontroller::index
+/entrar;src\painel.php:12
+    arquivo e pasta: URLs: 1; nomes: entrar painel.php:12
+recon\acesso.log:GET /entrar;/painel
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+api\Loja.cs:12:GET /entrar?pagina=1
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: pagina
+.\Rotas.cs:12:/entrar
+    arquivo: URLs: 1; nomes: Rotas.cs:12: entrar rotas.cs:12:
+    pasta: URLs: 0
+.\conf\deploy.sh:API_URL=https://loja.exemplo/api/v2/clientes?pagina=1
+    arquivo e pasta: URLs: 1; nomes: api clientes v2; parâmetros: pagina
+conf\deploy.sh:SAUDE_URL=https://loja.exemplo/saude/pronta curl
+    arquivo e pasta: URLs: 1; nomes: pronta saude prontas saudes
+200;loja\conf:url=https://loja.exemplo/conta
+    arquivo e pasta: URLs: 1; nomes: conta contas
+.\ajuda.adoc:<https://loja.exemplo/ajuda/trocas>
+    arquivo e pasta: URLs: 1; nomes: ajuda trocas ajudas
+.\settings.ini:url_base=/loja/catalogo
+    arquivo: URLs: 1; nomes: catalogo loja catalogos lojas
+    pasta: URLs: 0
+/busca?tela=App\Painel:index&ordem=nome
+    arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: ordem tela
+/entrar;src\painel.aspx:pedidos
+    arquivo e pasta: URLs: 1; nomes: entrar painel.aspx:pedidos
+/entrar,Usu\u00e1rio:novo/pedido
+    arquivo e pasta: URLs: 1; nomes: entrar pedido u00e1rio:novo pedidos
 
 ## Limites conhecidos
 

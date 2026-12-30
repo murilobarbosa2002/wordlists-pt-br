@@ -1175,3 +1175,64 @@ senha com um `&` no valor de um parâmetro ainda dá um nome, como naquela vers�
 **Lição:** a coleção de linhas comuns tinha queries com `:` e queries com um caminho, e nenhuma com os dois. Uma regra
 sobre o caminho de uma URL precisa ser medida também com um caminho dentro de um parâmetro. E os exemplos das notas da
 versão são um teste: rodá-los no programa antes de publicar achou o que as medições não viram.
+
+## O `wlbr target` punha na lista a senha de uma conta do Windows depois de um caminho
+
+- **Data:** 2026-12-30
+- **Severidade:** alta
+- **Commit:** `d0994977`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `/entrar;LOJA\maria:Abc123`, `maria:Abc123` ia para a lista, sem aviso, também numa pasta. O mesmo acontecia com `|`
+ou `,` no lugar do `;`, com outra coluna no meio, com um sinal ou um `login=` antes da conta, e com `.\maria:Abc123` e
+`10.0.0.5\maria:Abc123`, as contas de uma máquina. Num arquivo passado direto, passava também a senha das duas últimas
+sozinhas na linha, a de `200;LOJA\maria:Abc123` e a de `loja.exemplo/entrar;LOJA\maria:Abc123`. Com o `https://` na
+frente do caminho, a senha não ia.
+
+### Causa raiz
+
+A trava que olha as colunas depois de um caminho conhece o domínio do Windows com uma `/`, como `LOJA/maria:senha`. Com
+uma `\`, ela só tirava a senha que tem uma `/`, um `?` ou uma `\`. Outra trava conhecia a conta com `\`, mas só quando
+ela era a linha inteira. Uma URL com o `https://` acaba na `\`, e um caminho sem ele, não: o que vem depois dela é lido
+como mais um nome.
+
+### Como foi encontrado
+
+Na revisão das páginas antes da `0.1.0-rc.4`: a lista do alvo dizia que numa pasta só uma forma passava muito, e a
+conferência da frase achou esta. As contas com um IP no lugar do domínio foram achadas na revisão do conserto.
+
+### Impacto
+
+De cada 100 senhas, 36 iam para a lista com o nome da conta. O defeito está em todas as versões publicadas até a
+`0.1.0-rc.4`. Não se sabe de um caso real.
+
+### Correção
+
+Cada coluna da linha passa por uma pergunta: isto é um domínio, uma `\`, um usuário, um `:` e uma senha? A trava da
+linha inteira continua.
+
+Três versões foram recusadas. A primeira tomava um arquivo por usuário: de `recon\acesso.log:GET /entrar`, a saída do
+`findstr`, sumia `entrar`. A segunda recusava todo usuário com nome de arquivo e tomou o lugar da trava da linha
+inteira. Com ela, a senha de `LOJA\svc.sql:Abc123`, que não passava, voltou a ir para a lista em 39 de cada 100, a de
+`LOJA\maria:Ab;c1/d2` voltou em pedaço, e `/busca?tela=App\Painel:index&ordem=nome` perdia `ordem`. A terceira tomava
+por senha o que o `rg` acha num arquivo: de `.\conf\deploy.sh:API_URL=https://loja.exemplo/api/v2/clientes`, sumia a URL
+inteira, também numa pasta. A revisão achou as três. Agora um usuário que pode ser um arquivo ou uma classe continua
+sendo uma conta, e o que decide é o texto depois do `:`: se tem a forma de uma rota, fica na lista. Uma URL e um
+`nome=/caminho` nunca são uma senha.
+
+### Verificação
+
+`every_line_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, e `a_windows_account_is_masked_in_every_column`, em
+`crates/wlbr/src/target/secrets.rs`, falham sem o conserto. Com 2.000 senhas em cada uma de 24 formas de linha com uma
+conta do Windows, passam até 1,4 em cada 100, e menos de uma na maioria. Nenhuma das 514 formas medidas antes piorou.
+Nenhum nome se perde em 580 mil linhas de código público, em 185 mil da saída do `grep` em arquivos públicos nem em 200
+mil inventadas de log, de CSV e de URLs. De 60 mil linhas inventadas com caminhos do Windows e classes, 95 perdem algum
+nome num arquivo passado direto: em 37, só um como `Painel.cs:rotas`, e em 58, também o de uma pasta ou de uma rota,
+como `views` e `painel`.
+
+**Lição:** as coleções somavam quase um milhão de linhas, e quase nenhuma tinha uma `\` antes de um `:`: nelas, nem a
+primeira versão perdia um nome. Antes de confiar numa comparação, conte quantas linhas dela têm a forma que a regra
+procura, e rode também as ferramentas que a escrevem, aqui o `rg` e o `findstr` no Windows. E uma regra nova que toma o
+lugar de uma antiga precisa ser medida em tudo o que a antiga cobria.

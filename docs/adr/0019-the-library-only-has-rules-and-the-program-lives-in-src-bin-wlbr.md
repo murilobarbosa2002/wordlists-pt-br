@@ -7,10 +7,10 @@ um uso proibido. Uma quinta trava recusa o `dbg!`, que as quatro previstas deixa
 cinco passos estão feitos, e falta só a pasta `target/`, que por enquanto tem `urls.rs`, `sites.rs`, `credentials.rs`,
 `settings.rs`, `grep.rs`, `values.rs`, `robots.rs`, `secrets.rs`, `multipart.rs`, `pem.rs`, `logins.rs`,
 `field_values.rs`, `numeric_users.rs`, `leading_users.rs`, `signed_users.rs`, `passwords_in_paths.rs`,
-`cracked_hashes.rs`, `logins_with_a_slash.rs` e `settings_found_by_grep.rs`. A árvore abaixo é a prevista na decisão: a
-de hoje está em [arquitetura](../contributing/architecture.md#camadas). Emendado (2026-12-30): os comandos que cuidam
-das listas do repositório foram para um pacote próprio, o [`wlbr-lists`](#o-pacote-das-listas), e cada pacote tem as
-duas partes. A decisão é a mesma.
+`cracked_hashes.rs`, `logins_with_a_slash.rs`, `settings_found_by_grep.rs` e `windows_accounts.rs`. A árvore abaixo é a
+prevista na decisão: a de hoje está em [arquitetura](../contributing/architecture.md#camadas). Emendado (2026-12-30): os
+comandos que cuidam das listas do repositório foram para um pacote próprio, o [`wlbr-lists`](#o-pacote-das-listas), e
+cada pacote tem as duas partes. A decisão é a mesma.
 
 ## Contexto
 

@@ -116,6 +116,24 @@ https://loja.exemplo/a:200/b&u=maria:Abc123/xyz1
 https://loja.exemplo/busca?q=1 -> https://loja.exemplo/entrar/maria:Abc&d=1/xyz1
 https://loja.exemplo/busca?q=1,https://loja.exemplo/entrar/maria:Abc&d=1/xyz1
 https://loja.exemplo/ir?volta=/conta&u=/entrar:maria:Abc1/xyz&ordem=nome
+/entrar;LOJA\maria:Abc123
+/entrar|LOJA\maria:Abc123
+/entrar,LOJA\maria:Abc123
+/entrar;200;LOJA\maria:Abc123
+loja.exemplo/entrar;LOJA\maria:Abc123
+200;LOJA\maria:Abc123;/entrar
+/entrar;.\maria:Abc123
+.\maria:Abc123
+/entrar;login=LOJA\maria:Abc123
+/entrar;'LOJA\maria:Abc123'
+/entrar;10.0.0.5\maria:Abc123
+/entrar;LOJA\svc.sql:Abc123
+LOJA\svc.sql:Abc123
+LOJA\TI\maria:Abc123
+200;LOJA\maria:maria.silva/Abc123
+LOJA\maria:maria.silva/Abc123
+LOJA\maria:Abc;123/xyz
+/entrar->LOJA\maria:Abc123
 
 ## Senha antes do @
 
@@ -444,6 +462,19 @@ Jenkinsfile:4:password = credentials('banco')
 deploy.sh:12:DB=mysql://ana:Abc123@db/x APP_URL=https://loja.exemplo/painel/pedidos?pagina=1
 settings.toml:3:db = "mysql://ana:Abc123@db/x" # ver https://loja.exemplo/docs/banco
 /painel/entrar:password=Abc123
+/entrar;App\Controller\LoginController::index
+/entrar;src\painel.php:12
+recon\acesso.log:GET /entrar;/painel
+api\Loja.cs:12:GET /entrar?pagina=1
+.\Rotas.cs:12:/entrar
+.\conf\deploy.sh:API_URL=https://loja.exemplo/api/v2/clientes?pagina=1
+conf\deploy.sh:SAUDE_URL=https://loja.exemplo/saude/pronta curl
+200;loja\conf:url=https://loja.exemplo/conta
+.\ajuda.adoc:<https://loja.exemplo/ajuda/trocas>
+.\settings.ini:url_base=/loja/catalogo
+/busca?tela=App\Painel:index&ordem=nome
+/entrar;src\painel.aspx:pedidos
+/entrar,Usu\u00e1rio:novo/pedido
 
 ## Limites conhecidos
 
