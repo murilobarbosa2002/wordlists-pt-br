@@ -93,8 +93,9 @@ Vale para todas as listas escritas à mão:
   nada acusa esses dois.
 - Um termo repetido em dois arquivos segue o menos restrito: se um deles não tem a diretiva, as variações aparecem.
 - **Um termo do núcleo que executa uma ação numa visita,** como `logout`, `cancelar` ou `cron`, entra também em
-  `01-actions.txt`. É o que o tira da primeira passada, e nada confere se faltou. A lista principal não muda, porque o
-  termo repetido fica na posição do primeiro. Não faça isso com um termo de setor: ele subiria na lista principal.
+  `01-actions.txt`. É o que o tira da primeira passada. Um teste de `crates/wlbr-lists/tests/actions.rs` acusa a falta
+  se o termo chega à primeira passada e o `lists/actions.grep` o conhece. A lista principal não muda, porque o termo
+  repetido fica na posição do primeiro. Não faça isso com um termo de setor: ele subiria na lista principal.
 - **Todo termo que muda algo numa visita, de qualquer arquivo,** tem de sair pelo `lists/actions.grep`, o filtro que o
   `README.md` manda usar em produção. Ele tem uma expressão por linha, pela raiz do verbo, sem comentário nem linha
   vazia: para o `grep`, uma vazia casa com tudo. O teste `actions.rs` cobra os nomes de `01-actions.txt`, menos os que
