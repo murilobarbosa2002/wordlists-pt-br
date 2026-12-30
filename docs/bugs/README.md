@@ -87,6 +87,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-29 | Listas | Os comandos do `README.md` pediam nomes que executam uma ação | Alta | `f92e8071` | [lists.md](lists.md) |
 | 2026-12-30 | Lista do alvo | O `wlbr target` punha na lista a senha que vem depois de um `:` no caminho | Alta | `5e79ffff` | [target.md](target.md) |
 | 2026-12-30 | Lista do alvo | O `wlbr target` punha na lista a senha de um hash quebrado | Alta | `804adb06` | [target.md](target.md) |
+| 2026-12-30 | Lista do alvo | O `wlbr target` punha na lista a senha de um login escrito com uma barra | Alta | `e2b210d8` | [target.md](target.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.

@@ -952,3 +952,58 @@ perde nomes o CSV de rotas sem o site e sem a `/` do começo, em 17 de cada 100 
 **Lição:** meça também a linha sem a senha: o hash sozinho não tem nenhuma, e por isso nenhuma conta de senhas mostrava
 que ele ia para a lista. E confira os nomes perdidos com nomes de verdade, em endereços com porta e sem o `https://`: as
 linhas inventadas à mão não tinham essa forma, e o erro passou por elas.
+
+## O `wlbr target` punha na lista a senha de um login escrito com uma barra
+
+- **Data:** 2026-12-30
+- **Severidade:** alta
+- **Commit:** `e2b210d8`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `maria.silva/Abc123`, uma linha de um arquivo passado direto, `Abc123` ia para a lista, sem aviso. O mesmo acontecia
+com `LOJA\maria/Abc123` e com uma matrícula ou um CPF ou CNPJ com pontos no lugar do usuário. Com um e-mail, um telefone
+ou um CPF ou CNPJ sem pontos, a senha também ia, mas a linha era apontada. Numa pasta, onde uma palavra sozinha não é
+lida, passava menos de uma senha em cada 100.
+
+### Causa raiz
+
+Num arquivo passado direto, uma palavra sozinha na linha é lida como um caminho, e `maria.silva/Abc123` tem a forma de
+`loja.app/pedidos`. A leitura não olhava se o que vem antes da `/` pode ser um site ou uma pasta.
+
+### Como foi encontrado
+
+Na medição de 508 formas de linha, em que estava `ana.x/Abc123`: com um sobrenome de uma letra, ela continua sendo um
+limite. As formas com `\`, com CNPJ e com telefone foram achadas na revisão do conserto.
+
+### Impacto
+
+De cada 100 senhas, 40 iam para a lista, inteiras ou em pedaço. O defeito está em todas as versões publicadas até a
+`0.1.0-rc.3`. Não se sabe de um caso real.
+
+### Correção
+
+Se a linha é só um login, e o usuário quase nunca é uma pasta, como `nome.sobrenome`, um e-mail, `LOJA\maria` ou um
+número comprido, o que vem depois da `/` sai da lista, a não ser que tenha a forma de uma rota ou de um arquivo.
+
+Duas versões foram recusadas na revisão. A primeira valia também para um usuário de um nome só, como em `maria/Abc123`:
+tirava `MATA410`, de `rest/MATA410`, e `relatorio2024`, de `painel/relatorio2024`, e apontava como credencial uma linha
+comum de um certificado. As duas formas não se separam, e `maria/Abc123` virou uma exceção no
+[ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#quando-uma-senha-que-ainda-passa-vira-issue).
+A segunda não exigia que a linha fosse só o login: de `10482 /nfe4/consulta`, a saída de um `sort | uniq -c`, e de
+`processo=12345/2024&vara=3`, um formulário, não saía mais nome nenhum depois da `/`, também numa pasta.
+
+### Verificação
+
+`every_line_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, e
+`what_comes_after_a_user_that_is_not_a_folder_is_found`, em `crates/wlbr/src/target/logins_with_a_slash.rs`, falham sem
+o conserto, e `a_line_with_more_than_a_login_is_left_alone`, no mesmo arquivo, guarda as linhas que a segunda versão
+perdia. Com 4.000 senhas em cada forma, passa menos de uma em cada 100. Nenhuma das 508 formas piorou. Nenhum nome se
+perde nos 38 mil termos das listas deste projeto, em 24 mil linhas inventadas de log, de CSV e de lista de URLs nem em
+580 mil de código público. Num arquivo passado direto, sai com aviso o que vem depois de uma pasta que é um número
+comprido ou que tem a forma de `nome.sobrenome`, se o primeiro nome tem um número ou um sinal.
+
+**Lição:** as coleções de linhas não tinham uma contagem antes do caminho nem um formulário com uma `/`, e os dois erros
+da segunda versão passaram por mais de 600 mil linhas. Uma regra nova sobre a linha inteira precisa de casos com algo
+antes e algo depois do que ela procura.
