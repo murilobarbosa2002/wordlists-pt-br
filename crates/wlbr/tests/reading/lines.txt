@@ -111,6 +111,11 @@ http://[::1]:8080/entrar:maria.silva/Abc123
 https://loja.exemplo/entrar::maria.silva/Abc123
 https://loja.exemplo/entrar;200:maria.silva/Abc123
 https://loja.exemplo/entrar;[maria.silva/Abc123
+https://loja.exemplo/a&u=maria:Abc123/xyz1
+https://loja.exemplo/a:200/b&u=maria:Abc123/xyz1
+https://loja.exemplo/busca?q=1 -> https://loja.exemplo/entrar/maria:Abc&d=1/xyz1
+https://loja.exemplo/busca?q=1,https://loja.exemplo/entrar/maria:Abc&d=1/xyz1
+https://loja.exemplo/ir?volta=/conta&u=/entrar:maria:Abc1/xyz&ordem=nome
 
 ## Senha antes do @
 
@@ -280,6 +285,14 @@ https://loja.exemplo/ir?volta=http://intranet:8080&q=@bia
 https://loja.exemplo/ir?volta=http://loja:8080&hora=10:30&autor=@bia
 https://loja.exemplo/fonte?css=http://loja:8080&family=Inter:wght@400
 https://loja.exemplo/ir?volta=http://loja:8080&scope=read:org+user:email
+https://loja.exemplo/login?redirect_uri=http://loja.exemplo/cb&scope=read:org+user:email&state=abc
+https://loja.exemplo/busca?volta=/conta&filtro=status:aberto&ordem=nome
+https://loja.exemplo/ir?volta=http://loja.exemplo/a&family=Inter:wght@400&display=swap
+https://loja.exemplo/ir?volta=/conta:200&filtro=preco:B2x&ordem=nome
+https://loja.exemplo/api?volta=/conta&filter%5Bstatus%5D=eq:aberto&page%5Bsize%5D=2&sort=nome
+https://loja.exemplo/api?volta=/conta&$filter=status:aberto&$top=2
+https://loja.exemplo/ir?volta=/conta&xmlns:xsi=1&ordem=nome
+https://loja.exemplo/ir?volta=/pedidos:120/itens&xmlns:xsi=1&ordem=nome
 https://loja.exemplo/ir?volta=https%3A%2F%2Floja.exemplo%3A8443%2Fconta&filtro[nome]=ana&perfil=%40loja
 https://loja.exemplo/ir?repo=ssh://gitlab.loja.exemplo:grupo/app.git&filtro=x&autor=ana@loja.exemplo
 https://loja.exemplo/ir?url=http://loja:8080&text=Veja+isso+de+@bia
@@ -491,3 +504,4 @@ loja.agency/suporte2
 98765/Nota2
 loja.agency/oauth2/token
 202405/Abc123
+https://loja.exemplo/ir?volta=/conta&u=maria:Abc123&xyz456

@@ -71,10 +71,10 @@ pub fn has_a_login_before_a_host(text: &str) -> bool {
     })
 }
 
-fn is_a_site_and_a_query(user: &str, password: &str) -> bool {
+fn is_a_site_and_a_query(user: &str, after_the_user: &str) -> bool {
     let has_a_port = user.starts_with('[')
-        || is_the_port_of_a_site(text_before_a_sign(password, |sign| sign == '&'));
-    has_a_parameter(user) || (has_a_port && has_a_parameter(password))
+        || is_the_port_of_a_site(text_before_a_sign(after_the_user, |sign| sign == '&'));
+    has_a_parameter(user) || (has_a_port && has_a_parameter(after_the_user))
 }
 
 pub fn has_a_login_with_a_plus(text: &str) -> bool {

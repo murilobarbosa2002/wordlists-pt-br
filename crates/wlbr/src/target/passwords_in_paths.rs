@@ -67,12 +67,23 @@ static CODE_IN_A_FILE: LazyLock<Regex> = LazyLock::new(|| {
 static PARAMETERS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"^(?:[\w.\[\]-]+=|$|[\s"<>])"#).unwrap());
 
+static QUERY_OR_ANOTHER_TEXT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"(?i)\?|[\s"'<>]|[,;|(\[{][a-z][a-z0-9+.-]*://"#).unwrap());
+static NEXT_PARAMETER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"&[^\s&=]+=").unwrap());
+
 pub fn passwords_in_paths(text: &str) -> Vec<Secret> {
     let mut secrets = Vec::new();
     let mut position = 0;
+    let queries = Queries::of(text);
     while let Some(groups) = PATH_BEFORE_A_COLON.captures_at(text, position) {
         let path = groups.get(1).map_or("", |path| path.as_str());
-        let mut colon = groups.get_match().start() + path.len();
+        let start_of_the_path = groups.get_match().start();
+        let is_in_a_query = queries.contain(start_of_the_path);
+        if let Some(ampersand) = path.rfind('&').filter(|_| is_in_a_query) {
+            position = start_of_the_path + ampersand;
+            continue;
+        }
+        let mut colon = start_of_the_path + path.len();
         let mut piece_start = colon - last_piece(path).len();
         position = groups.get_match().end();
         if !path.contains(SCHEME_END) && CODE_IN_A_FILE.is_match(&text[piece_start..]) {
@@ -82,6 +93,11 @@ pub fn passwords_in_paths(text: &str) -> Vec<Secret> {
             let value = &text[position..];
             if is_a_password(&text[piece_start..colon], &text[colon..], value) {
                 let start = position;
+                let value = if is_in_a_query {
+                    value_before_the_next_parameter(value)
+                } else {
+                    value
+                };
                 position += until_the_end_of_a_password(value).len();
                 secrets.push(Secret {
                     range: start..position,
@@ -94,6 +110,10 @@ pub fn passwords_in_paths(text: &str) -> Vec<Secret> {
                 break;
             };
             let piece = &groups[1];
+            if let Some(ampersand) = piece.rfind('&').filter(|_| is_in_a_query) {
+                position += ampersand;
+                break;
+            }
             colon = position + piece.len();
             if piece.contains('/') {
                 piece_start = colon - last_piece(piece).len();
@@ -102,6 +122,35 @@ pub fn passwords_in_paths(text: &str) -> Vec<Secret> {
         }
     }
     secrets
+}
+
+struct Queries {
+    starts_and_ends: Vec<(usize, bool)>,
+}
+
+impl Queries {
+    fn of(text: &str) -> Self {
+        let starts_and_ends = QUERY_OR_ANOTHER_TEXT
+            .find_iter(text)
+            .map(|sign| (sign.start(), sign.as_str() == "?"))
+            .collect();
+        Self { starts_and_ends }
+    }
+
+    fn contain(&self, position: usize) -> bool {
+        let signs_before = self
+            .starts_and_ends
+            .partition_point(|(sign, _)| *sign < position);
+        signs_before
+            .checked_sub(1)
+            .is_some_and(|last| self.starts_and_ends[last].1)
+    }
+}
+
+fn value_before_the_next_parameter(value: &str) -> &str {
+    &value[..NEXT_PARAMETER
+        .find(value)
+        .map_or(value.len(), |parameter| parameter.start())]
 }
 
 fn last_piece(path: &str) -> &str {
