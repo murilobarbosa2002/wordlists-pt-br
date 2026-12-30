@@ -1125,3 +1125,53 @@ senha. A que tem um espaço antes do `@` continua passando. Em 185 mil linhas de
 
 **Lição:** quando a leitura não pode mudar sem perder nomes, a trava resolve: ela só tira nome e só acrescenta aviso. O
 preço dela é o aviso à toa, e ele se mede em arquivos públicos, não em exemplos escritos à mão.
+
+## Uma query com um caminho e um `:` perdia o parâmetro seguinte e era apontada à toa
+
+- **Data:** 2026-12-30
+- **Severidade:** média
+- **Commit:** `6a25d621`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `https://loja.exemplo/login?redirect_uri=http://loja.exemplo/cb&scope=read:org+user:email&state=abc`, um link de
+login com OAuth, `state` não ia para a lista, e a linha era apontada como credencial. De
+`https://loja.exemplo/busca?volta=/conta&filtro=status:aberto&ordem=nome`, `ordem` sumia. A `0.1.0-rc.3` dava os dois.
+
+### Causa raiz
+
+A busca da senha que vem depois de um `:` no caminho lê o caminho até o `:`. O caminho podia ser o valor de um
+parâmetro, como `volta=/conta`, e ela não parava no `&` do parâmetro seguinte: `/conta&filtro=status` era lido como um
+caminho só, e o que vinha depois do `:`, como uma senha.
+
+### Como foi encontrado
+
+Na leitura das notas da versão contra o programa, antes de fechar a `0.1.0-rc.4`: os exemplos de uma entrada não davam
+mais o que ela dizia.
+
+### Impacto
+
+De 4.000 URLs inventadas com essa forma, 3.133 passaram a ser apontadas, e cada uma perdia um parâmetro. O defeito
+entrou na `main` com o conserto da [senha depois de um `:` no
+caminho](#o-wlbr-target-punha-na-lista-a-senha-que-vem-depois-de-um--no-caminho) e não chegou a uma versão.
+
+### Correção
+
+Dentro de uma query, um `&` separa um valor do outro: o caminho acaba nele, e a busca recomeça depois. Uma senha achada
+numa query acaba no `&nome=` seguinte. Fora de uma query nada mudou.
+
+A primeira versão cortava em qualquer `&nome=`, com ou sem o `?` antes. Com ela,
+`https://loja.exemplo/a&u=maria:Abc123/xyz` voltava a pôr um pedaço da senha na lista, um nome como `filter%5Bstatus%5D`
+continuava perdendo o parâmetro seguinte, e uma query de 360 mil caracteres levava 26 segundos. A revisão achou.
+
+### Verificação
+
+`every_line_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, falha sem o conserto, nas linhas de query que ele
+acrescenta. As 4.000 URLs dão os mesmos nomes da `0.1.0-rc.3`, sem nenhum aviso novo, e nenhuma das 508 formas de senha
+piorou. De 120 mil linhas sorteadas com senha, `&`, `:` e duas URLs, nenhuma deixa passar mais que a `0.1.0-rc.3`. Uma
+senha com um `&` no valor de um parâmetro ainda dá um nome, como naquela versão.
+
+**Lição:** a coleção de linhas comuns tinha queries com `:` e queries com um caminho, e nenhuma com os dois. Uma regra
+sobre o caminho de uma URL precisa ser medida também com um caminho dentro de um parâmetro. E os exemplos das notas da
+versão são um teste: rodá-los no programa antes de publicar achou o que as medições não viram.
