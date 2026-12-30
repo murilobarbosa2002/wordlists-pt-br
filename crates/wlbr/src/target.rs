@@ -5,6 +5,7 @@ mod leading_users;
 mod logins;
 mod multipart;
 mod numeric_users;
+mod passwords_in_paths;
 mod pem;
 mod robots;
 mod secrets;
@@ -2674,7 +2675,7 @@ mod tests {
             first in "[A-Z][a-z]{3,5}",
             second in "[a-z]{4,6}",
             sign in proptest::sample::select(vec!["/", "$1/", "&d/", "(1)/", "%/", "@2/", "+/"]),
-            shape in 0_usize..8,
+            shape in 0_usize..10,
         ) {
             let secret = format!("{first}{sign}{second}");
             let line = [
@@ -2686,6 +2687,8 @@ mod tests {
                 format!("https://loja.exemplo/b:LOJA/maria:{secret}"),
                 format!("mysql://root:{secret}@10.0.0.5"),
                 format!("API_KEY=/{secret}"),
+                format!("https://loja.exemplo/b,maria,{secret}"),
+                format!("https://loja.exemplo/b::1{secret}"),
             ][shape].clone();
             for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
                 for name in read_as(lone_word, &line).0.paths {

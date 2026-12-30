@@ -41,6 +41,32 @@ maria@loja.exemplo:12345
 recon/vazamento.txt:12:52998224725:123456
 maria:https://loja.exemplo/entrar:Abc.1/xyz
 12:maria:https://loja.exemplo/entrar:Abc1/xyz
+loja.exemplo/maria:Abc123
+https://loja.exemplo/entrar::Abc123
+https://loja.exemplo/entrar/maria:Abc123
+https://loja.exemplo/entrar,maria,Abc/xyz
+maria: https://loja.exemplo/entrar:Abc1/xyz
+maria:/entrar:Abc123
+12:/entrar:maria:Abc123
+/entrar:LOJA/maria:Abc123
+web/dump.sql:1;maria:loja.exemplo/entrar:Abc123;ativo
+/p:Abc123
+loja.exemplo/entrar::Abc123
+https://loja.exemplo/maria:Abc123
+https://loja.exemplo/entrar/maria:Abc#123
+https://loja.exemplo/web/https://loja.exemplo/entrar/maria:Abc123
+https://loja.exemplo/entrar,maria,Abc/xyz,,Loja,,0
+loja.exemplo/entrar,maria,Abc/xyz
+maria:/login.php:Abc123
+intranet/entrar:LOJA/maria:Abc123
+intranet/entrar::Abc123
+recon/vazamento.txt:12:12345:loja/entrar:Abc123
+1234/56789-0:Abc1?xyz:https://loja.exemplo/entrar
+https://loja.exemplo/entrar/maria%3AAbc123
+https://loja.exemplo/entrar%3Amaria%3AAbc123
+//loja.exemplo/entrar/maria:Abc123
+LOGIN_URL=/entrar/maria:Abc123
+[https://loja.exemplo/entrar/maria:Abc123](https://loja.exemplo/painel)
 
 ## Senha antes do @
 
@@ -65,6 +91,7 @@ https://loja.exemplo/ir?u=ana:Abc123@outra.exemplo
 mysql://ana:4?Abc=1@loja.exemplo
 **https://loja.exemplo:8443**(@ana)
 https://loja.exemplo/ir?u=https%3A%2F%2Fana%3AAbc)123%40loja.exemplo
+app/.env-4-DATABASE_URL=mysql://ana:Abc1;xyz9@10.0.0.5/estoque
 
 ## Senha num parâmetro ou num formulário
 
@@ -204,6 +231,29 @@ x http.url=https://loja.exemplo/%C3%A7/painel
 x http.url=https://loja.exemplo/painel/Ana%20Lima/fotos
 x http.url=https://loja.exemplo/painel;jsessionid=9?pagina=1
 http://[::1]:8080/painel?email=ana@loja.exemplo
+https://loja.exemplo/pedidos:cancelar?pagina=1
+https://loja.exemplo/pedidos:cancelar#topo;2026
+https://loja.exemplo/v1/projetos/loja:buscarTodos,200,ok
+https://loja.exemplo/wiki/Usuario:Maria/Testes
+https://loja.exemplo/wiki/Usu%C3%A1rio:Jo%C3%A3o_Silva
+https://loja.exemplo/docs/App::Modelo
+https://loja.exemplo/imagem/app:18-alpine
+https://loja.exemplo/combinar/npm:@app/ui
+https://loja.exemplo/api/:cliente/pedidos/:numero
+https://loja.exemplo/arn:aws:lambda:us-east-1:1:function/invocar
+https://loja.exemplo/eventos/2026-12-29T10:20:30.123-03:00/itens
+https://loja.exemplo/imoveis,venda,sp/campinas/apartamento
+https://loja.exemplo/api/clientes/:clienteId/pedidos/:pedidoId
+https://loja.exemplo/v1/contas:signInComSenha?chave=1
+https://loja.exemplo/v1/relatorios:exportarCSV
+https://loja.exemplo/imagem/app:3.12-slim-bookworm/camadas
+https://loja.exemplo/repositorios/app/sha256:3f2b8c1e9d4a4f6b8c2d1a2b3c4d5e6f3f2b8c1e9d4a4f6b8c2d1a2b3c4d5e6f/tags
+https://loja.exemplo/imagem/w_300,h_200,q_80/v1/foto
+https://loja.exemplo/api/clientes/10001,10002,10003/pedidos
+https://loja.exemplo/a;video/529.982.247-25/ficha
+https://loja.exemplo/a,message/maria@loja.exemplo
+https://loja.exemplo/a;image/foto/novo
+https://loja.exemplo/a,text/xml/pedidos
 
 ## Linhas comuns: logs, código e ferramentas
 
@@ -254,42 +304,34 @@ recon/urls.txt:12:https://loja.exemplo/a:api/v1
 -PWD=/var/www/loja
 <a href="/entrar?senha=Abc123"> <a href="https://loja.exemplo/painel">
 {"url":"https://loja.exemplo/painel","location":"/conta/entrar?proximo=/painel"}
+https://loja.exemplo/a,200,application/json,/conta
+Referer: https://loja.exemplo/pedidos:cancelar/1a
+/var/www/app.js:a2='/api/pedidos'
+config/app.cnf:91:url=https://loja.exemplo/painel/novo
+config/app.cnf:url=https://loja.exemplo/painel/novo
+config/app.cnf:91:5:url=https://loja.exemplo/painel/novo
 
 ## Limites conhecidos
 
 maria.silva/Abc123
 ?:Abc123
 $P$B1234567/abcdefghijklmnopqrstu:Abc123
-loja.exemplo/maria:Abc123
 loja.exemplo/maria:Abc123@10.0.0.5
-https://loja.exemplo/entrar::Abc123
-https://loja.exemplo/entrar/maria:Abc123
-https://loja.exemplo/entrar,maria,Abc/xyz
 https://loja.exemplo/entrar;maria;/Abc/xyz
 https://loja.exemplo/entrar;1234;Abc1/xyz
 https://loja.exemplo/entrar;loja/maria;Abc/xyz
-maria: https://loja.exemplo/entrar:Abc1/xyz
-maria:/entrar:Abc123
-12:/entrar:maria:Abc123
-/entrar:LOJA/maria:Abc123
-intranet/entrar:LOJA/maria:Abc123
 intranet/entrar;maria;Abc1/xyz
-web/dump.sql:1;maria:loja.exemplo/entrar:Abc123;ativo
 web/dump.sql:1234:Abc123
 loja.exemplo/login.php:1234:flamengo
 recon/vazamento.txt:12:98:Abc123
 recon/vazamento.txt:123456:Abc123
-recon/vazamento.txt:12:12345:loja/entrar:Abc123
 12345:https://loja.exemplo/entrar:Abc/xyz
 recon/vazamento.txt-2-ana@loja.exemplo:/Abc/xyz
 app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque
-app/.env-4-DATABASE_URL=mysql://ana:Abc1;xyz9@10.0.0.5/estoque
 maria:https://loja.exemplo/entrar:flamengo/10
 maria:https://loja.exemplo:Abc@1/xyz
 maria:https://loja.exemplo/entrar;id=1:Abc1/xyz
 ERROR:maria:https://loja.exemplo/entrar:flamengo
-1234/56789-0:Abc1?xyz:https://loja.exemplo/entrar
-/p:Abc123
 senha: /Abc/xyz
 usuario=ana&senha=Abc /xyz
 loja.exemplo/entrar:maria:Abc /xyz
@@ -307,3 +349,8 @@ https://loja.exemplo/entrar?senha='!Abc&xyz=1'
 /entrar¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶abc/xyz=¶/sair
 aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶/abc/fgh=¶/sair
 -----BEGIN §-----¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN¶qrs/tuv=¶/sair
+https://loja.exemplo/entrar::flamengo
+https://loja.exemplo/entrar/maria:Flamengo/abc
+https://loja.exemplo/entrar,Abc/xyz,maria
+https://loja.exemplo/entrar,maria,abc/xyz
+https://loja.exemplo/entrar::2024-abc

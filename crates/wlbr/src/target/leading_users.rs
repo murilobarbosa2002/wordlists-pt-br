@@ -51,7 +51,7 @@ fn is_a_credential(before: &str, after_the_address: &str) -> bool {
         is_a_short_number(user) || pieces.any(|piece| LOG_LEVELS.contains(&piece));
     is_a_user
         && !after_the_address.starts_with(START_OF_ANOTHER_ADDRESS)
-        && !starts_like_a_route(after_the_address)
+        && !starts_with_a_lowercase_word(after_the_address)
         && (!is_a_common_line || is_a_password_and_not_code(after_the_address))
 }
 
@@ -59,7 +59,7 @@ fn has_columns(address: &str, after_the_address: &str) -> bool {
     address[..address.len() - after_the_address.len()].contains(COLUMN_SEPARATORS)
 }
 
-fn starts_like_a_route(text: &str) -> bool {
+pub fn starts_with_a_lowercase_word(text: &str) -> bool {
     text.split_once(ENDS_OF_A_WORD).is_some_and(|(word, _)| {
         !word.is_empty()
             && word

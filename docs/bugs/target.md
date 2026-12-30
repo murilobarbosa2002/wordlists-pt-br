@@ -839,3 +839,62 @@ o conserto só punha um sinal no fim da senha, e dava zero com `Abc.1/xyz` vazan
 que ela tem, e um sorteio, só depois de pegar um defeito conhecido. E procurar de cada ponto até o fim da linha pode
 levar segundos: as duas primeiras versões levavam mais de nove, uma com cinco mil credenciais numa linha só e a outra
 com um texto em hexadecimal, e agora as duas linhas levam menos de um décimo.
+
+## O `wlbr target` punha na lista a senha que vem depois de um `:` no caminho
+
+- **Data:** 2026-12-30
+- **Severidade:** alta
+- **Commit:** `5e79ffff`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `https://loja.exemplo/entrar::Abc123`, com o usuário em branco, a senha ia inteira para a lista, sem aviso. Também em
+`https://loja.exemplo/entrar/maria:Abc123`, em `maria: https://loja.exemplo/entrar:Abc123`, em `maria:/entrar:Abc123`,
+em `loja.exemplo/maria:Abc123`, que é como o Impacket escreve, e em `/p:Abc123`. De
+`https://loja.exemplo/entrar,maria,Abc/xyz`, como no CSV do LastPass, ia `xyz`. E de
+`https://loja.exemplo/a,200,application/json`, `json` virava nome.
+
+### Causa raiz
+
+A leitura só tira a senha quando acha o usuário entre dois `:`. Sem ele, com ele no próprio caminho ou com o endereço no
+lugar errado, `entrar:Abc123` tem a mesma forma de `pedidos:cancelar`, e ela ficava com o nome. Cada conserto anterior
+ensinou uma ordem de campos, e as outras continuavam passando. A trava das colunas só conhecia o `;` e o `|`, porque a
+vírgula também aparece dentro de um caminho.
+
+### Como foi encontrado
+
+Na medição de 508 formas de linha, feita para decidir quando uma senha que passa vira um conserto. A saída da vírgula
+apareceu na leitura de um CSV com o tipo de conteúdo numa coluna.
+
+### Impacto
+
+De cada 100 senhas, iam para a lista de 40 a 46, quase todas sem aviso, e na vírgula, 3. Estava em todas as versões
+publicadas até a `0.1.0-rc.3`. Não se sabe de um caso real.
+
+### Correção
+
+A leitura das credenciais não mudou. A trava que roda depois dela deixa de depender da ordem dos campos: olha o que vem
+depois de um `:` num caminho, com ou sem o `https://`, e pergunta se aquilo tem a forma de uma rota. Uma palavra, um
+número e uma versão têm, e o sinal que vem depois deles também conta. O resto sai da lista, e a linha é apontada entre
+as que têm cara de credencial. A vírgula passa a separar colunas quando há um usuário e uma senha depois do endereço. Um
+tipo de conteúdo comum numa coluna sai antes da leitura.
+
+A primeira versão tomava `://ana:Abc123@` por um caminho e perdia os nomes da URL. A segunda tomava `#topo;2026` por
+senha e levava mais de 50 segundos numa linha de 40 mil caracteres com um `:` a cada dois. A terceira perdia a URL de
+`config/app.cnf:91:5:url=`, da saída do `rg --vimgrep`, e quem mostrou foi o teste das saídas reais. A quarta tomava por
+senha uma palavra com uma parte curta, como `:clienteId` e `contas:signIn`, deixava passar o `%3A` no lugar do `:` e
+calava o aviso de um CPF em `;video/529.982.247-25`: a revisão achou as três.
+
+### Verificação
+
+`every_line_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, e
+`what_has_no_shape_of_a_route_after_a_colon_is_a_password`, em `crates/wlbr/src/target/passwords_in_paths.rs`, falham
+sem o conserto. `a_route_with_a_colon_is_not_a_password` guarda as rotas que não podem sair da lista. Nas formas
+consertadas, passa menos de uma senha em cada 100. Nenhuma das 508 formas piorou. Em 24 mil linhas inventadas de log, de
+CSV e de lista de URLs e em 580 mil linhas de código público, só somem `html` e `json` e um nome de uma URL malformada.
+
+**Lição:** ensinar uma ordem de campos por vez deixa sempre uma de fora. Olhar o valor, e não o lugar dele, consertou
+também formas que não estavam na issue, como `ERROR:maria:https://loja.exemplo/entrar:Abc?def` e
+`intranet/entrar:LOJA/maria:Abc123`. E uma regra que tira nome precisa de rotas de verdade para ser testada: as linhas
+inventadas para ela não tinham nenhuma em camelCase.

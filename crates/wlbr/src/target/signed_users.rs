@@ -41,7 +41,7 @@ static USER_BEFORE_AN_ADDRESS: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 static END_OF_A_PASSWORD: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!(r#"(?i)[\s"<>`\\]|[:,;|']+{URL_START}"#)).unwrap());
+    LazyLock::new(|| Regex::new(&format!(r#"(?i)[\s"<>`\\]|[:,;|'(\]]+{URL_START}"#)).unwrap());
 
 pub fn passwords_of_signed_users(text: &str) -> Vec<Secret> {
     let mut secrets = passwords_after(&USER_AFTER_AN_ADDRESS, text);

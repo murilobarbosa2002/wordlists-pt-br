@@ -7,11 +7,12 @@ use crate::pii::is_only_a_document;
 use crate::target::credentials::{NEVER_IN_A_USER, length_of_a_user, starts_with_a_domain};
 use crate::target::field_values::{Place, QUOTES, place_after, value_of_a_field};
 use crate::target::is_a_password_name;
-use crate::target::leading_users::passwords_of_leading_users;
+use crate::target::leading_users::{passwords_of_leading_users, starts_with_a_lowercase_word};
 use crate::target::logins::{
     DETAILS_OF_AN_ADDRESS, has_a_parameter, has_an_encoded_login, is_a_port, is_a_site,
     passwords_with_a_sign, starts_with_the_port_of_a_site,
 };
+use crate::target::passwords_in_paths::passwords_in_paths;
 use crate::target::pem::private_keys_in;
 use crate::target::settings::{SHELL_PREFIX, holds_a_password};
 use crate::target::signed_users::{
@@ -32,6 +33,7 @@ const KEY_ENDINGS: [&str; 7] = [
 ];
 const SIGNS_OF_CODE: &str = "(){}[]<>$";
 const SIGNS_THAT_SPLIT_A_NAME: [char; 3] = ['/', '?', '\\'];
+pub const MEDIA_TYPES: &str = "(?:application|audio|font|image|message|model|multipart|text|video)";
 const SHORTEST_NUMBER_OF_A_USER: usize = 5;
 
 static FIELD: LazyLock<Regex> =
@@ -55,12 +57,23 @@ static ADDRESS_IN_A_COLUMN: LazyLock<Regex> = LazyLock::new(|| {
     )
     .unwrap()
 });
+static ADDRESS_BEFORE_A_COMMA: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r#"(?xi)
+        (?: [a-z][a-z0-9+.-]* :// [^\s"<>?\#|;,]+
+          | ^ \s* (?: [\w-]+ (?: \. [\w-]+ )+ (?: : [0-9]+ )? )? / [^\s"<>?\#|;,]*
+        ) ,
+        "#,
+    )
+    .unwrap()
+});
 static END_OF_A_SECRET: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(r#"(?i)[\s"]|[:,;|]{URL_START}|\?[\w.\[\]-]+="#)).unwrap()
 });
-static MEDIA_TYPE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new("(?i)^(?:application|audio|font|image|message|model|multipart|text|video)/").unwrap()
-});
+static PART_OF_A_PATH: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(?:[0-9]+|[a-z]{1,2}_[\w.:-]+)/").unwrap());
+static MEDIA_TYPE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!("(?i)^{MEDIA_TYPES}/")).unwrap());
 pub static DOMAIN_IN_CAPITALS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new("^[A-Z][A-Z0-9-]*/").unwrap());
 static ACCOUNT_OF_A_DOMAIN: LazyLock<Regex> = LazyLock::new(|| {
@@ -105,10 +118,12 @@ pub struct Secret {
 pub fn secrets_in(text: &str) -> Vec<Secret> {
     let mut secrets = secrets_in_fields(text);
     secrets.extend(secrets_in_columns(text));
+    secrets.extend(secrets_between_commas(text));
     secrets.extend(accounts_of_a_domain(text));
     secrets.extend(passwords_of_logins(text));
     secrets.extend(passwords_of_leading_users(text));
     secrets.extend(passwords_of_signed_users(text));
+    secrets.extend(passwords_in_paths(text));
     let encoded = has_an_encoded_login(text).then_some(0..0);
     let passwords = passwords_with_a_sign(text).into_iter().chain(encoded);
     secrets.extend(passwords.map(|range| Secret {
@@ -248,15 +263,24 @@ fn is_a_literal(raw_value: &str) -> bool {
 }
 
 fn secrets_in_columns(text: &str) -> Vec<Secret> {
-    let addresses: Vec<_> = ADDRESS_IN_A_COLUMN.find_iter(text).collect();
+    secrets_after(&ADDRESS_IN_A_COLUMN, text)
+}
+
+fn secrets_between_commas(text: &str) -> Vec<Secret> {
+    let mut secrets = secrets_after(&ADDRESS_BEFORE_A_COMMA, text);
+    secrets.retain(|secret| {
+        let column = &text[secret.range.clone()];
+        !starts_with_a_lowercase_word(column) && !PART_OF_A_PATH.is_match(column)
+    });
+    secrets
+}
+
+fn secrets_after(address_and_separator: &Regex, text: &str) -> Vec<Secret> {
+    let addresses: Vec<_> = address_and_separator.find_iter(text).collect();
     let next_addresses = addresses.iter().skip(1).map(regex::Match::start);
     let mut secrets = Vec::new();
     for (address, end) in addresses.iter().zip(next_addresses.chain([text.len()])) {
-        let separator = if address.as_str().ends_with(';') {
-            ';'
-        } else {
-            '|'
-        };
+        let separator = address.as_str().chars().next_back().unwrap_or_default();
         let mut position = address.end();
         for column in text[address.end()..end].split_inclusive(separator) {
             if let Some(secret) = secret_of_a_user(&text[position..end], separator) {
