@@ -2601,6 +2601,73 @@ mod tests {
         }
     }
 
+    const PIECES_OF_A_LINE: [&str; 44] = [
+        "https://loja.exemplo",
+        "http://intranet:8080",
+        "loja.exemplo",
+        "/entrar",
+        "/pedidos/novo",
+        "/login.php",
+        "maria",
+        "ana.silva",
+        "LOJA/maria",
+        "maria@loja.exemplo",
+        "52998224725",
+        "123456",
+        "12",
+        "Abc123",
+        "Abc1/xyz",
+        "Abc)123",
+        "flamengo",
+        ":",
+        ":",
+        ":",
+        ";",
+        "|",
+        ",",
+        " ",
+        "@",
+        "@10.0.0.5",
+        "?senha=",
+        "&senha=",
+        "?u=",
+        "&pagina=1",
+        "=",
+        "DB_PASSWORD=",
+        "API_KEY=",
+        "LOGIN_URL=",
+        "mysql://root:",
+        "https://ana:",
+        "recon/a.txt:",
+        "web/app.js:12:",
+        "ERROR:",
+        "\"",
+        "'",
+        "/",
+        "#",
+        "%2F",
+    ];
+
+    fn warning_of_the_first_line(report: &TextReport) -> Option<SensitiveData> {
+        [
+            (
+                &report.lines_with_personal_data,
+                SensitiveData::DocumentOrAccount,
+            ),
+            (
+                &report.lines_with_token_or_phone,
+                SensitiveData::TokenOrPhone,
+            ),
+            (
+                &report.lines_like_a_credential,
+                SensitiveData::WhatLooksLikeACredential,
+            ),
+        ]
+        .into_iter()
+        .find(|(lines, _)| !lines.is_empty())
+        .map(|(_, warning)| warning)
+    }
+
     proptest::proptest! {
         #[test]
         fn a_secret_never_reaches_the_list(
@@ -2627,6 +2694,37 @@ mod tests {
                         "{line} {name}"
                     );
                 }
+            }
+        }
+
+        #[test]
+        fn the_lock_never_adds_a_name_nor_hides_what_it_takes(
+            pieces in proptest::collection::vec(
+                proptest::sample::select(PIECES_OF_A_LINE.to_vec()),
+                1..10,
+            ),
+        ) {
+            let line = pieces.concat();
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let urls = find_urls(&line, lone_word);
+                let every_name: HashSet<String> = urls
+                    .iter()
+                    .flat_map(|found| clean_names_in(&found.url))
+                    .map(|(_, name)| name)
+                    .collect();
+                let mut usage = NameUsage::default();
+                let report = count_names(&line, lone_word, &[], &mut usage);
+                let names: HashSet<String> =
+                    usage.paths.into_keys().chain(usage.parameters.into_keys()).collect();
+                proptest::prop_assert!(names.is_subset(&every_name), "{line} {names:?}");
+                let warning = warning_of_the_first_line(&report);
+                let warning_of_the_urls = urls.iter().filter_map(what_to_check).max();
+                proptest::prop_assert!(warning >= warning_of_the_urls, "{line}");
+                proptest::prop_assert!(
+                    names.len() == every_name.len() || warning.is_some(),
+                    "{line} perdeu {:?}",
+                    every_name.difference(&names)
+                );
             }
         }
 

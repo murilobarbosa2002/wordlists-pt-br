@@ -1,0 +1,13 @@
+[35m[Kprojeto/config/.env.producao[m[K[36m[K:[m[K[32m[K1[m[K[36m[K:[m[KAPP_URL=[01;31m[Khttp[m[K:[01;31m[K/[m[K[01;31m[K/[m[Kloja.exemplo
+[35m[Kprojeto/config/.env.producao[m[K[36m[K:[m[K[32m[K2[m[K[36m[K:[m[KLOGIN_URL=[01;31m[K/[m[Kconta[01;31m[K/[m[Kentrar
+[35m[Kprojeto/config/.env.producao[m[K[36m[K:[m[K[32m[K3[m[K[36m[K:[m[KDB_PASSWORD=Abc1[01;31m[K/[m[Kxyz
+[35m[Kprojeto/config/.env.producao[m[K[36m[K:[m[K[32m[K4[m[K[36m[K:[m[KDATABASE_URL=mysql:[01;31m[K/[m[K[01;31m[K/[m[Kloja:Abc123@10.0.0.5:3306[01;31m[K/[m[Kloja
+[35m[Kprojeto/src/rotas.js[m[K[36m[K:[m[K[32m[K3[m[K[36m[K:[m[Kapp.get("[01;31m[K/[m[Kconta[01;31m[K/[m[Kentrar", mostrarEntrada);
+[35m[Kprojeto/src/rotas.js[m[K[36m[K:[m[K[32m[K4[m[K[36m[K:[m[Kapp.post("[01;31m[K/[m[Kapi[01;31m[K/[m[Kv1[01;31m[K/[m[Kpedidos[01;31m[K/[m[Kcancelar", cancelarPedido);
+[35m[Kprojeto/src/rotas.js[m[K[36m[K:[m[K[32m[K5[m[K[36m[K:[m[Kconst estoque = "[01;31m[Khttp[m[K:[01;31m[K/[m[K[01;31m[K/[m[Kloja.exemplo[01;31m[K/[m[Kapi[01;31m[K/[m[Kv1[01;31m[K/[m[Kestoque[01;31m[K/[m[Kconsultar";
+[35m[Kprojeto/src/rotas.js[m[K[36m[K:[m[K[32m[K6[m[K[36m[K:[m[Kconst [01;31m[Ksenha[m[K = "Abc123";
+[35m[Krecon/vazamento.txt[m[K[36m[K:[m[K[32m[K1[m[K[36m[K:[m[K[01;31m[Khttp[m[K:[01;31m[K/[m[K[01;31m[K/[m[Kloja.exemplo[01;31m[K/[m[Kconta[01;31m[K/[m[Kentrar:maria:Abc123
+[35m[Krecon/vazamento.txt[m[K[36m[K:[m[K[32m[K2[m[K[36m[K:[m[Kana@loja.exemplo:Abc1[01;31m[K/[m[Kxyz
+[35m[Krecon/vazamento.txt[m[K[36m[K:[m[K[32m[K3[m[K[36m[K:[m[Kloja.exemplo[01;31m[K/[m[Kpainel:52998224725:Abc123
+[35m[Krecon/notas.txt[m[K[36m[K:[m[K[32m[K1[m[K[36m[K:[m[KO painel abre em [01;31m[Khttp[m[K:[01;31m[K/[m[K[01;31m[K/[m[Kloja.exemplo[01;31m[K/[m[Kpainel[01;31m[K/[m[Krelatorios depois do login.
+[35m[Krecon/notas.txt[m[K[36m[K:[m[K[32m[K2[m[K[36m[K:[m[KFalta testar [01;31m[K/[m[Kapi[01;31m[K/[m[Kv1[01;31m[K/[m[Kclientes

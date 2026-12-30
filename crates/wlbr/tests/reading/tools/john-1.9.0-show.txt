@@ -1,0 +1,4 @@
+maria:Abc123
+ana:Abc1/xyz
+
+2 password hashes cracked, 0 left

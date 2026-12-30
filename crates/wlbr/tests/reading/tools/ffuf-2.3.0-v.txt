@@ -1,0 +1,43 @@
+[Status: 301, Size: 355, Words: 14, Lines: 3, Duration: 13ms]
+| URL | http://loja.exemplo/admin
+| --> | /admin/
+    * FUZZ: admin
+
+[Status: 301, Size: 355, Words: 14, Lines: 3, Duration: 18ms]
+| URL | http://loja.exemplo/arquivos
+| --> | /arquivos/
+    * FUZZ: arquivos
+
+[Status: 200, Size: 558, Words: 18, Lines: 3, Duration: 2ms]
+| URL | http://loja.exemplo/pedidos
+    * FUZZ: pedidos
+
+[Status: 200, Size: 455, Words: 16, Lines: 3, Duration: 9ms]
+| URL | http://loja.exemplo/produtos
+    * FUZZ: produtos
+
+[Status: 200, Size: 31, Words: 2, Lines: 1, Duration: 8ms]
+| URL | http://loja.exemplo/trabalhe-conosco
+    * FUZZ: trabalhe-conosco
+
+[Status: 200, Size: 135, Words: 7, Lines: 7, Duration: 10ms]
+| URL | http://loja.exemplo/robots.txt
+    * FUZZ: robots.txt
+
+[Status: 302, Size: 355, Words: 14, Lines: 3, Duration: 24ms]
+| URL | http://loja.exemplo/painel
+| --> | /conta/entrar?proximo=/painel
+    * FUZZ: painel
+
+[Status: 200, Size: 77, Words: 1, Lines: 5, Duration: 2ms]
+| URL | http://loja.exemplo/.env
+    * FUZZ: .env
+
+[Status: 200, Size: 253, Words: 8, Lines: 6, Duration: 2ms]
+| URL | http://loja.exemplo/sitemap.xml
+    * FUZZ: sitemap.xml
+
+[Status: 200, Size: 474, Words: 18, Lines: 3, Duration: 29ms]
+| URL | http://loja.exemplo/fale-conosco
+    * FUZZ: fale-conosco
+

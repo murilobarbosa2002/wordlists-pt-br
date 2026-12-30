@@ -1,0 +1,18 @@
+# FFUF Report
+
+  Command line : `ffuf -w palavras.txt -u http://loja.exemplo/FUZZ -o saidas/ffuf-2.3.0-md.txt -of md`
+  Time: 2026-12-30T14:18:32Z
+
+  | FUZZ | URL | Redirectlocation | Position | Status Code | Content Length | Content Words | Content Lines | Content Type | Duration | ResultFile | ScraperData | Ffufhash
+  | :- | :-- | :--------------- | :---- | :------- | :---------- | :------------- | :------------ | :--------- | :----------- | :------------ | :-------- |
+  | painel | http://loja.exemplo/painel | /conta/entrar?proximo=/painel | 10 | 302 | 355 | 14 | 3 | text/html; charset=utf-8 | 2.175247ms |  |  | 89710a
+  | fale-conosco | http://loja.exemplo/fale-conosco |  | 8 | 200 | 474 | 18 | 3 | text/html; charset=utf-8 | 1.27909ms |  |  | 897108
+  | robots.txt | http://loja.exemplo/robots.txt |  | 14 | 200 | 135 | 7 | 7 | text/plain | 2.810342ms |  |  | 89710e
+  | trabalhe-conosco | http://loja.exemplo/trabalhe-conosco |  | 16 | 200 | 31 | 2 | 1 | text/html; charset=utf-8 | 3.427596ms |  |  | 8971010
+  | sitemap.xml | http://loja.exemplo/sitemap.xml |  | 15 | 200 | 253 | 8 | 6 | application/xml | 3.579043ms |  |  | 89710f
+  | produtos | http://loja.exemplo/produtos |  | 12 | 200 | 455 | 16 | 3 | text/html; charset=utf-8 | 13.314065ms |  |  | 89710c
+  | pedidos | http://loja.exemplo/pedidos |  | 11 | 200 | 558 | 18 | 3 | text/html; charset=utf-8 | 13.556575ms |  |  | 89710b
+  | .env | http://loja.exemplo/.env |  | 17 | 200 | 77 | 1 | 5 | text/plain | 7.460183ms |  |  | 8971011
+  | arquivos | http://loja.exemplo/arquivos | /arquivos/ | 2 | 301 | 355 | 14 | 3 | text/html; charset=utf-8 | 9.161556ms |  |  | 897102
+  | admin | http://loja.exemplo/admin | /admin/ | 1 | 301 | 355 | 14 | 3 | text/html; charset=utf-8 | 11.656302ms |  |  | 897101
+  

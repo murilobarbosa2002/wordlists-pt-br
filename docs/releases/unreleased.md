@@ -272,6 +272,42 @@ bloqueia. O resultado continua só no log.
 
 **Testes.** O job só roda no GitHub, e quem o prova é o próprio pull request.
 
+## Testes
+
+### O que o `wlbr target` lê passa a ser conferido contra a saída real das ferramentas
+
+Um teste passa ao `target` 280 linhas soltas e a saída de 13 ferramentas, e falha se um nome, um parâmetro ou um aviso é
+outro. Antes, só se via o que mudou comparando à mão com a última versão publicada, com linhas de fora do repositório.
+Por isso, dois defeitos que tiravam nomes chegaram à `main`.
+
+**Como funciona.** O resultado de cada linha e de cada saída fica guardado, lido como um arquivo passado direto e como
+um arquivo numa pasta. Quando a leitura muda, o teste mostra cada caso como era e como ficou e diz que arquivo copiar, e
+a mudança aparece no diff do pull request. Outro teste recusa um nome ou um parâmetro com um pedaço das senhas
+inventadas, fora dos limites conhecidos. Um terceiro sorteia linhas e confere que a trava contra segredo não põe nome
+novo, não cala um aviso e não tira um nome sem avisar.
+
+As saídas são do `curl`, do `feroxbuster`, do `ffuf`, do `gobuster`, do `grep`, do `httpx`, do `hydra`, do `john`, do
+`katana`, do `nikto`, do `nmap`, do Python e do `ripgrep`, com a versão no nome. Elas foram gravadas contra uma loja,
+uma pasta e hashes inventados, na própria máquina e sem rede. Nenhuma senha delas vai para a lista. Medida como o
+[ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) manda, quatro das 71
+formas de linha com senha passam do limite e têm de ser consertadas, todas do mesmo caso: a de um `mysql://` na saída do
+`grep` ou do `rg` num arquivo como `.env.local`, com 2 senhas em cada 100.
+
+**Onde está.** `crates/wlbr/tests/reading.rs`, que o hook de commit roda também quando só as linhas mudam, a pasta
+`crates/wlbr/tests/reading`, com um `README.md` que diz como gravar outra saída, e
+`the_lock_never_adds_a_name_nor_hides_what_it_takes`, em `target.rs`. A página de [testes](../contributing/testing.md)
+manda acrescentar os casos de cada mudança na leitura.
+
+**Limites.** O resultado guardado é o de hoje, com o que o `target` ainda não lê: a tela do `ffuf`, do `gobuster` e do
+`nikto`, o XML do `nmap` e o destino de um redirecionamento, por exemplo. [A lista do alvo](../guide/target-list.md)
+passa a contar esses limites. O Burp, o `gau`, o `nginx` e o Apache não foram rodados, e as linhas deles seguem o
+formato conhecido. O servidor usado na gravação não está no repositório.
+
+**Testes.** Foram feitas 288 quebras de propósito, cada uma com uma função da leitura trocada por uma resposta fixa. Em
+285, um destes testes falha. As outras três são da opção `--host`, que eles não usam, e os testes antigos as percebem.
+Cada conserto da leitura no [registro de bugs](../bugs/target.md) também foi comparado com o programa de antes dele, e
+em todos pelo menos uma linha muda. O script das quebras não está no repositório.
+
 ## Documentação
 
 ### A lista do alvo e a instalação do `wlbr` ganham páginas próprias

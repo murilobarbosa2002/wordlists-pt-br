@@ -1,0 +1,6 @@
+projeto/config/.env.producao-2-LOGIN_URL=/conta/entrar
+projeto/config/.env.producao:3:DB_PASSWORD=Abc1/xyz
+projeto/config/.env.producao-4-DATABASE_URL=mysql://loja:Abc123@10.0.0.5:3306/loja
+--
+projeto/src/rotas.js-5-const estoque = "http://loja.exemplo/api/v1/estoque/consultar";
+projeto/src/rotas.js:6:const senha = "Abc123";

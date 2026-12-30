@@ -2,3 +2,4 @@
 *.txt text eol=lf
 *.md text eol=lf
 third-party/** -text
+crates/wlbr/tests/reading/tools/** -text

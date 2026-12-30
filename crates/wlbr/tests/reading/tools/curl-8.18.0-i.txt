@@ -1,0 +1,8 @@
+HTTP/1.1 200 OK
+Server: nginx
+Date: Wed, 30 Dec 2026 14:18:31 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 558
+
+<!doctype html><html lang="pt-BR"><head><title>Pedidos</title></head><body><a href="/">Início</a> <a href="/produtos">Produtos</a> <a href="/pedidos?id_cliente=1042&amp;situacao=aberto">Pedidos</a>
+<a href="/conta/entrar">Entrar</a> <a href="/conta/sair">Sair</a> <a href="http://loja.exemplo/fale-conosco">Fale conosco</a><h1>Pedidos</h1><a href="/pedidos/3f2b8c1e-9d4a-4f6b-8c2d-1a2b3c4d5e6f/imprimir">Imprimir</a><a href="/clientes/529.982.247-25/pedidos">Cliente</a><a href="/conta/entrar?usuario=maria&amp;senha=Abc123">Entrar direto</a></body></html>

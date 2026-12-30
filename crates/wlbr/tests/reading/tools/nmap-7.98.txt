@@ -1,0 +1,40 @@
+# Nmap 7.98 scan initiated Wed Dec 30 14:18:31 2026 as: nmap -sT -Pn -p80 --script http-enum,http-robots.txt,http-title,http-sitemap-generator -oN saidas/nmap-7.98.txt -oX saidas/nmap-7.98-xml.txt loja.exemplo
+Nmap scan report for loja.exemplo (127.0.0.1)
+Host is up (0.000014s latency).
+rDNS record for 127.0.0.1: localhost
+
+PORT   STATE SERVICE
+80/tcp open  http
+| http-sitemap-generator: 
+|   Directory structure:
+|     /
+|       Other: 4
+|     /arquivos/
+|       Other: 1; pdf: 1
+|     /clientes/529.982.247-25/
+|       Other: 1
+|     /conta/
+|       Other: 2
+|     /notas_fiscais/
+|       Other: 1
+|     /painel/
+|       Other: 1
+|     /pedidos/3f2b8c1e-9d4a-4f6b-8c2d-1a2b3c4d5e6f/
+|       Other: 1
+|     /produtos/
+|       php: 1
+|     /static/
+|       js: 1; png: 1
+|   Longest directory structure:
+|     Depth: 2
+|     Dir: /clientes/529.982.247-25/
+|   Total files found (by extension):
+|_    Other: 11; js: 1; pdf: 1; php: 1; png: 1
+|_http-title: Loja Exemplo
+| http-robots.txt: 3 disallowed entries 
+|_/painel/ /admin/ /intranet/notas
+| http-enum: 
+|   /admin/: Possible admin folder
+|_  /robots.txt: Robots file
+
+# Nmap done at Wed Dec 30 14:18:35 2026 -- 1 IP address (1 host up) scanned in 3.91 seconds

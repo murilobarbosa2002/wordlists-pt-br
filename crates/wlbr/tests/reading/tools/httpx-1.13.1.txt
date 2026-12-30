@@ -1,0 +1,6 @@
+http://loja.exemplo/nao-existe [404] [] [375] [Não encontrado] [nginx]
+http://loja.exemplo/ [200] [] [522] [Loja Exemplo] [nginx]
+http://loja.exemplo/painel [302] [/conta/entrar?proximo=/painel] [355] [Entre] [nginx]
+http://loja.exemplo/pedidos?id_cliente=1042&situacao=aberto [200] [] [558] [Pedidos] [nginx]
+http://loja.exemplo/produtos/detalhe.php?codigo=77 [200] [] [475] [Detalhe do produto] [nginx]
+http://loja.exemplo:8080/notas_fiscais/emitir [200] [] [416] [Emitir nota] [nginx]

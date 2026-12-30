@@ -5,7 +5,7 @@ repos:
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: &verbatim ^(third-party/.*\.txt|third-party/.*/(COPYING|LICENSE)|LICENSES/)
+        exclude: &verbatim ^(third-party/.*\.txt|third-party/.*/(COPYING|LICENSE)|LICENSES/|crates/wlbr/tests/reading/tools/)
       - id: end-of-file-fixer
         exclude: *verbatim
       - id: mixed-line-ending
@@ -54,7 +54,7 @@ repos:
         name: cargo test (nenhum commit com teste quebrado)
         language: system
         entry: cargo test --workspace
-        types_or: [rust, toml]
+        files: (\.(rs|toml)$|^Cargo\.lock$|^crates/wlbr/tests/reading/)
         pass_filenames: false
 
       - id: lists-in-sync
