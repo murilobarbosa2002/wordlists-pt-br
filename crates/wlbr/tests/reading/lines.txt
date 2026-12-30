@@ -82,6 +82,22 @@ intranet;Abc1/xyz;maria
 {bcrypt}$2a$10$abcdefghijklmnopqrstu/ABCDEFGHIJKLMNOPQRSTUVWXYZabcde:Abc123
 recon/john.txt-3-?:Abc123
 $episerver$*0*abcdefghijklmnop*qrstuvwxyz/1234567890:Abc123
+maria.silva/Abc123
+maria.silva2024/Abc123
+maria.silva@loja.exemplo/Abc123
+maria@10.0.0.5/Abc123
+LOJA\maria.silva/Abc123
+loja.local\maria/Abc123
+svc.backup$/Abc123
+20241234/Abc123
+529.982.247-25/Abc123
+11.222.333/0001-81/Abc123
++5511999998888/Abc123
+(11)99999-8888/Abc123
+login="maria.silva/Abc123"
+loja.exemplo;maria.silva/Abc123
+recon/notas.txt:12:maria.silva/Abc123
+maria.silva//Abc123
 
 ## Senha antes do @
 
@@ -189,6 +205,7 @@ Private-Lines: 1¶conta/entrar
 Private-Lines: 1¶/boletos/aB3dE6gH9jK2mN5pQ8sT1vW4aB3dE6g
 Private-Lines: 14¶/ListarClientes/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/bC4/
 {"chave":"-----BEGIN §-----\naB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN\n-----END §-----\n","url":"https://loja.exemplo/painel"}
+-----BEGIN CERTIFICATE-----¶aB3/dE6gH9jK2mN5pQ8sT1+vW4aB3dE6gH9jK2mN5pQ8sT1vW4+aB3dE6gH9jK2m¶-----END CERTIFICATE-----
 
 ## Documento e e-mail
 
@@ -272,6 +289,31 @@ https://loja.exemplo/a,text/xml/pedidos
 loja.exemplo:8443/oauth2/token
 intranet:8080/api/V2/pedidos?id=1
 loja.exemplo:8443/painel/{id}/editar
+loja.app/pedidos
+loja.exemplo/V2x9
+pedido.action/X9kP2
+loja.agency/_log
+loja.agency/X9kP2.php,200
+Loja.Servicos/Nota2
+pacote@1.2.3/Umd2
+2024/05/lote2
+20241231/lote2
+maria.silva/Abc123,https://loja.exemplo/pedidos
+10482 /nfe4/consulta?chave=1
+maria.silva/ws01 GET /painel
+processo=12345/2024&vara=3
+98765/oauth2/token?state=1
+LOJA\maria|10.0.0.5|GET|/oauth2/token?state=1|200
+..\painel/V2x9
+cnpj=11222333/0001-81&razao=loja&uf=SP
+recon/urls.txt-72-intranet:8080/xs_mod
+rest/MATA410
+api/2fa
+painel/relatorio2024
+odata/Pedidos(1)
+src/app/(loja)/clientes/page.tsx
+js/jquery-3.7.1
+wsnfselote/RecepcaoNFSePort
 
 ## Linhas comuns: logs, código e ferramentas
 
@@ -344,7 +386,6 @@ rota;painel/x9k/editar;200
 
 ## Limites conhecidos
 
-maria.silva/Abc123
 loja.exemplo/maria:Abc123@10.0.0.5
 https://loja.exemplo/entrar;maria;/Abc/xyz
 https://loja.exemplo/entrar;1234;Abc1/xyz
@@ -385,3 +426,18 @@ https://loja.exemplo/entrar::2024-abc
 maria;loja.exemplo/entrar;Abc1/xyz
 intranet/entrar,maria,Abc1/xyz
 Ab.dEf9Gh/Iz1:flamengo
+maria/Abc123
+LOJA/maria/Abc123
+10.0.0.5/maria.silva/Abc123
+1234/Abc123
+rui.luz/Abc123
+Maria.Silva/Abc123
+maria.silva\Abc123
+maria.silva/flamengo
+maria.silva/abc/xyz1
+maria.silva/Abc123.xyz
+https://loja.exemplo/entrar;maria.silva/Abc123
+loja.agency/suporte2
+98765/Nota2
+loja.agency/oauth2/token
+202405/Abc123

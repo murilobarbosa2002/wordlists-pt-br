@@ -13,6 +13,7 @@ use crate::target::logins::{
     DETAILS_OF_AN_ADDRESS, has_a_parameter, has_an_encoded_login, is_a_port, is_a_site,
     passwords_with_a_sign, starts_with_the_port_of_a_site,
 };
+use crate::target::logins_with_a_slash::password_after_a_slash;
 use crate::target::passwords_in_paths::{is_a_name, passwords_in_paths};
 use crate::target::pem::private_keys_in;
 use crate::target::settings::{SHELL_PREFIX, holds_a_password};
@@ -132,6 +133,7 @@ pub fn secrets_in(text: &str) -> Vec<Secret> {
     secrets.extend(passwords_of_signed_users(text));
     secrets.extend(passwords_in_paths(text));
     secrets.extend(cracked_hashes_in(text));
+    secrets.extend(password_after_a_slash(text));
     let encoded = has_an_encoded_login(text).then_some(0..0);
     let passwords = passwords_with_a_sign(text).into_iter().chain(encoded);
     secrets.extend(passwords.map(|range| Secret {
@@ -351,9 +353,12 @@ fn secret_of_a_user(columns: &str, separators: [char; 2]) -> Option<Range<usize>
 
 fn is_a_user(text: &str) -> bool {
     let is_a_word = text.contains(char::is_alphabetic) && !text.contains(char::is_whitespace);
+    (is_a_word && !REQUEST_METHODS.contains(&text)) || is_the_number_of_a_user(text)
+}
+
+pub fn is_the_number_of_a_user(text: &str) -> bool {
     let is_a_number = text.bytes().all(|byte| byte.is_ascii_digit());
-    (is_a_word && !REQUEST_METHODS.contains(&text))
-        || (is_a_number && text.len() >= SHORTEST_NUMBER_OF_A_USER)
+    (is_a_number && text.len() >= SHORTEST_NUMBER_OF_A_USER)
         || is_only_a_document(text)
         || is_a_signed_user(text)
 }
@@ -428,7 +433,7 @@ fn passwords_of_logins(text: &str) -> Vec<Secret> {
         .collect()
 }
 
-fn looks_like_a_credential(range: Range<usize>) -> Secret {
+pub fn looks_like_a_credential(range: Range<usize>) -> Secret {
     Secret {
         range,
         kind: SecretKind::LooksLikeACredential,

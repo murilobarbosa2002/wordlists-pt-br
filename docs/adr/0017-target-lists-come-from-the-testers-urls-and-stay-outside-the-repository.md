@@ -15,7 +15,8 @@ não dão nome, e a linha em que começa uma chave privada é apontada. Emendado
 do PuTTY, para uma chave sem o começo, em que a linha do `-----END` é apontada, e para uma linha só de base64 com 60
 sinais ou mais, em qualquer arquivo. Emendado (2026-12-29): uma regra diz quando uma senha que ainda passa vira issue e
 quando é um limite. Emendado (2026-12-30): os limites e os casos conhecidos saíram do `README.md` para [a lista do
-alvo](../guide/target-list.md). A decisão é a mesma.
+alvo](../guide/target-list.md). Emendado (2026-12-30): a senha numa linha que tanto pode ser um login como um caminho é
+um limite. A decisão é a mesma.
 
 ## Contexto
 
@@ -68,6 +69,7 @@ A tabela é lida de cima para baixo, e vale a primeira linha que serve:
 | --- | --- |
 | A senha não vai para a lista, e só falta o aviso | Não |
 | Sem o arquivo e o número da linha que o `grep` põe, só sobra uma palavra, como numa wordlist, ou um número e uma palavra | Não: tirá-la tiraria nomes bons |
+| Tanto pode ser um login como um caminho ou uma conta do Windows: `maria/Abc123` e `rest/MATA410`, `rui.luz/Abc123` e `loja.app/V2x`, `maria.silva\Abc123` e `loja.local\joao2` | Não: tirá-la tiraria nomes bons |
 | Uma ferramenta ou um arquivo comum a escreve, como um `.env`, a saída do `hydra`, um CSV de senhas ou uma lista vazada na ordem `endereço:usuário:senha` | Se passa 1 em cada 100, ou mais |
 | Tem outra forma | Se passa 1 em cada 10, ou mais |
 
