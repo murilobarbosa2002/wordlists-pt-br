@@ -89,6 +89,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-30 | Lista do alvo | O `wlbr target` punha na lista a senha de um hash quebrado | Alta | `804adb06` | [target.md](target.md) |
 | 2026-12-30 | Lista do alvo | O `wlbr target` punha na lista a senha de um login escrito com uma barra | Alta | `e2b210d8` | [target.md](target.md) |
 | 2026-12-30 | Lista do alvo | O `wlbr target` punha na lista a senha de um login com barra depois de um endereço | Alta | `2a929d24` | [target.md](target.md) |
+| 2026-12-30 | Lista do alvo | O `wlbr target` não apontava a senha de um arquivo de configuração na saída do `grep` | Alta | `f6542ef9` | [target.md](target.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.

@@ -1065,3 +1065,63 @@ porta de cinco dígitos depois de um site sem ponto, como em `/proxy/interno:104
 
 **Lição:** um conserto que só olha o começo da linha deixa a mesma forma passar no meio dela. Ao consertar uma forma de
 credencial, meça também a mesma forma depois de um endereço e numa coluna.
+
+## O `wlbr target` não apontava a senha de um arquivo de configuração na saída do `grep`
+
+- **Data:** 2026-12-30
+- **Severidade:** alta
+- **Commit:** `f6542ef9`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+`my.cnf:3:password = Abc123` e `settings.toml:3:password = "Abc123"` não eram apontadas, e a mesma linha num `.conf`
+era. Sem o número da linha, nem a do `.conf`. De `etc/app.conf:DB_PASSWORD=flamengo /panorama`, `panorama` ia para a
+lista, e de `app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/loja`, `ana:Abc1` e o nome da pasta, `app`.
+
+### Causa raiz
+
+A leitura só tira o `arquivo:linha:` de uma lista de extensões, e o resto é lido como se estivesse no próprio arquivo.
+Com outra extensão, ou sem o número, a linha inteira era lida como um caminho ou um texto. A trava que procura a senha
+num campo exigia o número da linha e não dava certeza a um valor com espaços em volta do `=`, porque é assim que se
+escreve código, como `password = senha`.
+
+### Como foi encontrado
+
+Ao preparar a leitura de mais extensões do `grep`. A senha com `,` ou `;` apareceu na saída real do `grep` e do `rg`.
+
+### Impacto
+
+De cada 100 senhas, 1 ou 2 iam para a lista em pedaço, as que têm `,` ou `;` antes do `@` ou um espaço. O que mais
+faltava era o aviso: com espaços em volta do `=`, quase nenhuma linha era apontada num arquivo como `my.cnf`, nem num
+`.conf` sem o número da linha. O defeito está em todas as versões publicadas até a `0.1.0-rc.3`. Não se sabe de um caso
+real.
+
+### Correção
+
+A trava reconhece o nome de um arquivo de configuração antes da linha, com ou sem os números, e lê o resto como uma
+linha de configuração. Se é uma senha, nada dela vai para a lista, e a linha é apontada. De uma URL de banco com login,
+como `mysql://`, nada da URL vai, nem o nome do banco, e de uma página, como `https://ana:Abc123@loja.exemplo/api`, só o
+login fica de fora. Outra URL na mesma linha continua na lista. A leitura não mudou: acrescentar extensões a ela tiraria
+`painel` de `x.toml:3:origins = ["https://loja.exemplo/painel"]`.
+
+O nome de uma variável, como `var.senha` e `${SENHA}`, uma chamada, como `credentials('banco')`, um valor como `yes` ou
+`"7.3"` e o nome de um arquivo ou de um endereço, como em `password_file`, não acrescentam aviso. Num arquivo de código,
+como `main.go`, só conta um valor entre aspas.
+
+A primeira versão tomava o primeiro `-N-` do caminho pelo número da linha, e
+`backup-2026-12-30/my.cnf:3:password = Abc123` continuava sem aviso. Ela também não conhecia a coluna do `rg --vimgrep`
+nem uma pasta do Windows que começa por `t`, como em `C:\teste\my.cnf`, e tirava da lista as rotas de uma URL `https://`
+com login. A revisão achou.
+
+### Verificação
+
+`every_line_is_read_as_recorded` e `every_tool_output_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, e
+`a_setting_with_a_typed_value_is_a_secret`, em `crates/wlbr/src/target/settings_found_by_grep.rs`, falham sem o
+conserto. Com 2.000 senhas em cada forma, 98 ou mais de cada 100 são apontadas num arquivo de configuração, e 70 num
+arquivo de código, com aspas. Vai para a lista menos de uma em cada 1.000, de um `mysql://` com um sinal como `#` na
+senha. A que tem um espaço antes do `@` continua passando. Em 185 mil linhas de arquivos públicos, o conserto acrescenta
+12 avisos, todos dos mesmos dois exemplos do `openssl.cnf`, e nenhum nome se perde.
+
+**Lição:** quando a leitura não pode mudar sem perder nomes, a trava resolve: ela só tira nome e só acrescenta aviso. O
+preço dela é o aviso à toa, e ele se mede em arquivos públicos, não em exemplos escritos à mão.
