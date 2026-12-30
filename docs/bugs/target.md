@@ -998,12 +998,70 @@ A segunda não exigia que a linha fosse só o login: de `10482 /nfe4/consulta`, 
 
 `every_line_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, e
 `what_comes_after_a_user_that_is_not_a_folder_is_found`, em `crates/wlbr/src/target/logins_with_a_slash.rs`, falham sem
-o conserto, e `a_line_with_more_than_a_login_is_left_alone`, no mesmo arquivo, guarda as linhas que a segunda versão
-perdia. Com 4.000 senhas em cada forma, passa menos de uma em cada 100. Nenhuma das 508 formas piorou. Nenhum nome se
-perde nos 38 mil termos das listas deste projeto, em 24 mil linhas inventadas de log, de CSV e de lista de URLs nem em
-580 mil de código público. Num arquivo passado direto, sai com aviso o que vem depois de uma pasta que é um número
-comprido ou que tem a forma de `nome.sobrenome`, se o primeiro nome tem um número ou um sinal.
+o conserto. `a_form_is_not_a_login`, no mesmo arquivo, e `a_line_without_a_secret_stays_whole`, em `target/secrets.rs`,
+guardam as linhas que a segunda versão perdia. Com 4.000 senhas em cada forma, passa menos de uma em cada 100. Nenhuma
+das 508 formas piorou. Nenhum nome se perde nos 38 mil termos das listas deste projeto, em 24 mil linhas inventadas de
+log, de CSV e de lista de URLs nem em 580 mil de código público. Num arquivo passado direto, sai com aviso o que vem
+depois de uma pasta que é um número comprido ou que tem a forma de `nome.sobrenome`, se o primeiro nome tem um número ou
+um sinal.
 
 **Lição:** as coleções de linhas não tinham uma contagem antes do caminho nem um formulário com uma `/`, e os dois erros
 da segunda versão passaram por mais de 600 mil linhas. Uma regra nova sobre a linha inteira precisa de casos com algo
 antes e algo depois do que ela procura.
+
+## O `wlbr target` punha na lista a senha de um login com barra depois de um endereço
+
+- **Data:** 2026-12-30
+- **Severidade:** alta
+- **Commit:** `2a929d24`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `https://loja.exemplo/entrar;maria.silva/Abc123`, a senha ia para a lista, sem aviso, também numa pasta. O mesmo
+acontecia com `|`, `,` ou `:` no lugar do `;` e com outra coluna no meio. Com um e-mail, um telefone, um CPF ou um CNPJ
+no lugar do usuário, a senha também ia, mas a linha era apontada.
+
+### Causa raiz
+
+A trava procura, depois de um endereço, um usuário numa coluna e a senha na outra. Aqui os dois estão na mesma coluna,
+separados por uma `/`, e ela era lida como o resto do caminho da URL. O conserto do login sozinho na linha não ajudava:
+ele só olhava a primeira `/` da linha, que é a do endereço.
+
+### Como foi encontrado
+
+Na revisão do conserto do login sozinho na linha. A forma com `:` apareceu ao medir esta.
+
+### Impacto
+
+De cada 100 senhas, 46 iam para a lista, inteiras ou em pedaço. O defeito está em todas as versões publicadas até a
+`0.1.0-rc.3`. Não se sabe de um caso real.
+
+### Correção
+
+Cada coluna da linha, e a linha inteira, passam pela mesma pergunta: isto é um login com uma `/`? Se é, o que vem depois
+da `/` sai da lista. Depois de um `:`, a pergunta só é feita se antes dele há um caminho, e nunca sobre a porta de um
+site. Sem isso, a porta seria um usuário: em `https://loja.exemplo/painel,loja.exemplo:10443/lote2`, `10443` tem a forma
+de uma matrícula, e `lote2` sairia.
+
+A primeira versão procurava o endereço antes da coluna, com uma expressão para cada separador, e cada uma conhecia
+endereços diferentes: `intranet/entrar;maria.silva/Abc123` ficava protegido, e `intranet/entrar,maria.silva/Abc123`,
+não. A revisão achou, e a pergunta passou a valer para toda coluna.
+
+Com um usuário de um nome só, como em `https://loja.exemplo/entrar;maria/Abc123`, a senha continua passando. A regra que
+a tirava perdia nomes em 13 de cada 100 linhas com um caminho numa coluna, como em
+`https://loja.exemplo/painel;ws/NFeAutorizacao4`: é a exceção do
+[ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#quando-uma-senha-que-ainda-passa-vira-issue).
+
+### Verificação
+
+`every_line_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, e
+`the_password_of_a_login_with_a_slash_is_masked_in_every_column`, em `crates/wlbr/src/target/secrets.rs`, falham sem o
+conserto. Com 4.000 senhas em cada forma, passa menos de uma em cada 100, e uma com um e-mail ou um telefone numa
+coluna. Nenhuma das 508 formas piorou. Nenhum nome se perde em 24 mil linhas com um caminho numa coluna depois do
+endereço, montadas com os termos das listas deste projeto, nem em 580 mil de código público. Perde o nome que vem
+depois, com aviso, um parâmetro no meio do caminho com um número comprido, como em `/api/users;id=12345/V2x9`, e uma
+porta de cinco dígitos depois de um site sem ponto, como em `/proxy/interno:10443/oauth2`.
+
+**Lição:** um conserto que só olha o começo da linha deixa a mesma forma passar no meio dela. Ao consertar uma forma de
+credencial, meça também a mesma forma depois de um endereço e numa coluna.
