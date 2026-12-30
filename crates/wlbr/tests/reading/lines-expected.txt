@@ -248,6 +248,34 @@ recon/notas.txt:12:maria.silva/Abc123
 maria.silva//Abc123
     arquivo: URLs: 1; aviso de cara de credencial: 1
     pasta: URLs: 0
+https://loja.exemplo/entrar;maria.silva/Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/entrar|200|maria.silva/Abc123
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+https://loja.exemplo/entrar,maria.silva/Abc123,ativo
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/entrar:maria.silva/Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar:maria.silva; aviso de cara de credencial: 1
+https://loja.exemplo/entrar;11.222.333/0001-81/Abc123
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+/entrar;20241234/Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+intranet/entrar;maria.silva/Abc123
+    arquivo: URLs: 1; nomes: entrar intranet; aviso de cara de credencial: 1
+    pasta: URLs: 0
+intranet/entrar,maria.silva/Abc123
+    arquivo: URLs: 1; nomes: entrar intranet; aviso de cara de credencial: 1
+    pasta: URLs: 0
+POST /entrar:maria.silva/Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar:maria.silva; aviso de cara de credencial: 1
+http://[::1]:8080/entrar:maria.silva/Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar:maria.silva; aviso de cara de credencial: 1
+https://loja.exemplo/entrar::maria.silva/Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar::maria.silva; aviso de cara de credencial: 1
+https://loja.exemplo/entrar;200:maria.silva/Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/entrar;[maria.silva/Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 
 ## Senha antes do @
 
@@ -665,6 +693,24 @@ maria.silva/ws01 GET /painel
     arquivo e pasta: URLs: 1; nomes: painel paineis
 processo=12345/2024&vara=3
     arquivo e pasta: URLs: 1; parâmetros: processo vara
+https://loja.exemplo/painel;ws/NFeAutorizacao4;200
+    arquivo e pasta: URLs: 1; nomes: NFeAutorizacao4 painel nfeautorizacao4 paineis
+https://loja.exemplo/painel,200,jetty/9.4z
+    arquivo e pasta: URLs: 1; nomes: 9.4z painel paineis
+https://loja.exemplo/painel,loja.exemplo:10443/lote2
+    arquivo e pasta: URLs: 1; nomes: lote2 painel paineis
+https://loja.exemplo/painel;2023-2024/lote2
+    arquivo e pasta: URLs: 1; nomes: lote2 painel paineis
+https://loja.exemplo/painel,2026/12/30/10/lote2
+    arquivo e pasta: URLs: 1; nomes: lote2 painel paineis
+GET /proxy/loja.exemplo:18080/api2/v3x HTTP/1.1
+    arquivo e pasta: URLs: 1; nomes: api2 proxy v3x
+https://intranet:10443/oauth2/token
+    arquivo e pasta: URLs: 1; nomes: oauth2 token tokens
+https://loja.exemplo/a;maria.silva/Abc123,https://loja.exemplo/painel
+    arquivo e pasta: URLs: 2; nomes: a painel paineis; aviso de cara de credencial: 1
+https://web.arquivo.exemplo/web/2026/https://api.loja.exemplo:8443/12345/relatorio-2026/lote2
+    arquivo e pasta: URLs: 1; nomes: https: lote2 relatorio-2026 web relatorio_2026 relatorio2026
 98765/oauth2/token?state=1
     arquivo e pasta: URLs: 1; nomes: oauth2 token tokens; parâmetros: state
 LOJA\maria|10.0.0.5|GET|/oauth2/token?state=1|200
@@ -971,7 +1017,13 @@ maria.silva/abc/xyz1
 maria.silva/Abc123.xyz
     arquivo: URLs: 1; nomes: Abc123.xyz abc123.xyz
     pasta: URLs: 0
-https://loja.exemplo/entrar;maria.silva/Abc123
+https://loja.exemplo/entrar;maria/Abc123
+    arquivo e pasta: URLs: 1; nomes: Abc123 entrar abc123
+https://loja.exemplo/entrar;LOJA/maria/Abc123
+    arquivo e pasta: URLs: 1; nomes: Abc123 entrar maria abc123 marias
+/api/users;id=12345/V2x9
+    arquivo e pasta: URLs: 1; nomes: api users; aviso de cara de credencial: 1
+https://loja.exemplo/entrar;rui.luz/Abc123
     arquivo e pasta: URLs: 1; nomes: Abc123 entrar abc123
 loja.agency/suporte2
     arquivo: URLs: 1; aviso de cara de credencial: 1

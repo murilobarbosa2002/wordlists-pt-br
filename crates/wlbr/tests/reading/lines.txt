@@ -98,6 +98,19 @@ login="maria.silva/Abc123"
 loja.exemplo;maria.silva/Abc123
 recon/notas.txt:12:maria.silva/Abc123
 maria.silva//Abc123
+https://loja.exemplo/entrar;maria.silva/Abc123
+https://loja.exemplo/entrar|200|maria.silva/Abc123
+https://loja.exemplo/entrar,maria.silva/Abc123,ativo
+https://loja.exemplo/entrar:maria.silva/Abc123
+https://loja.exemplo/entrar;11.222.333/0001-81/Abc123
+/entrar;20241234/Abc123
+intranet/entrar;maria.silva/Abc123
+intranet/entrar,maria.silva/Abc123
+POST /entrar:maria.silva/Abc123
+http://[::1]:8080/entrar:maria.silva/Abc123
+https://loja.exemplo/entrar::maria.silva/Abc123
+https://loja.exemplo/entrar;200:maria.silva/Abc123
+https://loja.exemplo/entrar;[maria.silva/Abc123
 
 ## Senha antes do @
 
@@ -302,6 +315,15 @@ maria.silva/Abc123,https://loja.exemplo/pedidos
 10482 /nfe4/consulta?chave=1
 maria.silva/ws01 GET /painel
 processo=12345/2024&vara=3
+https://loja.exemplo/painel;ws/NFeAutorizacao4;200
+https://loja.exemplo/painel,200,jetty/9.4z
+https://loja.exemplo/painel,loja.exemplo:10443/lote2
+https://loja.exemplo/painel;2023-2024/lote2
+https://loja.exemplo/painel,2026/12/30/10/lote2
+GET /proxy/loja.exemplo:18080/api2/v3x HTTP/1.1
+https://intranet:10443/oauth2/token
+https://loja.exemplo/a;maria.silva/Abc123,https://loja.exemplo/painel
+https://web.arquivo.exemplo/web/2026/https://api.loja.exemplo:8443/12345/relatorio-2026/lote2
 98765/oauth2/token?state=1
 LOJA\maria|10.0.0.5|GET|/oauth2/token?state=1|200
 ..\painel/V2x9
@@ -436,7 +458,10 @@ maria.silva\Abc123
 maria.silva/flamengo
 maria.silva/abc/xyz1
 maria.silva/Abc123.xyz
-https://loja.exemplo/entrar;maria.silva/Abc123
+https://loja.exemplo/entrar;maria/Abc123
+https://loja.exemplo/entrar;LOJA/maria/Abc123
+/api/users;id=12345/V2x9
+https://loja.exemplo/entrar;rui.luz/Abc123
 loja.agency/suporte2
 98765/Nota2
 loja.agency/oauth2/token
