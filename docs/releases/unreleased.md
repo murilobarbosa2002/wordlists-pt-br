@@ -274,15 +274,18 @@ lido como uma linha de configuração. Valem `cnf`, `toml`, `cfg`, `tfvars`, `co
 arquivo sem extensão, e, sem ele, só os de nome conhecido, como `Makefile` e `Dockerfile`. O nome de uma variável, como
 `var.senha` e `${SENHA}`, uma chamada, como `credentials('banco')`, e um valor como `yes` ou `"7.3"` não acrescentam
 aviso. Num arquivo de código, só conta um valor entre aspas, e com o número da linha. De uma URL de banco com login,
-como `mysql://`, nada vai para a lista, nem o nome do banco.
+como `mysql://`, a senha não vai para a lista, a não ser que tenha um espaço, e o nome do banco também não, a não ser
+que ela tenha um espaço ou um sinal como `/` ou `)`.
 
 **Onde está.** `password_of_a_setting_found_by_grep`, em `crates/wlbr/src/target/settings_found_by_grep.rs`, e
 `file_and_text`, em `target/grep.rs`.
 
 **Limites.** Continua sem aviso a senha com um espaço, a que parece o nome de uma variável, como `maria.silva` e
 `$enha123`, a escrita com `:`, como `password: Abc123`, a que vem junto com outros campos, como num inventário do
-Ansible, a do `grep -C` sem o `-n` e, num arquivo de código, a sem aspas e a só de letras. Uma opção como
-`password_encryption = scram-sha-256` pode ser apontada à toa.
+Ansible, a do `grep -C` sem o `-n` e, num arquivo de código, a sem aspas e a só de letras. Ainda pode ir para a lista a
+que tem um espaço antes do `@`, como em `app/.env.local:4:DATABASE_URL=mysql://ana:Abc xyz9@10.0.0.5/loja`, e, na saída
+do `grep -C` sem o `-n`, a que tem um espaço antes de uma `/`. Uma opção como `password_encryption = scram-sha-256` pode
+ser apontada à toa.
 
 **Testes.** Unitários em `target/settings_found_by_grep.rs`, as linhas guardadas de `tests/reading` e a saída real do
 `grep` e do `rg`. Em 185 mil linhas de arquivos públicos, são 12 avisos a mais, e nenhum nome se perde.
@@ -290,7 +293,8 @@ Ansible, a do `grep -C` sem o `-n` e, num arquivo de código, a sem aspas e a s�
 **Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
 
 **Para quem usa:** o `wlbr target` aponta a senha de um arquivo de configuração também na saída do `grep`, com espaços
-em volta do `=` e sem o número da linha, e nada dela vai para a lista.
+em volta do `=` e sem o número da linha. A senha que tem um espaço ainda pode ir para a lista, sem aviso: leia a lista
+antes de usá-la.
 
 ### Os comandos do `README.md` pediam nomes que executam uma ação
 
@@ -490,9 +494,11 @@ ainda passa, sem dizer quais seriam consertadas.
 
 **Como funciona.** O ADR-0017 passa a decidir pela medida, com 4.000 senhas inventadas em cada forma de linha. Vira
 issue a forma que uma ferramenta ou um arquivo comum escreve, se passa uma senha em cada 100, e qualquer outra, se passa
-uma em cada 10. O resto é um limite, escrito em [a lista do alvo](../guide/target-list.md) com a proporção. O ADR-0021 e
-a página de versões dizem o que conferir antes da `0.1.0`: nenhum defeito alto em aberto, nenhuma forma de senha que a
-tabela manda consertar, o ensaio feito, tudo o que está planejado com uma issue, e o código do último pré-lançamento.
+uma em cada 10. Três casos nunca viram: só falta o aviso, só sobra uma palavra na linha, como numa wordlist, e a linha
+tanto pode ser um login como um caminho ou uma conta do Windows, como `maria/Abc123` e `maria.silva\Abc123`. O resto é
+um limite, escrito em [a lista do alvo](../guide/target-list.md) com a proporção. O ADR-0021 e a página de versões dizem
+o que conferir antes da `0.1.0`: nenhum defeito alto em aberto, nenhuma forma de senha que a tabela manda consertar, o
+ensaio feito, tudo o que está planejado com uma issue, e o código do último pré-lançamento.
 
 A medição está em [a lista do alvo](../guide/target-list.md). Passar a pasta, e não o arquivo, resolve boa parte das
 formas que passam mais. A entrada da senha com parêntese, no registro de bugs, passa de média a alta, como a tabela de
@@ -501,9 +507,23 @@ severidade manda.
 **Onde está.** `docs/adr/0006`, `docs/adr/0017`, `docs/adr/0021`, `docs/releases/README.md`, `docs/bugs`,
 `docs/guide/target-list.md` e o `CLAUDE.md`.
 
-**Limites.** As senhas são inventadas, e a proporção numa lista vazada de verdade pode ser outra. As linhas foram
-escritas a partir do formato conhecido de cada ferramenta, sem rodar nenhuma. Nada confere a conta nem a lista da versão
-final.
+**Limites.** As senhas são inventadas, e a proporção numa lista vazada de verdade pode ser outra. Das linhas, 394 foram
+escritas à mão, a partir do formato conhecido de cada ferramenta ou arquivo, e 71 saíram de 13 ferramentas rodadas
+contra dados inventados. Nada confere a conta nem a lista da versão final.
 
 **Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) e
 [ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).
+
+### As páginas foram lidas contra o programa antes da `0.1.0-rc.4`
+
+Frases da lista do alvo, das convenções e destas notas prometiam demais ou não valiam mais.
+
+**Como funciona.** Cada exemplo da lista do alvo foi rodado no programa, nos dois modos. A página passa a dizer que, na
+saída do `grep`, o que vem depois de um número de nove dígitos ou mais é tomado por senha, que a senha de uma conta do
+Windows depois de um caminho sem o site passa também numa pasta, como em `/entrar;LOJA\maria:Abc123`, e que algumas
+linhas soltas de base64 ainda dão um nome num arquivo passado direto.
+
+**Onde está.** `docs/guide/target-list.md`, `docs/contributing/design-principles.md`, `docs/contributing/lists.md`,
+`docs/contributing/privacy.md`, esta página e a skill `review-lists`.
+
+**Limites.** Nada confere estas frases sozinho: a próxima mudança do programa pode deixar uma delas velha.
