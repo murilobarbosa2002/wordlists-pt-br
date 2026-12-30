@@ -2,7 +2,7 @@
 
 Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos e parâmetros de sistemas brasileiros, mais 263 listas por tecnologia, com os caminhos típicos de frameworks, produtos e plataformas.
 
-> **Status: em desenvolvimento.** A versão atual é a [0.1.0-rc.3](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.3), um pré-lançamento de 29/12/2026.
+> **Status: em desenvolvimento.** A versão atual é a [0.1.0-rc.4](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.4), um pré-lançamento de 30/12/2026.
 > As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`lists/content/`, `lists/parameters/` e `lists/frameworks/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
 
 <!-- só no GitHub -->
@@ -45,7 +45,7 @@ cd wordlists-pt-br
 
 O repositório usa o formato SHA-256 do Git, que um Git anterior ao 2.29 não lê. Nesse caso, baixe o [zip da `main`](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/heads/main.zip).
 
-Para citar num relatório a lista que você usou, fixe a versão: o [zip do código da 0.1.0-rc.3](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.3.zip) traz as listas dela, e no clone o comando é `git switch --detach v0.1.0-rc.3`.
+Para citar num relatório a lista que você usou, fixe a versão: o [zip do código da 0.1.0-rc.4](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.4.zip) traz as listas dela, e no clone o comando é `git switch --detach v0.1.0-rc.4`.
 
 **Antes de rodar em produção:** as listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`, e eles já aparecem entre as primeiras linhas. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Vale também para um parâmetro: em sistemas antigos, `clientes?excluir=1` apaga o cadastro 1. Tire esses nomes antes, ou combine o uso deles com o responsável pelo sistema. A `directories-first-pass.txt` já vem sem os que conhecemos. Um comando só serve a qualquer outra lista, a de caminhos, a de parâmetros, a de uma tecnologia ou a do alvo:
 
@@ -60,7 +60,7 @@ O primeiro tira 125 das 1.000 linhas. Para ver na tela o que ele tira, sem grava
 grep -iEf lists/actions.grep lists/content/directories-top1k.txt
 ```
 
-O filtro procura a raiz do verbo, e por isso pega `gerar-boleto`, `gera_boleto.php`, `cancelaPedido` e `restoreBackup`. Os nomes que só mostram algo ficam, como `listar`. Dos de formulário, `edit`, `new` e `novo` ficam, e `create`, `editar` e `cadastrar` saem, porque em alguns sistemas gravam na hora. Ele também tira algum nome que não age, como `pagar-me`, e nenhum filtro conhece toda ação de um sistema, como `sangria.php` ou `clone.php`: leia o que ficou antes de rodar. No Windows, use o Git Bash ou o WSL. O arquivo não existe nas versões até a rc.3: quem fixou uma delas usa o da `main`.
+O filtro procura a raiz do verbo, e por isso pega `gerar-boleto`, `gera_boleto.php`, `cancelaPedido` e `restoreBackup`. Os nomes que só mostram algo ficam, como `listar`. Dos de formulário, `edit`, `new` e `novo` ficam, e `create`, `editar` e `cadastrar` saem, porque em alguns sistemas gravam na hora. Ele também tira algum nome que não age, como `pagar-me`, e nenhum filtro conhece toda ação de um sistema, como `sangria.php` ou `clone.php`: leia o que ficou antes de rodar. No Windows, use o Git Bash ou o WSL. O arquivo não existe nas versões até a `0.1.0-rc.3`: quem fixou uma delas usa o da `main`.
 
 Nos exemplos abaixo, a `sem-acoes.txt` e a `parametros-sem-acoes.txt` são as duas listas desse comando. Os que usam `directories.txt`, `laravel.txt` ou a lista combinada pedem a lista inteira: em produção, passe cada uma pelo filtro antes, com outro nome de saída.
 
