@@ -154,9 +154,10 @@ depois de um `:` num caminho, com ou sem o `https://`. Se tem a forma de uma rot
 `pedidos:cancelar` e `wiki/Usuario:Maria`, um número, como em `app.js:120`, uma versão, como em `app:1.2.3`, ou o nome
 de um parâmetro, como em `/api/:clienteId`. O `%3A` conta como um `:`. O resto sai, com o que vem depois, e a linha
 entra no aviso do que tem cara de credencial. Uma hora, um endereço MAC, um ARN, um hash com o nome dele e o código que
-vem depois do nome de um arquivo não contam. Numa linha com vírgulas, sai a senha que vem depois do endereço e do
-usuário, se tem uma `/` ou um `?`. Um tipo de conteúdo numa coluna, como `application/json`, deixa de virar nome, se é
-um dos comuns.
+vem depois do nome de um arquivo não contam. Numa query, o caminho acaba no parâmetro seguinte: `state` fica em
+`?volta=/conta&scope=read:org+user:email&state=abc`. Numa linha com vírgulas, sai a senha que vem depois do endereço e
+do usuário, se tem uma `/` ou um `?`. Um tipo de conteúdo numa coluna, como `application/json`, deixa de virar nome, se
+é um dos comuns.
 
 **Onde está.** `passwords_in_paths`, em `crates/wlbr/src/target/passwords_in_paths.rs`, `secrets_between_commas`, em
 `target/secrets.rs`, e `text_to_read`, em `target/urls.rs`.

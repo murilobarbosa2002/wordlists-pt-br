@@ -276,6 +276,16 @@ https://loja.exemplo/entrar;200:maria.silva/Abc123
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 https://loja.exemplo/entrar;[maria.silva/Abc123
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/a&u=maria:Abc123/xyz1
+    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+https://loja.exemplo/a:200/b&u=maria:Abc123/xyz1
+    arquivo e pasta: URLs: 1; nomes: a:200; aviso de cara de credencial: 1
+https://loja.exemplo/busca?q=1 -> https://loja.exemplo/entrar/maria:Abc&d=1/xyz1
+    arquivo e pasta: URLs: 2; nomes: busca entrar buscas; parâmetros: q; aviso de cara de credencial: 1
+https://loja.exemplo/busca?q=1,https://loja.exemplo/entrar/maria:Abc&d=1/xyz1
+    arquivo e pasta: URLs: 2; nomes: busca entrar buscas; parâmetros: q; aviso de cara de credencial: 1
+https://loja.exemplo/ir?volta=/conta&u=/entrar:maria:Abc1/xyz&ordem=nome
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u volta; aviso de senha ou documento: 1
 
 ## Senha antes do @
 
@@ -613,6 +623,22 @@ https://loja.exemplo/fonte?css=http://loja:8080&family=Inter:wght@400
     arquivo e pasta: URLs: 1; nomes: fonte fontes; parâmetros: css family
 https://loja.exemplo/ir?volta=http://loja:8080&scope=read:org+user:email
     arquivo e pasta: URLs: 1; nomes: ir; parâmetros: scope volta
+https://loja.exemplo/login?redirect_uri=http://loja.exemplo/cb&scope=read:org+user:email&state=abc
+    arquivo e pasta: URLs: 1; nomes: login logins; parâmetros: redirect_uri scope state redirectUri redirecturi
+https://loja.exemplo/busca?volta=/conta&filtro=status:aberto&ordem=nome
+    arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: filtro ordem volta
+https://loja.exemplo/ir?volta=http://loja.exemplo/a&family=Inter:wght@400&display=swap
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: display family volta
+https://loja.exemplo/ir?volta=/conta:200&filtro=preco:B2x&ordem=nome
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: filtro ordem volta
+https://loja.exemplo/api?volta=/conta&filter%5Bstatus%5D=eq:aberto&page%5Bsize%5D=2&sort=nome
+    arquivo e pasta: URLs: 1; nomes: api; parâmetros: filter[status] page[size] sort volta
+https://loja.exemplo/api?volta=/conta&$filter=status:aberto&$top=2
+    arquivo e pasta: URLs: 1; nomes: api; parâmetros: $filter $top volta
+https://loja.exemplo/ir?volta=/conta&xmlns:xsi=1&ordem=nome
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: ordem volta xmlns:xsi
+https://loja.exemplo/ir?volta=/pedidos:120/itens&xmlns:xsi=1&ordem=nome
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: ordem volta xmlns:xsi
 https://loja.exemplo/ir?volta=https%3A%2F%2Floja.exemplo%3A8443%2Fconta&filtro[nome]=ana&perfil=%40loja
     arquivo e pasta: URLs: 1; nomes: ir; parâmetros: filtro[nome] perfil volta
 https://loja.exemplo/ir?repo=ssh://gitlab.loja.exemplo:grupo/app.git&filtro=x&autor=ana@loja.exemplo
@@ -1088,3 +1114,5 @@ loja.agency/oauth2/token
 202405/Abc123
     arquivo: URLs: 1; nomes: Abc123 abc123
     pasta: URLs: 0
+https://loja.exemplo/ir?volta=/conta&u=maria:Abc123&xyz456
+    arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u volta xyz456
