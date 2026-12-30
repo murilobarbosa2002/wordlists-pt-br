@@ -5,7 +5,8 @@
 Aceito (2026-12-27). Emendado (2026-12-27): o programa de Windows passa a ser montado com o MinGW-w64. Até a
 `0.1.0-rc.0`, ele levava dentro a biblioteca de C da Microsoft, e por isso essa release foi apagada, e a tag ficou. Uma
 versão publicada pode ser apagada, se trouxer um dado de uma pessoa ou de um cliente, uma credencial ou algo que uma
-licença não deixa distribuir. A decisão de publicar pela tag é a mesma.
+licença não deixa distribuir. Emendado (2026-12-29): a versão final tem condições para sair. A decisão de publicar pela
+tag é a mesma.
 
 ## Contexto
 
@@ -35,6 +36,9 @@ legais](../legal.md#código-de-terceiros-no-programa)).
   fizeram.
 - **Só o job que publica pode escrever,** e ele não baixa nem roda o código do repositório. No workflow só entram actions
   do GitHub, presas pelo hash do commit.
+- **A versão final só sai do último pré-lançamento,** com o mesmo código, sem defeito alto em aberto e depois de um
+  ensaio com sistemas de código aberto, na própria máquina. A lista do que conferir está em
+  [versões](../releases/README.md#antes-da-versão-final).
 - **Uma versão publicada não se troca.** Um erro sai em outra versão. A release imutável do GitHub garante isso, e está
   ligada desde a `0.1.0-rc.1`. A exceção é um dado que identifica uma pessoa ou um cliente, ou uma credencial: as
   versões que o trazem são apagadas com a tag, e sai outra sem ele ([os

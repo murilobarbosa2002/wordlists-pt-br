@@ -44,7 +44,9 @@ risco principal é um dado de cliente ou de um teste real chegar a ele.
   volte o conserto. Nunca enfraqueça um teste para ele passar: primeiro descubra se quem está errado é o código.
 - **Leia o índice de [`docs/bugs`](./docs/bugs/README.md) antes de um trabalho que não seja trivial,** e registre nele
   todo bug que você corrigir, no mesmo pull request do conserto: a causa raiz, como foi achado e como saber que não
-  voltou. O que não se sabe fica dito. Um bug ainda aberto fica numa issue.
+  voltou. O que não se sabe fica dito. Um bug ainda aberto fica numa issue. A senha que ainda vai para a lista do alvo
+  segue a tabela do
+  [ADR-0017](./docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#quando-uma-senha-que-ainda-passa-vira-issue).
 - **Uma decisão confirmada pelo mantenedor vira ADR no mesmo trabalho**, com a skill `create-adr`. Não invente a
   decisão para registrá-la, e não vá contra um ADR sem propor abertamente a mudança dele.
 - **Dados de clientes e de testes reais nunca entram no repositório,** nem anonimizados, nem como exemplo, nem em

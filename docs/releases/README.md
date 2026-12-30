@@ -77,6 +77,29 @@ endereços ou detalhes de segurança que não sejam públicos.
 O `Resumo` vira o resumo da página da versão e a primeira linha da GitHub Release. `Nenhuma mudança ainda.` é o valor de
 um `unreleased.md` vazio, e impede fechar a versão, menos a final de um pré-lançamento.
 
+## Antes da versão final
+
+Uma versão sem sufixo, como a `0.1.0`, é a que alguém usa num teste sem ler os avisos de um pré-lançamento. Ela só fecha
+quando:
+
+- nenhuma issue aberta é de um defeito alto ou crítico, pela [tabela de severidade](../bugs/README.md#severidade);
+- nenhuma forma de senha que o `README.md` cita como limite vira issue pela tabela do
+  [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#quando-uma-senha-que-ainda-passa-vira-issue);
+- o ensaio foi feito com o programa do último pré-lançamento e as listas da `main`, contra sistemas de código aberto na
+  própria máquina, e o `README.md` diz o que foi medido e o que não foi;
+- tudo o que o `README.md` chama de "Planejado" tem uma issue aberta;
+- o código é o do último pré-lançamento.
+
+Para o último item, com a tag do último pré-lançamento no lugar da `v0.1.0-rc.3`, este comando só pode mostrar o número
+da versão:
+
+```bash
+git diff v0.1.0-rc.3 HEAD -- crates/wlbr/src crates/wlbr/Cargo.toml Cargo.toml Cargo.lock
+```
+
+Um conserto no código depois do último pré-lançamento pede outro, e o ensaio de novo. Nada confere esta lista: quem
+fecha a versão responde a cada item no pull request.
+
 ## Fechar uma versão
 
 Antes, leia o `README.md`, o `CONTRIBUTING.md`, o card do perfil, em `.github/profile-card.md`, os [aspectos

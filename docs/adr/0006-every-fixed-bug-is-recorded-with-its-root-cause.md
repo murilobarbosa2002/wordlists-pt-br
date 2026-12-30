@@ -3,8 +3,9 @@
 ## Status
 
 Aceito (2026-12-23). Emendado (2026-12-25): a pasta `docs/bugs` passou a existir, e a skill `record-change` e o modelo
-de PR pedem a entrada. Emendado (2026-12-28): a entrada diz também a primeira versão com o conserto, e os bugs do
-`wlbr target` ganham uma página própria. A decisão é a mesma.
+de PR pedem a entrada. Emendado (2026-12-28): a entrada diz também a primeira versão com o conserto, e os bugs do `wlbr
+target` ganham uma página própria. Emendado (2026-12-29): a senha que ainda vai para a lista do alvo só fica numa issue
+quando a tabela do ADR-0017 manda. A decisão é a mesma.
 
 ## Contexto
 
@@ -21,8 +22,10 @@ próximo hook ou o próximo teste não descobre isso lendo o código.
   foi encontrado, o impacto, a correção, a primeira versão com ela e como saber que ele não voltou.
 - Um índice lista todas, e ele é lido antes de um trabalho que não seja trivial.
 - O que o registro da época não diz fica dito, em vez de ser inventado.
-- Um bug aberto fica numa issue. Uma falha de segurança segue o [`SECURITY.md`](../../SECURITY.md) e só é registrada
-  aqui depois de corrigida.
+- Um bug aberto fica numa issue. A exceção é a senha que ainda vai para a lista do alvo: a que não vira issue pela
+  tabela do [ADR-0017](0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) é um limite,
+  escrito no `README.md`. Uma falha de segurança segue o [`SECURITY.md`](../../SECURITY.md) e só é registrada aqui
+  depois de corrigida.
 
 ## Consequências
 
