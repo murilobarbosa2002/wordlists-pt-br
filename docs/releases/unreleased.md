@@ -213,3 +213,31 @@ compilava o `cargo-audit` em cada rodada, o que levava de dois minutos e meio a 
 bloqueia. O resultado continua só no log.
 
 **Testes.** O job só roda no GitHub, e quem o prova é o próprio pull request.
+
+## Documentação
+
+### Uma regra diz quando uma senha que passa vira issue, e o que falta para a versão final
+
+O registro de bugs trata a senha na lista do alvo como um defeito alto, e o `README.md` listava várias formas em que ela
+ainda passa, sem dizer quais seriam consertadas.
+
+**Como funciona.** O ADR-0017 passa a decidir pela medida, com 4.000 senhas inventadas em cada forma de linha. Vira
+issue a forma que uma ferramenta ou um arquivo comum escreve, se passa uma senha em cada 100, e qualquer outra, se passa
+uma em cada 10. O resto é um limite, escrito no `README.md` com a proporção. O ADR-0021 e a página de versões dizem o
+que conferir antes da `0.1.0`: nenhum defeito alto em aberto, nenhuma forma de senha que a tabela manda consertar, o
+ensaio feito, tudo o que está planejado com uma issue, e o código do último pré-lançamento.
+
+O `README.md` traz a medição. De 394 linhas como as que ferramentas e arquivos comuns escrevem, em 356 passa menos de
+uma senha em cada 100. Entre as outras estão o hash quebrado, a credencial do Impacket, a saída do `john --show`, o
+`/p:` no começo da linha e um CSV que começa pelo endereço. Passar a pasta, e não o arquivo, resolve boa parte delas. A
+entrada da senha com parêntese, no registro de bugs, passa de média a alta, como a tabela de severidade manda.
+
+**Onde está.** `docs/adr/0006`, `docs/adr/0017`, `docs/adr/0021`, `docs/releases/README.md`, `docs/bugs`, o
+`README.md` e o `CLAUDE.md`.
+
+**Limites.** As senhas são inventadas, e a proporção numa lista vazada de verdade pode ser outra. As linhas foram
+escritas a partir do formato conhecido de cada ferramenta, sem rodar nenhuma. Nada confere a conta nem a lista da versão
+final.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) e
+[ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).

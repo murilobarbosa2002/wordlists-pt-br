@@ -13,7 +13,8 @@ leitura, uma trava tira da lista o nome que vem de um trecho com cara de segredo
 linha é apontada. Emendado (2026-12-28): as linhas de uma chave ou de um certificado, entre `-----BEGIN` e `-----END`,
 não dão nome, e a linha em que começa uma chave privada é apontada. Emendado (2026-12-28): isso vale também para a chave
 do PuTTY, para uma chave sem o começo, em que a linha do `-----END` é apontada, e para uma linha só de base64 com 60
-sinais ou mais, em qualquer arquivo. A decisão é a mesma.
+sinais ou mais, em qualquer arquivo. Emendado (2026-12-29): uma regra diz quando uma senha que ainda passa vira issue e
+quando é um limite. A decisão é a mesma.
 
 ## Contexto
 
@@ -40,12 +41,37 @@ Foram descartados dois caminhos:
   senha, perde-se o nome. O comando diz em que linhas havia dado pessoal, senha ou algo com cara de credencial, sem
   mostrá-los e sem gravá-los em outro arquivo. O `--host` tira os nomes de outros sites, e não esse aviso: uma senha do
   alvo na URL de um terceiro também é um achado.
+- **Uma senha que ainda vai para a lista, inteira ou em pedaço, vira issue ou limite por uma medida,** e não caso a
+  caso. A regra está na tabela abaixo.
 - **Nada do alvo fica dentro deste repositório,** nem numa cópia dele: o comando recusa gravar a lista ali e ler dali o
   que o `--urls` aponta. Se a pasta apontada tem uma cópia do repositório no meio, ele pula a cópia e diz. Ele também
   nunca substitui um arquivo.
 - **Nada do alvo volta para as listas públicas.** O
   [ADR-0012](0012-client-and-real-test-data-never-enter-the-repository.md) continua valendo inteiro.
 - As regras de corte ficam no código, e não em `config/`, para o binário funcionar sozinho, fora do repositório.
+
+### Quando uma senha que ainda passa vira issue
+
+Monte 4.000 linhas com a mesma forma, cada uma com uma senha inventada, e leia uma por vez, de dois jeitos: num arquivo
+passado direto e num arquivo dentro de uma pasta. Conte em quantas entra na lista um nome com três caracteres seguidos
+iguais aos da senha. Não conte o nome que a mesma linha já dá sem a senha, como o `entrar` do endereço. Vale o pior dos
+dois jeitos.
+
+Metade das senhas é uma palavra com um número, como `Flamengo2024` e `Senha@123`. A outra é sorteada, com 8 a 16 letras
+e números, e um de cada cinco trocado por um destes sinais: ``!@#$%&*()-_=+[]{};:,.<>/?|``. O que também muda de uma
+linha para outra, como um hash, é sorteado junto. Para uma chave privada, sorteie as linhas dela.
+
+A tabela é lida de cima para baixo, e vale a primeira linha que serve:
+
+| A linha | Vira issue |
+| --- | --- |
+| A senha não vai para a lista, e só falta o aviso | Não |
+| Sem o arquivo e o número da linha que o `grep` põe, só sobra uma palavra, como numa wordlist, ou um número e uma palavra | Não: tirá-la tiraria nomes bons |
+| Uma ferramenta ou um arquivo comum a escreve, como um `.env`, a saída do `hydra`, um CSV de senhas ou uma lista vazada na ordem `endereço:usuário:senha` | Se passa 1 em cada 100, ou mais |
+| Tem outra forma | Se passa 1 em cada 10, ou mais |
+
+O que não vira issue é um limite, e fica escrito no `README.md`, com a proporção medida. Nada confere esta conta, e o
+script que a fez não está no repositório.
 
 ## Consequências
 

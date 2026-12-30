@@ -490,7 +490,7 @@ saiu do `puttygen`.
 ## O `wlbr target` deixava passar a senha com parêntese, chave, `<`, `>` ou aspas
 
 - **Data:** 2026-12-29
-- **Severidade:** média
+- **Severidade:** alta
 - **Commit:** `288ccab2`
 - **Versão:** `0.1.0-rc.3`
 

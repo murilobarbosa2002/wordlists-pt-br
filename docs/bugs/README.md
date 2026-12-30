@@ -13,7 +13,9 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
   [`docs/contributing`](../contributing/README.md), e uma decisão vai para um [ADR](../adr/README.md).
 - **Entra aqui** o bug real que foi corrigido e a falha de processo que deixou uma lição. Uma ideia de melhoria não
   entra, e um defeito ainda aberto fica numa issue até ser corrigido. O limite de um serviço de fora que virou uma
-  decisão fica só no ADR, como o [macOS fora do CI](../adr/0010-macos-stays-out-of-ci.md).
+  decisão fica só no ADR, como o [macOS fora do CI](../adr/0010-macos-stays-out-of-ci.md). Uma senha que ainda vai para
+  a lista do alvo é uma issue ou um limite pela medida do
+  [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
 - **Uma falha de segurança** segue o [`SECURITY.md`](../../SECURITY.md) e só entra aqui depois de corrigida.
 - **Nenhuma entrada cita um cliente,** nem um nome da lista de bloqueio, nem um dado de um teste real. Vale o que está
   em [privacidade](../contributing/privacy.md).
@@ -75,7 +77,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-28 | Lista do alvo | O `wlbr target` punha pedaços de uma chave privada na lista | Alta | `ddfcb799` | [target.md](target.md) |
 | 2026-12-28 | Hooks e testes | O CodeQL e o gitleaks reprovaram três pull requests pelo nome de uma variável de teste | Baixa | `eeb04a68` | [hooks-and-tests.md](hooks-and-tests.md) |
 | 2026-12-28 | Lista do alvo | O `wlbr target` não reconhecia a chave do PuTTY nem uma chave sem o começo | Alta | `eeb04a68` | [target.md](target.md) |
-| 2026-12-29 | Lista do alvo | O `wlbr target` deixava passar a senha com parêntese, chave, `<`, `>` ou aspas | Média | `288ccab2` | [target.md](target.md) |
+| 2026-12-29 | Lista do alvo | O `wlbr target` deixava passar a senha com parêntese, chave, `<`, `>` ou aspas | Alta | `288ccab2` | [target.md](target.md) |
 | 2026-12-29 | Lista do alvo | O `wlbr target` perdia os nomes de um site interno com porta | Média | `2d4b358f` | [target.md](target.md) |
 | 2026-12-29 | Lista do alvo | O `wlbr target` não apontava a senha com `+` num `.env` ou num parâmetro | Média | `74894e4e` | [target.md](target.md) |
 | 2026-12-29 | Lista do alvo | O `wlbr target` perdia os nomes depois de uma senha vazia ou com aspa | Média | `3199c00a` | [target.md](target.md) |
