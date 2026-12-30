@@ -4,12 +4,8 @@ use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 
-fn package_root() -> PathBuf {
-    PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap())
-}
-
 fn repository_root() -> PathBuf {
-    package_root().join("../..")
+    PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../..")
 }
 
 fn third_party_folders() -> Vec<PathBuf> {
@@ -173,9 +169,16 @@ fn files_under(folder: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
+fn source_files() -> Vec<PathBuf> {
+    fs::read_dir(repository_root().join("crates"))
+        .unwrap()
+        .flat_map(|package| files_under(&package.unwrap().path().join("src")))
+        .collect()
+}
+
 #[test]
 fn the_binary_never_embeds_list_files() {
-    for path in files_under(&package_root().join("src")) {
+    for path in source_files() {
         let code = fs::read_to_string(&path).unwrap();
         for macro_name in ["include_str!", "include_bytes!", "include_dir!"] {
             assert!(

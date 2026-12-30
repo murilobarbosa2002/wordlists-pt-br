@@ -5,7 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -22,38 +22,41 @@ URLS = (
     b"/painel/relat%F3rio.aspx\n"
     b"uma linha sem URL\n"
 )
+PROGRAMS = ("wlbr", "wlbr-lists")
 CASES = (
-    ("generate", 0),
-    ("generate --check", 0),
-    ("combine --check", 1),
-    ("combine", 0),
-    ("combine --check", 0),
-    ("verify", 0),
-    ("diff --seclists third-party/seclists --list lists/content/directories.txt", 0),
-    ("diff --seclists broken --list lists/content/directories.txt", 0),
-    ("diff --seclists missing --list lists/content/directories.txt", 1),
-    ("diff --seclists broken --list missing.txt", 1),
-    ("target --urls urls.txt --output target.txt", 0),
-    ("target --urls urls.txt --output target.txt", 1),
-    ("target --urls recon --urls urls.txt --host loja.exemplo --max 3 --output from-folder.txt", 0),
-    ("target --output from-stdin.txt", 1),
-    ("target", 2),
-    ("--root large generate", 0),
-    ("--root broken generate --check", 1),
-    ("--root broken combine --check", 1),
-    ("--root broken verify", 1),
-    ("--root missing generate", 1),
-    ("--root missing verify", 1),
-    ("--root empty generate", 1),
-    ("--root empty verify", 1),
-    ("", 2),
-    ("--version", 0),
-    ("--help", 0),
-    ("generate --help", 0),
-    ("combine --help", 0),
-    ("verify --help", 0),
-    ("diff --help", 0),
-    ("target --help", 0),
+    ("wlbr-lists generate", 0),
+    ("wlbr-lists generate --check", 0),
+    ("wlbr-lists combine --check", 1),
+    ("wlbr-lists combine", 0),
+    ("wlbr-lists combine --check", 0),
+    ("wlbr-lists verify", 0),
+    ("wlbr-lists diff --seclists third-party/seclists --list lists/content/directories.txt", 0),
+    ("wlbr-lists diff --seclists broken --list lists/content/directories.txt", 0),
+    ("wlbr-lists diff --seclists missing --list lists/content/directories.txt", 1),
+    ("wlbr-lists diff --seclists broken --list missing.txt", 1),
+    ("wlbr target --urls urls.txt --output target.txt", 0),
+    ("wlbr target --urls urls.txt --output target.txt", 1),
+    ("wlbr target --urls recon --urls urls.txt --host loja.exemplo --max 3 --output from-folder.txt", 0),
+    ("wlbr target --output from-stdin.txt", 1),
+    ("wlbr target", 2),
+    ("wlbr-lists --root large generate", 0),
+    ("wlbr-lists --root broken generate --check", 1),
+    ("wlbr-lists --root broken combine --check", 1),
+    ("wlbr-lists --root broken verify", 1),
+    ("wlbr-lists --root missing generate", 1),
+    ("wlbr-lists --root missing verify", 1),
+    ("wlbr-lists --root empty generate", 1),
+    ("wlbr-lists --root empty verify", 1),
+    ("wlbr", 2),
+    ("wlbr --version", 0),
+    ("wlbr --help", 0),
+    ("wlbr-lists", 2),
+    ("wlbr-lists --help", 0),
+    ("wlbr-lists generate --help", 0),
+    ("wlbr-lists combine --help", 0),
+    ("wlbr-lists verify --help", 0),
+    ("wlbr-lists diff --help", 0),
+    ("wlbr target --help", 0),
 )
 
 
@@ -86,7 +89,9 @@ def find_folder_problem(folder: Path) -> str | None:
     return None
 
 
-def record(program: Sequence[str], folder: Path, cases: Sequence[tuple[str, int]] = CASES) -> list[str]:
+def record(
+    programs: Mapping[str, Sequence[str]], folder: Path, cases: Sequence[tuple[str, int]] = CASES
+) -> list[str]:
     folder_problem = find_folder_problem(folder)
     if folder_problem:
         return [folder_problem]
@@ -95,15 +100,16 @@ def record(program: Sequence[str], folder: Path, cases: Sequence[tuple[str, int]
     write_input(folder)
     problems = []
     exit_codes = []
-    for number, (arguments, expected_code) in enumerate(cases, start=1):
+    for number, (command, expected_code) in enumerate(cases, start=1):
+        name, *arguments = command.split()
         result = subprocess.run(
-            [*program, *arguments.split()], cwd=folder, stdin=subprocess.DEVNULL, capture_output=True
+            [*programs[name], *arguments], cwd=folder, stdin=subprocess.DEVNULL, capture_output=True
         )
         write_file(folder / f"{number:02}.stdout", result.stdout)
         write_file(folder / f"{number:02}.stderr", result.stderr)
-        exit_codes.append(f"{number:02} {result.returncode} {arguments}\n")
+        exit_codes.append(f"{number:02} {result.returncode} {command}\n")
         if result.returncode != expected_code:
-            problems.append(f"o caso {number:02} ({arguments}) saiu com {result.returncode}, e não com {expected_code}")
+            problems.append(f"o caso {number:02} ({command}) saiu com {result.returncode}, e não com {expected_code}")
     write_file(folder / EXIT_CODES_FILE, "".join(exit_codes).encode())
     return problems
 
@@ -137,10 +143,14 @@ def report(problems: list[str], success: str) -> int:
 
 
 def run_record(arguments: argparse.Namespace) -> int:
-    program = shutil.which(arguments.program.resolve())
-    if program is None:
-        return report([f"não encontrei o programa {arguments.program}"], "")
-    return report(record([program], arguments.folder), f"{len(CASES)} casos gravados em {arguments.folder}")
+    programs = {}
+    for name in PROGRAMS:
+        path = arguments.programs.resolve() / name
+        found = shutil.which(path)
+        if found is None:
+            return report([f"não encontrei o programa {path}"], "")
+        programs[name] = [found]
+    return report(record(programs, arguments.folder), f"{len(CASES)} casos gravados em {arguments.folder}")
 
 
 def run_compare(arguments: argparse.Namespace) -> int:
@@ -150,9 +160,9 @@ def run_compare(arguments: argparse.Namespace) -> int:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="cli_snapshot")
     commands = parser.add_subparsers(dest="command", required=True)
-    record_parser = commands.add_parser("record", help="roda os comandos do wlbr e grava tudo o que sai deles")
+    record_parser = commands.add_parser("record", help="roda os comandos do wlbr e do wlbr-lists e grava tudo o que sai deles")
     record_parser.set_defaults(run=run_record)
-    record_parser.add_argument("program", type=Path)
+    record_parser.add_argument("programs", type=Path, help="pasta com os dois programas compilados")
     record_parser.add_argument("folder", type=Path)
     compare_parser = commands.add_parser("compare", help="mostra o que mudou entre duas gravações")
     compare_parser.set_defaults(run=run_compare)

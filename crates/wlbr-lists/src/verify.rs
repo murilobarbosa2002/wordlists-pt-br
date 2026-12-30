@@ -1,9 +1,10 @@
 use std::collections::HashSet;
 use std::fmt::{Display, Formatter, Result};
 
+use wlbr::pii::is_personal_data_in_curated_list;
+
 use crate::directives::{describe_unknown_directive, is_unknown_directive};
-use crate::pii::is_personal_data_in_curated_list;
-use crate::terms::is_comment;
+use crate::term_lines::is_comment;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ListKind {

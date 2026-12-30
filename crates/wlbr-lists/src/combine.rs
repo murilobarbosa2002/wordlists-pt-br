@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use crate::pii::contains_personal_data;
+use wlbr::pii::contains_personal_data;
 
 #[must_use]
 pub fn combine(sources: &[String]) -> Vec<String> {

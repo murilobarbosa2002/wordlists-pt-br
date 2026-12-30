@@ -1,8 +1,10 @@
 use std::collections::HashSet;
 
+use wlbr::terms::TermKind;
+use wlbr::variations::{Plural, variations};
+
 use crate::directives::{Directive, UnknownDirective, directives_in};
-use crate::terms::{TermKind, parse_terms};
-use crate::variations::{Plural, variations};
+use crate::term_lines::parse_terms;
 
 const CUTS: [(&str, usize); 2] = [("-top10k", 10_000), ("-top1k", 1_000)];
 const MOST_FIRST_PASS_TERMS: usize = 150;

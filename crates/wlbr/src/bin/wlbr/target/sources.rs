@@ -8,8 +8,8 @@ use anyhow::{Context, Result, bail};
 use wlbr::target::LoneWord;
 use wlbr::text_decoding::{SAMPLE_LENGTH, decode_file, looks_like_text};
 
+use crate::messages::{describe_opening, describe_reading};
 use crate::target::{has_the_repository_mark, is_inside_the_repository};
-use crate::text_files::{describe_opening, describe_reading};
 
 pub struct Source {
     pub path: Option<PathBuf>,

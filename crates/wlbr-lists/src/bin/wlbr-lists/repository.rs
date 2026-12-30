@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use wlbr::verify::ListKind;
+use wlbr_lists::verify::ListKind;
 
 pub const SECTORS: &str = "vocabulary/sectors";
 pub const SEEDS: &str = "vocabulary/seeds";

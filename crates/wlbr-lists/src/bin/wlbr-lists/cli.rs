@@ -1,0 +1,55 @@
+use std::path::PathBuf;
+
+use clap::{Parser, Subcommand};
+
+#[derive(Parser)]
+#[command(
+    name = "wlbr-lists",
+    about = "Ferramenta interna do wordlists-pt-br: gera e confere as listas do repositório"
+)]
+pub struct Cli {
+    #[arg(
+        long,
+        global = true,
+        default_value = ".",
+        help = "Raiz do repositório das listas"
+    )]
+    pub root: PathBuf,
+    #[command(subcommand)]
+    pub command: Command,
+}
+
+#[derive(Subcommand)]
+pub enum Command {
+    #[command(
+        about = "Gera as listas finais a partir de `vocabulary/sectors/` e `vocabulary/seeds/`"
+    )]
+    Generate {
+        #[arg(
+            long,
+            help = "Não escreve: falha se os arquivos commitados diferirem do que seria gerado, ou se sobrar uma lista que ele não gera"
+        )]
+        check: bool,
+    },
+    #[command(
+        about = "Checagens de qualidade das listas (duplicadas, vazias, UTF-8, LF, forma do termo, dados pessoais)"
+    )]
+    Verify,
+    #[command(
+        about = "Junta a lista própria, o raft e o SecLists em lists/combined/directories.txt (GPL-3.0 ou posterior)"
+    )]
+    Combine {
+        #[arg(
+            long,
+            help = "Não escreve: falha se o arquivo commitado diferir do que seria gerado, ou se sobrar outra lista na pasta"
+        )]
+        check: bool,
+    },
+    #[command(about = "Compara uma lista com o SecLists")]
+    Diff {
+        #[arg(long, help = "Pasta local do SecLists (commit fixado)")]
+        seclists: PathBuf,
+        #[arg(long, help = "Arquivo de lista a comparar")]
+        list: PathBuf,
+    },
+}

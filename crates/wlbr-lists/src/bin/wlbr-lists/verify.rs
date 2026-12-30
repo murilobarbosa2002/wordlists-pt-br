@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Result, bail};
-use wlbr::verify::{ListKind, find_problems};
+use wlbr_lists::verify::{ListKind, find_problems};
 
 use crate::repository::{LIST_FOLDERS, native_path};
 use crate::text_files::{

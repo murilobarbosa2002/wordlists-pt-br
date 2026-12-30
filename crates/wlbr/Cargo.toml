@@ -1,6 +1,6 @@
 [package]
 name = "wlbr"
-description = "CLI para gerar e conferir wordlists em português do Brasil e montar a lista de um alvo"
+description = "CLI que monta a wordlist de um alvo em português do Brasil, a partir das URLs de um teste autorizado"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -22,6 +22,4 @@ url = "2.5.9"
 assert_cmd = "2.2.2"
 predicates = "3.1.4"
 proptest = "1.12.0"
-sha2 = "0.11.0"
 tempfile = "3.27.0"
-toml = "1.2.3"

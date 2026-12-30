@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use wlbr::terms::parse_terms;
+use wlbr_lists::term_lines::parse_terms;
 
 fn terms_of(path: &str) -> Vec<String> {
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))

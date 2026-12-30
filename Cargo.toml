@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/wlbr"]
+members = ["crates/wlbr", "crates/wlbr-lists"]
 
 [workspace.package]
 version = "0.1.0-rc.3"
