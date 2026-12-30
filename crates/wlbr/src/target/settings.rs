@@ -21,7 +21,19 @@ static SETTING: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-pub fn setting_in(line: &str) -> Option<(&str, &str)> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Quoting {
+    Quoted,
+    Bare,
+}
+
+pub struct Setting<'line> {
+    pub name: &'line str,
+    pub value: &'line str,
+    pub quoting: Quoting,
+}
+
+pub fn setting_in(line: &str) -> Option<Setting<'_>> {
     let groups = SETTING.captures(line)?;
     let name = groups.get(2)?.as_str();
     let quoted = groups.get(3).or(groups.get(4)).map(|value| value.as_str());
@@ -33,7 +45,14 @@ pub fn setting_in(line: &str) -> Option<(&str, &str)> {
             Some(quote) => value.trim_end_matches(quote.as_str()),
             None => value,
         });
-    Some((name, quoted.or(bare)?))
+    Some(Setting {
+        name,
+        value: quoted.or(bare)?,
+        quoting: match quoted {
+            Some(_) => Quoting::Quoted,
+            None => Quoting::Bare,
+        },
+    })
 }
 
 pub fn holds_a_password(name: &str, value: &str) -> bool {
@@ -83,7 +102,8 @@ mod tests {
             ("BANCO=Uid=sa;Pwd=Abc;", "BANCO", "Uid=sa;Pwd=Abc;"),
             ("DB_PASSWORD=\"Abc;\"", "DB_PASSWORD", "Abc;"),
         ] {
-            assert_eq!(setting_in(line), Some((name, value)), "{line}");
+            let found = setting_in(line).map(|setting| (setting.name, setting.value));
+            assert_eq!(found, Some((name, value)), "{line}");
         }
     }
 
@@ -105,7 +125,7 @@ mod tests {
             "maria:Abc=123",
             "QUJDZGVm==",
         ] {
-            assert_eq!(setting_in(line), None, "{line}");
+            assert!(setting_in(line).is_none(), "{line}");
         }
     }
 

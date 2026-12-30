@@ -12,6 +12,7 @@ mod pem;
 mod robots;
 mod secrets;
 mod settings;
+mod settings_found_by_grep;
 mod signed_users;
 pub mod sites;
 mod urls;
@@ -37,6 +38,7 @@ use multipart::FormPart;
 use numeric_users::password_of_a_numeric_user;
 use pem::{KeyPart, lines_of_keys};
 use secrets::{Certainty, Secret, SecretKind, secrets_in, without_secrets};
+use settings_found_by_grep::password_of_a_setting_found_by_grep;
 use sites::Site;
 use urls::{Ending, FoundUrl, find_urls, has_no_site, text_to_read};
 
@@ -133,6 +135,7 @@ pub fn count_names(
                 .into_iter()
                 .flatten(),
         );
+        secrets.extend(password_of_a_setting_found_by_grep(line, &text));
         if let Some(part) = parts_of_keys.get(&index) {
             report.lines_without_a_url += 1;
             let names: usize = urls

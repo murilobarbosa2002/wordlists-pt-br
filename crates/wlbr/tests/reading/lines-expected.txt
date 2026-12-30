@@ -322,7 +322,7 @@ mysql://ana:4?Abc=1@loja.exemplo
 https://loja.exemplo/ir?u=https%3A%2F%2Fana%3AAbc)123%40loja.exemplo
     arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u; aviso de senha ou documento: 1
 app/.env-4-DATABASE_URL=mysql://ana:Abc1;xyz9@10.0.0.5/estoque
-    arquivo e pasta: URLs: 1; nomes: app; aviso de senha ou documento: 1
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
 
 ## Senha num parâmetro ou num formulário
 
@@ -426,6 +426,39 @@ INFO user='-' http.url=https://loja.exemplo/painel,usuario='ana@loja.exemplo'
     arquivo e pasta: URLs: 1; nomes: painel paineis; aviso de senha ou documento: 1
 x http.url=https://loja.exemplo/a:b=1:c:2
     arquivo e pasta: URLs: 1; nomes: a; aviso de senha ou documento: 1
+etc/my.cnf:3:password = Abc123
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+settings.toml:3:password = "Abc123"
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+prod.tfvars:3:db_password = "Abc123"
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+etc/app.conf:password = Abc123
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+etc/app.yml:password=Abc123
+    arquivo: URLs: 1; aviso de senha ou documento: 1
+    pasta: URLs: 0; aviso de senha ou documento: 1
+etc/app.conf:DB_PASSWORD=flamengo /panorama
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+app/.env.local-4-DATABASE_URL=mysql://ana:Abc123@10.0.0.5/estoque
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+config.old:4:DB_PASSWORD = Abc123
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+backup-2026-12-30/app.conf:DB_PASSWORD=flamengo /panorama
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+app/.env.local:4:20:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque
+    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+C:\projetos\teste\my.cnf:3:password = Abc123
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+HEAD:etc/my.cnf:3:password = Abc123
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+origin/main:etc/my.cnf:3:password = Abc123
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
+app/.env.local:4:API_URL=https://ana:Abc1,xyz9@loja.exemplo/api
+    arquivo e pasta: URLs: 1; nomes: api app; aviso de senha ou documento: 1
+Makefile:DB_PASSWORD := Abc123
+    arquivo e pasta: URLs: 0; aviso de senha ou documento: 1
 
 ## Chave e token
 
@@ -890,6 +923,26 @@ pagina;Suporte1/Painel;200
 rota;painel/x9k/editar;200
     arquivo: URLs: 1; nomes: editar rota x9k rotas
     pasta: URLs: 0
+x.toml:3:origins = ["https://loja.exemplo/painel"]
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+main.tf:3:  password = var.senha
+    arquivo e pasta: URLs: 0
+Cargo.toml:3:rpassword = "7.3"
+    arquivo e pasta: URLs: 0
+etc/ansible.cfg:3:ask_pass = False
+    arquivo e pasta: URLs: 0
+app.toml:3:reset_password_url = "https://loja.exemplo/senha/nova"
+    arquivo e pasta: URLs: 1; nomes: nova senha novas senhas
+settings.toml:3:api = "https://ana:Abc123@loja.exemplo/api/pedidos?pagina=1"
+    arquivo e pasta: URLs: 1; nomes: api pedidos; parâmetros: pagina; aviso de senha ou documento: 1
+Jenkinsfile:4:password = credentials('banco')
+    arquivo e pasta: URLs: 0
+deploy.sh:12:DB=mysql://ana:Abc123@db/x APP_URL=https://loja.exemplo/painel/pedidos?pagina=1
+    arquivo e pasta: URLs: 1; nomes: painel pedidos paineis; parâmetros: pagina; aviso de senha ou documento: 1
+settings.toml:3:db = "mysql://ana:Abc123@db/x" # ver https://loja.exemplo/docs/banco
+    arquivo e pasta: URLs: 1; nomes: banco docs bancos; aviso de senha ou documento: 1
+/painel/entrar:password=Abc123
+    arquivo e pasta: URLs: 1; nomes: painel paineis; aviso de senha ou documento: 1
 
 ## Limites conhecidos
 
@@ -919,8 +972,6 @@ recon/vazamento.txt:123456:Abc123
 recon/vazamento.txt-2-ana@loja.exemplo:/Abc/xyz
     arquivo: URLs: 1; nomes: Abc recon xyz abc recons; aviso de senha ou documento: 1
     pasta: URLs: 0
-app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque
-    arquivo e pasta: URLs: 1; nomes: ana:Abc1 app estoque ana:abc1 estoques; aviso de senha ou documento: 1
 maria:https://loja.exemplo/entrar:flamengo/10
     arquivo e pasta: URLs: 1; nomes: entrar:flamengo
 maria:https://loja.exemplo:Abc@1/xyz

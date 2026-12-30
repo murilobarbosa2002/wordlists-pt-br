@@ -31,17 +31,17 @@ gobuster-3.8.2.txt
     arquivo: URLs: 2; nomes: Finished finished
     pasta: URLs: 1
 grep-3.12-contexto.txt
-    arquivo: URLs: 4; nomes: config projeto api consultar conta entrar estoque loja v1 projetos contas estoques lojas; aviso de senha ou documento: 2 3
-    pasta: URLs: 2; nomes: api config consultar estoque loja projeto v1 estoques lojas projetos; aviso de senha ou documento: 2 3
+    arquivo: URLs: 4; nomes: api config consultar conta entrar estoque projeto v1 contas estoques projetos; aviso de senha ou documento: 2 3
+    pasta: URLs: 2; nomes: api consultar estoque v1 estoques; aviso de senha ou documento: 2 3
 grep-3.12-cor.txt
     arquivo: URLs: 7; nomes: config; aviso de senha ou documento: 3 4 9 10 11
     pasta: URLs: 0
 grep-3.12-n.txt
-    arquivo: URLs: 8; nomes: config projeto conta entrar painel api consultar estoque loja loja.exemplo relatorios v1 projetos contas paineis estoques lojas; aviso de senha ou documento: 3 4 9 11
-    pasta: URLs: 6; nomes: config painel projeto api consultar conta entrar estoque loja loja.exemplo relatorios v1 paineis projetos contas estoques lojas; aviso de senha ou documento: 3 4 9 11
+    arquivo: URLs: 8; nomes: config conta entrar painel projeto api consultar estoque loja.exemplo relatorios v1 contas paineis projetos estoques; aviso de senha ou documento: 3 4 9 11
+    pasta: URLs: 6; nomes: painel api config consultar conta entrar estoque loja.exemplo projeto relatorios v1 paineis contas estoques projetos; aviso de senha ou documento: 3 4 9 11
 grep-3.12.txt
-    arquivo: URLs: 8; nomes: config projeto conta entrar painel api consultar estoque loja loja.exemplo relatorios v1 projetos contas paineis estoques lojas; aviso de senha ou documento: 3 4 9 11
-    pasta: URLs: 6; nomes: config painel projeto api consultar conta entrar estoque loja loja.exemplo relatorios v1 paineis projetos contas estoques lojas; aviso de senha ou documento: 4 9 11
+    arquivo: URLs: 8; nomes: config conta entrar painel projeto api consultar estoque loja.exemplo relatorios v1 contas paineis projetos estoques; aviso de senha ou documento: 3 4 9 11
+    pasta: URLs: 6; nomes: painel api config consultar conta entrar estoque loja.exemplo projeto relatorios v1 paineis contas estoques projetos; aviso de senha ou documento: 3 4 9 11
 httpx-1.13.1-csv.txt
     arquivo e pasta: URLs: 6; nomes: detalhe.php emitir nao-existe notas_fiscais painel pedidos produtos detalhe detalhes nao_existe naoexiste notas-fiscais notasfiscais paineis; parâmetros: codigo id_cliente situacao idCliente idcliente
 httpx-1.13.1-json.txt
@@ -89,8 +89,8 @@ python-3.14.4-urllib3.txt
 ripgrep-15.1.0-json.txt
     arquivo e pasta: URLs: 4; nomes: api consultar conta entrar estoque painel relatorios v1 contas estoques paineis; aviso de senha ou documento: 5 18
 ripgrep-15.1.0-vimgrep.txt
-    arquivo: URLs: 27; nomes: config projeto conta entrar loja loja.exemplo painel api consultar estoque relatorios v1 projetos contas lojas paineis estoques; aviso de senha ou documento: 6 7 8 9 32 33 34 35 36 38
-    pasta: URLs: 24; nomes: config projeto loja loja.exemplo painel api consultar conta entrar estoque relatorios v1 projetos lojas paineis contas estoques; aviso de senha ou documento: 6 7 8 9 32 33 34 35 36 38
+    arquivo: URLs: 27; nomes: config projeto conta entrar loja.exemplo painel api consultar estoque relatorios v1 projetos contas paineis estoques; aviso de senha ou documento: 6 7 8 9 32 33 34 35 36 38
+    pasta: URLs: 24; nomes: config loja.exemplo projeto painel api consultar conta entrar estoque relatorios v1 projetos paineis contas estoques; aviso de senha ou documento: 6 7 8 9 32 33 34 35 36 38
 robots.txt
     arquivo e pasta: URLs: 5; nomes: admin intranet notas painel produtos sitemap.xml admins paineis sitemap
 sitemap-xml.txt
