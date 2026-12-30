@@ -261,7 +261,7 @@ fn has_only_paths(text: &str) -> bool {
     !text.trim().is_empty() && text.split_whitespace().all(|word| word.starts_with('/'))
 }
 
-fn is_a_literal(raw_value: &str) -> bool {
+pub fn is_a_literal(raw_value: &str) -> bool {
     let value = raw_value.trim_matches(QUOTES);
     let is_code = value
         .contains(|character: char| character.is_whitespace() || SIGNS_OF_CODE.contains(character));

@@ -5,11 +5,11 @@
   como usuário, a que vem depois de `usuario:https://endereço:` e a de um usuário escrito com sinais, como um CNPJ
   pontuado, que iam para ela quase sempre sem aviso. Fica fora também a que vem depois de um `:` no caminho, como a de
   um usuário em branco, se não tem a forma de uma rota, a de um hash quebrado, com o hash, e a de um login como
-  `nome.sobrenome/senha`. Ele também deixa de apontar como senha um site com porta, uma hora ou um link de fonte dentro
-  de uma query. O `README.md` ganha um filtro que tira de qualquer lista os nomes que executam uma ação, e os exemplos
-  deixam de mandar `excluir=1`. O `wlbr` publicado fica só com o `target`: os comandos de quem mantém as listas foram
-  para uma ferramenta interna. A lista do alvo e a instalação ganham páginas próprias, e a ajuda do `wlbr target` diz o
-  endereço da primeira.
+  `nome.sobrenome/senha`. Ele aponta também a senha de um arquivo de configuração na saída do `grep` e deixa de apontar
+  como senha um site com porta, uma hora ou um link de fonte dentro de uma query. O `README.md` ganha um filtro que tira
+  de qualquer lista os nomes que executam uma ação, e os exemplos deixam de mandar `excluir=1`. O `wlbr` publicado fica
+  só com o `target`: os comandos de quem mantém as listas foram para uma ferramenta interna. A lista do alvo e a
+  instalação ganham páginas próprias, e a ajuda do `wlbr target` diz o endereço da primeira.
 
 ## Alterado
 
@@ -258,6 +258,39 @@ usuário de um nome só ou com um sobrenome de até três letras, como `usuario/
 lugar do arquivo evita quase todas, mas não a de uma coluna depois do endereço: leia a lista antes de usá-la. Uma lista
 feita com uma versão anterior a partir de anotações assim pode ter senhas: gere-a de novo.
 
+### O `wlbr target` não apontava a senha de um arquivo de configuração na saída do `grep`
+
+`my.cnf:3:password = Abc123` e `settings.toml:3:password = "Abc123"` não eram apontadas, e, sem o número da linha, nem
+`app.conf:password = Abc123`. De `app.conf:DB_PASSWORD=flamengo /panorama`, `panorama` ia para a lista, e de
+`app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/loja`, um pedaço da senha e o nome da pasta.
+
+**Por quê.** Quem procura senhas com o `grep -r` guarda a saída junto com o resto do teste. A linha sem aviso passa
+despercebida, e o pedaço de senha seria pedido ao alvo pelo `ffuf`.
+
+**Como funciona.** Depois do nome de um arquivo de configuração, com ou sem os números da linha e da coluna, o resto é
+lido como uma linha de configuração. Valem `cnf`, `toml`, `cfg`, `tfvars`, `conf`, `env`, `ini`, `yml`, `yaml` e
+`properties`, também com outro fim depois, como em `app.conf.bak` e `.env.local`. Com o número da linha, vale também um
+arquivo sem extensão, e, sem ele, só os de nome conhecido, como `Makefile` e `Dockerfile`. O nome de uma variável, como
+`var.senha` e `${SENHA}`, uma chamada, como `credentials('banco')`, e um valor como `yes` ou `"7.3"` não acrescentam
+aviso. Num arquivo de código, só conta um valor entre aspas, e com o número da linha. De uma URL de banco com login,
+como `mysql://`, nada vai para a lista, nem o nome do banco.
+
+**Onde está.** `password_of_a_setting_found_by_grep`, em `crates/wlbr/src/target/settings_found_by_grep.rs`, e
+`file_and_text`, em `target/grep.rs`.
+
+**Limites.** Continua sem aviso a senha com um espaço, a que parece o nome de uma variável, como `maria.silva` e
+`$enha123`, a escrita com `:`, como `password: Abc123`, a que vem junto com outros campos, como num inventário do
+Ansible, a do `grep -C` sem o `-n` e, num arquivo de código, a sem aspas e a só de letras. Uma opção como
+`password_encryption = scram-sha-256` pode ser apontada à toa.
+
+**Testes.** Unitários em `target/settings_found_by_grep.rs`, as linhas guardadas de `tests/reading` e a saída real do
+`grep` e do `rg`. Em 185 mil linhas de arquivos públicos, são 12 avisos a mais, e nenhum nome se perde.
+
+**Referências.** [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
+
+**Para quem usa:** o `wlbr target` aponta a senha de um arquivo de configuração também na saída do `grep`, com espaços
+em volta do `=` e sem o número da linha, e nada dela vai para a lista.
+
 ### Os comandos do `README.md` pediam nomes que executam uma ação
 
 O exemplo de parâmetros rodava a lista inteira com `?FUZZ=1`, e ela tem `excluir`, `editar` e `enviar`. O comando que
@@ -410,8 +443,8 @@ As saídas são do `curl`, do `feroxbuster`, do `ffuf`, do `gobuster`, do `grep`
 `katana`, do `nikto`, do `nmap`, do Python e do `ripgrep`, com a versão no nome. Elas foram gravadas contra uma loja,
 uma pasta e hashes inventados, na própria máquina e sem rede. Nenhuma senha delas vai para a lista. Medida como o
 [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) manda, quatro das 71
-formas de linha com senha passam do limite e têm de ser consertadas, todas do mesmo caso: a de um `mysql://` na saída do
-`grep` ou do `rg` num arquivo como `.env.local`, com 2 senhas em cada 100.
+formas de linha com senha passavam do limite, todas do mesmo caso: a de um `mysql://` na saída do `grep` ou do `rg` num
+arquivo como `.env.local`, com 2 senhas em cada 100. O conserto está em Corrigido, nesta versão.
 
 **Onde está.** `crates/wlbr/tests/reading.rs`, que o hook de commit roda também quando só as linhas mudam, a pasta
 `crates/wlbr/tests/reading`, com um `README.md` que diz como gravar outra saída, e

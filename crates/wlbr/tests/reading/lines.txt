@@ -187,6 +187,22 @@ smtp_pass=Abc/xyz
 level=info,http.url=https://loja.exemplo,senha=Abc123
 INFO user='-' http.url=https://loja.exemplo/painel,usuario='ana@loja.exemplo'
 x http.url=https://loja.exemplo/a:b=1:c:2
+etc/my.cnf:3:password = Abc123
+settings.toml:3:password = "Abc123"
+prod.tfvars:3:db_password = "Abc123"
+etc/app.conf:password = Abc123
+etc/app.yml:password=Abc123
+etc/app.conf:DB_PASSWORD=flamengo /panorama
+app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque
+app/.env.local-4-DATABASE_URL=mysql://ana:Abc123@10.0.0.5/estoque
+config.old:4:DB_PASSWORD = Abc123
+backup-2026-12-30/app.conf:DB_PASSWORD=flamengo /panorama
+app/.env.local:4:20:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque
+C:\projetos\teste\my.cnf:3:password = Abc123
+HEAD:etc/my.cnf:3:password = Abc123
+origin/main:etc/my.cnf:3:password = Abc123
+app/.env.local:4:API_URL=https://ana:Abc1,xyz9@loja.exemplo/api
+Makefile:DB_PASSWORD := Abc123
 
 ## Chave e token
 
@@ -405,6 +421,16 @@ rota;Usuarios/{id}/Editar;200
 C:\Projetos\Loja2\web
 pagina;Suporte1/Painel;200
 rota;painel/x9k/editar;200
+x.toml:3:origins = ["https://loja.exemplo/painel"]
+main.tf:3:  password = var.senha
+Cargo.toml:3:rpassword = "7.3"
+etc/ansible.cfg:3:ask_pass = False
+app.toml:3:reset_password_url = "https://loja.exemplo/senha/nova"
+settings.toml:3:api = "https://ana:Abc123@loja.exemplo/api/pedidos?pagina=1"
+Jenkinsfile:4:password = credentials('banco')
+deploy.sh:12:DB=mysql://ana:Abc123@db/x APP_URL=https://loja.exemplo/painel/pedidos?pagina=1
+settings.toml:3:db = "mysql://ana:Abc123@db/x" # ver https://loja.exemplo/docs/banco
+/painel/entrar:password=Abc123
 
 ## Limites conhecidos
 
@@ -418,7 +444,6 @@ recon/vazamento.txt:12:98:Abc123
 recon/vazamento.txt:123456:Abc123
 12345:https://loja.exemplo/entrar:Abc/xyz
 recon/vazamento.txt-2-ana@loja.exemplo:/Abc/xyz
-app/.env.local:4:DATABASE_URL=mysql://ana:Abc1,xyz9@10.0.0.5/estoque
 maria:https://loja.exemplo/entrar:flamengo/10
 maria:https://loja.exemplo:Abc@1/xyz
 maria:https://loja.exemplo/entrar;id=1:Abc1/xyz

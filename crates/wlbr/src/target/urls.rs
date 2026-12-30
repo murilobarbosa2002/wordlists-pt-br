@@ -12,7 +12,7 @@ use crate::target::grep::{line_found_by_grep, text_after_the_file};
 use crate::target::logins::{has_a_login_before_a_host, text_before_a_parameter};
 use crate::target::robots::{is_the_field_of_a_rule, path_of_a_rule};
 use crate::target::secrets::MEDIA_TYPES;
-use crate::target::settings::{holds_a_password, setting_in};
+use crate::target::settings::{Setting, holds_a_password, setting_in};
 use crate::target::values::{urls_in_values, whole_values};
 use crate::target::{LoneWord, SensitiveData, decoded_query, has_a_password, what_to_check};
 use crate::url_terms::{URL_START, has_scheme, parse_url};
@@ -122,10 +122,10 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
         return Vec::from_iter(without_a_site(&format!("?{form}"), ending));
     }
     let line = match setting_in(&line) {
-        Some((name, value)) if !starts_with_a_scheme(value) => {
+        Some(Setting { name, value, .. }) if !starts_with_a_scheme(value) => {
             return Vec::from_iter(value_of_a_setting(name, value, lone_word));
         }
-        Some((_, value)) => value.to_owned(),
+        Some(Setting { value, .. }) => value.to_owned(),
         None => line,
     };
     let mut texts = Vec::from_iter(path_in(&line));
