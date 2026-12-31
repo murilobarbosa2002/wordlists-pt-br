@@ -994,6 +994,16 @@ PASSWORD_MIN_LENGTH=8
     arquivo e pasta: URLs: 0; aviso de senha: 1
 axios.post('https://loja.exemplo/a?volta=http://loja',{a:'ana@loja.exemplo'})
     arquivo e pasta: URLs: 1; nomes: a; parâmetros: volta
+{"log":"\u001b[32mGET\u001b[0m /entrar/cliente 200\n","stream":"stdout"}
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+Dec 31 10:20:30 web loja[812]: #033[32mGET#033[0m /entrar/cliente 200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+{"log":"\u001b[1G\u001b[0Krecon/.env:3:DB_PASSWORD=Abc123\n"}
+    arquivo e pasta: URLs: 0; aviso de senha: 1
+https://loja.exemplo/entrar;^[[31mmaria^[[0m;Abc/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+{"log":"\u001b[32mhttps://loja.exemplo/entrar?senha=Abc123\u001b[0m\n"}
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha; aviso de senha: 1
 fetch("/api/pedidos/novo")
     arquivo e pasta: URLs: 0; caminhos sem nome: 1
 recon/urls.txt:https://loja.exemplo/painel

@@ -1593,3 +1593,68 @@ arquivo, guarda o que ficou de fora.
 como `origem=`. O que só a segunda dá foi a trava que tirou. E um conserto que devolve um nome mexe no aviso que
 dependia da perda dele: conte os que somem com a senha preenchida e os que aparecem com ela vazia. A regra está em
 [testes](../contributing/testing.md).
+
+## O `wlbr target` lia mal uma saída com cor
+
+- **Data:** 2026-12-31
+- **Severidade:** alta
+- **Commit:** `6e1b3a6f`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+Da saída do `grep -rn --color=always`, um nome ia para a lista, e da mesma saída sem cor vão 15. A senha de uma URL
+colorida, como `https://loja.exemplo/entrar?senha=Abc123`, não era apontada. E de
+`https://loja.exemplo/entrar;maria;Abc/xyz`, com o `maria` colorido pelo `grep`, `xyz` ia para a lista sem aviso. O
+mesmo valia para um log em JSON, em que o código de cor aparece escrito, como em `\u001b[32m`.
+
+### Causa raiz
+
+A ferramenta marca a cor com um código no meio do texto: o caractere ESC, um `[`, números e um `m`. A leitura procura
+uma URL no começo da linha ou depois de um espaço, de uma aspa ou de alguns sinais, e o `m` do código ficava colado a
+ela. Com a cor no meio, o usuário de uma credencial e o nome de um campo de senha deixavam de ser reconhecidos, e a
+trava contra senhas não agia. Nada tirava os códigos antes da leitura.
+
+### Como foi encontrado
+
+Ao gravar a saída de ferramentas de verdade para os [testes da leitura](../../crates/wlbr/tests/reading/README.md). A do
+`grep` com cor foi gravada como estava, com um nome só. A senha na lista só apareceu na revisão do conserto, ao comparar
+cada linha colorida com ela mesma sem cor.
+
+### Impacto
+
+Os 573 casos da leitura gravada foram postos em cinco formatos (a saída como ela é, um log do Docker em JSON, um `repr`
+do Python, o `cat -v` e o `syslog`), com os códigos em até dez lugares, e lidos num arquivo passado direto e numa pasta.
+De 74.490 leituras, 32.649 eram diferentes da linha sem código, 12.772 perdiam o aviso e 619 punham na lista um pedaço
+de senha ou de chave a mais, 398 delas sem aviso. O defeito está em todas as versões publicadas até a `0.1.0-rc.4`.
+
+### Correção
+
+`without_terminal_codes`, em `target/terminal_codes.rs`, tira do texto, antes de tudo, os códigos de cor, os de apagar e
+o título da aba, e também os escritos, como `\u001b[32m`, `\x1b[32m`, `\033[32m`, `\e[32m`, o `#033[32m` do `rsyslog` e
+o `^[[32m` do `cat -v`. O que está em volta fica junto, como na tela. O código que move o cursor vira um espaço, menos
+no começo da linha e logo depois de uma aspa.
+
+A revisão recusou duas versões, que punham o espaço também nesses lugares: a primeira, em todo código, e a segunda, só
+no escrito. Numa linha que uma barra de progresso limpou antes, as regras da saída do `grep` não agiam mais, e o aviso
+de uma senha sumia.
+
+Ficam como estavam o código que perdeu o ESC, como `[32m`, porque um `[5m]` pode ser o intervalo de uma consulta do
+Prometheus, o link clicável, que tem uma URL dentro, o código partido no meio por outro e a linha que o progresso
+reescreve no meio, como `Progress: 5 / 18`, um retorno ao começo e `/entrar`.
+
+### Verificação
+
+`the_colors_of_grep_do_not_change_what_is_read`, em `crates/wlbr/tests/reading.rs`, e
+`a_password_beside_a_colored_user_never_reaches_the_list`, `a_password_in_a_colored_output_is_reported` e
+`the_colors_of_a_terminal_do_not_change_what_is_read`, em `crates/wlbr/src/target.rs`, falham sem o conserto.
+
+- Das 74.490 leituras, quatro são diferentes da linha sem código, todas com um código que o sorteio pôs no meio de um
+  `\\u0026`. Nenhuma perde o aviso nem põe na lista um pedaço a mais.
+- Em 2.390 linhas de código público com algo parecido com um código, nenhum nome nem aviso some.
+- Treze saídas do `grep`, do `git`, do `diff`, do `ls` e do `rg`, com e sem cor, dão o mesmo.
+- A saída com cor do `ffuf`, do `feroxbuster`, do `nuclei` e do `rsyslog` não foi gravada: só foram conferidas linhas
+  escritas à mão, a partir do formato conhecido.
+
+**Lição:** uma saída gravada em que quase nada é lido já mostra o defeito. Ao gravar uma, compare-a com a mesma saída
+sem o que ela tem de diferente, e olhe também o que ela põe a mais na lista.

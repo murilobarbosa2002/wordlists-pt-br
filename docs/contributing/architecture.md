@@ -78,6 +78,7 @@ Os arquivos ficam em `crates/wlbr/src`. Os de `bin/wlbr/` são o programa.
 | O que conta como credencial vazada, em `endereço:usuário:senha` | `target/credentials.rs`: `address_before_a_credential`. Na ordem `usuário:senha:endereço`, `ends_with_a_credential`, e com o endereço no meio, `usuário:endereço:senha`, `ends_with_a_user`. Quem escolhe entre as duas é `read_after_a_colon`, em `target/urls.rs` |
 | O que conta como linha de configuração, como `DB_PASSWORD=...` | `target/settings.rs`: `setting_in`. Quando o valor dela dá nomes, `target/urls.rs`: `value_of_a_setting` |
 | O `arquivo:linha:` que sai do começo da linha, na saída do `grep` | `target/grep.rs`: `line_found_by_grep` |
+| Os códigos de cor do terminal, que saem do texto antes da leitura | `target/terminal_codes.rs`: `without_terminal_codes` |
 | Que nome sai da lista por vir de um segredo, e em que aviso a linha entra | `target/secrets.rs`: `secrets_in`, com `kind_of_a_name` para o nome de uma senha ou de uma chave, e `target/multipart.rs`: `FormPart`, para o campo de um formulário. As linhas de uma chave ou de um certificado são achadas por `lines_of_keys`, em `target/pem.rs`, e não dão nome. A senha antes do `@` com um sinal como `)` é achada por `passwords_with_a_sign`, em `target/logins.rs`. Onde a senha de um campo acaba, e se a aspa depois do `=` abre um texto, está em `value_of_a_field`, em `target/field_values.rs`. O que vem depois de um `:` num caminho e não tem a forma de uma rota é achado por `passwords_in_paths`, em `target/passwords_in_paths.rs`, com o que conta como rota em `starts_with_a_route`, e a senha entre vírgulas, por `secrets_between_commas`, em `target/secrets.rs`, e a de um CSV sem endereço, por `secrets_without_an_address`, no mesmo arquivo. Um hash, a senha que vem depois dele e a que vem depois de `?:` são achados por `cracked_hashes_in`, em `target/cracked_hashes.rs`, e o login com a senha numa coluna só, por `logins_in_one_column`, em `target/secrets.rs`, com o que conta como login em `password_of_a_login`, em `target/logins_with_a_slash.rs`, para `usuário/senha`, e em `account_with_a_password`, em `target/windows_accounts.rs`, para `DOMÍNIO\usuário:senha`. A senha de uma linha de configuração na saída do `grep` é achada por `password_of_a_setting_found_by_grep`, em `target/settings_found_by_grep.rs`, e o que conta como arquivo de configuração está em `is_a_config_file`, em `target/grep.rs`. A senha de um usuário que é um número, tomado pelo da linha do `grep`, é achada por `password_of_a_numeric_user`, em `target/numeric_users.rs`. A que vem depois de `usuário:endereço:`, por `passwords_of_leading_users`, em `target/leading_users.rs`, e a de um usuário escrito com sinais, por `passwords_of_signed_users`, em `target/signed_users.rs`. Em `target.rs`, `count_names` compara as duas leituras, e `what_a_secret_is` escolhe o aviso |
 | Os tipos de aviso, e qual vale numa linha com mais de um | `target.rs`: `SensitiveData`, em que a ordem das variantes é a da gravidade, da menor para a maior |
 | A ordem dos avisos na tela, as frases deles e quantas linhas aparecem | `bin/wlbr/target.rs`: `WARNINGS_IN_ORDER` e `describe_warning` |
@@ -134,12 +135,12 @@ credencial vazada, em `target/credentials.rs`, a linha de configuração, em `ta
 `target/grep.rs`, a URL depois de um `=`, em `target/values.rs`, a regra do `robots.txt`, em `target/robots.rs`, o `@`
 que não é de uma conta, em `target/marks_after_an_at_sign.rs`, o código de um anúncio, em `target/codes_of_ads.rs`, o
 caminho entre aspas que não deu nome, em `target/lost_paths.rs`, os sites de onde vieram os nomes, em
-`target/sites_of_the_names.rs`, a trava contra segredo, em `target/secrets.rs`, `target/field_values.rs`,
-`target/numeric_users.rs`, `target/leading_users.rs`, `target/signed_users.rs`, `target/passwords_in_paths.rs`,
-`target/cracked_hashes.rs`, `target/logins_with_a_slash.rs`, `target/windows_accounts.rs`,
-`target/settings_found_by_grep.rs`, `target/multipart.rs`, `target/pem.rs` e `target/logins.rs`, e faltam `names.rs` e
-`sensitive_data.rs`, com o `url_terms.rs`. O pull request que mover algo corrige a tabela de ["quero mudar
-isto"](#quero-mudar-isto-abro-aquilo).
+`target/sites_of_the_names.rs`, os códigos de cor do terminal, em `target/terminal_codes.rs`, a trava contra segredo, em
+`target/secrets.rs`, `target/field_values.rs`, `target/numeric_users.rs`, `target/leading_users.rs`,
+`target/signed_users.rs`, `target/passwords_in_paths.rs`, `target/cracked_hashes.rs`, `target/logins_with_a_slash.rs`,
+`target/windows_accounts.rs`, `target/settings_found_by_grep.rs`, `target/multipart.rs`, `target/pem.rs` e
+`target/logins.rs`, e faltam `names.rs` e `sensitive_data.rs`, com o `url_terms.rs`. O pull request que mover algo
+corrige a tabela de ["quero mudar isto"](#quero-mudar-isto-abro-aquilo).
 
 A regra nasce na biblioteca, mesmo que só o programa a chame. O disco e as mensagens ficam no arquivo do comando, em
 `bin/wlbr/` ou em `bin/wlbr-lists/`. Um comando que só serve a quem mantém as listas entra no `wlbr-lists`: o `wlbr` só

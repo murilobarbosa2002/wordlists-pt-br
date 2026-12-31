@@ -456,6 +456,11 @@ LOGIN_URL=/conta/entrar
 BASE_URL=https://loja.exemplo/api
 PASSWORD_MIN_LENGTH=8
 axios.post('https://loja.exemplo/a?volta=http://loja',{a:'ana@loja.exemplo'})
+{"log":"\u001b[32mGET\u001b[0m /entrar/cliente 200\n","stream":"stdout"}
+Dec 31 10:20:30 web loja[812]: #033[32mGET#033[0m /entrar/cliente 200
+{"log":"\u001b[1G\u001b[0Krecon/.env:3:DB_PASSWORD=Abc123\n"}
+https://loja.exemplo/entrar;^[[31mmaria^[[0m;Abc/xyz
+{"log":"\u001b[32mhttps://loja.exemplo/entrar?senha=Abc123\u001b[0m\n"}
 fetch("/api/pedidos/novo")
 recon/urls.txt:https://loja.exemplo/painel
 recon/urls.txt:12:https://loja.exemplo/painel
