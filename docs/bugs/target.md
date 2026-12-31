@@ -1272,7 +1272,8 @@ Uma versão maior foi recusada, porque o defeito escondia senhas e ela as trazia
 um log, como `10.0.0.5|GET|/painel|200`: a senha de `10.0.0.5|maria|/Abc123|/entrar`, que não ia para a lista, passou a
 ir em 40 de cada 100. E valia também para uma URL sem caminho: `https://loja.exemplo|maria/Abc123` virava o site
 `loja.exemplo;maria`, e a senha ia em 46 de cada 100. A revisão achou as duas coisas. A leitura de um log em colunas
-ficou para outra issue, e o `|` só encerra um nome que não pode ser parte de uma credencial.
+ficou para [outro conserto](#o-wlbr-target-perdia-as-rotas-de-um-log-em-colunas), e o `|` só encerra um nome que não
+pode ser parte de uma credencial.
 
 ### Verificação
 
@@ -1284,3 +1285,62 @@ algum.
 
 **Lição:** um defeito que perde nomes pode estar escondendo senhas. Ao consertar um, meça também as formas de senha, e
 não só os nomes que voltam.
+
+## O `wlbr target` perdia as rotas de um log em colunas
+
+- **Data:** 2026-12-30
+- **Severidade:** média
+- **Commit:** `57c60ead`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `10.0.0.5|GET|/painel/entrar|200`, nada ia para a lista, num arquivo nem numa pasta, e nada avisava. O mesmo
+acontecia com `,`, com aspas, com espaços em volta do separador e com uma hora antes do método. Com `;`, a linha só era
+lida se o arquivo fosse passado direto, e com o `--host` a rota do próprio alvo ficava de fora.
+
+### Causa raiz
+
+A leitura conhecia o caminho sozinho, no começo, no fim depois de espaços e depois de um método e um espaço, e não
+conhecia colunas. Num arquivo, a linha sem espaços era lida como um endereço só: `10.0.0.5|GET|` era o site, inválido, e
+`loja.exemplo;GET;`, um site que nenhum `--host` reconhece. Numa pasta, uma linha sem espaços que não começa por `/` nem
+tem parâmetros não é lida, porque pode vir de uma lista de usuários.
+
+### Como foi encontrado
+
+Na medição do conserto do [nome antes de uma barra
+vertical](#o-wlbr-target-perdia-o-nome-que-vem-antes-de-uma-barra-vertical): a mesma linha dava nomes com `;` e nenhum
+com `|`.
+
+### Impacto
+
+De 297 linhas inventadas de log em colunas, escritas a partir dos formatos do nginx, do Apache, do Gin, do HAProxy, do
+IIS e de outros, 81 davam todos os nomes numa pasta, e 92, num arquivo. O defeito está em todas as versões publicadas
+até a `0.1.0-rc.4`.
+
+### Correção
+
+A coluna que começa por `/` logo depois de um método é o caminho. Ele é acrescentado ao que a linha já dava, se traz um
+nome novo, e nada do que era lido muda. Das 297 linhas, 229 dão agora todos os nomes numa pasta, e 233, num arquivo.
+
+Duas versões foram recusadas. A primeira lia também o caminho sem um método, se as outras colunas eram um IP, uma data,
+um número ou um site, e usava o site da coluna. Com ela, a senha de `10.0.0.5|123456|/Abc123|200`, em que o usuário é
+uma matrícula, passava a ir para a lista em 45 de cada 100, os caminhos de um log de erro, como `/var/www`, viravam
+rotas, e o `--host` descartava uma rota do próprio alvo se outra coluna tinha cara de site. O que ela lia a mais numa
+pasta eram 10 das 297 linhas. A segunda trocava a leitura antiga da linha pela nova, em vez de somar as duas: de
+`/painel/entrar;GET;/conta;200;"curl/8.4.0"` sumiam `painel` e `entrar`, o aviso da senha de
+`2026-12-30|POST|/entrar|usuario=maria&senha=Abc123|401` também, e a senha de `10:20:30;POST;/entrar;maria;/Abc123;401`
+passava a ir para a lista.
+
+### Verificação
+
+`every_line_is_read_as_recorded` e `every_tool_output_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, e
+`the_path_after_a_method_is_found`, em `crates/wlbr/src/target/columns_of_a_log.rs`, falham sem o conserto.
+`a_column_that_can_be_a_password_is_not_a_path`, no mesmo arquivo, guarda as credenciais. De 1.097 formas de linha com
+senha, só passam mais as que têm a senha no caminho depois de um método, ou na query dele, e as 514 medidas antes ficam
+iguais. Nenhum nome se perde em 580 mil linhas de código público, em 185 mil da saída do `grep` em arquivos públicos nem
+em 315 mil inventadas.
+
+**Lição:** a regra foi julgada por linhas de log e de credenciais escritas por quem não a conhecia, e mesmo assim
+nenhuma tinha um usuário numérico antes de uma senha com `/`. Quando uma parte de uma regra rende pouco e abre muitos
+casos, tirá-la é melhor do que tapar um por um. E uma leitura nova deve somar à antiga, e não tomar o lugar dela.

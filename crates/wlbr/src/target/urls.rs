@@ -5,17 +5,21 @@ use regex::Regex;
 use url::{Position, Url};
 
 use crate::pii::is_only_a_document;
+use crate::target::columns_of_a_log::path_in_columns;
 use crate::target::credentials::{
     address_before_a_credential, ends_with_a_credential, ends_with_a_user, starts_with_a_domain,
 };
 use crate::target::grep::{line_found_by_grep, text_after_the_file};
 use crate::target::logins::{has_a_login_before_a_host, text_before_a_parameter};
 use crate::target::robots::{is_the_field_of_a_rule, path_of_a_rule};
-use crate::target::secrets::MEDIA_TYPES;
+use crate::target::secrets::{COLUMN_SEPARATORS, MEDIA_TYPES};
 use crate::target::settings::{Setting, holds_a_password, setting_in};
 use crate::target::values::{urls_in_values, whole_values};
-use crate::target::{LoneWord, SensitiveData, decoded_query, has_a_password, what_to_check};
-use crate::url_terms::{URL_START, has_scheme, parse_url};
+use crate::target::{
+    LoneWord, SensitiveData, decoded_query, has_a_password, what_to_check, without_details,
+};
+use crate::terms::TermKind;
+use crate::url_terms::{URL_START, has_scheme, names_in, parse_url};
 
 const PLACEHOLDER_HOST: &str = "host.invalid";
 const CDATA_END: &str = "]]>";
@@ -143,6 +147,7 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
     if has_a_login_before_a_host(&line) && !found.iter().any(has_a_login_in_the_url) {
         found.extend(without_a_site("", Ending::InACredential));
     }
+    add_the_path_of_a_log(&line, &mut found);
     add_the_path_of_a_robots_rule(&line, &mut found);
     for url in urls_in_values(&line) {
         let url = without_punctuation(url).to_owned();
@@ -199,6 +204,38 @@ fn add_the_path_of_a_robots_rule(line: &str, found: &mut Vec<FoundUrl>) {
     if !was_read {
         add_an_address(read_address(path, address_at(path, 0)), found);
     }
+}
+
+fn add_the_path_of_a_log(line: &str, found: &mut Vec<FoundUrl>) {
+    let Some(path) = path_in_columns(line) else {
+        return;
+    };
+    let mut known_names = HashSet::new();
+    for FoundUrl { url, .. } in found.iter_mut() {
+        let is_glued_to_other_columns = url
+            .host_str()
+            .is_some_and(|host| host.contains(COLUMN_SEPARATORS));
+        let has_no_site = if is_glued_to_other_columns {
+            url.set_host(Some(PLACEHOLDER_HOST)).is_ok()
+        } else {
+            has_no_site(url)
+        };
+        if has_no_site {
+            known_names.extend(names_without_details(url));
+        }
+    }
+    let mut of_the_log = Vec::new();
+    add_an_address(read_address(&path, address_at(&path, 0)), &mut of_the_log);
+    of_the_log.retain(|FoundUrl { url, .. }| {
+        names_without_details(url).any(|name| !known_names.contains(&name))
+    });
+    found.append(&mut of_the_log);
+}
+
+fn names_without_details(url: &Url) -> impl Iterator<Item = (TermKind, String)> {
+    names_in(url)
+        .into_iter()
+        .map(|(kind, name)| (kind, without_details(&name).to_owned()))
 }
 
 fn add_an_address((text, ending): (String, Ending), found: &mut Vec<FoundUrl>) {
@@ -513,6 +550,115 @@ mod tests {
             .into_iter()
             .map(|found| String::from(found.url))
             .collect()
+    }
+
+    #[test]
+    fn the_path_of_a_log_in_columns_is_read_in_a_file_and_in_a_folder() {
+        for (line, expected) in [
+            (
+                "10.0.0.5|GET|/painel|200|https://outro.exemplo/painel",
+                vec!["https://outro.exemplo/painel", "http://host.invalid/painel"],
+            ),
+            (
+                "https://loja.exemplo,GET,/painel,200",
+                vec!["https://host.invalid/painel,200"],
+            ),
+            (
+                "https://loja.exemplo;GET;/painel;200",
+                vec!["https://host.invalid/painel;200"],
+            ),
+            (
+                "10.0.0.5|GET|/painel|200",
+                vec!["http://host.invalid/painel"],
+            ),
+            (
+                "10.0.0.5,GET,/painel,200",
+                vec!["http://host.invalid/painel"],
+            ),
+            (
+                "10:20:30;GET;/painel;200",
+                vec!["http://host.invalid/painel"],
+            ),
+            (
+                r#""10.0.0.5";"GET";"/painel";"200""#,
+                vec!["http://host.invalid/painel"],
+            ),
+            (
+                "10.0.0.5|GET|/painel|?a=1|200",
+                vec!["http://host.invalid/painel?a=1"],
+            ),
+            (
+                "10.0.0.5|GET /painel HTTP/1.1|200",
+                vec!["http://host.invalid/painel"],
+            ),
+            (
+                "GET /a,b/painel HTTP/1.1",
+                vec!["http://host.invalid/a,b/painel"],
+            ),
+            (
+                "10.0.0.5 | GET | /painel | 302 | /entrar",
+                vec!["http://host.invalid/entrar", "http://host.invalid/painel"],
+            ),
+            (
+                "10.0.0.5|GET|/painel|200|https://loja.exemplo/conta",
+                vec!["https://loja.exemplo/conta", "http://host.invalid/painel"],
+            ),
+            (
+                "10:20:30;POST;/entrar;maria;/Abc123;401",
+                vec!["http://host.invalid/entrar"],
+            ),
+            ("10.0.0.5|maria|/Abc123|/entrar", vec![]),
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                assert_eq!(addresses_with(line, lone_word), expected, "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_log_in_columns_keeps_what_was_already_read() {
+        for (line, expected) in [
+            (
+                "10.0.0.5;GET;/painel;200",
+                vec!["http://host.invalid/painel;200"],
+            ),
+            (
+                "10.0.0.5;GET;/painel;?a=1;200",
+                vec!["http://host.invalid/painel;?a=1;200"],
+            ),
+            (
+                "10.0.0.5;GET;//painel/entrar;200",
+                vec!["http://host.invalid//painel/entrar;200"],
+            ),
+            (
+                "10.0.0.5;ana@loja.exemplo;GET;/painel;200",
+                vec!["http://10.0.0.5%3Bana@host.invalid/painel;200"],
+            ),
+            (
+                "/painel;GET;302;/entrar",
+                vec!["http://host.invalid/painel;GET;302;/entrar"],
+            ),
+            (
+                "/painel;GET;/entrar;200;\"x\"",
+                vec!["http://host.invalid/painel;GET;/entrar;200;%22x%22"],
+            ),
+            (
+                "/painel|GET|/entrar|200",
+                vec![
+                    "http://host.invalid/painel;GET|/entrar|200",
+                    "http://host.invalid/entrar",
+                ],
+            ),
+            (
+                "maria|GET|/painel|302|/entrar",
+                vec![
+                    "http://host.invalid/maria|GET|/painel|302|/entrar",
+                    "http://host.invalid/painel",
+                ],
+            ),
+        ] {
+            assert_eq!(addresses(line), expected, "{line}");
+        }
     }
 
     #[test]

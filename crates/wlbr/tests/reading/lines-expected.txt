@@ -337,6 +337,22 @@ maria|/Abc123|200
     pasta: URLs: 0
 /entrar|maria|/Abc123|200
     arquivo e pasta: URLs: 1; nomes: entrar
+10.0.0.5|maria|/Abc123|/entrar
+    arquivo e pasta: URLs: 0
+10.0.0.5|123456|/Abc123|200
+    arquivo e pasta: URLs: 0
+| 10.0.0.5 | /Abc123 |
+    arquivo e pasta: URLs: 0
+10.0.0.5|POST|/Abc123|/entrar|401
+    arquivo e pasta: URLs: 0
+10.0.0.5|POST|/entrar|401|maria|Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar
+10:20:30;POST;/entrar;maria;/Abc123;401
+    arquivo e pasta: URLs: 1; nomes: entrar
+2026-12-30T10:20:30;maria;/Abc123;POST;/entrar?volta=1;302
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: volta
+2026-12-30|POST|/entrar|usuario=maria&senha=Abc123|401
+    arquivo e pasta: URLs: 2; nomes: entrar; aviso de senha ou documento: 1
 
 ## Senha antes do @
 
@@ -824,7 +840,7 @@ https://web.arquivo.exemplo/web/2026/https://api.loja.exemplo:8443/12345/relator
 98765/oauth2/token?state=1
     arquivo e pasta: URLs: 1; nomes: oauth2 token tokens; parâmetros: state
 LOJA\maria|10.0.0.5|GET|/oauth2/token?state=1|200
-    arquivo e pasta: URLs: 1; nomes: oauth2 token tokens; parâmetros: state
+    arquivo e pasta: URLs: 2; nomes: oauth2 token tokens; parâmetros: state
 ..\painel/V2x9
     arquivo: URLs: 1; nomes: V2x9 painel v2x9 paineis
     pasta: URLs: 0
@@ -1060,6 +1076,44 @@ ftp://10.0.0.5/pasta/arquivos|200
     arquivo e pasta: URLs: 1; nomes: conta entrar painel sair contas paineis
 /busca?q=a|b&ordem=1
     arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: ordem q
+10.0.0.5|GET|/painel/entrar|200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+10.0.0.5 | GET | /painel/entrar | 200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+10.0.0.5;GET;/painel/entrar;200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+10.0.0.5,GET,/painel/entrar,200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+"10.0.0.5";"GET";"/painel/entrar";"200"
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+10:20:30;GET;/painel/entrar;200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+2001:db8::1|30/Dec/2026:10:20:30 -0300|GET|/painel/entrar|200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+10.0.0.5|GET|/painel/entrar|?pagina=1|200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis; parâmetros: pagina
+10.0.0.5;GET;/painel/entrar;?pagina=1;200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis; parâmetros: pagina
+10.0.0.5|GET|/painel/entrar|200|https://loja.exemplo/conta
+    arquivo e pasta: URLs: 2; nomes: conta entrar painel contas paineis
+[GIN] 2026/12/30 - 10:20:30 | 200 | 1.23ms | 10.0.0.5 | GET      "/painel/entrar"
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+/painel/entrar;GET;302;/conta
+    arquivo e pasta: URLs: 1; nomes: conta entrar painel contas paineis
+/painel/entrar|GET|/conta|200
+    arquivo e pasta: URLs: 2; nomes: conta entrar painel contas paineis
+2026-12-30 10:20:30|ERROR|/var/www/painel/index.php|42
+    arquivo e pasta: URLs: 0
+/painel/entrar;GET;/conta;200;"curl/8.4.0"
+    arquivo e pasta: URLs: 1; nomes: conta entrar painel contas paineis
+2026-12-30|GET|/painel|200|/entrar?pagina=1
+    arquivo e pasta: URLs: 2; nomes: entrar painel paineis; parâmetros: pagina
+2026-12-30|GET|/conta|529.982.247-25|200
+    arquivo: URLs: 2; nomes: conta contas; aviso de senha ou documento: 1
+    pasta: URLs: 1; nomes: conta contas
+10.0.0.5;GET;//painel/entrar;200
+    arquivo: URLs: 1; nomes: entrar painel paineis
+    pasta: URLs: 1; nomes: entrar
 
 ## Limites conhecidos
 
@@ -1207,3 +1261,8 @@ loja.agency/oauth2/token
     pasta: URLs: 0
 https://loja.exemplo/ir?volta=/conta&u=maria:Abc123&xyz456
     arquivo e pasta: URLs: 1; nomes: ir; parâmetros: u volta xyz456
+10.0.0.5;ssh;maria;/Abc123
+    arquivo: URLs: 1; nomes: Abc123 abc123
+    pasta: URLs: 0
+10.0.0.5|POST|/Abc123|401
+    arquivo e pasta: URLs: 1; nomes: Abc123 abc123
