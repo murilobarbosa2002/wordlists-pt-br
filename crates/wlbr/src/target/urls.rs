@@ -14,7 +14,9 @@ use crate::target::credentials::{
 use crate::target::grep::{line_found_by_grep, text_after_the_file};
 use crate::target::logins::{has_a_login_before_a_host, is_a_placeholder, text_before_a_parameter};
 use crate::target::robots::{is_the_field_of_a_rule, path_of_a_rule};
-use crate::target::screens_of_tools::addresses_on_the_screen_of_a_tool;
+use crate::target::screens_of_tools::{
+    addresses_on_the_screen_of_a_tool, with_the_form_of_hydra_as_a_query,
+};
 use crate::target::secrets::{COLUMN_SEPARATORS, MEDIA_TYPES};
 use crate::target::settings::{Setting, holds_a_password, setting_in};
 use crate::target::values::{urls_in_values, whole_values};
@@ -102,6 +104,7 @@ pub fn holds_an_address(line: &str) -> bool {
 
 pub fn text_to_read(line: &str) -> String {
     let line = without_escapes(line_found_by_grep(line));
+    let line = with_the_form_of_hydra_as_a_query(&line);
     let line = REQUEST_IN_SINGLE_QUOTES.replace_all(&line, "\"$1\"$2");
     without_media_types(&line)
 }

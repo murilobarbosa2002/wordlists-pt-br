@@ -55,7 +55,7 @@ hydra-9.6-o.txt
 hydra-9.6-v.txt
     arquivo e pasta: URLs: 3; nomes: basico thc-hydra vanhauser-thc basicos thc_hydra thchydra vanhauser_thc vanhauserthc
 hydra-9.6.txt
-    arquivo e pasta: URLs: 4; nomes: conta entrar thc-hydra vanhauser-thc contas thc_hydra thchydra vanhauser_thc vanhauserthc; aviso de senha: 5
+    arquivo e pasta: URLs: 3; nomes: conta entrar thc-hydra vanhauser-thc contas thc_hydra thchydra vanhauser_thc vanhauserthc; parâmetros: senha usuario
 john-1.9.0-pot.txt
     arquivo e pasta: URLs: 0
 john-1.9.0-show.txt
@@ -79,7 +79,7 @@ nmap-7.98-senhas-xml.txt
 nmap-7.98-senhas.txt
     arquivo e pasta: URLs: 0
 nmap-7.98-xml.txt
-    arquivo e pasta: URLs: 0
+    arquivo e pasta: URLs: 14; nomes: admin arquivos clientes conta intranet notas notas_fiscais painel pedidos produtos robots.txt static admins contas notas-fiscais notasfiscais paineis; aviso de CPF ou CNPJ: 15; aviso de token: 15
 nmap-7.98.txt
     arquivo e pasta: URLs: 14; nomes: admin arquivos clientes conta intranet notas notas_fiscais painel pedidos produtos robots.txt static admins contas notas-fiscais notasfiscais paineis; aviso de CPF ou CNPJ: 14 30; aviso de token: 22
 python-3.14.4-http-server.txt

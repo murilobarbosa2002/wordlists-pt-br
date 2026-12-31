@@ -928,6 +928,28 @@ fn target_reads_a_log_a_robots_file_and_a_document_in_a_folder() {
 }
 
 #[test]
+fn target_says_what_to_do_with_the_screen_of_ffuf() {
+    let folder = tempfile::tempdir().unwrap();
+    let recon = folder.path().join("recon");
+    fs::create_dir(&recon).unwrap();
+    let screen = "painel                  [Status: 200, Size: 12, Words: 1, Lines: 1, Duration: 1ms]\n\
+                  Abc123                  [Status: 302, Size: 36, Words: 1, Lines: 1, Duration: 1ms]\n";
+    fs::write(recon.join("ffuf.txt"), screen).unwrap();
+    fs::write(recon.join("urls.txt"), "https://loja.exemplo/pedidos\n").unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--urls", "recon", "--output", "alvo.txt"])
+        .assert()
+        .success()
+        .stderr(predicate::str::contains(format!(
+            "palavras da tela do ffuf ficaram de fora, porque ela não diz se são caminhos ou senhas; \
+             passe o arquivo do -of csv no lugar de: {}\n",
+            shown("recon/ffuf.txt")
+        )));
+    assert_eq!(read_lines(&folder.path().join("alvo.txt")), ["pedidos"]);
+}
+
+#[test]
 fn target_leaves_every_piece_of_a_password_out_of_the_list() {
     let folder = tempfile::tempdir().unwrap();
     let recon = folder.path().join("recon");
