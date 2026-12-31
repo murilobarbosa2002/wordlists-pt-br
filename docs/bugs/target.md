@@ -1716,3 +1716,63 @@ saída que a mostre.
 
 **Lição:** uma ferramenta muda a saída dela numa versão pequena. Grave a saída com o número da versão, e confira a forma
 no código da ferramenta antes de escrever a regra.
+
+## O `wlbr target` perdia a rota de um log em colunas ao lado de uma senha
+
+- **Data:** 2026-12-31
+- **Severidade:** média
+- **Commit:** `9c6dc248`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `10.0.0.5|usuario=ana&senha=Abc123|POST|/entrar/cliente|200`, nenhum nome ia para a lista, também com `;`, com `,` e
+com a senha vazia. O mesmo valia para o corpo entre aspas numa tabela, como em
+`10.0.0.5 | "usuario=ana&senha=" | POST | /entrar/cliente | 200`. Nas duas, a linha era apontada como senha. E de
+`'POST /entrar/cliente' 200`, com aspas simples, ia só `entrar`, sem aviso.
+
+### Causa raiz
+
+O valor de um campo de senha acaba antes de uma requisição, e só `POST /entrar` contava como uma: `POST|/entrar`, com o
+método e o caminho em colunas separadas, era tomado pelo resto da senha. A leitura das colunas, que acha essa rota,
+recebia a linha já sem ela. Nas aspas simples, a que fecha ficava colada ao último nome, porque um endereço pode ter
+uma, como em `/d'agua`, e o nome com uma aspa é descartado.
+
+### Como foi encontrado
+
+Ao medir o [conserto da senha vazia](#o-wlbr-target-perdia-a-rota-de-um-log-depois-de-uma-senha-vazia) com a mesma linha
+lida com `senha=` e com `origem=`.
+
+### Impacto
+
+De 8.640 leituras de log em colunas, 2.294 perdiam uma rota que a mesma linha dá com outro nome de campo. De 3.456
+linhas com a requisição entre aspas simples, 900 perdiam o último nome. O defeito está em todas as versões publicadas
+até a `0.1.0-rc.4`: as anteriores à leitura de um log em colunas perdiam essas rotas também sem o campo de senha.
+
+### Correção
+
+`REQUEST`, em `target/field_values.rs`, reconhece também o método e o caminho em colunas, com ou sem aspas e espaços e
+com o separador dobrado, como em `||`, e o caminho entre aspas depois do método, como o `gin` escreve. A senha
+preenchida e colada à coluna do método continua apontada, em `is_glued_to_a_request`: antes, o aviso saía porque a rota
+se perdia. A requisição entre aspas simples é lida como se as aspas fossem duplas, em `text_to_read`, se depois da que
+fecha não vem uma letra nem um número.
+
+A revisão recusou duas versões, que calavam o aviso de uma senha preenchida. A primeira só o mantinha com tudo colado, e
+não com o método alinhado por espaços ou o caminho entre aspas. A segunda o perdia quando a senha começava por um sinal,
+como em `senha=)Abc123|POST|/entrar`, que ela tomava por um campo vazio. Na primeira, também, em
+`'POST /entrar'|'ana'|'Abc123/xyz'`, a troca das aspas ia até a última da linha, e um pedaço da senha entrava na lista.
+
+### Verificação
+
+`a_request_after_an_empty_password_keeps_its_path`, `a_password_glued_to_a_request_is_still_reported` e
+`a_request_in_single_quotes_gives_the_whole_path`, em `crates/wlbr/src/target.rs`, falham sem o conserto.
+
+- Das 8.640 leituras em colunas, nenhuma perde mais a rota. Das 3.456 linhas com aspas simples, 48 ainda perdem: são as
+  que começam por um `nome=`, como `req='POST /entrar/cliente'`, lidas como uma linha de configuração.
+- Em 120 mil linhas com senhas sorteadas, em 24 formas, nenhuma deixa um pedaço que não deixava antes. O aviso some em
+  dois casos: quando a senha começa pelo mesmo separador do log, como em `|senha=|Abc123|POST|/entrar`, que é igual a um
+  campo vazio, e na linha com a requisição entre aspas simples, em que o endereço atravessava as colunas até a senha.
+  Ela passa a ser lida como a de aspas duplas, que nunca teve esse aviso.
+
+**Lição:** o que é lido em mais de um lugar tem de ser reconhecido em todos. A leitura de um log em colunas ganhou uma
+forma nova de requisição, e a trava contra senhas continuou só com a antiga.
