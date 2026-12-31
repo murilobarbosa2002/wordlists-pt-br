@@ -102,6 +102,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-31 | Lista do alvo | O `wlbr target` perdia as rotas da tela do `gobuster`, do `nmap` e do `nikto` | Média | `2d040916` | [target.md](target.md) |
 | 2026-12-31 | Lista do alvo | O `wlbr target` perdia a rota de um log em colunas ao lado de uma senha | Média | `9c6dc248` | [target.md](target.md) |
 | 2026-12-31 | Lista do alvo | O `wlbr target` não lia o XML do `nmap` e apontava à toa a linha do `hydra` | Média | `c4c4e802` | [target.md](target.md) |
+| 2026-12-31 | Lista do alvo | O `wlbr target` não lia uma coleção do Postman e punha `:id` e `FUZZ` na lista | Alta | `36f04228` | [target.md](target.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
