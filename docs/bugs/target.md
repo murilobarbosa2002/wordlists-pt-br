@@ -1403,3 +1403,61 @@ acentos separados da letra, e o sorteio acusa o erro da segunda versão quando e
 lado, com caracteres de fora do português comum. A issue citava duas linhas, e havia três buscas lentas. Um conserto de
 lentidão precisa ser procurado, com muitos padrões e em mais de um tamanho, e medido também no uso comum, que ele pode
 piorar.
+
+## O `wlbr target` tomava por e-mail uma imagem como `logo@2x.png`
+
+- **Data:** 2026-12-31
+- **Severidade:** média
+- **Commit:** `05da1bbe`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+`https://loja.exemplo/img/logo@2x.png` era apontado como e-mail, e `/npm/swiper@latest/swiper.js`, como conta. Com 120
+imagens assim num arquivo e uma senha na linha 121, o relato mostrava as linhas de 1 a 100 e reticências, e a 121 não
+aparecia.
+
+### Causa raiz
+
+`logo@2x.png` tem a forma de um e-mail, com `2x.png` no lugar do domínio, e a expressão `EMAIL`, de `pii.rs`, aceita
+qualquer final de duas letras ou mais. `swiper@latest` tem a de uma conta de rede interna, como `suporte@intranet`, que
+a expressão `ACCOUNT`, de `target.rs`, procura. Sozinhos na linha de um arquivo passado direto, os dois eram lidos como
+o usuário e o site de um endereço. Nenhuma dessas buscas separava um site de uma densidade ou de uma versão.
+
+### Como foi encontrado
+
+Nas medições do conserto de outro aviso à toa, com o endereço de uma imagem dentro de um parâmetro, como em
+`/ir?url=https://localhost:3000/logo@2x.png&w=100`.
+
+### Impacto
+
+A lista não mudava, porque um nome com `@` no meio nunca entra nela. O aviso perdia o valor: num site com mais de 100
+imagens assim antes de uma senha, a linha da senha só era somada ao total, e o número dela não aparecia. O defeito está
+em todas as versões publicadas até a `0.1.0-rc.4`.
+
+### Correção
+
+Antes da busca, um `+` toma o lugar do `@` da densidade, se depois dela vem a extensão de uma imagem, e o do `@latest`.
+O que está em volta continua sendo conferido, e por isso o CPF de `529.982.247-25@2x.png` é apontado. A expressão
+`EMAIL` não mudou, porque o `verify` e o `combine` a usam para conferir as listas públicas.
+
+A primeira versão não punha nada no lugar, e a revisão achou duas perdas. `529.982.247-25@2x.4f3a2b1c.png` virava
+`529.982.247-25.4f3a2b1c.png`: o CPF se juntava ao número do hash e não era mais reconhecido. E qualquer palavra de
+cinco letras valia como hash, também o `digital` de `ana@5x.digital.png`. Agora o hash tem de ter um número, e a
+densidade, um dígito antes do ponto.
+
+Outras versões que começam por uma letra, como `@next` e `@main`, continuam apontadas
+([ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#status)).
+
+### Verificação
+
+`target_shows_a_password_after_more_images_than_the_report_shows`, em `crates/wlbr/tests/target.rs`, e
+`the_density_of_an_image_is_not_an_account` e `the_newest_version_of_a_package_is_not_an_account`, em
+`crates/wlbr/src/target.rs`, falham sem o conserto. Em 120 mil linhas com um documento, um e-mail ou uma conta perto do
+`@`, nenhum aviso deles se perde, e a mesma comparação acusa a primeira versão.
+`personal_data_beside_the_density_of_an_image_is_still_reported`, no mesmo arquivo, passa também sem ele, e falha se a
+regra tirar demais. Nada confere a regra contra imagens de um site de verdade.
+
+**Lição:** um aviso com limite de linhas esconde o que importa quando enche de casos à toa. Ao medir um aviso, conte
+também quantas linhas à toa ele mostra antes da certa. E tirar um pedaço do texto junta os dois lados dele: ponha no
+lugar um sinal que separa.
