@@ -123,7 +123,7 @@ Primeiro vêm os nomes que aparecem em mais páginas do alvo, como estão lá. D
 
 ### O que fica de fora
 
-Não entram na lista números de identificação, datas, hashes, nomes com espaço, com símbolos como `!` ou com mais de cinco palavras separadas por hífen ou sublinhado, e imagens, áudio, vídeo, fontes e folhas de estilo nos formatos mais comuns, como `.png`, `.mp3`, `.mp4`, `.woff2` e `.css`. Um `.wav`, um `.avi` ou um `.tiff` entra. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado. No meio de um log, numa URL colada a um nome com ponto ou hífen, como em `level=info http.url=https://loja.exemplo/painel/Ana%20Lima/fotos`, um trecho com um e-mail ou um espaço codificado leva junto o que vem depois dele.
+Não entram na lista números de identificação, datas, hashes, nomes com espaço, com símbolos como `!` ou com mais de cinco palavras separadas por hífen ou sublinhado, e imagens, áudio, vídeo, fontes e folhas de estilo nos formatos mais comuns, como `.png`, `.mp3`, `.mp4`, `.wav`, `.woff2` e `.css`. Outros, como `.tif`, `.mov` e `.ogg`, ainda entram. Um CPF, um e-mail ou um token longo no meio da URL sai sozinho, e o resto dela é aproveitado. No meio de um log, numa URL colada a um nome com ponto ou hífen, como em `level=info http.url=https://loja.exemplo/painel/Ana%20Lima/fotos`, um trecho com um e-mail ou um espaço codificado leva junto o que vem depois dele.
 
 Um tipo de conteúdo comum depois de uma vírgula, de um `;` ou de um `|`, como `text/html` e o de `/a,200,application/json`, não vira nome. Outros, como `text/markdown`, ainda viram. Um nome com vírgula é cortado nela, e um acento escrito como `%F3`, da codificação antiga, vai para a lista em UTF-8, como `%C3%B3`.
 
@@ -137,7 +137,7 @@ Os caminhos vão para o arquivo do `--output`, e os parâmetros, para outro, com
 
 ### Dado pessoal na URL
 
-O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha ou chave privada (as 100 primeiras de cada arquivo) e, à parte, token longo ou telefone e o que tem cara de credencial (de cada um, as 10 primeiras de cada arquivo). A busca vale para todas as URLs, inclusive as que o `--host` deixa fora da lista.
+O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha ou chave privada (as 100 primeiras de cada arquivo) e, à parte, token longo ou telefone e o que tem cara de credencial (de cada um, as 10 primeiras de cada arquivo). A busca vale para todas as URLs, inclusive as que o `--host` deixa fora da lista. O `@` da densidade de uma imagem, como em `logo@2x.png`, e o de `swiper@latest` não contam como e-mail nem como conta.
 
 ### O que conta como senha
 
@@ -187,6 +187,11 @@ O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha o
 ### O que é apontado à toa
 
 - Um nome que só cita a senha, como `PASSWORD_MIN_LENGTH=8` e `tem_senha=sim /conta/entrar`, em que o caminho também sai da lista.
+- Um `@` que não é de uma conta:
+    - a versão de um pacote que começa por uma letra, como `vue@next`, `loja@main` e `loja@v1.2`, porque tem a forma de `ana@intranet`;
+    - um arquivo com a versão no nome, como `jquery@3.7.1.min.js` e `swiper@latest.js`;
+    - a densidade num formato que o comando não conhece como imagem, como `sprite@2x.json` e `logo@2x.tif`, ou uma palavra no lugar dela, como `hero@mobile.jpg`;
+    - uma imagem com um ponto e uma palavra sem número depois da densidade, como `logo@2x.min.png`, ou com um `:` depois do nome, como `logo@2x.png:200`.
 - Um texto que só cita o `-----BEGIN` de uma chave privada ou o `Private-Lines` de um `.ppk`.
 - Um número de 11 ou 14 dígitos sozinho na linha que passe por acaso na conta do CPF ou do CNPJ, um em cada cem.
 - Um texto que só tem a forma de uma credencial, como em `loja.exemplo/a:b:c` ou `app:worker:https://loja.exemplo`. O que vem depois dele não vira nome, a não ser a URL. O mesmo acontece com uma URL que tem um `:` no caminho e está colada depois de uma palavra, como em `maria:https://loja.exemplo/wiki/Especial:Busca/abc`: `Especial:Busca` e `abc` saem da lista.
@@ -195,6 +200,7 @@ O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha o
 
 O comando não é um buscador de segredos. Entre o que passa sem aviso estão:
 
+- uma conta num servidor chamado `latest`, como `ana@latest`, que tem a forma da versão de um pacote;
 - um parâmetro com outro nome, como `?pin=` ou `?userpass=`, e uma chave que não dava nome, como `API_KEY=Abc123`;
 - a senha que é um campo de um JSON, de um YAML ou de um XML, que está no meio de um código ou que tem um espaço num formulário;
 - numa linha de configuração que acaba em `;`, que tem `==` ou que vem do `grep` de um arquivo de extensão que o comando não conhece, como `main.go` e `web.config`, pode faltar o aviso da senha que tem um espaço entre aspas, da só de letras e da que tem `$`, parênteses ou chaves. Com espaços em volta do `=`, falta para quase toda senha numa linha que acaba em `;` ou que tem `==`, como `DB_PASSWORD = Abc123;`, e para a sem aspas de um desses arquivos, como em `main.go:3:password = Abc123`. Num desses arquivos e num de código, como `settings.py` e `app.js`, falta numa pasta sem o número da linha, como em `main.go:password="Abc123"`. Num `.txt`, um `.log` ou um `.md`, não falta;

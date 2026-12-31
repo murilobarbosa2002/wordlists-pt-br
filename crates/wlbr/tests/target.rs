@@ -231,6 +231,27 @@ fn target_shows_every_document_line_and_only_the_first_token_lines() {
 }
 
 #[test]
+fn target_shows_a_password_after_more_images_than_the_report_shows() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("urls.txt");
+    let images = "https://loja.exemplo/img/logo@2x.png\n".repeat(120);
+    let login = "https://loja.exemplo/entrar?senha=Abc123\n";
+    fs::write(&source, images + login).unwrap();
+    cargo_bin_cmd!("wlbr")
+        .arg("target")
+        .arg("--urls")
+        .arg(&source)
+        .arg("--output")
+        .arg(folder.path().join("alvo.txt"))
+        .assert()
+        .success()
+        .stderr(predicate::str::contains(format!(
+            "1 linhas com documento, e-mail, conta, senha ou chave privada:\n  {}: 121\n",
+            source.display()
+        )));
+}
+
+#[test]
 fn target_reads_a_file_in_latin_1() {
     let folder = tempfile::tempdir().unwrap();
     let bytes = b"https://loja.exemplo/relat\xf3rio\nhttps://loja.exemplo/painel\n";

@@ -95,6 +95,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-30 | Lista do alvo | O `wlbr target` perdia o nome que vem antes de uma barra vertical | Média | `7313df62` | [target.md](target.md) |
 | 2026-12-30 | Lista do alvo | O `wlbr target` perdia as rotas de um log em colunas | Média | `57c60ead` | [target.md](target.md) |
 | 2026-12-31 | Lista do alvo | O `wlbr target` levava segundos numa linha enorme com o mesmo padrão repetido | Baixa | `d6383b6b` | [target.md](target.md) |
+| 2026-12-31 | Lista do alvo | O `wlbr target` tomava por e-mail uma imagem como `logo@2x.png` | Média | `05da1bbe` | [target.md](target.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.

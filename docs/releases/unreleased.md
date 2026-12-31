@@ -4,7 +4,8 @@
 - **Resumo:** O `wlbr target` deixa fora da lista a senha de uma conta do Windows, como `LOJA\maria:senha`, numa coluna,
   e a de `.\maria:senha` sozinha na linha. Ele lê também as rotas de um log em colunas em que o caminho vem logo depois
   do método, como o do Gin, e o último nome de um caminho seguido de uma barra vertical sem espaço, que se perdiam. Uma
-  linha enorme com o mesmo trecho repetido não leva mais segundos.
+  linha enorme com o mesmo trecho repetido não leva mais segundos, uma imagem como `logo@2x.png` não é mais apontada
+  como e-mail, e um `.wav`, um `.avi` ou um `.tiff` não entra mais na lista.
 
 ## Corrigido
 
@@ -136,3 +137,47 @@ de pedaços repetidos, nenhuma cresce mais com o quadrado do tamanho.
 
 **Para quem usa:** o `wlbr target` não demora mais numa linha enorme em que o mesmo trecho se repete, como a de um
 arquivo gerado. A lista não muda.
+
+### O `wlbr target` tomava por e-mail uma imagem como `logo@2x.png`
+
+`https://loja.exemplo/img/logo@2x.png` era apontado como e-mail, e `/npm/swiper@latest/swiper.js`, como conta. O relato
+mostra as 100 primeiras linhas de cada arquivo com um documento, um e-mail, uma conta ou uma senha: com 120 imagens
+assim antes dela, a linha com `?senha=Abc123` não aparecia.
+
+**Por quê.** Num site que usa imagens com `@2x` no nome, o aviso que serve para achar uma senha enchia delas.
+
+**Como funciona.** Antes da busca, o comando troca por um `+` o `@` seguido de uma densidade, como `2x` e `1.5x`, se
+depois dela vem a extensão de uma imagem, com ou sem o hash que o webpack e o Vite põem no meio. Faz o mesmo com o
+`@latest`. O `+` não junta os números dos dois lados, e o resto do texto é conferido como antes: `ana@2x.com`,
+`suporte@intranet`, `fotos/ana@loja.exemplo.png` e `529.982.247-25@2x.png` continuam apontados. A busca de dado pessoal
+do `verify` e do `combine` não mudou.
+
+**Onde está.** `without_marks` e `ends_with_a_mark`, em `crates/wlbr/src/target/marks_after_an_at_sign.rs`, e
+`find_sensitive_data` e `IMAGE_EXTENSIONS`, em `target.rs`.
+
+**Limites.** Uma conta num servidor chamado `latest`, como `ana@latest`, não é mais apontada. Ainda são apontados à toa
+outra versão que começa por uma letra, como `vue@next` e `loja@main`, um arquivo com a versão no nome, como
+`jquery@3.7.1.min.js`, `sprite@2x.json`, `logo@2x.min.png` e `logo@2x.png:200`. A regra não foi medida com as imagens de
+um site de verdade.
+
+**Testes.** Seis da regra na biblioteca, um do programa, com 120 imagens antes da senha, e sete linhas na leitura
+gravada. Em 900 mil linhas sorteadas, nenhum nome novo entra na lista, e em 120 mil com um documento, um e-mail ou uma
+conta perto do `@`, nenhum aviso deles se perde.
+
+**Para quem usa:** uma imagem como `logo@2x.png` e um pacote como `swiper@latest` não aparecem mais como e-mail ou conta
+no relato do `wlbr target`, e uma senha não fica escondida atrás deles.
+
+### Um `.wav`, um `.avi` ou um `.tiff` dava nome para a lista do `wlbr target`
+
+De `https://loja.exemplo/som/abertura.wav`, `abertura.wav` ia para a lista. O nome de uma imagem, de um áudio e de um
+vídeo não serve para o fuzzing, e os dos outros formatos comuns já ficavam de fora. Agora só entra a pasta, `som`.
+
+**Onde está.** `IMAGE_EXTENSIONS` e `OTHER_STATIC_EXTENSIONS`, em `crates/wlbr/src/target.rs`.
+
+**Limites.** Formatos menos comuns, como `.tif`, `.mov` e `.ogg`, ainda dão nome.
+
+**Testes.** `static_files_leave_and_their_folders_stay` passou a cobrir os três, e a leitura gravada tem uma linha com
+um `.wav`.
+
+**Para quem usa:** arquivos `.wav`, `.avi` e `.tiff` saem da lista do `wlbr target`, como as outras imagens, sons e
+vídeos.

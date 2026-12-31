@@ -6,6 +6,7 @@ mod grep;
 mod leading_users;
 mod logins;
 mod logins_with_a_slash;
+mod marks_after_an_at_sign;
 mod multipart;
 mod numeric_users;
 mod passwords_in_paths;
@@ -36,6 +37,7 @@ use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
 use grep::text_after_the_file;
 use logins::{has_a_login_before_a_host, has_a_login_with_a_plus};
+use marks_after_an_at_sign::{ends_with_a_mark, without_marks};
 use multipart::FormPart;
 use numeric_users::password_of_a_numeric_user;
 use pem::{KeyPart, lines_of_keys};
@@ -60,9 +62,11 @@ const PAGE_EXTENSIONS: [&str; 19] = [
     "action", "ashx", "asmx", "asp", "aspx", "cfm", "cgi", "do", "htm", "html", "jsf", "json",
     "jsp", "jspx", "php", "pl", "svc", "xhtml", "xml",
 ];
-const STATIC_EXTENSIONS: [&str; 18] = [
-    "avif", "bmp", "css", "eot", "gif", "ico", "jpeg", "jpg", "mp3", "mp4", "otf", "png", "svg",
-    "ttf", "webm", "webp", "woff", "woff2",
+const IMAGE_EXTENSIONS: [&str; 10] = [
+    "avif", "bmp", "gif", "ico", "jpeg", "jpg", "png", "svg", "tiff", "webp",
+];
+const OTHER_STATIC_EXTENSIONS: [&str; 11] = [
+    "avi", "css", "eot", "mp3", "mp4", "otf", "ttf", "wav", "webm", "woff", "woff2",
 ];
 
 static ACCOUNT: LazyLock<Regex> =
@@ -317,23 +321,28 @@ fn what_to_check(found: &FoundUrl) -> Option<SensitiveData> {
 }
 
 fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
-    let as_written = &url[Position::BeforePath..];
-    let after_the_host = as_written.replace('+', " ");
-    let parts: Vec<&str> = after_the_host
-        .split('/')
-        .filter(|part| !part.is_empty())
-        .collect();
+    let is_a_file_or_a_package = url.password().is_none()
+        && ends_with_a_mark(&url[Position::BeforeUsername..Position::AfterHost]);
+    let as_written = if is_a_file_or_a_package {
+        &url[Position::BeforeUsername..]
+    } else {
+        &url[Position::BeforePath..]
+    };
+    let without_plus_signs = as_written.replace('+', " ");
+    let text = without_marks(&without_plus_signs);
+    let parts: Vec<&str> = text.split('/').filter(|part| !part.is_empty()).collect();
     let is_in_a_part_or_a_pair = |is_sensitive: fn(&str) -> bool| {
         parts.iter().any(|part| is_sensitive(part))
             || parts.windows(2).any(|pair| is_sensitive(&pair.join("/")))
     };
-    let has_credentials = !url.username().is_empty() || url.password().is_some();
+    let has_credentials =
+        !is_a_file_or_a_package && (!url.username().is_empty() || url.password().is_some());
     let decoded = decoded_query(as_written);
     if has_credentials
-        || ACCOUNT.is_match(&decoded)
+        || ACCOUNT.is_match(&without_marks(&decoded))
         || has_a_login_before_a_host(&decoded)
         || has_a_login_with_a_plus(&percent_decode_str(as_written).decode_utf8_lossy())
-        || has_a_password(&after_the_host)
+        || has_a_password(&text)
         || is_in_a_part_or_a_pair(contains_document_or_email)
     {
         Some(SensitiveData::DocumentOrAccount)
@@ -421,7 +430,10 @@ fn clean_name(raw_name: &str, kind: TermKind) -> Option<String> {
         TermKind::Path => SYMBOLS_IN_A_PATH,
         TermKind::Parameter => SYMBOLS_IN_A_PARAMETER,
     };
-    let is_static_file = kind == TermKind::Path && stem_before(name, &STATIC_EXTENSIONS).is_some();
+    let is_static_file = kind == TermKind::Path
+        && [&IMAGE_EXTENSIONS[..], &OTHER_STATIC_EXTENSIONS]
+            .iter()
+            .any(|extensions| stem_before(name, extensions).is_some());
     if is_static_file
         || !has_the_shape_of_a_name(name, symbols)
         || is_an_identifier(name)
@@ -641,6 +653,9 @@ mod tests {
     fn static_files_leave_and_their_folders_stay() {
         let lists = lists_from(&[
             "https://loja.exemplo/imagens/logo.PNG",
+            "https://loja.exemplo/imagens/logo.tiff",
+            "https://loja.exemplo/imagens/logo.wav",
+            "https://loja.exemplo/imagens/logo.avi",
             "https://loja.exemplo/imagens/config.js",
         ]);
         assert!(has(&lists.paths, "imagens"));
@@ -680,6 +695,101 @@ mod tests {
         let everything = [lists.paths, lists.parameters].concat().join("\n");
         assert!(!everything.contains("joao"), "{everything}");
         assert_eq!(report.lines_with_personal_data, [1, 2, 3]);
+    }
+
+    #[test]
+    fn the_density_of_an_image_is_not_an_account() {
+        for line in [
+            "https://loja.exemplo/img/logo@2x.png",
+            "https://loja.exemplo/img/logo%402x.png",
+            "https://loja.exemplo/img/logo@1.5x.webp?v=12",
+            "https://loja.exemplo/img/logo@2X.PNG",
+            "https://loja.exemplo/img/logo@2x.4f3a2b1c.png",
+            "https://loja.exemplo/img/logo@2x-BX2k9aZ.png",
+            "https://loja.exemplo/img/banner-promocao-dia-das-maes@2x-BX2k9aZs.png",
+            "https://loja.exemplo/img/logo@2x.png.webp",
+            "https://loja.exemplo/ver?img=logo@2x.png&v=1",
+            "https://loja.exemplo/ver?img=a@2x.png,b@3x.png",
+            "/img/logo@2x.png",
+            "img/logo@2x.png",
+            "logo@2x.png",
+            "logo@1.5x.png?v=12",
+            "logo@2x.4f3a2b1c.png",
+        ] {
+            let report = report_from(&[line]);
+            assert_eq!(report.lines_with_personal_data, [0; 0], "{line}");
+            assert_eq!(report.lines_with_token_or_phone, [0; 0], "{line}");
+        }
+    }
+
+    #[test]
+    fn the_newest_version_of_a_package_is_not_an_account() {
+        for line in [
+            "https://loja.exemplo/npm/swiper@latest/swiper.js",
+            "https://loja.exemplo/npm/swiper%40latest/swiper.js",
+            "https://loja.exemplo/npm/@popperjs/core@latest",
+            "https://loja.exemplo/combine/npm/a@latest,npm/b@latest",
+            "https://loja.exemplo/ver?pacote=swiper@latest&v=1",
+            "/npm/swiper@latest/swiper.js",
+            "npm/swiper@latest",
+            "swiper@latest",
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(report.lines_with_personal_data, [0; 0], "{line}");
+            assert!(!has(&lists.paths, "swiper"), "{line}");
+        }
+        for line in [
+            "https://loja.exemplo/a/ana@latest.exemplo",
+            "https://loja.exemplo/a/ana@latest:Abc123",
+            "https://loja.exemplo/a/ana%40latest%3AAbc123",
+            "https://loja.exemplo/a/ana@latest-loja",
+            "https://loja.exemplo/a/ana@latestão",
+            "https://loja.exemplo/a/ana@intranet/swiper@latest",
+            "https://loja.exemplo/a/529.982.247-25@latest",
+            "https://loja.exemplo/a/52998224725@latest%20123",
+            "https://loja.exemplo/a/ana@latest@loja.exemplo",
+            "https://loja.exemplo/a/ana@intranet",
+            "https://loja.exemplo/a/ana@next",
+            "https://ana:Abc1@latest/",
+            "ana:Abc1@latest",
+            "ana@intranet",
+        ] {
+            let report = report_from(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+        }
+    }
+
+    #[test]
+    fn personal_data_beside_the_density_of_an_image_is_still_reported() {
+        for line in [
+            "https://loja.exemplo/a/ana@2x.com",
+            "https://loja.exemplo/a/ana@2x.com.png",
+            "https://loja.exemplo/a/ana@2x.png.com",
+            "https://loja.exemplo/a/ana@2x.png-loja.com",
+            "https://loja.exemplo/a/ana@2x.png:Abc123",
+            "https://loja.exemplo/a/ana@2x.png%2Ecom",
+            "https://loja.exemplo/a/ana@2x.png%253AAbc123",
+            "https://loja.exemplo/fotos/ana@5x.digital.png",
+            "https://loja.exemplo/fotos/ana@10x.png",
+            "https://loja.exemplo/fotos/ana@loja.exemplo.png",
+            "https://loja.exemplo/fotos/ana@loja.exemplo-logo@2x.png",
+            "https://loja.exemplo/ana@loja.exemplo/logo@2x.png",
+            "https://loja.exemplo/logo@2x.png?de=ana@loja.exemplo",
+            "https://loja.exemplo/fotos/529.982.247-25@2x.png",
+            "https://loja.exemplo/fotos/529.982.247-25@2x.4f3a2b1c.png",
+            "https://loja.exemplo/fotos/52998224725@2x-150x150.png",
+            "https://ana:Abc1@2x.png/",
+            "https://loja.exemplo/ir?u=https://ana:Abc1@2x.png/a",
+            "https://ana@2x.com/",
+            "https://ana@loja.exemplo/logo@2x.png",
+            "529.982.247-25@2x.png",
+            "ana%40loja.exemplo@2x.png",
+            "ana:Abc1@2x.png",
+            "ana@2x.com",
+        ] {
+            let report = report_from(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+        }
     }
 
     #[test]

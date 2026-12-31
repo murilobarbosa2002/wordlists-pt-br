@@ -16,7 +16,11 @@ do PuTTY, para uma chave sem o começo, em que a linha do `-----END` é apontada
 sinais ou mais, em qualquer arquivo. Emendado (2026-12-29): uma regra diz quando uma senha que ainda passa vira issue e
 quando é um limite. Emendado (2026-12-30): os limites e os casos conhecidos saíram do `README.md` para [a lista do
 alvo](../guide/target-list.md). Emendado (2026-12-30): a senha numa linha que tanto pode ser um login como um caminho é
-um limite. A decisão é a mesma.
+um limite. Emendado (2026-12-31): o `@` da densidade de uma imagem, como em `logo@2x.png`, e o de `swiper@latest` não
+contam como e-mail nem como conta: nenhum domínio público acaba em `.png`, e `@latest` é quase sempre a versão de um
+pacote. O preço é não apontar `ana@latest`, se uma rede interna tiver um servidor com esse nome. O de outra versão, como
+`vue@next` e `loja@main`, continua contando, porque `next` e `main` são nomes mais prováveis de um servidor. A decisão é
+a mesma.
 
 ## Contexto
 
