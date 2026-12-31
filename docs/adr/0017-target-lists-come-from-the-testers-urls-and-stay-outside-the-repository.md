@@ -21,7 +21,11 @@ contam como e-mail nem como conta: nenhum domínio público acaba em `.png`, e `
 pacote. O preço é não apontar `ana@latest`, se uma rede interna tiver um servidor com esse nome. O de outra versão, como
 `vue@next` e `loja@main`, continua contando, porque `next` e `main` são nomes mais prováveis de um servidor. Emendado
 (2026-12-31): o código que um anúncio põe na URL, como o valor de `gclid` e o de `fbclid`, não conta como token nem como
-telefone. O preço é não apontar um token ou um telefone que alguém ponha num desses parâmetros. A decisão é a mesma.
+telefone. O preço é não apontar um token ou um telefone que alguém ponha num desses parâmetros. Emendado (2026-12-31): o
+relato tem um aviso para cada tipo de dado, e uma linha com mais de um aparece só no mais grave. Ele diz também quantos
+caminhos entre aspas não deram nome, sem mostrá-los, e, sem o `--host`, de que sites vieram os nomes. O nome de um site
+só aparece se foi escrito como numa URL, numa linha sem aviso e sem `@`, e se não tem cara de dado pessoal ou de token:
+os outros são só contados. A decisão é a mesma.
 
 ## Contexto
 

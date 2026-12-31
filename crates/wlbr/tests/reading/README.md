@@ -1,8 +1,8 @@
 # O que o `wlbr target` lê
 
 Linhas soltas e saídas de ferramentas, com o que o `wlbr target` tira de cada uma. O teste `tests/reading.rs` lê tudo de
-novo e falha se um nome, um parâmetro ou um aviso mudou. Tudo aqui é inventado: o site `loja.exemplo`, os usuários, as
-senhas, o CPF e as chaves.
+novo e falha se um nome, um parâmetro, um aviso ou o número de caminhos sem nome mudou. Tudo aqui é inventado: o site
+`loja.exemplo`, os usuários, as senhas, o CPF e as chaves.
 
 | Arquivo | O que tem |
 | --- | --- |

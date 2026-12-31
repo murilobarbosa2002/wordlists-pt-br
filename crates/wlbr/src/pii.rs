@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::sync::LazyLock;
 
 use percent_encoding::percent_decode_str;
@@ -91,13 +92,21 @@ fn looks_like_brazilian_phone(digits: &str) -> bool {
 
 #[must_use]
 pub fn contains_document_or_email(text: &str) -> bool {
+    contains_document(text) || contains_email(text)
+}
+
+#[must_use]
+pub fn contains_document(text: &str) -> bool {
     is_true_raw_or_decoded(text, |candidate| {
-        EMAIL.is_match(candidate)
-            || has_number(candidate, |digits| {
-                is_valid_cpf(digits) || is_valid_cnpj(digits)
-            })
-            || has_cnpj(candidate)
+        has_number(candidate, |digits| {
+            is_valid_cpf(digits) || is_valid_cnpj(digits)
+        }) || has_cnpj(candidate)
     })
+}
+
+#[must_use]
+pub fn contains_email(text: &str) -> bool {
+    is_true_raw_or_decoded(text, |candidate| EMAIL.is_match(candidate))
 }
 
 #[must_use]
@@ -145,14 +154,24 @@ pub fn contains_cnpj(text: &str) -> bool {
 
 #[must_use]
 pub fn is_personal_data_in_curated_list(term: &str) -> bool {
-    let without_long_names = LONG_TOKEN.replace_all(term, |found: &Captures| {
+    contains_document_or_email(term) || contains_personal_data(&without_long_names(term))
+}
+
+#[must_use]
+pub fn contains_token_in_curated_list(term: &str) -> bool {
+    is_true_raw_or_decoded(&without_long_names(term), |candidate| {
+        LONG_TOKEN.is_match(candidate)
+    })
+}
+
+fn without_long_names(term: &str) -> Cow<'_, str> {
+    LONG_TOKEN.replace_all(term, |found: &Captures| {
         if is_made_of_words(&found[0]) {
             String::new()
         } else {
             found[0].to_owned()
         }
-    });
-    contains_document_or_email(term) || contains_personal_data(&without_long_names)
+    })
 }
 
 fn is_made_of_words(name: &str) -> bool {

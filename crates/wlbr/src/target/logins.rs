@@ -29,6 +29,13 @@ static LOGIN_WITH_A_PLUS: LazyLock<Regex> = LazyLock::new(|| {
     let password = r#"[^/?\#@\s"'<>(){}]*"#;
     Regex::new(&format!(r"://{user}:({password}\+{password})@")).unwrap()
 });
+static LOGIN_WITH_AN_EMAIL: LazyLock<Regex> = LazyLock::new(|| {
+    let part = r#"[^/?\#@\s"'<>(){}:]+"#;
+    Regex::new(&format!(r"://{part}@{part}:{part}@")).unwrap()
+});
+static EMAIL_AND_PASSWORD: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"[:=][\w.%+-]+@[\w-]+(?:\.[\w-]+)+:([^\s/&:]+)(?:[&\s]|$)").unwrap()
+});
 static PARAMETER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"&[\w.\[\]-]+=").unwrap());
 static FIRST_PARAMETER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\?[\w.\[\]-]+=").unwrap());
 static QUOTE_OF_A_FIELD: LazyLock<Regex> =
@@ -87,6 +94,20 @@ pub fn has_a_login_with_a_plus(text: &str) -> bool {
     })
 }
 
+pub fn has_a_login_with_an_email(text: &str) -> bool {
+    LOGIN_WITH_AN_EMAIL.is_match(text)
+}
+
+pub fn has_an_email_and_a_password(text: &str) -> bool {
+    EMAIL_AND_PASSWORD
+        .captures_iter(text)
+        .any(|groups| !is_a_port(&groups[1]))
+}
+
+pub fn is_a_placeholder(text: &str) -> bool {
+    PLACEHOLDER.is_match(text)
+}
+
 pub fn has_a_parameter(text: &str) -> bool {
     PARAMETER.is_match(text)
 }
@@ -124,7 +145,7 @@ pub fn passwords_with_a_sign(text: &str) -> Vec<Range<usize>> {
             let password = &text[range.clone()];
             let is_something_else = !password.contains(is_a_sign)
                 || starts_with_a_port(password, user.as_str(), |sign| can_close(sign, start))
-                || PLACEHOLDER.is_match(password)
+                || is_a_placeholder(password)
                 || has_a_parameter(password)
                 || QUOTE_OF_A_FIELD.is_match(after_the_user.as_str());
             (!is_something_else).then_some(range)
