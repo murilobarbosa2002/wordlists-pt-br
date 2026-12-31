@@ -33,6 +33,7 @@ const MOST_LINES_THAT_ONLY_LOOK_LIKE_IT: usize = 10;
 const MOST_LINES_WITH_A_LOST_PATH: usize = 10;
 const MOST_FILES_WITH_A_LOST_PATH: usize = 10;
 const MOST_FILES_WITHOUT_A_URL: usize = 10;
+const MOST_FILES_WITH_A_SCREEN_OF_FFUF: usize = 10;
 const MOST_SITES: usize = 5;
 
 struct TargetFiles {
@@ -162,6 +163,7 @@ fn describe_what_was_read(
         ));
     }
     description.extend(describe_files(reports));
+    description.extend(describe_screens_of_ffuf(reports));
     if !left_out.not_text.is_empty() {
         let kinds: Vec<String> = left_out
             .not_text
@@ -197,6 +199,26 @@ fn describe_files(reports: &[SourceReport]) -> Option<String> {
             first_of(&without_a_url, MOST_FILES_WITHOUT_A_URL)
         ))
     }
+}
+
+fn describe_screens_of_ffuf(reports: &[SourceReport]) -> Option<String> {
+    let screens: Vec<String> = reports
+        .iter()
+        .filter(|report| report.found.words_left_out_of_ffuf > 0)
+        .map(|report| {
+            report
+                .path
+                .as_deref()
+                .map_or_else(|| "entrada padrão".to_owned(), describe_source)
+        })
+        .collect();
+    (!screens.is_empty()).then(|| {
+        format!(
+            "palavras da tela do ffuf ficaram de fora, porque ela não diz se são caminhos ou senhas; \
+             passe o arquivo do -of csv no lugar de: {}",
+            first_of(&screens, MOST_FILES_WITH_A_SCREEN_OF_FFUF)
+        )
+    })
 }
 
 fn describe_warning(data: SensitiveData) -> (&'static str, usize) {

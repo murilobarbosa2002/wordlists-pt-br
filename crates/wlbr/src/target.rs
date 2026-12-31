@@ -10,6 +10,7 @@ mod logins_with_a_slash;
 pub mod lost_paths;
 mod marks_after_an_at_sign;
 mod multipart;
+mod nmap_scripts;
 mod numeric_users;
 mod passwords_in_paths;
 mod pem;
@@ -50,8 +51,10 @@ use logins::{
 use lost_paths::{LostPath, lost_paths_in};
 use marks_after_an_at_sign::{ends_with_a_mark, without_marks};
 use multipart::FormPart;
+use nmap_scripts::with_the_scripts_of_nmap_in_lines;
 use numeric_users::password_of_a_numeric_user;
 use pem::{KeyPart, lines_of_keys};
+use screens_of_tools::is_a_word_in_ffuf;
 use secrets::{Certainty, Secret, SecretKind, secrets_in, without_secrets};
 use settings_found_by_grep::password_of_a_setting_found_by_grep;
 use sites::Site;
@@ -105,8 +108,15 @@ pub struct TextReport {
     pub urls_of_other_sites: usize,
     pub paths_without_a_site: usize,
     pub lines_without_a_url: usize,
+    pub words_left_out_of_ffuf: usize,
     lines_to_check: BTreeMap<SensitiveData, Vec<usize>>,
     lost_paths: Vec<LostPath>,
+}
+
+#[derive(Default)]
+struct DifferentLines {
+    last: Option<usize>,
+    count: usize,
 }
 
 #[derive(Debug, Default)]
@@ -142,15 +152,24 @@ pub fn count_names(
     sites: &[Site],
     usage: &mut NameUsage,
 ) -> TextReport {
-    let text = &*without_terminal_codes(text);
+    let text = without_terminal_codes(text);
+    let lines = with_the_scripts_of_nmap_in_lines(&text);
+    let text = &*lines.text;
     let mut report = TextReport::default();
+    let mut lines_with_a_url = DifferentLines::default();
+    let mut lines_with_a_text = DifferentLines::default();
+    let mut line_before = "";
     let mut form = FormPart::Outside;
     let parts_of_keys = lines_of_keys(text);
     for (index, line) in text.lines().enumerate() {
+        let number = lines.number_in_the_file(index);
+        let is_a_word_in_ffuf = is_a_word_in_ffuf(line, line_before);
+        line_before = line;
         form = form.next(text_after_the_file(line));
         if line.trim().is_empty() {
             continue;
         }
+        lines_with_a_text.add(number);
         let urls = find_urls(line, lone_word);
         let text = text_to_read(line);
         let mut secrets = secrets_of_a_line(&text, form);
@@ -162,25 +181,26 @@ pub fn count_names(
         );
         secrets.extend(password_of_a_setting_found_by_grep(line, &text));
         if let Some(part) = parts_of_keys.get(&index) {
-            report.lines_without_a_url += 1;
             let names: usize = urls
                 .iter()
                 .map(|found| clean_names_in(&found.url).len())
                 .sum();
             let kinds = kinds_in_a_line(&urls, &secrets, names);
-            report.point_at(index + 1, what_a_line_of_a_key_has(*part, &kinds, names));
+            report.point_at(number, what_a_line_of_a_key_has(*part, &kinds, names));
             continue;
         }
         let safe_text = without_secrets(&text, &secrets);
         report
             .lost_paths
-            .extend(lost_paths_in(index + 1, &safe_text, &urls));
+            .extend(lost_paths_in(number, &safe_text, &urls));
         let safe_names = (!secrets.is_empty()).then(|| names_in_a_line(&safe_text, lone_word));
         let mut sites_with_names = Vec::new();
         let mut lost_names = 0;
         let addresses = count_addresses(&urls);
-        if addresses == 0 {
-            report.lines_without_a_url += 1;
+        if addresses > 0 {
+            lines_with_a_url.add(number);
+        } else if is_a_word_in_ffuf {
+            report.words_left_out_of_ffuf += 1;
         }
         report.urls += addresses;
         for FoundUrl { url, .. } in &urls {
@@ -209,8 +229,9 @@ pub fn count_names(
             Some(_) => usage.sites.add_a_line_with_a_warning(&sites_with_names),
             None => usage.sites.add_a_line(&sites_with_names, &text),
         }
-        report.point_at(index + 1, found);
+        report.point_at(number, found);
     }
+    report.lines_without_a_url = lines_with_a_text.count - lines_with_a_url.count;
     report
 }
 
@@ -302,6 +323,14 @@ pub fn build_target_lists(usage: NameUsage, limit: Option<NonZeroUsize>) -> Targ
     lists
 }
 
+impl DifferentLines {
+    fn add(&mut self, line: usize) {
+        if self.last.replace(line) != Some(line) {
+            self.count += 1;
+        }
+    }
+}
+
 impl TextReport {
     #[must_use]
     pub fn lines_with(&self, data: SensitiveData) -> &[usize] {
@@ -310,7 +339,10 @@ impl TextReport {
 
     fn point_at(&mut self, line: usize, found: Option<SensitiveData>) {
         if let Some(data) = found {
-            self.lines_to_check.entry(data).or_default().push(line);
+            let lines = self.lines_to_check.entry(data).or_default();
+            if lines.last() != Some(&line) {
+                lines.push(line);
+            }
         }
     }
 }
@@ -3201,6 +3233,54 @@ mod tests {
             for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
                 let paths = read_as(lone_word, line).0.paths;
                 assert!(paths.iter().any(|path| path == "painel"), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_report_of_an_xml_of_nmap_has_the_lines_of_the_file() {
+        let text = concat!(
+            "<nmaprun>\n",
+            r#"<script id="http-enum" output="&#xa;  /a?senha=Abc123: Pasta&#xa;  /b?senha=Abc123: Pasta"/>"#,
+            r#"<script id="http-ls" output="&#xa;  /c/529.982.247-25/: Pasta"/>"#,
+            "\n</nmaprun>\n",
+        );
+        let (lists, report) = read_as(LoneWord::IsIgnored, text);
+        assert_eq!(lists.paths, ["a", "b", "c"]);
+        assert_eq!(report.lines_with(SensitiveData::Password), [2]);
+        assert_eq!(report.lines_with(SensitiveData::Document), [2]);
+        assert_eq!(report.lines_without_a_url, 2);
+    }
+
+    #[test]
+    fn only_a_word_that_ffuf_does_not_explain_is_left_out() {
+        let result = "[Status: 200, Size: 12, Words: 1, Lines: 1, Duration: 1ms]";
+        for (word, left_out) in [("painel", 1), ("/painel", 0), ("http://loja.exemplo/a", 0)] {
+            let line = format!("{word}                  {result}");
+            let report = read_as(LoneWord::IsAPath, &line).1;
+            assert_eq!(report.words_left_out_of_ffuf, left_out, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_form_of_hydra_only_with_marks_is_not_reported() {
+        let attack = "[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^";
+        for (value, warnings) in [("^PASS^", vec![]), ("Abc123", vec![1])] {
+            let line = format!("{attack}&senha={value}:F=erro");
+            let (lists, report) = read(&[&line]);
+            assert!(lists.paths.iter().any(|path| path == "entrar"));
+            assert_eq!(lists.parameters, ["senha", "usuario"]);
+            assert_eq!(personal_data_in(&report), warnings, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_word_in_the_rules_of_nmap_does_not_hide_the_others() {
+        let text = "| http-robots.txt: 4 disallowed entries \n|_/painel/ admin /conta/ index.php\n";
+        for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+            let paths = read_as(lone_word, text).0.paths;
+            for name in ["painel", "admin", "conta", "index.php"] {
+                assert!(paths.iter().any(|path| path == name), "{name}");
             }
         }
     }

@@ -7,9 +7,9 @@
   uma barra vertical sem espaço, que se perdiam. Uma linha enorme com o mesmo trecho repetido não leva mais segundos,
   uma imagem como `logo@2x.png` não é mais apontada como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na
   lista, o código de um anúncio, como o `gclid`, não é mais apontado como token, e uma saída com cor é lida como a sem
-  cor, sem deixar passar a senha dela. As rotas da tela do `gobuster`, do `nmap` e do `nikto` entram na lista, e as de
-  um log em colunas ao lado de uma senha também. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e
-  diz quantos caminhos não deram nome.
+  cor, sem deixar passar a senha dela. As rotas da tela do `gobuster`, do `nmap`, também no XML dele, e do `nikto`
+  entram na lista, e as de um log em colunas ao lado de uma senha também. O relato tem um aviso para cada tipo de dado,
+  com a senha primeiro, e diz quantos caminhos não deram nome.
 
 ## Alterado
 
@@ -342,10 +342,8 @@ uma palavra sem a `/` vira nome, e uma wordlist numa pasta continua sem ser lida
 `find_urls`, em `target/urls.rs`.
 
 **Limites.** A tela do `ffuf` sem o `-v` continua de fora: ela não diz se a palavra é um caminho ou uma senha testada, e
-a senha iria para a lista. O XML do `nmap` também não é lido. A linha `[DATA] attacking` do `hydra` ainda é apontada à
-toa como senha, por causa do `senha=^PASS^`. Numa linha do `http-robots.txt`, uma entrada sem a `/` do começo, como
-`admin/`, não dá nome, e uma palavra comum, como `admin`, faz perder as outras da mesma linha. Foram rodados o
-`gobuster` 3.8.2, o `nmap` 7.98, o `nikto` 2.1.5 e o `hydra` 9.6: as linhas das outras versões saíram do código delas.
+a senha iria para a lista. Foram rodados o `gobuster` 3.8.2, o `nmap` 7.98, o `nikto` 2.1.5 e o `hydra` 9.6: as linhas
+das outras versões saíram do código delas.
 
 **Testes.** Quatro em `target/screens_of_tools.rs`, um em `target/grep.rs`, dois em `target.rs`, onze linhas na leitura
 gravada e as saídas gravadas do `gobuster`, do `nmap`, do `nikto` e do `hydra`. De 37 formas de linha dessas
@@ -382,3 +380,35 @@ Em 900 mil linhas de código público e inventadas, a lista não muda.
 **Para quem usa:** o `wlbr target` lê a rota de um log em colunas que tem um campo de senha ao lado, e o caminho inteiro
 de uma requisição entre aspas simples. Se você montou uma lista a partir de um log assim, gere-a de novo: ela pode ter
 perdido rotas.
+
+### O `wlbr target` não lia o XML do `nmap` e apontava à toa a linha do `hydra`
+
+Do arquivo do `-oX`, nenhuma rota ia para a lista, e um CPF, uma chave privada ou a senha de um endereço dele podia não
+ser apontado. Do `http-robots.txt` uma palavra comum no meio da linha fazia perder as outras. A linha em que o `hydra`
+diz o formulário que vai atacar era apontada como senha por causa do `senha=^PASS^`, que só marca onde a senha entra.
+
+**Por quê.** Quem guarda só o XML do `nmap` perdia tudo o que ele achou, e um aviso de senha à toa em cada teste do
+`hydra` esconde os de verdade.
+
+**Como funciona.** Antes de toda a leitura, a linha do XML é desfeita nas da saída normal, com o número da original,
+para a busca de senhas e a de chaves lerem o mesmo. Depois de `http-robots.txt: 3 disallowed entries`, cada palavra é
+uma regra, até a linha que começa por `|_`, se o número delas é esse. Um formulário simples do `hydra` é lido como uma
+query, sem as marcas: os campos entram na lista de parâmetros, e uma senha ou um token de verdade nele é apontado. O
+relato diz também em que arquivos há palavras da tela do `ffuf`, que ficam de fora, e o que passar no lugar.
+
+**Onde está.** `with_the_scripts_of_nmap_in_lines`, em `crates/wlbr/src/target/nmap_scripts.rs`,
+`with_the_form_of_hydra_as_a_query` e `is_a_word_in_ffuf`, em `target/screens_of_tools.rs`, e
+`describe_screens_of_ffuf`, em `bin/wlbr/target.rs`.
+
+**Limites.** A linha do `hydra` com o corpo em JSON ou em XML, com um `:` nele, com um cabeçalho nas opções, como
+`H=Cookie`, ou com um `=`, um `@` ou uma `/` na condição, como `F=Usuário/senha inválidos`, ainda é apontada à toa,
+porque pode ter um segredo. As regras do `http-robots.txt` com uma palavra comum entre elas ainda se perdem se nenhuma
+tem `/`, `*` ou `?`, se uma tem um espaço no meio ou se faltam linhas do bloco, como na saída de um `grep`. A linha do
+`nikto` com um número entre colchetes, como `+ [001436] /admin/:`, é lida, mas não foi confirmada numa saída nem no
+código dele.
+
+**Testes.** Sete em `target/nmap_scripts.rs`, três em `target/screens_of_tools.rs`, quatro em `target.rs`, um que
+compara o XML e o `-oN` gravados do mesmo teste, um do programa, com a tela do `ffuf`, e 19 linhas gravadas. Em um
+milhão de linhas de código público e inventadas, a lista não muda.
+
+**Para quem usa:** o `wlbr target` lê também o XML do `nmap`, do `-oX`, e o relato diz o que fazer com a tela do `ffuf`.

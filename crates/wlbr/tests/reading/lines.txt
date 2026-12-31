@@ -561,6 +561,25 @@ ftp://10.0.0.5/pasta/arquivos|200
 2026-12-30|GET|/painel|200|/entrar?pagina=1
 2026-12-30|GET|/conta|529.982.247-25|200
 10.0.0.5;GET;//painel/entrar;200
+| http-robots.txt: 8 disallowed entries ¶| /painel/ admin index.php */sair *.pdf$ ?ordem= *?pagina= ¶|_https://loja.exemplo/conta/
+| http-robots.txt: 3 disallowed entries ¶| relatorio-de-pagamentos.php ¶|_/painel/ admin
+| http-robots.txt: 3 disallowed entries ¶|_/recuperar?senha= /painel/ /entrar?token=
+| http-robots.txt: 2 disallowed entries ¶|__next/ www.loja.exemplo/conta
+| http-robots.txt: 2 disallowed entries ¶|_http-title: Painel senha: Abc1/xyz
+| http-robots.txt: 1 disallowed entry ¶|   maria:Abc1/xyz - Valid credentials¶|   Abc123 - Valid credentials
+nmap.txt:7:| http-robots.txt: 2 disallowed entries ¶nmap.txt-8-|_/painel/ admin
+<port><script id="http-robots.txt" output="2 disallowed entries &#xa;/conta/ /recuperar?senha="/><script id="http-enum" output="&#xa;  /area-&#45;restrita/: Pasta&#xa;"/></port>
+<port><script id="http-form-brute" output="&#xa;  Accounts: &#xa;    maria:Abc1/xyz - Valid credentials"/><script id="http-enum" output="&#xa;  /painel/: Pasta&#xa;"/></port>
+<script id="http-grep" output="-&#45;&#45;&#45;&#45;BEGIN §-&#45;&#45;&#45;&#45;&#xa;/aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN&#xa;-&#45;&#45;&#45;&#45;END §-&#45;&#45;&#45;&#45;"/>
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=^PASS^:F=erro
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=^PASS^&botao=Log In:Login errado
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=Abc1/xyz:F=erro
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=^PASS^:F=erro:H=Cookie\: sessao=Abc123
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:dados={"usuario"\:"^USER^","senha"\:"Abc123"}:F=erro
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:login=^USER^\:Abc123:F=erro
+[DATA] attacking http-post-forms://(2 targets):443/entrar:usuario=^USER^&senha=Abc1/xyz:F=erro
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=^PASS^:S=/clientes/529.982.247-25/
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:{"senha"\:"^PASS^"}:F=erro
 
 ## Limites conhecidos
 

@@ -1218,6 +1218,44 @@ ftp://10.0.0.5/pasta/arquivos|200
 10.0.0.5;GET;//painel/entrar;200
     arquivo: URLs: 1; nomes: entrar painel paineis
     pasta: URLs: 1; nomes: entrar
+| http-robots.txt: 8 disallowed entries ¶| /painel/ admin index.php */sair *.pdf$ ?ordem= *?pagina= ¶|_https://loja.exemplo/conta/
+    arquivo e pasta: URLs: 7; nomes: admin conta index.php painel sair admins contas index paineis; parâmetros: ordem pagina
+| http-robots.txt: 3 disallowed entries ¶| relatorio-de-pagamentos.php ¶|_/painel/ admin
+    arquivo e pasta: URLs: 3; nomes: admin painel relatorio-de-pagamentos.php admins paineis relatorio_de_pagamentos.php relatoriodepagamentos.php relatorio-de-pagamentos relatorio_de_pagamentos relatoriodepagamentos
+| http-robots.txt: 3 disallowed entries ¶|_/recuperar?senha= /painel/ /entrar?token=
+    arquivo e pasta: URLs: 3; nomes: entrar painel recuperar paineis; parâmetros: senha token
+| http-robots.txt: 2 disallowed entries ¶|__next/ www.loja.exemplo/conta
+    arquivo e pasta: URLs: 2; nomes: _next conta -next next contas
+| http-robots.txt: 2 disallowed entries ¶|_http-title: Painel senha: Abc1/xyz
+    arquivo e pasta: URLs: 0
+| http-robots.txt: 1 disallowed entry ¶|   maria:Abc1/xyz - Valid credentials¶|   Abc123 - Valid credentials
+    arquivo e pasta: URLs: 0
+nmap.txt:7:| http-robots.txt: 2 disallowed entries ¶nmap.txt-8-|_/painel/ admin
+    arquivo e pasta: URLs: 2; nomes: admin painel admins paineis
+<port><script id="http-robots.txt" output="2 disallowed entries &#xa;/conta/ /recuperar?senha="/><script id="http-enum" output="&#xa;  /area-&#45;restrita/: Pasta&#xa;"/></port>
+    arquivo e pasta: URLs: 3; nomes: area--restrita conta recuperar area__restrita arearestrita contas; parâmetros: senha
+<port><script id="http-form-brute" output="&#xa;  Accounts: &#xa;    maria:Abc1/xyz - Valid credentials"/><script id="http-enum" output="&#xa;  /painel/: Pasta&#xa;"/></port>
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+<script id="http-grep" output="-&#45;&#45;&#45;&#45;BEGIN §-&#45;&#45;&#45;&#45;&#xa;/aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN&#xa;-&#45;&#45;&#45;&#45;END §-&#45;&#45;&#45;&#45;"/>
+    arquivo e pasta: URLs: 0; aviso de chave privada: 1
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=^PASS^:F=erro
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha usuario
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=^PASS^&botao=Log In:Login errado
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: botao senha usuario
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=Abc1/xyz:F=erro
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha usuario; aviso de senha: 1
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=^PASS^:F=erro:H=Cookie\: sessao=Abc123
+    arquivo e pasta: URLs: 2; nomes: entrar; aviso de senha: 1
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:dados={"usuario"\:"^USER^","senha"\:"Abc123"}:F=erro
+    arquivo e pasta: URLs: 2; nomes: entrar; aviso de senha: 1
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:login=^USER^\:Abc123:F=erro
+    arquivo e pasta: URLs: 2; nomes: entrar; aviso de senha: 1
+[DATA] attacking http-post-forms://(2 targets):443/entrar:usuario=^USER^&senha=Abc1/xyz:F=erro
+    arquivo e pasta: URLs: 2; nomes: entrar; parâmetros: senha usuario; aviso de senha: 1
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=^PASS^:S=/clientes/529.982.247-25/
+    arquivo e pasta: URLs: 2; nomes: entrar; aviso de senha: 1
+[DATA] attacking http-post-form://loja.exemplo:80/entrar:{"senha"\:"^PASS^"}:F=erro
+    arquivo e pasta: URLs: 2; nomes: entrar; aviso de senha: 1
 
 ## Limites conhecidos
 

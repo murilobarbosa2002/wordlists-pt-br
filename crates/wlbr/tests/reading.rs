@@ -163,6 +163,17 @@ fn every_tool_output_is_read_as_recorded() {
 }
 
 #[test]
+fn the_xml_of_nmap_gives_the_names_of_the_normal_output() {
+    let names = |name: &str| {
+        let text = fs::read_to_string(recorded(TOOL_OUTPUTS).join(name)).unwrap();
+        names_in(&describe_reading("", &text))
+    };
+    let from_the_normal_output = names("nmap-7.98.txt");
+    assert_ne!(from_the_normal_output, Vec::<String>::new());
+    assert_eq!(names("nmap-7.98-xml.txt"), from_the_normal_output);
+}
+
+#[test]
 fn the_colors_of_grep_do_not_change_what_is_read() {
     let read = |name: &str| {
         let text = fs::read_to_string(recorded(TOOL_OUTPUTS).join(name)).unwrap();

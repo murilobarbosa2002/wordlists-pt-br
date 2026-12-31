@@ -84,7 +84,7 @@ Com `--host alvo.exemplo`, só entram os nomes desse site e dos subdomínios del
 - Aproveita também um caminho que esteja sozinho, no começo, no fim depois de colunas separadas por espaços, depois de um método, como em `GET /painel`, na coluna depois de um método, num log separado por `|`, `;` ou `,`, como `10.0.0.5|GET|/painel|200`, ou numa regra de um `robots.txt`, como `Disallow: /painel`.
 - O corpo de um formulário sozinho na linha, com dois campos ou mais, como `usuario=ana&senha=...`, dá o nome deles à lista de parâmetros.
 - Uma linha de configuração, como `LOGIN_URL=/conta/entrar`, só dá nomes se o valor for um endereço, e numa pasta, só se ele começar por `http://`, `https://`, `ws://` ou `wss://`.
-- Aproveita os caminhos da tela do `gobuster`, no modo `dir`, dos scripts `http-enum`, `http-robots.txt` e `http-config-backup` do `nmap` e do `nikto`, e o do formulário que o `hydra` diz que vai atacar, mesmo sem a `/` na frente ou com um texto depois.
+- Aproveita os caminhos da tela do `gobuster`, no modo `dir`, dos scripts `http-enum`, `http-robots.txt` e `http-config-backup` do `nmap`, na saída normal e no XML, e do `nikto`, e o do formulário que o `hydra` diz que vai atacar, com os campos dele, mesmo sem a `/` na frente ou com um texto depois.
 - Um caminho no meio de uma frase não vira nome.
 - Uma saída com cor, como a do `grep --color=always`, é lida como a sem cor, também quando o código de cor aparece escrito, como em `\u001b[32m`, num log em JSON, em `#033[32m`, no `syslog`, e em `^[[32m`, na saída do `cat -v`.
 - Da saída do `grep -rn`, o `arquivo:linha:` do começo é ignorado, se o arquivo tem uma extensão conhecida, como `.txt`, e o resto é lido como se estivesse no próprio arquivo.
@@ -107,8 +107,8 @@ Sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os li
 - Uma linha sem URL **não passa pela busca de dado pessoal nem de senha**, a não ser o corpo de um formulário, uma linha de configuração, o campo de senha de um `multipart/form-data`, o começo ou o fim de uma chave privada, um CPF ou CNPJ sozinho na linha e uma linha só de base64 que daria um nome. O comando diz quantas foram.
 - Numa linha que tem outra URL, a que está colada a um símbolo como `-`, `+`, `#`, `]` ou `)`. A senha num parâmetro dela não é apontada, e nada avisa.
 - O que vem depois do `#` não vira nome, e com ele as rotas de muitas SPAs. Uma URL dentro do parâmetro de outra também não dá nomes, mas a senha dela é apontada.
-- A tela do `ffuf` sem o `-v`, porque ela não diz se a palavra é um caminho ou uma senha: com `-d "senha=FUZZ"`, a linha é `Abc123  [Status: 302, ...]`, igual à de um caminho. Passe o arquivo do `-of csv`: o do `json` põe também `FUZZ` na lista.
-- O XML do `nmap`: passe o arquivo do `-oN`. Dele, uma entrada do `http-robots.txt` sem a `/` do começo, como `admin/`, não dá nome, e uma palavra comum, como `admin`, faz perder as outras da mesma linha.
+- A tela do `ffuf` sem o `-v`, porque ela não diz se a palavra é um caminho ou uma senha: com `-d "senha=FUZZ"`, a linha é `Abc123  [Status: 302, ...]`, igual à de um caminho. O relato diz em que arquivos isso aconteceu. Passe o do `-of csv`: o do `json` põe também `FUZZ` na lista.
+- As regras do `http-robots.txt` do `nmap`, quando uma delas é uma palavra comum, como `admin`, em três casos: nenhuma tem `/`, `*` ou `?`; uma tem um espaço no meio; ou faltam linhas entre a `http-robots.txt: 3 disallowed entries` e a que começa por `|_`, como na saída de um `grep`.
 - O destino de um redirecionamento sem o site, no CSV, no JSON e no Markdown do `ffuf`, no CSV e no JSON do `httpx`, no JSON do `feroxbuster` e entre colchetes no texto do `httpx`: de `/conta/entrar?proximo=/painel`, nada entra. No JSON, em que ele está entre aspas, o relato o conta entre os [caminhos que não deram nome](#os-caminhos-que-não-deram-nome).
 - A URL colada a um código de cor que perdeu o caractere ESC, como `[32m`, porque um `[5m]` pode ser o intervalo de uma consulta: ela não dá nome, e a senha dela não é apontada. O texto de um link clicável do terminal também não, mas a URL do link é lida, às vezes sem o último nome.
 - `login.php` sozinho é tomado pelo nome de um site: ponha uma `/` na frente de um caminho que comece por um nome com ponto.
@@ -172,6 +172,7 @@ sem o --host, entraram nomes de 3 sites:
   pagamento.exemplo: 1 URLs
 ```
 
+- **As palavras da tela do `ffuf`** sem o `-v` ficam de fora, e uma linha diz em que arquivos elas estão e o que passar no lugar.
 - **Os tipos** aparecem nessa ordem, e o último é cara de telefone.
 - **Uma linha com mais de um tipo aparece uma vez só,** no primeiro que achar nesta ordem: senha, chave privada, CPF ou CNPJ, e-mail ou conta, cara de credencial, token e telefone. Por isso uma linha com um e-mail pode ter também algo com cara de credencial: abra a linha. Numa coluna, uma senha com `@` e uma letra depois, como a de `https://loja.exemplo/entrar;maria;P@ssw0rd`, sai como e-mail ou conta.
 - **Quantas linhas:** de cada arquivo e de cada tipo, as 100 primeiras com senha, chave privada, CPF ou CNPJ e e-mail ou conta, e as 10 primeiras dos outros tipos. O total conta todas.

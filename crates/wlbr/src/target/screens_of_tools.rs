@@ -1,10 +1,15 @@
+use std::borrow::Cow;
 use std::sync::LazyLock;
 
+use percent_encoding::percent_decode_str;
 use regex::Regex;
 
 use crate::target::grep::text_of_a_line_around;
 
 const WIDTH_OF_A_WORD_IN_GOBUSTER: usize = 20;
+const RESULT_OF_FFUF: &str = r"\[Status: [0-9]{3}, Size: [0-9]+, Words: [0-9]+, Lines: [0-9]+";
+const SIGNS_OF_A_VALUE_INSIDE_ANOTHER: [char; 2] = ['<', ':'];
+const START_OF_A_WORD_BELOW_IN_FFUF: &str = "    * ";
 const PATH_AND_TEXT_OF_NMAP: &str = r"^\|[ _]\s+(/\S*?)(?::\s|\s+HTTP/[0-9])";
 const FINDING_OF_NIKTO: &str =
     r"^\+ (?:OSVDB-[0-9]+: |\[[0-9]+\] )?(?:[A-Z]+ )?(/[^\s:?]*(?:\?\S*?)?):\s";
@@ -28,6 +33,50 @@ static RESULT_OF_GOBUSTER: LazyLock<Regex> =
 static RULES_IN_NMAP: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^\|[ _] ?((?:(?:[*?]\S*|\S*/\S*)\s+)*(?:[*?]\S*|\S*/\S*))\s*$").unwrap()
 });
+
+static FORM_AND_BODY_OF_HYDRA: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?x) ^( \[DATA\]\ attacking\ https?-(?:get|post)-forms?://(?:\[[^\]]*\]|[^:]*):[0-9]+/[^\s:]* )
+        : ( (?: [^:\\] | \\. )* ) (?: : (?: [FfSs]= )? ( (?: [^:\\] | \\. )* ) )? $",
+    )
+    .unwrap()
+});
+static MARK_OF_HYDRA: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\^(?:USER|PASS)(?:64)?\^").unwrap());
+static WORD_IN_FFUF: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"^\s*[^\s\[].*\s{RESULT_OF_FFUF}")).unwrap());
+static WORDS_BELOW_IN_FFUF: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!("^{RESULT_OF_FFUF}")).unwrap());
+
+pub fn is_a_word_in_ffuf(line: &str, line_before: &str) -> bool {
+    WORD_IN_FFUF.is_match(text_after_the_progress(line))
+        || text_after_the_progress(line).starts_with(START_OF_A_WORD_BELOW_IN_FFUF)
+            && WORDS_BELOW_IN_FFUF.is_match(text_after_the_progress(line_before))
+}
+
+fn text_after_the_progress(line: &str) -> &str {
+    line.rsplit('\r').next().unwrap_or(line)
+}
+
+pub fn with_the_form_of_hydra_as_a_query(line: &str) -> Cow<'_, str> {
+    let Some(parts) = FORM_AND_BODY_OF_HYDRA.captures(line) else {
+        return Cow::Borrowed(line);
+    };
+    let condition = parts.get(3).map_or("", |part| part.as_str());
+    let (attack, body) = (&parts[1], &parts[2]);
+    if condition.contains(['=', '@', '/']) || !is_a_simple_form(body) {
+        return Cow::Borrowed(line);
+    }
+    let sign = if attack.contains('?') { '&' } else { '?' };
+    let form = format!("{attack}{sign}{}", body.replace(' ', "+"));
+    Cow::Owned(MARK_OF_HYDRA.replace_all(&form, "").into_owned())
+}
+
+fn is_a_simple_form(body: &str) -> bool {
+    let decoded = percent_decode_str(body).decode_utf8_lossy();
+    body.split('&').all(|field| field.contains('='))
+        && !decoded.contains(SIGNS_OF_A_VALUE_INSIDE_ANOTHER)
+}
 
 pub fn addresses_on_the_screen_of_a_tool(line: &str) -> Vec<String> {
     let addresses = ONE_ADDRESS
@@ -132,6 +181,95 @@ mod tests {
                 [expected],
                 "{line}"
             );
+        }
+    }
+
+    #[test]
+    fn the_form_of_hydra_becomes_a_query_without_the_marks() {
+        let attack = "[DATA] attacking http-post-form://loja.exemplo:80/entrar";
+        for (options, expected) in [
+            (":usuario=^USER^&senha=^PASS^:F=erro", "?usuario=&senha="),
+            (":usuario=^USER64^&senha=^PASS64^:S=302", "?usuario=&senha="),
+            (":usuario=^USER^&senha=^PASS^", "?usuario=&senha="),
+            (
+                ":usuario=^USER^&senha=^PASS^:Login errado",
+                "?usuario=&senha=",
+            ),
+            (
+                ":senha=^PASS^&botao=Log In&a=1:erro",
+                "?senha=&botao=Log+In&a=1",
+            ),
+            (
+                ":usuario=^USER^&senha=Abc123:F=a\\: b",
+                "?usuario=&senha=Abc123",
+            ),
+            (
+                ":senha=^PASS^&a=%E2%9C%93&b[c]=:F=erro",
+                "?senha=&a=%E2%9C%93&b[c]=",
+            ),
+            ("?a=1:senha=^PASS^:F=erro", "?a=1&senha="),
+        ] {
+            assert_eq!(
+                with_the_form_of_hydra_as_a_query(&format!("{attack}{options}")),
+                format!("{attack}{expected}")
+            );
+        }
+    }
+
+    #[test]
+    fn a_line_of_hydra_without_only_a_form_stays_whole() {
+        for line in [
+            "attacking http-post-form://loja.exemplo:80/entrar:senha=^PASS^:F=erro",
+            "[DATA] attacking http-get://loja.exemplo:80/painel:A=BASIC",
+            "[DATA] attacking http-post-form://loja.exemplo:80/entrar:senha=^PASS^:S=sessao=Abc123",
+            "[DATA] attacking http-post-form://loja.exemplo:80/entrar:senha=^PASS^:/clientes/1",
+            "[DATA] attacking http-post-form://loja.exemplo:80/entrar:{\"senha\"\\:\"^PASS^\"}:F=erro",
+            "[DATA] attacking http-post-form://loja.exemplo:80/entrar:dados={\"senha\"\\:\"Abc123\"}:F=erro",
+            "[DATA] attacking http-post-form://loja.exemplo:80/entrar:dados=%7B%22senha%22%3A%22Abc123%22%7D:F=erro",
+            "[DATA] attacking http-post-form://loja.exemplo:80/entrar:xml=<senha>Abc123</senha>:F=erro",
+            "[DATA] attacking http-post-form://loja.exemplo:80/entrar:login=^USER^\\:Abc123:F=erro",
+            "[DATA] attacking http-post-form://loja.exemplo:80/entrar:^USER^&senha=^PASS^:F=erro",
+            "[DATA] attacking http-post-form://loja.exemplo:80/entrar:senha=^PASS^:F=erro:H=Cookie\\: a=b",
+            "[DATA] attacking http-post-form://loja.exemplo:80/entrar:senha=^PASS^:H=Cookie\\: a=b",
+        ] {
+            assert_eq!(with_the_form_of_hydra_as_a_query(line), line);
+        }
+        let with_an_ipv6 = "[DATA] attacking http-post-form://[2001:db8::1]:80/entrar";
+        assert_eq!(
+            with_the_form_of_hydra_as_a_query(&format!("{with_an_ipv6}:senha=^PASS^:F=erro")),
+            format!("{with_an_ipv6}?senha=")
+        );
+    }
+
+    #[test]
+    fn a_word_on_the_screen_of_ffuf_is_known_by_the_result() {
+        let result = "[Status: 200, Size: 12, Words: 1, Lines: 1, Duration: 1ms]";
+        let progress = ":: Progress: [18/18] :: Job [1/1] :: Errors: 0 ::";
+        for (line_before, line, expected) in [
+            ("", format!("admin                   {result}"), true),
+            ("", format!("{progress}\r  admin       {result}"), true),
+            (result, "    * SENHA: Abc123".to_owned(), true),
+            (result, "\r\r    * SENHA: Abc123".to_owned(), true),
+            ("", result.to_owned(), false),
+            ("", format!("{progress}\r{result}"), false),
+            (
+                result,
+                "| URL | http://loja.exemplo/admin".to_owned(),
+                false,
+            ),
+            (
+                "| URL | http://loja.exemplo/admin",
+                "    * FUZZ: admin".to_owned(),
+                false,
+            ),
+            (
+                "",
+                "admin                (Status: 200) [Size: 12]".to_owned(),
+                false,
+            ),
+            ("", "admin [Status: 200]".to_owned(), false),
+        ] {
+            assert_eq!(is_a_word_in_ffuf(&line, line_before), expected, "{line}");
         }
     }
 
