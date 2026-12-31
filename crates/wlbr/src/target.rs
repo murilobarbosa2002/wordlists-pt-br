@@ -14,6 +14,7 @@ mod numeric_users;
 mod passwords_in_paths;
 mod pem;
 mod robots;
+mod screens_of_tools;
 mod secrets;
 mod settings;
 mod settings_found_by_grep;
@@ -3144,6 +3145,33 @@ mod tests {
         "#",
         "%2F",
     ];
+
+    #[test]
+    fn the_screen_of_a_tool_is_read_from_a_file_and_from_a_folder() {
+        for line in [
+            "painel               (Status: 302) [Size: 355] [--> /entrar]",
+            "recon/gobuster.txt:15:painel               (Status: 200)",
+            "recon/gobuster.txt-15-painel               (Status: 200)",
+            "|   /painel/: Possible admin folder",
+            "|_/admin/ /painel/ /intranet/notas",
+            "+ OSVDB-3092: /painel/: This might be interesting...",
+            "[DATA] attacking http-post-form://loja.exemplo:80/conta/painel:a=^USER^&b=^PASS^:F=erro",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let paths = read_as(lone_word, line).0.paths;
+                assert!(paths.iter().any(|path| path == "painel"), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_wordlist_in_a_folder_is_not_read() {
+        let (lists, _) = read_as(
+            LoneWord::IsIgnored,
+            "admin\npainel\nconta/entrar\nlogin.php\n",
+        );
+        assert_eq!(lists.paths, Vec::<String>::new());
+    }
 
     #[test]
     fn a_password_in_a_colored_output_is_reported() {

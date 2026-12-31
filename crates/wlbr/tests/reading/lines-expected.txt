@@ -1008,6 +1008,28 @@ fetch("/api/pedidos/novo")
     arquivo e pasta: URLs: 0; caminhos sem nome: 1
 recon/urls.txt:https://loja.exemplo/painel
     arquivo e pasta: URLs: 1; nomes: painel paineis
+painel               (Status: 200) [Size: 12]
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+/painel               (Status: 200) [Size: 12]
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+Abc123 (Status: 200)
+    arquivo e pasta: URLs: 0
+recon/gobuster.txt-15-painel               (Status: 200) [Size: 12]
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+|   /config.php~    HTTP/1.1 200 OK
+    arquivo e pasta: URLs: 1; nomes: config.php~
+|_/painel/ admin/ *.pdf$ /conta/*/fatura */sair
+    arquivo e pasta: URLs: 3; nomes: conta fatura painel sair contas faturas paineis
+|   /home/maria *
+    arquivo e pasta: URLs: 0
+| /Abc123 | maria |
+    arquivo e pasta: URLs: 0
++ OSVDB-3233: GET /painel/: Entry point found
+    arquivo e pasta: URLs: 1; nomes: painel paineis
++ Entry '/painel/' in robots.txt returned a non-forbidden or redirect HTTP code (200)
+    arquivo e pasta: URLs: 1; nomes: painel paineis
++ GET /robots.txt: Entry '/painel/' is returned a non-forbidden or redirect HTTP code (200)
+    arquivo e pasta: URLs: 2; nomes: painel robots.txt paineis
 recon/urls.txt:12:https://loja.exemplo/painel
     arquivo e pasta: URLs: 1; nomes: painel paineis
 recon/rotas.txt:12:/painel/clientes

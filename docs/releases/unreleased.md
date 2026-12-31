@@ -7,8 +7,8 @@
   uma barra vertical sem espaço, que se perdiam. Uma linha enorme com o mesmo trecho repetido não leva mais segundos,
   uma imagem como `logo@2x.png` não é mais apontada como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na
   lista, o código de um anúncio, como o `gclid`, não é mais apontado como token, e uma saída com cor é lida como a sem
-  cor, sem deixar passar a senha dela. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos
-  caminhos não deram nome.
+  cor, sem deixar passar a senha dela. As rotas da tela do `gobuster`, do `nmap` e do `nikto` entram na lista. O relato
+  tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos caminhos não deram nome.
 
 ## Alterado
 
@@ -324,3 +324,32 @@ nada muda.
 **Para quem usa:** o `wlbr target` lê uma saída com cor, como a do `grep --color=always`, do mesmo jeito que a sem cor,
 e aponta as senhas dela. Se você montou uma lista a partir de uma saída assim, gere-a de novo e leia os avisos: ela pode
 ter um pedaço de senha e ter perdido rotas.
+
+### O `wlbr target` perdia as rotas da tela do `gobuster`, do `nmap` e do `nikto`
+
+Da tela do `gobuster` a partir da 3.8.1, que não escreve mais a `/` na frente do caminho, nada ia para a lista. Também
+não iam os caminhos do `http-enum` do `nmap` e do `nikto`, do `http-robots.txt` ia só o último de cada linha, e da linha
+`[DATA] attacking` do `hydra` num formulário, só a primeira parte do caminho.
+
+**Por quê.** Quem passa a pasta do teste perdia as rotas que essas ferramentas já tinham achado, e nada avisava.
+
+**Como funciona.** O comando conhece a forma da linha de cada ferramenta: o que vem antes do caminho, como o `|` do
+`nmap` e o `+` do `nikto`, e o que vem depois, como o `(Status: 200)` do `gobuster`, com o alinhamento dele. Só assim
+uma palavra sem a `/` vira nome, e uma wordlist numa pasta continua sem ser lida.
+
+**Onde está.** `addresses_on_the_screen_of_a_tool`, em `crates/wlbr/src/target/screens_of_tools.rs`, chamada por
+`find_urls`, em `target/urls.rs`.
+
+**Limites.** A tela do `ffuf` sem o `-v` continua de fora: ela não diz se a palavra é um caminho ou uma senha testada, e
+a senha iria para a lista. O XML do `nmap` também não é lido. A linha `[DATA] attacking` do `hydra` ainda é apontada à
+toa como senha, por causa do `senha=^PASS^`. Numa linha do `http-robots.txt`, uma entrada sem a `/` do começo, como
+`admin/`, não dá nome, e uma palavra comum, como `admin`, faz perder as outras da mesma linha. Foram rodados o
+`gobuster` 3.8.2, o `nmap` 7.98, o `nikto` 2.1.5 e o `hydra` 9.6: as linhas das outras versões saíram do código delas.
+
+**Testes.** Quatro em `target/screens_of_tools.rs`, um em `target/grep.rs`, dois em `target.rs`, onze linhas na leitura
+gravada e as saídas gravadas do `gobuster`, do `nmap`, do `nikto` e do `hydra`. De 37 formas de linha dessas
+ferramentas, 8 davam todas as rotas, e agora 36. Em 1 milhão de linhas de código público e inventadas, a lista não muda.
+
+**Para quem usa:** o `wlbr target` lê as rotas da tela do `gobuster`, do `nikto` e dos scripts `http-enum` e
+`http-robots.txt` do `nmap`. Do `ffuf`, passe o arquivo do `-of csv`. Se você montou uma lista a partir dessas saídas,
+gere-a de novo: ela pode ter perdido rotas.

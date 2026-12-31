@@ -14,6 +14,7 @@ use crate::target::credentials::{
 use crate::target::grep::{line_found_by_grep, text_after_the_file};
 use crate::target::logins::{has_a_login_before_a_host, is_a_placeholder, text_before_a_parameter};
 use crate::target::robots::{is_the_field_of_a_rule, path_of_a_rule};
+use crate::target::screens_of_tools::addresses_on_the_screen_of_a_tool;
 use crate::target::secrets::{COLUMN_SEPARATORS, MEDIA_TYPES};
 use crate::target::settings::{Setting, holds_a_password, setting_in};
 use crate::target::values::{urls_in_values, whole_values};
@@ -154,6 +155,9 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
     }
     add_the_path_of_a_log(&line, &mut found);
     add_the_path_of_a_robots_rule(&line, &mut found);
+    for address in addresses_on_the_screen_of_a_tool(&line) {
+        add_an_address(read_address(&address, address_at(&address, 0)), &mut found);
+    }
     for url in urls_in_values(&line) {
         let url = without_punctuation(url).to_owned();
         add_an_address((url, Ending::AtTheAddress), &mut found);
