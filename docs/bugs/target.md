@@ -1344,3 +1344,62 @@ em 315 mil inventadas.
 **Lição:** a regra foi julgada por linhas de log e de credenciais escritas por quem não a conhecia, e mesmo assim
 nenhuma tinha um usuário numérico antes de uma senha com `/`. Quando uma parte de uma regra rende pouco e abre muitos
 casos, tirá-la é melhor do que tapar um por um. E uma leitura nova deve somar à antiga, e não tomar o lugar dela.
+
+## O `wlbr target` levava segundos numa linha enorme com o mesmo padrão repetido
+
+- **Data:** 2026-12-31
+- **Severidade:** baixa
+- **Commit:** `d6383b6b`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+Num arquivo passado direto, `x/a.js:12:` repetido até 200 mil caracteres levava 2,6 segundos, e `a/b.c:1:2:3x;`, 6,5. O
+tempo quadruplicava a cada vez que a linha dobrava, e a leitura parecia travada.
+
+### Causa raiz
+
+Três buscas percorriam a linha de novo a cada sinal:
+
+- `starts_a_credential`, a cada `:`, procurava um `://`, um `?` e um `#` desde o começo do endereço, e uma aspa e um
+  ponto desde a última `/`, que pode não existir;
+- `length_of_a_name`, a cada `%3A` de um caminho, procurava o fim do nome até o fim da linha, antes de ver o `%3A`
+  seguinte, e a pergunta "isto é uma linha de código?" procurava um `:` do mesmo jeito;
+- `end_without_quotes`, a cada senha, ia até o fim da linha e só depois cortava na primeira URL.
+
+### Como foi encontrado
+
+A primeira, na medição do conserto da [senha depois de um `:` no
+caminho](#o-wlbr-target-punha-na-lista-a-senha-que-vem-depois-de-um--no-caminho). As outras duas, ao repetir 40 mil
+combinações de pedaços até 6 ou 10 mil caracteres e medir de novo, em tamanhos maiores, as que demoravam mais.
+
+### Impacto
+
+Nenhum nome se perdia. Também numa pasta, com um caminho cheio de `%3A`, 40 mil caracteres levavam 2 segundos, e com
+senhas seguidas de uma URL, 200 mil levavam 10. Uma linha enorme de texto comum, como milhares de linhas de código
+juntas numa só, já era rápida. A primeira busca está nas versões publicadas desde a `0.1.0-rc.2`, a da senha, desde a
+`0.1.0-rc.3`, e a do `%3A`, na `0.1.0-rc.4`.
+
+### Correção
+
+A primeira busca e a pergunta sobre a linha de código anotam uma vez, e só se precisarem, onde estão os sinais que
+procuram. A do fim de um nome e a do fim de uma senha param no primeiro sinal que as encerra.
+
+Duas versões foram refeitas. A primeira anotava os sinais em toda linha, e o uso comum ficou de 25% a 40% mais lento. A
+segunda reescrevia à mão o `\w` da expressão que reconhece uma linha de código, e a leitura mudava: de um nome com o
+acento separado da letra, como o de um arquivo vindo do macOS, a rota de `/painel/1.situação:campo=/Relatorio2` se
+perdia. A revisão achou, porque nenhuma das linhas sorteadas tinha um acento assim.
+
+### Verificação
+
+`a_huge_address_with_many_colons_is_read_only_once`, em `crates/wlbr/src/target/credentials.rs`,
+`a_huge_path_with_encoded_colons_is_read_only_once`, em `target/passwords_in_paths.rs`, e
+`a_huge_line_with_passwords_and_addresses_is_read_only_once`, em `target/secrets.rs`, terminam juntos em menos de 5
+segundos, e sem o conserto nenhum deles termina em 45. As duas linhas da issue levam menos de meio segundo, e o uso
+comum não ficou mais lento. Cada função mudada dá a mesma resposta da anterior em 4,5 milhões de textos sorteados, com
+acentos separados da letra, e o sorteio acusa o erro da segunda versão quando ele volta.
+
+**Lição:** trocar uma expressão por código escrito à mão muda o que é lido nos cantos: compare as duas funções, lado a
+lado, com caracteres de fora do português comum. A issue citava duas linhas, e havia três buscas lentas. Um conserto de
+lentidão precisa ser procurado, com muitos padrões e em mais de um tamanho, e medido também no uso comum, que ele pode
+piorar.
