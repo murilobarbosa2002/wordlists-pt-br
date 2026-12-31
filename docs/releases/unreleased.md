@@ -3,11 +3,11 @@
 - **Situação:** Em desenvolvimento
 - **Resumo:** O `wlbr target` deixa fora da lista a senha de uma conta do Windows, como `LOJA\maria:senha`, numa coluna,
   e a de `.\maria:senha` sozinha na linha. Ele lê também as rotas de um log em colunas em que o caminho vem logo depois
-  do método, como o do Gin, e o último nome de um caminho seguido de uma barra vertical sem espaço, que se perdiam. Uma
-  linha enorme com o mesmo trecho repetido não leva mais segundos, uma imagem como `logo@2x.png` não é mais apontada
-  como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na lista, e o código de um anúncio, como o `gclid`, não
-  é mais apontado como token. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos caminhos
-  não deram nome.
+  do método, como o do Gin, a que vem entre colchetes depois de uma senha vazia e o último nome de um caminho seguido de
+  uma barra vertical sem espaço, que se perdiam. Uma linha enorme com o mesmo trecho repetido não leva mais segundos,
+  uma imagem como `logo@2x.png` não é mais apontada como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na
+  lista, e o código de um anúncio, como o `gclid`, não é mais apontado como token. O relato tem um aviso para cada tipo
+  de dado, com a senha primeiro, e diz quantos caminhos não deram nome.
 
 ## Alterado
 
@@ -255,3 +255,38 @@ gravada. Em 450 mil linhas sorteadas, a lista não muda.
 
 **Para quem usa:** o código de um anúncio, como o `gclid` do Google e o `fbclid` da Meta, não aparece mais como token no
 relato do `wlbr target`, e um token de verdade não fica escondido atrás dele.
+
+### O `wlbr target` perdia a rota de um log depois de uma senha vazia
+
+De `usuario=ana senha= [POST /entrar/cliente] 200`, nada ia para a lista, e a linha era apontada como senha. O mesmo
+valia com `(` no lugar do `[`, com `request=[POST /entrar/cliente]` e com uma tabulação ou dois espaços depois do
+método. A `0.1.0-rc.2` dava essas rotas.
+
+**Por quê.** Num log de login que grava a senha vazia e põe a requisição entre colchetes, ou separa as colunas com
+tabulação, sumia a rota de cada linha com a senha vazia.
+
+**Como funciona.** O valor de um campo de senha sem aspas acaba no sinal que vem logo antes de uma requisição, como
+`POST /entrar`, com qualquer espaço entre o método e a rota. O que está antes do sinal continua sendo a senha: de
+`[senha=Abc123][POST /entrar/cliente]`, a rota entra e a linha é apontada. Vale também para o campo de uma chave, como
+`api_key=`.
+
+**Onde está.** `REQUEST` e `is_glued_to_a_request`, em `crates/wlbr/src/target/field_values.rs`, e `secrets_in_fields`,
+em `target/secrets.rs`.
+
+**Limites.** Um caminho sem o método no fim da linha, como em `"usuario=ana&senha=" /entrar/cliente`, continua de fora,
+com aviso: ele tem a mesma forma de uma senha que começa por `/`. O que vem entre a senha vazia e a requisição, como o
+`request` de `senha= request=[POST /entrar]`, é apontado como senha, mas a rota entra. Uma senha que tem um método, um
+espaço e uma `/` vai para a lista, quase sempre sem aviso: `POST /Abc123` já ia, e agora vão também `!POST /Abc123` e a
+que tem dois espaços. Uma senha preenchida antes de um separador de coluna e de um método com uma tabulação depois pode
+perder o aviso, que com um espaço ela nunca teve. Perde também a que tem uma aspa colada ao método, como
+`DB_PASSWORD = Abc123"POST /entrar`.
+
+**Testes.** Três do que o comando lê e aponta, um em `target/secrets.rs`, casos novos em `target/field_values.rs` e dez
+linhas na leitura gravada. De 5.850 linhas inventadas de log com um campo de senha, 2.397 perdiam uma rota que a mesma
+linha dá com outro nome de campo, e agora nenhuma. Em 1,4 milhão de linhas de código público e inventadas, nenhum nome
+some. De 360 mil senhas sorteadas, nenhuma deixa um pedaço que não deixava antes. De 777 linhas com a senha vazia ou
+`null`, em 37 formas de log, 122 eram apontadas, e agora 108.
+
+**Para quem usa:** o `wlbr target` lê a rota de um log que vem depois de uma senha vazia, também entre colchetes ou
+separada por uma tabulação. Se você montou uma lista com a `0.1.0-rc.3` ou a `0.1.0-rc.4` a partir de um log de login,
+gere-a de novo: ela pode ter perdido rotas.
