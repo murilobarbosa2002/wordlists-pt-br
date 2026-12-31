@@ -78,6 +78,7 @@ Os arquivos ficam em `crates/wlbr/src`. Os de `bin/wlbr/` são o programa.
 | O que conta como credencial vazada, em `endereço:usuário:senha` | `target/credentials.rs`: `address_before_a_credential`. Na ordem `usuário:senha:endereço`, `ends_with_a_credential`, e com o endereço no meio, `usuário:endereço:senha`, `ends_with_a_user`. Quem escolhe entre as duas é `read_after_a_colon`, em `target/urls.rs` |
 | O que conta como linha de configuração, como `DB_PASSWORD=...` | `target/settings.rs`: `setting_in`. Quando o valor dela dá nomes, `target/urls.rs`: `value_of_a_setting` |
 | O `arquivo:linha:` que sai do começo da linha, na saída do `grep` | `target/grep.rs`: `line_found_by_grep` |
+| O que uma variável no lugar do site ou num pedaço dele, como `{{baseUrl}}` e `https://{sub}.loja.exemplo`, um parâmetro escrito na rota, como `:id`, e o `FUZZ` viram | `target/templates.rs`: `with_a_site_in_place_of_a_variable`, `segment_of_a_route` e `is_a_word_of_a_fuzzer`. Quem os chama é `text_to_read`, em `target/urls.rs`, e `clean_names_in` e `clean_name`, em `target.rs` |
 | Os códigos de cor do terminal, que saem do texto antes da leitura | `target/terminal_codes.rs`: `without_terminal_codes` |
 | As linhas que o XML do `nmap` traz numa só, e o que conta como regra do `http-robots.txt` dele, também antes da leitura | `target/nmap_scripts.rs`: `with_the_scripts_of_nmap_in_lines`, com `lines_with_the_rules` |
 | Que linha conta como palavra que ficou de fora da tela do `ffuf`, e o que o relato diz dela | `target/screens_of_tools.rs`: `is_a_word_in_ffuf`, e `bin/wlbr/target.rs`: `describe_screens_of_ffuf` |
@@ -138,8 +139,9 @@ credencial vazada, em `target/credentials.rs`, a linha de configuração, em `ta
 que não é de uma conta, em `target/marks_after_an_at_sign.rs`, o código de um anúncio, em `target/codes_of_ads.rs`, o
 caminho entre aspas que não deu nome, em `target/lost_paths.rs`, os sites de onde vieram os nomes, em
 `target/sites_of_the_names.rs`, os códigos de cor do terminal, em `target/terminal_codes.rs`, a tela das ferramentas, em
-`target/screens_of_tools.rs`, os scripts do `nmap`, com o `robots.txt` e o XML, em `target/nmap_scripts.rs`, a trava
-contra segredo, em `target/secrets.rs`, `target/field_values.rs`, `target/numeric_users.rs`, `target/leading_users.rs`,
+`target/screens_of_tools.rs`, os scripts do `nmap`, com o `robots.txt` e o XML, em `target/nmap_scripts.rs`, a variável
+no lugar do site e o parâmetro escrito na rota, em `target/templates.rs`, a trava contra segredo, em
+`target/secrets.rs`, `target/field_values.rs`, `target/numeric_users.rs`, `target/leading_users.rs`,
 `target/signed_users.rs`, `target/passwords_in_paths.rs`, `target/cracked_hashes.rs`, `target/logins_with_a_slash.rs`,
 `target/windows_accounts.rs`, `target/settings_found_by_grep.rs`, `target/multipart.rs`, `target/pem.rs` e
 `target/logins.rs`, e faltam `names.rs` e `sensitive_data.rs`, com o `url_terms.rs`. O pull request que mover algo

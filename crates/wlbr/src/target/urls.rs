@@ -19,6 +19,8 @@ use crate::target::screens_of_tools::{
 };
 use crate::target::secrets::{COLUMN_SEPARATORS, MEDIA_TYPES};
 use crate::target::settings::{Setting, holds_a_password, setting_in};
+use crate::target::sites::Site;
+use crate::target::templates::with_a_site_in_place_of_a_variable;
 use crate::target::values::{urls_in_values, whole_values};
 use crate::target::{
     LoneWord, SensitiveData, decoded_query, has_a_password, what_a_user_is, what_to_check,
@@ -28,6 +30,7 @@ use crate::terms::TermKind;
 use crate::url_terms::{URL_START, has_scheme, names_in, parse_url};
 
 const PLACEHOLDER_HOST: &str = "host.invalid";
+pub const HOST_OF_A_VARIABLE: &str = "variable.invalid";
 const CDATA_END: &str = "]]>";
 const SLASHES_BEFORE_A_PATH: usize = 2;
 const SYMBOLS_IN_A_FIELD: &str = "-_.:[]$%+*!~()";
@@ -67,7 +70,7 @@ const ESCAPES: [(&str, &str); 11] = [
     ("&amp;", "&"),
 ];
 const PUNCTUATION_AFTER_AN_ADDRESS: [char; 7] = ['.', ',', ';', ':', '!', '?', '*'];
-const MEDIA_SUBTYPES: &str = r"(?:[\w.-]+\+[a-z]+|(?:x-|vnd\.)[\w.-]+|\*|css|csv|form-data|gif|html|javascript|jpe?g|json|mp4|mpeg|octet-stream|pdf|plain|png|webp|woff2?|xml|zip)";
+const MEDIA_SUBTYPES: &str = r"(?:[\w.-]+\+[a-z]+|(?:x-|vnd\.)[\w.-]+|\*|avif|bmp|calendar|css|csv|event-stream|font-(?:sfnt|woff2?)|form-data|gif|graphql|gzip|html|javascript|jpe?g|json|markdown|mixed|mp[34]|mpeg|msword|octet-stream|og[agv]|otf|pdf|plain|png|quicktime|rtf|tiff|ttf|wasm|wav|web[mp]|woff2?|xml|yaml|zip)";
 const SIGNS_AFTER_A_COLUMN: &str = ",;|\"'<>)]}";
 const PUNCTUATION_AROUND_A_DOCUMENT: &str = "\"'(),.;[]";
 
@@ -77,6 +80,9 @@ static REQUEST_IN_SINGLE_QUOTES: LazyLock<Regex> = LazyLock::new(|| {
         REQUEST_METHODS.join("|")
     ))
     .unwrap()
+});
+static SITES_OF_POSTMAN: LazyLock<[Site; 3]> = LazyLock::new(|| {
+    ["getpostman.com", "postman.co", "postman.com"].map(|site| Site::parse(site).unwrap())
 });
 static ADDRESS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!("(?i){URL_START}")).unwrap());
@@ -105,6 +111,7 @@ pub fn holds_an_address(line: &str) -> bool {
 pub fn text_to_read(line: &str) -> String {
     let line = without_escapes(line_found_by_grep(line));
     let line = with_the_form_of_hydra_as_a_query(&line);
+    let line = with_a_site_in_place_of_a_variable(&line);
     let line = REQUEST_IN_SINGLE_QUOTES.replace_all(&line, "\"$1\"$2");
     without_media_types(&line)
 }
@@ -311,6 +318,10 @@ fn without_a_site(text: &str, ending: Ending) -> Option<FoundUrl> {
 }
 
 pub fn has_no_site(url: &Url) -> bool {
+    starts_with_the_path(url) || url.host_str() == Some(HOST_OF_A_VARIABLE)
+}
+
+pub fn starts_with_the_path(url: &Url) -> bool {
     url.host_str() == Some(PLACEHOLDER_HOST)
 }
 
@@ -326,6 +337,10 @@ pub fn without_escapes(line: &str) -> String {
 fn is_an_xml_namespace(url: &Url) -> bool {
     url.host_str()
         .is_some_and(|host| XML_NAMESPACE_HOSTS.contains(&host))
+}
+
+pub fn is_of_postman(url: &Url) -> bool {
+    SITES_OF_POSTMAN.iter().any(|site| site.contains(url))
 }
 
 fn form_in(line: &str) -> Option<&str> {
@@ -980,6 +995,10 @@ mod tests {
             (
                 "admin,https://loja.exemplo/admin,,1,200,1234,text/html; charset=utf-8,12ms",
                 "https://loja.exemplo/admin",
+            ),
+            (
+                "https://loja.exemplo/admin,200,1234,text/event-stream",
+                "https://loja.exemplo/admin,200,1234",
             ),
             (
                 "admin,https://ana:segredo@loja.exemplo:8443,200,/interno/x",

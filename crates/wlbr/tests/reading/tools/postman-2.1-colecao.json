@@ -1,0 +1,187 @@
+{
+	"info": {
+		"_postman_id": "3f2b8c1e-9d4a-4f6b-8c2d-1a2b3c4d5e6f",
+		"name": "Loja Exemplo",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "10203040",
+		"_collection_link": "https://loja-exemplo.postman.co/workspace/Loja~3f2b8c1e-9d4a-4f6b-8c2d-1a2b3c4d5e6f/collection/10203040-3f2b8c1e?action=share&source=collection_link&creator=10203040"
+	},
+	"item": [
+		{
+			"name": "Pedidos",
+			"item": [
+				{
+					"name": "Listar pedidos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v2/pedidos?pagina=1&situacao=aberto",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"pedidos"
+							],
+							"query": [
+								{
+									"key": "pagina",
+									"value": "1"
+								},
+								{
+									"key": "situacao",
+									"value": "aberto"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Notas de um pedido",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v2/pedidos/:idPedido/notas-fiscais",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"pedidos",
+								":idPedido",
+								"notas-fiscais"
+							],
+							"variable": [
+								{
+									"key": "idPedido",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Entrar",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "usuario",
+							"value": "ana",
+							"type": "text"
+						},
+						{
+							"key": "senha",
+							"value": "Abc123",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{baseUrl}}/conta/entrar",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"conta",
+						"entrar"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Novo cliente",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"nome\": \"Ana\",\r\n    \"cpf\": \"529.982.247-25\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://{{host}}/clientes/{{idCliente}}/enderecos",
+					"protocol": "https",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"clientes",
+						"{{idCliente}}",
+						"enderecos"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Baixar nota",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://{{host}}:{{port}}/api/v2/notas/:id-nota/baixar",
+					"protocol": "http",
+					"host": [
+						"{{host}}"
+					],
+					"port": "{{port}}",
+					"path": [
+						"api",
+						"v2",
+						"notas",
+						":id-nota",
+						"baixar"
+					],
+					"variable": [
+						{
+							"key": "id-nota",
+							"value": "10"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://loja.exemplo"
+		}
+	]
+}

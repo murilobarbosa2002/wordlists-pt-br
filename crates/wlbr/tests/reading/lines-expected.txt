@@ -783,7 +783,7 @@ https://loja.exemplo/imagem/app:18-alpine
 https://loja.exemplo/combinar/npm:@app/ui
     arquivo e pasta: URLs: 1; nomes: combinar ui
 https://loja.exemplo/api/:cliente/pedidos/:numero
-    arquivo e pasta: URLs: 1; nomes: :cliente :numero api pedidos
+    arquivo e pasta: URLs: 1; nomes: api pedidos; parâmetros: cliente numero
 https://loja.exemplo/arn:aws:lambda:us-east-1:1:function/invocar
     arquivo e pasta: URLs: 1; nomes: arn:aws:lambda:us-east-1:1:function invocar arn:aws:lambda:us_east_1:1:function arn:aws:lambda:useast1:1:function
 https://loja.exemplo/eventos/2026-12-29T10:20:30.123-03:00/itens
@@ -791,7 +791,7 @@ https://loja.exemplo/eventos/2026-12-29T10:20:30.123-03:00/itens
 https://loja.exemplo/imoveis,venda,sp/campinas/apartamento
     arquivo e pasta: URLs: 1; nomes: apartamento campinas imoveis apartamentos
 https://loja.exemplo/api/clientes/:clienteId/pedidos/:pedidoId
-    arquivo e pasta: URLs: 1; nomes: :clienteId :pedidoId api clientes pedidos :clienteid :pedidoid
+    arquivo e pasta: URLs: 1; nomes: api clientes pedidos; parâmetros: clienteId pedidoId clienteid pedidoid
 https://loja.exemplo/v1/contas:signInComSenha?chave=1
     arquivo e pasta: URLs: 1; nomes: contas:signInComSenha v1 contas:signincomsenha; parâmetros: chave
 https://loja.exemplo/v1/relatorios:exportarCSV
@@ -818,7 +818,7 @@ loja.exemplo:8443/oauth2/token
 intranet:8080/api/V2/pedidos?id=1
     arquivo e pasta: URLs: 1; nomes: V2 api pedidos v2; parâmetros: id
 loja.exemplo:8443/painel/{id}/editar
-    arquivo: URLs: 1; nomes: editar painel paineis
+    arquivo: URLs: 1; nomes: editar painel paineis; parâmetros: id
     pasta: URLs: 0
 loja.app/pedidos
     arquivo: URLs: 1; nomes: pedidos
@@ -1104,7 +1104,7 @@ rota;intranet:8443/oauth2/token;200
     arquivo: URLs: 1; nomes: oauth2 token tokens
     pasta: URLs: 0
 rota;Usuarios/{id}/Editar;200
-    arquivo: URLs: 1; nomes: Editar rota editar rotas
+    arquivo: URLs: 1; nomes: Editar rota editar rotas; parâmetros: id
     pasta: URLs: 0
 11.222.333/0001-81;loja.exemplo/lote2x/itens;ativo
     arquivo: URLs: 1; nomes: itens lote2x
@@ -1256,6 +1256,64 @@ nmap.txt:7:| http-robots.txt: 2 disallowed entries ¶nmap.txt-8-|_/painel/ admin
     arquivo e pasta: URLs: 2; nomes: entrar; aviso de senha: 1
 [DATA] attacking http-post-form://loja.exemplo:80/entrar:{"senha"\:"^PASS^"}:F=erro
     arquivo e pasta: URLs: 2; nomes: entrar; aviso de senha: 1
+"raw": "{{baseUrl}}/api/v2/pedidos/:idPedido?pagina=1",
+    arquivo e pasta: URLs: 1; nomes: api pedidos v2; parâmetros: idPedido pagina idpedido
+"url": "{{ _.base_url }}/entrar/{{ _.usuario }}?senha=Abc123"
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha usuario; aviso de senha: 1
+curl --location '{{baseUrl}}/clientes/{{id}}'
+    arquivo e pasta: URLs: 1; nomes: clientes; parâmetros: id
+{{pagina}}/{{total}} pedidos
+    arquivo e pasta: URLs: 0
+"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    arquivo e pasta: URLs: 1
+/api/pedidos/<int:id>/notas
+    arquivo e pasta: URLs: 1; nomes: api notas pedidos; parâmetros: id
+"raw": "http://{{host}}:{{port}}/entrar/:id-loja?senha=Abc123"
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id-loja senha; aviso de senha: 1
+"raw": "localhost:3000/api/pedidos"
+    arquivo e pasta: URLs: 1; nomes: api pedidos
+"url": "{{proto}}://{{sub}}.{{dominio}}:{{porta}}/conta"
+    arquivo e pasta: URLs: 1; nomes: conta contas
+<a href="{{ entrar }}/sso?volta=https://loja.exemplo/a&senha=Abc123">
+    arquivo e pasta: URLs: 1; nomes: sso; parâmetros: senha volta; aviso de senha: 1
+https://loja.exemplo/entrar/:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+'/pedidos/{id}':
+    arquivo: URLs: 1; nomes: pedidos; parâmetros: id
+    pasta: URLs: 0; caminhos sem nome: 1
+"raw": "https://{{sub}}.loja.exemplo:{{porta}}/entrar/maria:Abc123"
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+"url": "{{sub}}.loja.exemplo"
+    arquivo e pasta: URLs: 0
+https://{sub}.loja.exemplo/entrar/maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+"raw": "{{rede}}.0.10/entrar?senha=Abc123"
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha; aviso de senha: 1
+image: {{ registro }}.azurecr.io/loja-api:1.0
+    arquivo e pasta: URLs: 0
+DB_PASSWORD={{ db_password }}
+    arquivo e pasta: URLs: 0
+{{ security_dir }}/certificados/loja.pem
+    arquivo e pasta: URLs: 0
+https://api.postman.com/collections/1?access_key=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+    arquivo e pasta: URLs: 1; aviso de token: 1
+https://loja.exemplo/entrar/maria/{Abc:99x}
+    arquivo e pasta: URLs: 1; nomes: entrar maria marias
+https://loja.exemplo/fhir/ValueSet/$expand
+    arquivo e pasta: URLs: 1; nomes: $expand ValueSet fhir valueset
+/pedidos/{idPedido}:
+    arquivo e pasta: URLs: 1; nomes: pedidos; parâmetros: idPedido idpedido
+/perfil/@maria/fotos
+    arquivo e pasta: URLs: 1; nomes: @maria fotos perfil
+https://loja.exemplo/odata/Pedidos/$count
+    arquivo e pasta: URLs: 1; nomes: $count Pedidos odata pedidos odatas
+https://loja.exemplo/FUZZ/admin?FUZZ=1
+    arquivo e pasta: URLs: 1; nomes: admin admins
+https://loja.exemplo/painel/,200,1234,text/event-stream
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+[package]
+    arquivo: URLs: 1
+    pasta: URLs: 0
 
 ## Limites conhecidos
 

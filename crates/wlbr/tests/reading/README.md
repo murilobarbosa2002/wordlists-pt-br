@@ -52,6 +52,7 @@ cada, e `hashes.txt`, dois hashes md5crypt. A pasta `projeto` tem `config/.env.p
 | `katana-*` | `katana -u SITE -d 4 -jc -kf all -o ARQUIVO`, com `-jsonl -omit-raw -omit-body` e, com `-d 2 -fx` no lugar de `-d 4 -jc`, só com `-jsonl` |
 | `nikto-*` | `nikto -h SITE -maxtime 40s -nointeractive`, na tela e com `-Format csv` e `-Format xml` |
 | `nmap-*` | `nmap -sT -Pn -p80 --script http-enum,http-robots.txt,http-title,http-sitemap-generator loja.exemplo`, com `-oN` e `-oX`. O de senhas usa `http-form-brute`, com os `--script-args` que estão na primeira linha dele |
+| `postman-*` | Não saiu do programa: foi escrita à mão no formato 2.1 de uma coleção, com `{{baseUrl}}`, `http://{{host}}:{{port}}`, `:idPedido`, um formulário e um JSON |
 | `python-*` | Um script de quatro `GET` com o `urllib3` e o `logging` em `DEBUG`, e o que `python3 -m http.server` escreve ao receber outros quatro |
 | `ripgrep-*` | `rg --hidden --vimgrep 'http\|/\|senha' projeto recon`, e com `--json` |
 

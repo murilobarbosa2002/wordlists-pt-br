@@ -10,9 +10,9 @@ feroxbuster-2.14.0.txt
 ffuf-2.3.0-csv.txt
     arquivo e pasta: URLs: 10; nomes: .env admin arquivos fale-conosco painel pedidos produtos robots.txt sitemap.xml trabalhe-conosco admins fale_conosco faleconosco paineis sitemap trabalhe_conosco trabalheconosco
 ffuf-2.3.0-json.txt
-    arquivo e pasta: URLs: 11; nomes: .env FUZZ admin arquivos fale-conosco painel pedidos produtos robots.txt sitemap.xml trabalhe-conosco fuzz fuzzes admins fale_conosco faleconosco paineis sitemap trabalhe_conosco trabalheconosco; caminhos sem nome: 1
+    arquivo e pasta: URLs: 11; nomes: .env admin arquivos fale-conosco painel pedidos produtos robots.txt sitemap.xml trabalhe-conosco admins fale_conosco faleconosco paineis sitemap trabalhe_conosco trabalheconosco; caminhos sem nome: 1
 ffuf-2.3.0-md.txt
-    arquivo e pasta: URLs: 11; nomes: .env FUZZ admin arquivos fale-conosco painel pedidos produtos robots.txt sitemap.xml trabalhe-conosco fuzz fuzzes admins fale_conosco faleconosco paineis sitemap trabalhe_conosco trabalheconosco
+    arquivo e pasta: URLs: 11; nomes: .env admin arquivos fale-conosco painel pedidos produtos robots.txt sitemap.xml trabalhe-conosco admins fale_conosco faleconosco paineis sitemap trabalhe_conosco trabalheconosco
 ffuf-2.3.0-senhas-csv.txt
     arquivo e pasta: URLs: 2; nomes: conta entrar contas
 ffuf-2.3.0-senhas-json.txt
@@ -82,6 +82,8 @@ nmap-7.98-xml.txt
     arquivo e pasta: URLs: 14; nomes: admin arquivos clientes conta intranet notas notas_fiscais painel pedidos produtos robots.txt static admins contas notas-fiscais notasfiscais paineis; aviso de CPF ou CNPJ: 15; aviso de token: 15
 nmap-7.98.txt
     arquivo e pasta: URLs: 14; nomes: admin arquivos clientes conta intranet notas notas_fiscais painel pedidos produtos robots.txt static admins contas notas-fiscais notasfiscais paineis; aviso de CPF ou CNPJ: 14 30; aviso de token: 22
+postman-2.1-colecao.json
+    arquivo e pasta: URLs: 8; nomes: api v2 pedidos baixar clientes conta enderecos entrar notas notas-fiscais contas notas_fiscais notasfiscais; parâmetros: id-nota idCliente idPedido pagina situacao idcliente idpedido; aviso de token: 7
 python-3.14.4-http-server.txt
     arquivo e pasta: URLs: 4; nomes: emitir entrar notas_fiscais painel relatorios rotas.js src notas-fiscais notasfiscais paineis; parâmetros: mes senha; aviso de senha: 5
 python-3.14.4-urllib3.txt
