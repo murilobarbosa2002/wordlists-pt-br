@@ -19,8 +19,9 @@ alvo](../guide/target-list.md). Emendado (2026-12-30): a senha numa linha que ta
 um limite. Emendado (2026-12-31): o `@` da densidade de uma imagem, como em `logo@2x.png`, e o de `swiper@latest` não
 contam como e-mail nem como conta: nenhum domínio público acaba em `.png`, e `@latest` é quase sempre a versão de um
 pacote. O preço é não apontar `ana@latest`, se uma rede interna tiver um servidor com esse nome. O de outra versão, como
-`vue@next` e `loja@main`, continua contando, porque `next` e `main` são nomes mais prováveis de um servidor. A decisão é
-a mesma.
+`vue@next` e `loja@main`, continua contando, porque `next` e `main` são nomes mais prováveis de um servidor. Emendado
+(2026-12-31): o código que um anúncio põe na URL, como o valor de `gclid` e o de `fbclid`, não conta como token nem como
+telefone. O preço é não apontar um token ou um telefone que alguém ponha num desses parâmetros. A decisão é a mesma.
 
 ## Contexto
 

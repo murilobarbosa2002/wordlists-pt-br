@@ -246,6 +246,8 @@ AWS_SECRET_ACCESS_KEY=/abc/xyz
 recon/.env:3:API_KEY=/abc/xyz
 https://loja.exemplo/a/abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1/painel
 https://loja.exemplo/a?token=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+https://loja.exemplo/a?gclid=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1&token=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+https://loja.exemplo/a?_hsenc=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
 CHAVE=Abc/xyz;
 
 ## Chave privada
@@ -306,6 +308,9 @@ logo@2x.png
 https://loja.exemplo/npm/swiper@latest/swiper.js
 swiper@latest
 https://loja.exemplo/som/abertura.wav
+https://loja.exemplo/oferta?gad_source=1&gad_campaignid=1234567890&gbraid=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1&gclid=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+gclid=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+https://loja.exemplo/oferta#_gl=1*ab1*_ga*abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
 https://loja.exemplo/a)b/conta
 https://loja.exemplo/#/painel/clientes
 http://intranet/painel/clientes
