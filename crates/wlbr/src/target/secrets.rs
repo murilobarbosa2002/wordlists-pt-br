@@ -828,6 +828,12 @@ mod tests {
     }
 
     #[test]
+    fn a_huge_line_with_passwords_and_addresses_is_read_only_once() {
+        let line = "password=a.txt:1:http://".repeat(50_000);
+        assert_eq!(secrets_in_fields(&line).len(), 50_000);
+    }
+
+    #[test]
     fn every_secret_of_a_long_line_is_found() {
         for piece in [
             "https://l.br/a:LOJA/ana:Abc,",

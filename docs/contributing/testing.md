@@ -76,6 +76,10 @@ teste, como a de assinar todo commit. `scripts/changelog/test_release_tag.py` a 
 - Para simular um link que o sistema não consegue seguir, use `link_folder`, em `crates/wlbr/tests/links/mod.rs`, que os
   dois pacotes usam, com um link para si mesmo. É o caso em que `Path::exists` e `Path::is_dir` respondem "não" sem ter
   descoberto, e uma pasta no lugar do arquivo não o mostra.
+- O conserto de uma busca lenta é testado pelo resultado de uma entrada enorme, e não pelo relógio, que a biblioteca não
+  usa. Escolha um tamanho que o conserto lê em um ou dois segundos e que a versão anterior não termina num minuto, como
+  em `a_huge_path_with_encoded_colons_is_read_only_once`, em `target/passwords_in_paths.rs`. Compare também o tempo de
+  um arquivo comum, que o conserto pode piorar.
 - Uma variável de teste com nome de senha ou de conta, como `password` e `account`, não entra na mensagem de um
   `assert!`: o CodeQL lê isso como um dado secreto gravado em log, e o check fica vermelho mesmo com um valor inventado.
   Dê a ela o nome do que ela é no teste, como `line` ou `column`. Um parâmetro de uma função também não se chama

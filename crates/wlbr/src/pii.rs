@@ -115,7 +115,7 @@ pub fn contains_personal_data(text: &str) -> bool {
 }
 
 fn is_true_raw_or_decoded(text: &str, matches: impl Fn(&str) -> bool) -> bool {
-    matches(text) || matches(&percent_decode_str(text).decode_utf8_lossy())
+    matches(text) || (text.contains('%') && matches(&percent_decode_str(text).decode_utf8_lossy()))
 }
 
 fn has_number(text: &str, matches: impl Fn(&str) -> bool) -> bool {
