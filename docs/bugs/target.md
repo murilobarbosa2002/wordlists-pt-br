@@ -1461,3 +1461,63 @@ regra tirar demais. Nada confere a regra contra imagens de um site de verdade.
 **Lição:** um aviso com limite de linhas esconde o que importa quando enche de casos à toa. Ao medir um aviso, conte
 também quantas linhas à toa ele mostra antes da certa. E tirar um pedaço do texto junta os dois lados dele: ponha no
 lugar um sinal que separa.
+
+## O código de um anúncio escondia um token de verdade no relato do `wlbr target`
+
+- **Data:** 2026-12-31
+- **Severidade:** média
+- **Commit:** `2ed5575e`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+O valor de `gclid`, `fbclid`, `msclkid` e outros parâmetros de anúncio era apontado na lista de token e telefone. Com
+300 URLs de uma campanha e um token na linha 301, o relato mostrava as linhas de 1 a 10 e reticências, e a 301 não
+aparecia.
+
+### Causa raiz
+
+`find_sensitive_data` chama de token um trecho com 32 ou mais letras, números, `_` ou `-` seguidos, a não ser um nome
+feito de quatro palavras ou mais, e o código de um anúncio tem a mesma forma. O número de uma campanha com 10 dígitos
+tem a de um telefone fixo com DDD: com `gad_campaignid`, 91% dos números sorteados eram apontados. A busca não olhava o
+nome do parâmetro.
+
+### Como foi encontrado
+
+Numa pasta de teste inventada, com 300 URLs com `gclid` antes de um token.
+
+### Impacto
+
+A lista não mudava. O aviso perdia o valor: a linha do token só era somada ao total, e o número dela não aparecia. O
+defeito está em todas as versões publicadas até a `0.1.0-rc.4`.
+
+### Correção
+
+O valor de dez parâmetros de anúncio sai do texto antes da busca de token e de telefone, e só dela: um documento, um
+e-mail ou uma senha continua sendo procurado neles. Só saem os sinais que esses códigos usam, e por isso o `token` de
+`?gclid=abc%26token%3D...` continua apontado. Sozinho na linha, o parâmetro era lido como uma configuração, e o nome
+dele se perdia antes da busca: agora vai junto.
+
+O `_ga` ficou de fora: o valor dele tem números curtos separados por pontos e nunca foi apontado. De onde veio cada
+nome:
+
+- `gad_campaignid`, `gbraid` e `wbraid`: a ajuda do [Google Ads](https://support.google.com/google-ads/answer/16193746)
+  e a do [Google Analytics](https://support.google.com/analytics/answer/11367152);
+- `srsltid`: a do [Merchant Center](https://support.google.com/merchants/answer/15191080);
+- `_gl`: a do [Google tag](https://developers.google.com/tag-platform/devguides/cross-domain), que o mostra também
+  depois de um `#`;
+- `fbclid`: a da [Meta](https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/fbp-and-fbc);
+- `gclid`, `msclkid` e `ttclid`: uma [tabela no blog de Simo
+  Ahava](https://www.simoahava.com/analytics/common-mistakes-click-identifiers/);
+- `li_fat_id`: a ajuda do [Matomo](https://matomo.org/faq/reports/how-to-track-ad-click-ids-in-matomo/).
+
+### Verificação
+
+`target_shows_a_token_after_more_ads_than_the_report_shows`, em `crates/wlbr/tests/target.rs`, e
+`the_code_of_an_ad_is_not_a_token`, em `crates/wlbr/src/target.rs`, falham sem o conserto.
+`a_token_beside_the_code_of_an_ad_is_still_reported`, no mesmo arquivo, falha se a regra tirar demais. Nada confere a
+regra contra URLs de uma campanha de verdade.
+
+**Lição:** a mesma da [imagem tomada por e-mail](#o-wlbr-target-tomava-por-e-mail-uma-imagem-como-logo2xpng). Ao
+consertar um aviso à toa, meça também os parecidos que a issue não cita: um dos quatro parâmetros que ela cita nunca foi
+apontado, e sete que ela não cita eram.
