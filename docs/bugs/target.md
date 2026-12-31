@@ -1882,3 +1882,47 @@ gravadas. Ela foi escrita à mão, e nenhuma exportada do programa foi lida.
 **Lição:** um formato novo entra pela leitura que já existe. Trocar a variável por um site deixou todas as travas de
 senha valendo sem uma regra a mais. E tirar um site da lista não é deixar de ler a linha: a primeira versão deste
 conserto calava também o aviso de uma chave num endereço do Postman.
+
+## O XML do Burp em base64 perdia os campos dos formulários e as senhas
+
+- **Data:** 2026-12-31
+- **Severidade:** média
+- **Commit:** `9f3c2d03`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+Do XML do "Save items" do Burp com as mensagens em base64, só as URLs eram aproveitadas. Os campos de um formulário não
+iam para a lista de parâmetros, a senha dele não era apontada, e o `Referer` e o `Location` não davam rotas. Sem o
+base64, numa pasta, o arquivo com uma imagem no começo era pulado, e o relato dizia só que ele não era texto.
+
+### Causa raiz
+
+A leitura é por linha, e a mensagem em base64 é uma linha só, sem nada que pareça uma URL ou um campo. E um arquivo de
+uma pasta é tomado por binário se há um byte zero nos primeiros 8 mil: a imagem de uma resposta põe um ali.
+
+### Como foi encontrado
+
+Numa conferência dos formatos que um teste costuma juntar, com um histórico inventado.
+
+### Impacto
+
+O mesmo histórico dava duas listas, conforme a opção marcada ao salvar, e com o base64 a senha de um formulário passava
+sem aviso. Ela não ia para a lista. O defeito está em todas as versões publicadas até a `0.1.0-rc.4`.
+
+### Correção
+
+`with_the_messages_of_burp`, em `target/burp.rs`, troca antes da leitura cada mensagem em base64 pelo texto dela e
+guarda o número da linha do arquivo. O corpo que não é texto é pulado nas duas formas, e num formulário, só o arquivo
+enviado que não é texto. Uma mensagem cortada acaba onde a próxima começa. `looks_like_text` aceita o arquivo que começa
+por `<` e diz a versão do Burp.
+
+### Verificação
+
+`the_history_of_burp_gives_the_same_with_and_without_base64`, em `crates/wlbr/tests/reading.rs`, e
+`target_reads_a_history_of_burp_with_an_image_in_a_folder`, em `crates/wlbr/tests/target.rs`, falham sem o conserto. O
+XML foi escrito por um script, e nenhum que tenha saído do Burp foi lido.
+
+**Lição:** o mesmo dado em duas formas pede um teste que compare as duas. Só a forma sem o base64 tinha um teste, e a
+outra não era lida por nenhum. E um byte estranho não faz de um texto um binário: a primeira versão deste conserto
+pulava a página inteira por causa de um só, e com ela a senha.

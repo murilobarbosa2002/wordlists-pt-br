@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<!DOCTYPE items [
+<!ELEMENT items (item*)>
+<!ATTLIST items burpVersion CDATA "">
+<!ATTLIST items exportTime CDATA "">
+<!ELEMENT item (time, url, host, port, protocol, method, path, extension, request, status, responselength, mimetype, response, comment)>
+<!ELEMENT time (#PCDATA)>
+<!ELEMENT url (#PCDATA)>
+<!ELEMENT host (#PCDATA)>
+<!ATTLIST host ip CDATA "">
+<!ELEMENT request (#PCDATA)>
+<!ATTLIST request base64 (true|false) "false">
+<!ELEMENT response (#PCDATA)>
+<!ATTLIST response base64 (true|false) "false">
+]>
+<items burpVersion="2026.1" exportTime="Wed Dec 30 14:18:31 BRT 2026">
+  <item>
+    <time>Wed Dec 30 14:18:31 BRT 2026</time>
+    <url><![CDATA[https://loja.exemplo/api/v2/pedidos?pagina=1]]></url>
+    <host ip="10.0.0.5">loja.exemplo</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/api/v2/pedidos?pagina=1]]></path>
+    <extension>null</extension>
+    <request base64="false"><![CDATA[GET /api/v2/pedidos?pagina=1 HTTP/1.1
+Host: loja.exemplo
+Referer: https://loja.exemplo/painel/vendas
+
+]]></request>
+    <status>200</status>
+    <responselength>412</responselength>
+    <mimetype>HTML</mimetype>
+    <response base64="false"><![CDATA[HTTP/2 200 OK
+Content-Type: application/json
+
+{"loja":"https://loja.exemplo/api/v2/lojas/centro","total":3}]]></response>
+    <comment></comment>
+  </item>
+  <item>
+    <time>Wed Dec 30 14:18:31 BRT 2026</time>
+    <url><![CDATA[https://loja.exemplo/conta/entrar]]></url>
+    <host ip="10.0.0.5">loja.exemplo</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[POST]]></method>
+    <path><![CDATA[/conta/entrar]]></path>
+    <extension>null</extension>
+    <request base64="false"><![CDATA[POST /conta/entrar HTTP/1.1
+Host: loja.exemplo
+Content-Type: application/x-www-form-urlencoded
+
+usuario=ana&senha=Abc123&lembrar=1]]></request>
+    <status>200</status>
+    <responselength>412</responselength>
+    <mimetype>HTML</mimetype>
+    <response base64="false"><![CDATA[HTTP/1.1 302 Found
+Location: https://loja.exemplo/conta/painel
+
+]]></response>
+    <comment></comment>
+  </item>
+  <item>
+    <time>Wed Dec 30 14:18:31 BRT 2026</time>
+    <url><![CDATA[https://loja.exemplo/conta/foto]]></url>
+    <host ip="10.0.0.5">loja.exemplo</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[POST]]></method>
+    <path><![CDATA[/conta/foto]]></path>
+    <extension>null</extension>
+    <request base64="false"><![CDATA[POST /conta/foto HTTP/1.1
+Host: loja.exemplo
+Content-Type: multipart/form-data; boundary=Limite
+
+--Limite
+Content-Disposition: form-data; name="senha"
+
+Abc1/xyz
+--Limite--
+]]></request>
+    <status>200</status>
+    <responselength>412</responselength>
+    <mimetype>HTML</mimetype>
+    <response base64="false"><![CDATA[HTTP/1.1 200 OK
+Server: nginx
+Location: https://loja.exemplo/conta/painel
+Content-Type: text/html; charset=utf-8
+
+<html><a href="/pedidos/novos">Pedidos</a>
+<a href="https://loja.exemplo/notas-fiscais?ano=2026">Notas</a>
+<script src="https://cdn.terceiro.exemplo/lib/jquery.min.js"></script>
+<a href="https://loja.exemplo/recuperar?senha=Abc123">x</a>
+</html>]]></response>
+    <comment></comment>
+  </item>
+  <item>
+    <time>Wed Dec 30 14:18:31 BRT 2026</time>
+    <url><![CDATA[https://loja.exemplo/clientes/529.982.247-25/notas]]></url>
+    <host ip="10.0.0.5">loja.exemplo</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/clientes/529.982.247-25/notas]]></path>
+    <extension>null</extension>
+    <request base64="false"><![CDATA[GET /clientes/529.982.247-25/notas HTTP/1.1
+Host: loja.exemplo
+
+]]></request>
+    <status>200</status>
+    <responselength>412</responselength>
+    <mimetype>HTML</mimetype>
+    <response base64="false"><![CDATA[HTTP/1.1 302 Found
+Location: https://loja.exemplo/conta/painel
+
+]]></response>
+    <comment></comment>
+  </item>
+</items>

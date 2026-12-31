@@ -1,3 +1,7 @@
+burp-xml-base64.txt
+    arquivo e pasta: URLs: 17; nomes: conta api v2 clientes entrar foto notas painel pedidos centro jquery.min.js lib lojas notas-fiscais recuperar vendas contas fotos paineis centros notas_fiscais notasfiscais; parâmetros: pagina senha ano lembrar usuario; aviso de senha: 42 58 62; aviso de CPF ou CNPJ: 67 74; caminhos sem nome: 1
+burp-xml.txt
+    arquivo e pasta: URLs: 17; nomes: conta api v2 clientes entrar foto notas painel pedidos centro jquery.min.js lib lojas notas-fiscais recuperar vendas contas fotos paineis centros notas_fiscais notasfiscais; parâmetros: pagina senha ano lembrar usuario; aviso de senha: 53 79 93; aviso de CPF ou CNPJ: 99 106; caminhos sem nome: 1
 curl-8.18.0-i.txt
     arquivo e pasta: URLs: 1; nomes: fale-conosco fale_conosco faleconosco; caminhos sem nome: 6
 curl-8.18.0-v.txt

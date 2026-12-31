@@ -1,3 +1,5 @@
+mod base64;
+mod burp;
 mod codes_of_ads;
 mod columns_of_a_log;
 mod cracked_hashes;
@@ -24,6 +26,7 @@ pub mod sites;
 pub mod sites_of_the_names;
 mod templates;
 mod terminal_codes;
+mod text_in_lines;
 mod urls;
 mod values;
 mod windows_accounts;
@@ -43,6 +46,7 @@ use crate::pii::{
 use crate::terms::TermKind;
 use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
+use burp::with_the_messages_of_burp;
 use codes_of_ads::without_codes_of_ads;
 use grep::text_after_the_file;
 use logins::{
@@ -156,7 +160,8 @@ pub fn count_names(
     sites: &[Site],
     usage: &mut NameUsage,
 ) -> TextReport {
-    let text = without_terminal_codes(text);
+    let history = with_the_messages_of_burp(text);
+    let text = without_terminal_codes(&history.lines.text);
     let lines = with_the_scripts_of_nmap_in_lines(&text);
     let text = &*lines.text;
     let mut report = TextReport::default();
@@ -166,7 +171,9 @@ pub fn count_names(
     let mut form = FormPart::Outside;
     let parts_of_keys = lines_of_keys(text);
     for (index, line) in text.lines().enumerate() {
-        let number = lines.number_in_the_file(index);
+        let index_in_the_history = lines.number_in_the_file(index) - 1;
+        let number = history.lines.number_in_the_file(index_in_the_history);
+        let lone_word = history.lone_word_in(index_in_the_history, lone_word);
         let is_a_word_in_ffuf = is_a_word_in_ffuf(line, line_before);
         line_before = line;
         form = form.next(text_after_the_file(line));
@@ -3441,6 +3448,23 @@ mod tests {
             let paths = read_as(lone_word, text).0.paths;
             for name in ["painel", "admin", "conta", "index.php"] {
                 assert!(paths.iter().any(|path| path == name), "{name}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_lone_word_in_a_message_of_burp_is_not_a_path() {
+        let text = "vendas\n<request base64=\"false\"><![CDATA[POST /conta HTTP/1.1\n\n\
+                    --Limite\nContent-Disposition: form-data; name=\"nome\"\n\n\
+                    maria\n--Limite--]]></request>\nrelatorios\n";
+        for (lone_word, expected) in [
+            (LoneWord::IsAPath, vec!["conta", "relatorios", "vendas"]),
+            (LoneWord::IsIgnored, vec!["conta"]),
+        ] {
+            let paths = read_as(lone_word, text).0.paths;
+            assert_eq!(paths[..expected.len()], expected);
+            for name in ["maria", "--Limite", "--Limite--"] {
+                assert!(!paths.iter().any(|path| path == name), "{name}");
             }
         }
     }

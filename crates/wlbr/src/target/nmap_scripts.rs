@@ -5,6 +5,7 @@ use regex::{Captures, Regex};
 
 use crate::target::credentials::starts_with_a_domain;
 use crate::target::grep::{is_a_file, text_after_the_file, text_of_a_line_around};
+use crate::target::text_in_lines::TextInLines;
 use crate::url_terms::has_scheme;
 
 const NAME_OF_THE_RULES: &str = "| http-robots.txt: ";
@@ -22,25 +23,9 @@ static ENTITIES: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"&(?:amp|apos|gt|lt|quot);|(?:&#(?:x[0-9A-Fa-f]{1,6}|[0-9]{1,7});)+").unwrap()
 });
 
-pub struct TextInLines<'a> {
-    pub text: Cow<'a, str>,
-    numbers: Option<Vec<usize>>,
-}
-
-impl TextInLines<'_> {
-    pub fn number_in_the_file(&self, index: usize) -> usize {
-        self.numbers
-            .as_ref()
-            .map_or(index + 1, |numbers| numbers[index])
-    }
-}
-
 pub fn with_the_scripts_of_nmap_in_lines(text: &str) -> TextInLines<'_> {
     if !OUTPUT_IN_XML.is_match(text) && !text.contains(NAME_OF_THE_RULES) {
-        return TextInLines {
-            text: Cow::Borrowed(text),
-            numbers: None,
-        };
+        return TextInLines::unchanged(text);
     }
     let lines: Vec<(usize, Cow<'_, str>)> = (1..)
         .zip(text.lines())
@@ -71,10 +56,7 @@ pub fn with_the_scripts_of_nmap_in_lines(text: &str) -> TextInLines<'_> {
         }
         add(line);
     }
-    TextInLines {
-        text: Cow::Owned(text),
-        numbers: Some(numbers),
-    }
+    TextInLines::changed(text, numbers)
 }
 
 fn with_the_outputs_in_lines(line: &str) -> Vec<Cow<'_, str>> {
