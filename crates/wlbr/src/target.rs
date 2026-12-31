@@ -2087,7 +2087,7 @@ mod tests {
     fn what_looks_like_a_credential_leaves_the_list_and_is_reported_apart() {
         for (line, names) in [
             ("https://loja.exemplo/b;maria;Abc/xyz", vec!["b"]),
-            ("https://loja.exemplo/b|maria|Abc/xyz", vec![]),
+            ("https://loja.exemplo/b|maria|Abc/xyz", vec!["b"]),
             ("https://loja.exemplo/b;maria:Abc/xyz", vec!["b"]),
             ("https://loja.exemplo/b;200;maria;Abc/xyz", vec!["b"]),
             ("loja.exemplo/b;maria;Abc/xyz", vec!["b"]),

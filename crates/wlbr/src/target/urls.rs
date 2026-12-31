@@ -468,18 +468,36 @@ fn is_a_path(word: &str, lone_word: LoneWord) -> bool {
 }
 
 fn parse_address(text: &str) -> Option<Url> {
+    let text = with_a_semicolon_after_the_address(text);
     let first_part = text.split(['/', '?']).next().unwrap_or_default();
     if first_part.contains(['<', ',', '"']) {
         return None;
     }
-    if has_scheme(text) || text.starts_with("//") || first_part.contains(['.', ':']) {
-        parse_url(text)
+    if has_scheme(&text) || text.starts_with("//") || first_part.contains(['.', ':']) {
+        parse_url(&text)
     } else {
         parse_url(&format!(
             "{PLACEHOLDER_HOST}/{}",
             text.trim_start_matches('/')
         ))
     }
+}
+
+fn with_a_semicolon_after_the_address(text: &str) -> String {
+    match text.split_once('|') {
+        Some((address, columns)) if ends_with_a_name(address) => format!("{address};{columns}"),
+        Some(_) | None => text.to_owned(),
+    }
+}
+
+fn ends_with_a_name(address: &str) -> bool {
+    let path = match address.split_once("//") {
+        Some((scheme, after_it)) if scheme.is_empty() || scheme.ends_with(':') => {
+            after_it.split_once('/').map(|(_, path)| path)
+        }
+        Some(_) | None => address.strip_prefix('/'),
+    };
+    path.is_some_and(|path| !path.contains(['?', ':'])) && !address.contains([';', ','])
 }
 
 #[cfg(test)]
@@ -495,6 +513,73 @@ mod tests {
             .into_iter()
             .map(|found| String::from(found.url))
             .collect()
+    }
+
+    #[test]
+    fn a_pipe_ends_the_address_as_a_semicolon_does() {
+        for (line, expected) in [
+            (
+                "https://ana@loja.exemplo/painel|200",
+                "https://ana@loja.exemplo/painel;200",
+            ),
+            ("/painel|200", "http://host.invalid/painel;200"),
+            ("/a//painel|200", "http://host.invalid/a//painel;200"),
+            ("/painel|/conta", "http://host.invalid/painel;/conta"),
+            (
+                "https://loja.exemplo/painel|200",
+                "https://loja.exemplo/painel;200",
+            ),
+            (
+                "https://loja.exemplo:8443/painel|200",
+                "https://loja.exemplo:8443/painel;200",
+            ),
+            ("http://10.0.0.5/painel|200", "http://10.0.0.5/painel;200"),
+            ("http://intranet/painel|200", "http://intranet/painel;200"),
+            (
+                "http://[::1]:8443/painel|200",
+                "http://[::1]:8443/painel;200",
+            ),
+            ("ftp://10.0.0.5/painel|200", "ftp://10.0.0.5/painel;200"),
+            (
+                "//loja.exemplo/painel|200",
+                "http://loja.exemplo/painel;200",
+            ),
+        ] {
+            assert_eq!(addresses(line), [expected], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_pipe_that_can_be_in_a_password_or_in_a_query_stays() {
+        for (line, expected) in [
+            (
+                "https://loja.exemplo;maria/Ab1|c",
+                vec!["https://loja.exemplo;maria/Ab1|c"],
+            ),
+            ("/a;maria/Ab1|c", vec!["http://host.invalid/a;maria/Ab1|c"]),
+            ("/a,maria/Ab1|c", vec!["http://host.invalid/a,maria/Ab1|c"]),
+            ("https://ana:Ab/c1|x", vec![]),
+            (
+                "maria/Abc123|200",
+                vec!["http://host.invalid/maria/Abc123|200"],
+            ),
+            (
+                "/entrar:Abc|200",
+                vec!["http://host.invalid/entrar:Abc|200"],
+            ),
+            (
+                "/painel?a=1|200",
+                vec!["http://host.invalid/painel?a=1|200"],
+            ),
+            (
+                "maria|/Abc1|200",
+                vec!["http://host.invalid/maria|/Abc1|200"],
+            ),
+            ("https://loja.exemplo|maria/Abc123", vec![]),
+            ("//loja.exemplo|maria/Abc123", vec![]),
+        ] {
+            assert_eq!(addresses(line), expected, "{line}");
+        }
     }
 
     #[test]

@@ -134,6 +134,9 @@ LOJA\TI\maria:Abc123
 LOJA\maria:maria.silva/Abc123
 LOJA\maria:Abc;123/xyz
 /entrar->LOJA\maria:Abc123
+https://loja.exemplo|maria/Abc123
+maria|/Abc123|200
+/entrar|maria|/Abc123|200
 
 ## Senha antes do @
 
@@ -475,6 +478,12 @@ conf\deploy.sh:SAUDE_URL=https://loja.exemplo/saude/pronta curl
 /busca?tela=App\Painel:index&ordem=nome
 /entrar;src\painel.aspx:pedidos
 /entrar,Usu\u00e1rio:novo/pedido
+/painel/entrar|200
+https://loja.exemplo/painel/entrar|200
+http://intranet:8080/painel/entrar|200
+ftp://10.0.0.5/pasta/arquivos|200
+/painel/entrar|/conta/sair
+/busca?q=a|b&ordem=1
 
 ## Limites conhecidos
 

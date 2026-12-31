@@ -15,13 +15,13 @@ https://loja.exemplo/entrar:LOJA/maria:Abc123
 https://loja.exemplo/entrar;maria;Abc/xyz
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 https://loja.exemplo/entrar|maria|Abc/xyz
-    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 https://loja.exemplo/entrar;200;maria;Abc/xyz
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 https://loja.exemplo/entrar;12.345-maria;Abc1/xyz
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 https://loja.exemplo/a|12345-6|v1/painel
-    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+    arquivo e pasta: URLs: 1; nomes: a; aviso de cara de credencial: 1
 loja.exemplo/entrar:maria:Abc123
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha ou documento: 1
 loja.exemplo:maria:Abc123
@@ -251,7 +251,7 @@ maria.silva//Abc123
 https://loja.exemplo/entrar;maria.silva/Abc123
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 https://loja.exemplo/entrar|200|maria.silva/Abc123
-    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 https://loja.exemplo/entrar,maria.silva/Abc123,ativo
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 https://loja.exemplo/entrar:maria.silva/Abc123
@@ -289,7 +289,7 @@ https://loja.exemplo/ir?volta=/conta&u=/entrar:maria:Abc1/xyz&ordem=nome
 /entrar;LOJA\maria:Abc123
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 /entrar|LOJA\maria:Abc123
-    arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 /entrar,LOJA\maria:Abc123
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 /entrar;200;LOJA\maria:Abc123
@@ -330,6 +330,13 @@ LOJA\maria:Abc;123/xyz
     pasta: URLs: 0
 /entrar->LOJA\maria:Abc123
     arquivo e pasta: URLs: 1; aviso de cara de credencial: 1
+https://loja.exemplo|maria/Abc123
+    arquivo e pasta: URLs: 0
+maria|/Abc123|200
+    arquivo: URLs: 1
+    pasta: URLs: 0
+/entrar|maria|/Abc123|200
+    arquivo e pasta: URLs: 1; nomes: entrar
 
 ## Senha antes do @
 
@@ -1041,6 +1048,18 @@ conf\deploy.sh:SAUDE_URL=https://loja.exemplo/saude/pronta curl
     arquivo e pasta: URLs: 1; nomes: entrar painel.aspx:pedidos
 /entrar,Usu\u00e1rio:novo/pedido
     arquivo e pasta: URLs: 1; nomes: entrar pedido u00e1rio:novo pedidos
+/painel/entrar|200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+https://loja.exemplo/painel/entrar|200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+http://intranet:8080/painel/entrar|200
+    arquivo e pasta: URLs: 1; nomes: entrar painel paineis
+ftp://10.0.0.5/pasta/arquivos|200
+    arquivo e pasta: URLs: 1; nomes: arquivos pasta pastas
+/painel/entrar|/conta/sair
+    arquivo e pasta: URLs: 1; nomes: conta entrar painel sair contas paineis
+/busca?q=a|b&ordem=1
+    arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: ordem q
 
 ## Limites conhecidos
 

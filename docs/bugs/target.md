@@ -1236,3 +1236,51 @@ como `views` e `painel`.
 primeira versão perdia um nome. Antes de confiar numa comparação, conte quantas linhas dela têm a forma que a regra
 procura, e rode também as ferramentas que a escrevem, aqui o `rg` e o `findstr` no Windows. E uma regra nova que toma o
 lugar de uma antiga precisa ser medida em tudo o que a antiga cobria.
+
+## O `wlbr target` perdia o nome que vem antes de uma barra vertical
+
+- **Data:** 2026-12-30
+- **Severidade:** média
+- **Commit:** `7313df62`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `/painel/entrar|200` e de `https://loja.exemplo/painel/entrar|200`, `entrar` não ia para a lista, e nada avisava. Com
+`;` no lugar do `|`, com um espaço antes dele ou com uma query, ia.
+
+### Causa raiz
+
+Um nome acaba num `;`, numa `,` ou num `(`, e o `|` não estava na lista: `entrar|200` era um nome só, descartado por ter
+um sinal que nenhum nome tem.
+
+### Como foi encontrado
+
+No conserto da senha de uma conta do Windows: de `/entrar|LOJA\maria:Abc123`, a senha saía, e `entrar` também.
+
+### Impacto
+
+De um arquivo com o caminho e o código de resposta separados por `|`, a lista perdia a última pasta de cada rota. O
+defeito está em todas as versões publicadas até a `0.1.0-rc.4`. A lista do alvo dizia, sobre uma credencial, que com `|`
+o último nome não entrava, como se fosse de propósito, e um teste fixava isso como certo.
+
+### Correção
+
+O primeiro `|` depois de um caminho ou de uma URL encerra o nome.
+
+Uma versão maior foi recusada, porque o defeito escondia senhas e ela as trazia de volta. Ela lia também as colunas de
+um log, como `10.0.0.5|GET|/painel|200`: a senha de `10.0.0.5|maria|/Abc123|/entrar`, que não ia para a lista, passou a
+ir em 40 de cada 100. E valia também para uma URL sem caminho: `https://loja.exemplo|maria/Abc123` virava o site
+`loja.exemplo;maria`, e a senha ia em 46 de cada 100. A revisão achou as duas coisas. A leitura de um log em colunas
+ficou para outra issue, e o `|` só encerra um nome que não pode ser parte de uma credencial.
+
+### Verificação
+
+`every_line_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, e `a_pipe_ends_the_address_as_a_semicolon_does`, em
+`crates/wlbr/src/target/urls.rs`, falham sem o conserto. `a_pipe_that_can_be_in_a_password_or_in_a_query_stays`, no
+mesmo arquivo, falha com a versão recusada. As 514 formas de senha medidas antes ficam iguais. Nenhum nome se perde em
+580 mil linhas de código público nem em 200 mil inventadas de log, de CSV e de URLs, e em quase 2 mil destas volta
+algum.
+
+**Lição:** um defeito que perde nomes pode estar escondendo senhas. Ao consertar um, meça também as formas de senha, e
+não só os nomes que voltam.
