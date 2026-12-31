@@ -7,8 +7,9 @@
   uma barra vertical sem espaço, que se perdiam. Uma linha enorme com o mesmo trecho repetido não leva mais segundos,
   uma imagem como `logo@2x.png` não é mais apontada como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na
   lista, o código de um anúncio, como o `gclid`, não é mais apontado como token, e uma saída com cor é lida como a sem
-  cor, sem deixar passar a senha dela. As rotas da tela do `gobuster`, do `nmap` e do `nikto` entram na lista. O relato
-  tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos caminhos não deram nome.
+  cor, sem deixar passar a senha dela. As rotas da tela do `gobuster`, do `nmap` e do `nikto` entram na lista, e as de
+  um log em colunas ao lado de uma senha também. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e
+  diz quantos caminhos não deram nome.
 
 ## Alterado
 
@@ -353,3 +354,31 @@ ferramentas, 8 davam todas as rotas, e agora 36. Em 1 milhão de linhas de códi
 **Para quem usa:** o `wlbr target` lê as rotas da tela do `gobuster`, do `nikto` e dos scripts `http-enum` e
 `http-robots.txt` do `nmap`. Do `ffuf`, passe o arquivo do `-of csv`. Se você montou uma lista a partir dessas saídas,
 gere-a de novo: ela pode ter perdido rotas.
+
+### O `wlbr target` perdia a rota de um log em colunas ao lado de uma senha
+
+De `10.0.0.5|usuario=ana&senha=Abc123|POST|/entrar/cliente|200`, nada ia para a lista, também com `;`, com `,`, com a
+senha vazia e com o corpo entre aspas numa tabela. De `'POST /entrar/cliente' 200`, com aspas simples, ia só `entrar`.
+
+**Por quê.** Num log de login em colunas que grava o corpo da requisição, todas as rotas sumiam.
+
+**Como funciona.** O valor de um campo de senha acaba também antes de um método e um caminho em colunas separadas, como
+`POST|/entrar`, com ou sem aspas e espaços. A senha preenchida e colada à coluna do método continua apontada, e a linha
+com a senha vazia deixa de ser. A requisição entre aspas simples é lida como a entre aspas duplas.
+
+**Onde está.** `REQUEST` e `is_glued_to_a_request`, em `crates/wlbr/src/target/field_values.rs`, e `text_to_read`, em
+`target/urls.rs`.
+
+**Limites.** Uma linha que começa por um `nome=`, como `req='POST /entrar/cliente'`, ainda é lida como uma configuração
+e não dá a rota. A senha que começa pelo mesmo separador do log, como em `|senha=|Abc123|POST|/entrar`, deixa de ser
+apontada, porque é igual a um campo vazio. Numa linha em colunas com a requisição entre aspas simples, a senha, o CPF e
+o e-mail de outra coluna também deixam de ser, como já acontecia com as aspas duplas.
+
+**Testes.** Um novo em `target.rs`, casos novos em `target.rs`, `target/field_values.rs` e `target/secrets.rs` e oito
+linhas na leitura gravada. De 8.640 leituras de log em colunas, 2.294 perdiam uma rota que a mesma linha dá com outro
+nome de campo, e agora nenhuma. Em 120 mil linhas com senhas sorteadas, nenhuma deixa um pedaço que não deixava antes.
+Em 900 mil linhas de código público e inventadas, a lista não muda.
+
+**Para quem usa:** o `wlbr target` lê a rota de um log em colunas que tem um campo de senha ao lado, e o caminho inteiro
+de uma requisição entre aspas simples. Se você montou uma lista a partir de um log assim, gere-a de novo: ela pode ter
+perdido rotas.

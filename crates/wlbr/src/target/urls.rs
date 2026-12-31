@@ -69,6 +69,13 @@ const MEDIA_SUBTYPES: &str = r"(?:[\w.-]+\+[a-z]+|(?:x-|vnd\.)[\w.-]+|\*|css|csv
 const SIGNS_AFTER_A_COLUMN: &str = ",;|\"'<>)]}";
 const PUNCTUATION_AROUND_A_DOCUMENT: &str = "\"'(),.;[]";
 
+static REQUEST_IN_SINGLE_QUOTES: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"'((?:{})\s+(?:/|(?i:{URL_START}))\S*?)'([^\w&%/]|$)",
+        REQUEST_METHODS.join("|")
+    ))
+    .unwrap()
+});
 static ADDRESS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!("(?i){URL_START}")).unwrap());
 static END_OF_A_FIELD: LazyLock<Regex> = LazyLock::new(|| Regex::new("=?[&,;|]").unwrap());
@@ -95,6 +102,7 @@ pub fn holds_an_address(line: &str) -> bool {
 
 pub fn text_to_read(line: &str) -> String {
     let line = without_escapes(line_found_by_grep(line));
+    let line = REQUEST_IN_SINGLE_QUOTES.replace_all(&line, "\"$1\"$2");
     without_media_types(&line)
 }
 

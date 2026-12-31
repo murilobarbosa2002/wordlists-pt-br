@@ -975,6 +975,22 @@ level=info usuario=ana senha= request="POST /entrar/cliente" status=200
     arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
 10.0.0.5|usuario=ana&senha=|302|POST /entrar/cliente
     arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+10.0.0.5|usuario=ana&senha=|POST|/entrar/cliente|200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+10.0.0.5|usuario=ana&senha=Abc123|POST|/entrar/cliente|200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes; aviso de senha: 1
+10.0.0.5|usuario=ana&senha=Abc123|POST   |/entrar/cliente|200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes; aviso de senha: 1
+10.0.0.5,usuario=ana&senha=Abc123,POST,"/entrar/cliente",200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes; aviso de senha: 1
+10.0.0.5 | "usuario=ana&senha=" | POST | /entrar/cliente | 200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+10.0.0.5 | "usuario=ana&senha=" | 200 | POST      "/entrar/cliente"
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+'POST /entrar/cliente' 200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+'POST https://loja.exemplo/entrar/cliente' 200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
 usuario=ana senha= request=[POST /entrar/cliente] 200
     arquivo e pasta: URLs: 1; nomes: cliente entrar clientes; aviso de senha: 1
 usuario=ana senha=Abc123,[POST /entrar/cliente] 200

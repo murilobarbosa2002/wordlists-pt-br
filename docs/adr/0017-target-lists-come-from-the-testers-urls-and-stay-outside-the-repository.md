@@ -26,7 +26,9 @@ relato tem um aviso para cada tipo de dado, e uma linha com mais de um aparece s
 caminhos entre aspas não deram nome, sem mostrá-los, e, sem o `--host`, de que sites vieram os nomes. O nome de um site
 só aparece se foi escrito como numa URL, numa linha sem aviso e sem `@`, e se não tem cara de dado pessoal ou de token:
 os outros são só contados. A decisão é a mesma. Emendado (2026-12-31): a senha colada a uma requisição por um sinal que
-não separa colunas, como em `[senha=Abc123][POST /entrar]`, também é apontada, e a rota entra na lista.
+não separa colunas, como em `[senha=Abc123][POST /entrar]`, também é apontada, e a rota entra na lista. O mesmo vale
+para a colada à coluna do método, quando o caminho está na coluna seguinte, como em
+`10.0.0.5|senha=Abc123|POST|/entrar`.
 
 ## Contexto
 
@@ -94,9 +96,9 @@ Nada confere esta conta, e o script que a fez não está no repositório.
   cara de ano e alguns tokens com menos de 32 caracteres seguidos. Uma senha só é apontada antes do `@`, depois do
   endereço e do usuário, como em `endereço:usuário:senha`, antes de uma URL, como em `usuário:senha:https://`, ou num
   parâmetro, num campo colado a uma URL que vem depois de um `=`, num campo colado a uma requisição por um sinal que não
-  separa colunas, num campo de um `multipart/form-data` ou numa linha `NOME=valor` com `senha`, `password`, `passwd` ou
-  `pwd` no nome, ou com `pass` como palavra inteira. O que só tem a forma de uma credencial, como
-  `endereço;usuário;senha`, sai num aviso próprio, e só quando dava um nome. Em alguns formatos, um pedaço de senha
+  separa colunas ou à coluna do método, num campo de um `multipart/form-data` ou numa linha `NOME=valor` com `senha`,
+  `password`, `passwd` ou `pwd` no nome, ou com `pass` como palavra inteira. O que só tem a forma de uma credencial,
+  como `endereço;usuário;senha`, sai num aviso próprio, e só quando dava um nome. Em alguns formatos, um pedaço de senha
   ainda passa, quase sempre sem aviso: os casos conhecidos estão em [a lista do alvo](../guide/target-list.md).
 - A trava do repositório procura o arquivo `crates/wlbr/Cargo.toml` nas pastas acima. Um teste a confere contra este
   repositório, para ela não morrer se a pasta mudar de nome.

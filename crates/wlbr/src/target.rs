@@ -2253,6 +2253,14 @@ mod tests {
             "senha= [POST /entrar/cliente] 200",
             "level=info usuario=ana senha= request=\"POST /entrar/cliente\" status=200",
             "10.0.0.5|usuario=ana&senha=|302|POST /entrar/cliente",
+            "10.0.0.5|usuario=ana&senha=|POST|/entrar/cliente|200",
+            "10.0.0.5;usuario=ana&senha=;302;POST;/entrar/cliente;200",
+            "10.0.0.5,\"usuario=ana&senha=\",POST,/entrar/cliente,200",
+            "10.0.0.5 | \"usuario=ana&senha=\" | POST | /entrar/cliente | 200",
+            "10.0.0.5 | \"usuario=ana&senha=\" | 200 | POST | \"/entrar/cliente\"",
+            "10.0.0.5 | \"usuario=ana&senha=\" | POST      \"/entrar/cliente\"",
+            "10.0.0.5||usuario=ana&senha=||POST||/entrar/cliente||200",
+            "INSERT INTO log VALUES (1,'usuario=ana&senha=','POST    ','/entrar/cliente',200);",
             "10.0.0.5|usuario=ana&senha=|302|[POST /entrar/cliente]|200",
             "[usuario=ana senha=][10:20:30][POST /entrar/cliente] 200",
             "api_key= [POST /entrar/cliente] 200",
@@ -2277,6 +2285,11 @@ mod tests {
             "\"senha=QWJjMTI=\",\"POST /entrar/cliente\",\"200\"",
             "ana.log:12:senha=QWJjMTI=;POST /entrar/cliente;200",
             "usuario=ana senha=Abc123,[POST /entrar/cliente] 200",
+            "10.0.0.5|usuario=ana&senha=Abc123|POST|/entrar/cliente|200",
+            "10.0.0.5;usuario=ana&senha=Abc1/xyz;POST;/entrar/cliente;200",
+            "10.0.0.5|usuario=ana&senha=Abc123|POST   |/entrar/cliente|200",
+            "10.0.0.5|usuario=ana&senha=)Abc123|POST|/entrar/cliente|200",
+            "10.0.0.5,usuario=ana&senha=Abc123,POST,\"/entrar/cliente\",200",
             "usuario=ana senha=Abc123](POST /entrar/cliente) 200",
             "usuario=ana senha = Abc123][POST /entrar/cliente] 200",
             "usuario=ana senha= request=[POST /entrar/cliente] 200",
@@ -2288,6 +2301,34 @@ mod tests {
                 assert_eq!(personal_data_in(&report), [1], "{line}");
             }
         }
+    }
+
+    #[test]
+    fn a_request_in_single_quotes_gives_the_whole_path() {
+        for line in [
+            "'POST /entrar/cliente' 200",
+            "10.0.0.5 - 'POST /entrar/cliente', 200",
+            "['POST /entrar/cliente'] 200",
+            "'POST https://loja.exemplo/entrar/cliente' 200",
+            "$this->pedir('GET /entrar/cliente');",
+            "'GET /entrar/cliente'",
+            "10.0.0.5|'POST /entrar/cliente'|200",
+            "{\"message\":\"Nenhuma rota para 'GET /entrar/cliente'\"}",
+            "Nenhuma rota para 'GET /entrar/cliente'.",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let paths = read_as(lone_word, line).0.paths;
+                for name in ["entrar", "cliente"] {
+                    assert!(paths.iter().any(|path| path == name), "{line}");
+                }
+            }
+        }
+        for line in ["'GET /copo/d'agua' 200", "'POST /entrar'|'ana'|'Abc123/d'"] {
+            let paths = read_as(LoneWord::IsAPath, line).0.paths;
+            assert!(!paths.iter().any(|path| path == "d"), "{line}");
+        }
+        let with_a_probe = read_as(LoneWord::IsAPath, "'GET /busca?q=x'&ordem=nome' 200").0;
+        assert_eq!(with_a_probe.parameters, ["ordem", "q"]);
     }
 
     #[test]

@@ -12,10 +12,12 @@ const SIGNS_BEFORE_A_FIELD: &str = "&;,|";
 const SIGNS_AFTER_A_VALUE: &str = "&\"'`<>";
 const SIGNS_AFTER_AN_EMPTY_VALUE: &str = ";,|)]}";
 const SIGNS_AFTER_A_QUOTED_TEXT: &str = "&\"'|`<>,;:.#\\)]}";
+const BETWEEN_COLUMNS: &str = r#"["']?\s*[;,|]{1,2}\s*["']?"#;
 const NAME: &str = r"(?:[\w.\[\]-]|%[[:xdigit:]]{2})+=";
 
+static METHOD: LazyLock<String> = LazyLock::new(|| format!("(?:{})", REQUEST_METHODS.join("|")));
 static REQUEST: LazyLock<String> =
-    LazyLock::new(|| format!(r"(?:{})\s+/", REQUEST_METHODS.join("|")));
+    LazyLock::new(|| format!(r#"{}(?:\s+["']?|{BETWEEN_COLUMNS})/"#, *METHOD));
 static NEXT_FIELD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
         r#"^[{SIGNS_BEFORE_A_FIELD}](?:{NAME}|(?i:{URL_START})|["']?{})"#,
@@ -41,6 +43,13 @@ static REQUEST_IN_THE_SAME_WORD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
         r"^[^\w\s/{SIGNS_AFTER_A_VALUE}]?[^\w\s/{SIGNS_BEFORE_A_FIELD}{SIGNS_AFTER_A_VALUE}]{}",
         *REQUEST
+    ))
+    .unwrap()
+});
+static REQUEST_IN_COLUMNS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r#"^[;,|]{}(?:\s+["']|{BETWEEN_COLUMNS})/"#,
+        *METHOD
     ))
     .unwrap()
 });
@@ -79,13 +88,30 @@ pub fn value_of_a_field(rest: &str, place: Place) -> Range<usize> {
     if place == Place::Parameter && is_a_probe(quote, inside, closing) {
         1..1 + end_without_quotes(inside, place)
     } else {
-        0..end_before_an_address(&rest[..closing.map_or(rest.len(), |closing| closing + 2)])
+        let end = closing.map_or(rest.len(), |closing| closing + 2);
+        let next_to_the_quote = end + usize::from(rest[end..].starts_with('/'));
+        0..end_before_an_address(&rest[..next_to_the_quote]).min(end)
     }
 }
 
 pub fn is_glued_to_a_request(value: &str, after_the_value: &str) -> bool {
-    let is_empty = value.starts_with(|sign| SIGNS_AFTER_AN_EMPTY_VALUE.contains(sign));
-    !is_empty && !value.starts_with(QUOTES) && REQUEST_IN_THE_SAME_WORD.is_match(after_the_value)
+    let can_be_empty = value.starts_with(|sign| SIGNS_AFTER_AN_EMPTY_VALUE.contains(sign));
+    let is_in_the_same_word = !can_be_empty && REQUEST_IN_THE_SAME_WORD.is_match(after_the_value);
+    let is_in_the_next_column =
+        !is_a_column(value, after_the_value) && REQUEST_IN_COLUMNS.is_match(after_the_value);
+    !value.starts_with(QUOTES) && (is_in_the_same_word || is_in_the_next_column)
+}
+
+fn is_a_column(value: &str, after_the_value: &str) -> bool {
+    let mut signs = value.chars();
+    let (Some(first), second) = (signs.next(), signs.next()) else {
+        return false;
+    };
+    if SIGNS_BEFORE_A_FIELD.contains(first) {
+        after_the_value.starts_with(first)
+    } else {
+        SIGNS_AFTER_AN_EMPTY_VALUE.contains(first) && !second.is_some_and(char::is_alphanumeric)
+    }
 }
 
 fn is_a_probe(quote: char, inside: &str, closing: Option<usize>) -> bool {
@@ -203,6 +229,11 @@ mod tests {
             ("a=1 senha='-- POST /b", "'-- "),
             ("a=1 senha=' [POST /b] 200", "' ["),
             ("a=1 senha='\tPOST\t/b\t200", "'\t"),
+            ("a=1 senha=\" | POST | /b | 200", "\" | "),
+            ("a=1 senha=\"|POST|/b|200", "\"|"),
+            ("a=1 senha=\" | 200 | POST | \"/b\"", "\" | 200 | "),
+            ("a=1 senha=\" | POST      \"/b\"", "\" | "),
+            ("a=1 senha='x'/b", "'x'"),
             ("a=1 senha='Abc post /b", "'Abc post /b"),
             ("a=1 senha=' + \"Abc /x\"", "' + \"Abc /x\""),
             ("?senha=' HTTP/1.1", "' HTTP/1.1"),
@@ -252,6 +283,14 @@ mod tests {
             ("senha=Abc|GET /b", "Abc"),
             ("senha=Abc,\"GET /b\"", "Abc"),
             ("senha=Abc;GET\t/b", "Abc"),
+            ("senha=Abc|GET|/b|200", "Abc"),
+            ("senha=Abc;GET;/b", "Abc"),
+            ("senha=Abc,GET,/b", "Abc"),
+            ("senha=Abc,\"GET\",\"/b\"", "Abc"),
+            ("senha=Abc|GET  |/b", "Abc"),
+            ("senha=Abc||GET||/b", "Abc|"),
+            ("senha=Abc|GET \"/b\"", "Abc"),
+            ("senha=Abc|GET|b", "Abc|GET|b"),
             ("senha=Abc;[GET /b]", "Abc"),
             ("senha=Abc=|GET /b", "Abc="),
             ("senha=Abc==,\"GET /b\"", "Abc=="),
@@ -285,6 +324,7 @@ mod tests {
             "a=1 senha=POST  /b  200",
             "a=1 senha=\"POST\t/b\"\t200",
             "senha=[POST /b] 200",
+            "a=1 senha=|POST|/b|200",
         ] {
             assert_eq!(value_in(line), "", "{line}");
         }
