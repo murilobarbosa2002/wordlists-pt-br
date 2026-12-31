@@ -99,6 +99,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-31 | Lista do alvo | O código de um anúncio escondia um token de verdade no relato do `wlbr target` | Média | `2ed5575e` | [target.md](target.md) |
 | 2026-12-31 | Lista do alvo | O `wlbr target` perdia a rota de um log depois de uma senha vazia | Média | `dbfab3d4` | [target.md](target.md) |
 | 2026-12-31 | Lista do alvo | O `wlbr target` lia mal uma saída com cor | Alta | `6e1b3a6f` | [target.md](target.md) |
+| 2026-12-31 | Lista do alvo | O `wlbr target` perdia as rotas da tela do `gobuster`, do `nmap` e do `nikto` | Média | `2d040916` | [target.md](target.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.

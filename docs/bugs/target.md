@@ -1658,3 +1658,61 @@ reescreve no meio, como `Progress: 5 / 18`, um retorno ao começo e `/entrar`.
 
 **Lição:** uma saída gravada em que quase nada é lido já mostra o defeito. Ao gravar uma, compare-a com a mesma saída
 sem o que ela tem de diferente, e olhe também o que ela põe a mais na lista.
+
+## O `wlbr target` perdia as rotas da tela do `gobuster`, do `nmap` e do `nikto`
+
+- **Data:** 2026-12-31
+- **Severidade:** média
+- **Commit:** `2d040916`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+Da tela do `gobuster` 3.8.2, com 10 rotas, nenhuma ia para a lista, e nada avisava. Do `http-enum` do `nmap` também não,
+e do `http-robots.txt` ia só o último caminho de cada linha. Do `nikto`, nenhum. Da linha em que o `hydra` diz o
+formulário que vai atacar, `http-post-form://loja.exemplo:80/conta/entrar:usuario=^USER^...`, ia só `conta`.
+
+### Causa raiz
+
+A leitura aceita um caminho no começo da linha, depois de um método ou no fim dela, e com a `/`. O `gobuster` deixou de
+escrever a `/` na 3.8.1, de 27/08/2025, e a linha passou a começar por uma palavra comum, completada com espaços até o
+`(Status: 200)`. O `nmap` põe um `|` antes do caminho, e o `nikto`, um `+` e às vezes um número, e os dois escrevem um
+texto depois. Na linha do `hydra`, o que vem depois do `:` tem a forma de um usuário e uma senha, e o último nome do
+endereço saía com eles.
+
+### Como foi encontrado
+
+Ao gravar a saída de ferramentas de verdade para os [testes da leitura](../../crates/wlbr/tests/reading/README.md).
+
+### Impacto
+
+De 37 formas de linha dessas ferramentas, tiradas de saídas gravadas e do código delas, 29 perdiam uma rota ou mais. O
+defeito está em todas as versões publicadas até a `0.1.0-rc.4`.
+
+### Correção
+
+`addresses_on_the_screen_of_a_tool`, em `target/screens_of_tools.rs`, conhece a forma de cada linha, com o que vem antes
+e depois do caminho. Uma palavra sem a `/` só entra com o `(Status: 200)` depois dela e com o alinhamento do `gobuster`,
+que completa a palavra com espaços até 20 colunas. Por isso uma wordlist numa pasta continua sem ser lida.
+
+A revisão recusou duas versões. A primeira não olhava o alinhamento: `Abc123 (Status: 200)`, que um programa de força
+bruta pode escrever, ia para a lista. A segunda lia a linha do `hydra` de qualquer serviço, e em
+`cisco-enable://(2 targets):23/Abc123` o que vem depois da porta pode ser uma senha. Agora ela só vale para `http`.
+
+A tela do `ffuf` ficou de fora. Ela escreve a palavra testada e o resultado, e não diz se a palavra foi para o caminho
+ou para uma senha: a linha de `-d "senha=FUZZ"` é igual. A senha achada iria para a lista.
+
+### Verificação
+
+`every_tool_output_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, e
+`the_screen_of_a_tool_is_read_from_a_file_and_from_a_folder`, em `crates/wlbr/src/target.rs`, falham sem o conserto.
+`what_can_be_a_password_or_a_common_text_is_not_a_path`, em `target/screens_of_tools.rs`, guarda o que não pode entrar.
+De 24 formas de linha com uma senha inventada, só passam mais as duas em que a ferramenta põe um caminho naquele lugar,
+como `+ /Abc123: texto`, e 3 em cada 100 de uma em que o número de espaços coincide com o do `gobuster`.
+
+Foram rodados o `gobuster` 3.8.2, o `nmap` 7.98, o `nikto` 2.1.5 e o `hydra` 9.6. As linhas das outras versões saíram do
+código, e a do `nikto` com um número entre colchetes, como `+ [001436] /admin/:`, de uma leitura parcial dele, sem uma
+saída que a mostre.
+
+**Lição:** uma ferramenta muda a saída dela numa versão pequena. Grave a saída com o número da versão, e confira a forma
+no código da ferramenta antes de escrever a regra.
