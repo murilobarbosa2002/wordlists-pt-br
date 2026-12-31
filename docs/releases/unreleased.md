@@ -6,8 +6,9 @@
   do método, como o do Gin, a que vem entre colchetes depois de uma senha vazia e o último nome de um caminho seguido de
   uma barra vertical sem espaço, que se perdiam. Uma linha enorme com o mesmo trecho repetido não leva mais segundos,
   uma imagem como `logo@2x.png` não é mais apontada como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na
-  lista, e o código de um anúncio, como o `gclid`, não é mais apontado como token. O relato tem um aviso para cada tipo
-  de dado, com a senha primeiro, e diz quantos caminhos não deram nome.
+  lista, o código de um anúncio, como o `gclid`, não é mais apontado como token, e uma saída com cor é lida como a sem
+  cor, sem deixar passar a senha dela. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos
+  caminhos não deram nome.
 
 ## Alterado
 
@@ -290,3 +291,36 @@ some. De 360 mil senhas sorteadas, nenhuma deixa um pedaço que não deixava ant
 **Para quem usa:** o `wlbr target` lê a rota de um log que vem depois de uma senha vazia, também entre colchetes ou
 separada por uma tabulação. Se você montou uma lista com a `0.1.0-rc.3` ou a `0.1.0-rc.4` a partir de um log de login,
 gere-a de novo: ela pode ter perdido rotas.
+
+### O `wlbr target` lia mal uma saída com cor
+
+Da saída do `grep -rn --color=always`, um nome ia para a lista, e da mesma saída sem cor vão 15. A senha de uma URL
+colorida não era apontada, e de um CSV em que o `grep` coloria o usuário, um pedaço da senha ia para a lista sem aviso.
+O mesmo valia para um log em JSON com o código escrito, como em `\u001b[32m`.
+
+**Por quê.** Quem guarda a saída de uma ferramenta com as cores perdia quase todas as rotas dela, e uma senha podia ir
+para o `ffuf`, que a pediria ao alvo.
+
+**Como funciona.** Antes da leitura, o comando tira do texto os códigos de cor do terminal, os de apagar e o título da
+aba, também os escritos, como `\u001b[32m`, `\x1b[32m`, `\033[32m`, `\e[32m`, `#033[32m`, no `syslog`, e `^[[32m`, na
+saída do `cat -v`. O que está em volta fica junto, como na tela. O código que move o cursor vira um espaço, menos no
+começo da linha e logo depois de uma aspa.
+
+**Onde está.** `without_terminal_codes`, em `crates/wlbr/src/target/terminal_codes.rs`, chamada por `count_names`, em
+`target.rs`.
+
+**Limites.** O código que perdeu o caractere ESC, como `[32m`, continua no texto: a URL colada a ele não é lida, e a
+senha perto dele ainda pode ir para a lista. O texto de um link clicável do terminal não é lido, mas a URL dele é, às
+vezes sem o último nome. Uma linha que o progresso reescreve no meio continua com o que estava antes. A saída com cor do
+`ffuf`, do `feroxbuster`, do `nuclei` e do `rsyslog` não foi gravada: só foram conferidas linhas escritas à mão, a
+partir do formato conhecido.
+
+**Testes.** Sete em `target/terminal_codes.rs`, três em `target.rs`, um deles com pedaços de linha sorteados, um que
+compara a saída gravada do `grep` com e sem cor, e cinco linhas na leitura gravada. Os 573 casos gravados foram postos
+em cinco formatos de log, com os códigos em até dez lugares: de 74.490 leituras, 32.649 eram diferentes da linha sem
+código e 12.772 perdiam o aviso, e agora quatro são diferentes, e nenhuma perde o aviso. Em 1 milhão de linhas sem cor,
+nada muda.
+
+**Para quem usa:** o `wlbr target` lê uma saída com cor, como a do `grep --color=always`, do mesmo jeito que a sem cor,
+e aponta as senhas dela. Se você montou uma lista a partir de uma saída assim, gere-a de novo e leia os avisos: ela pode
+ter um pedaço de senha e ter perdido rotas.

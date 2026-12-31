@@ -163,6 +163,15 @@ fn every_tool_output_is_read_as_recorded() {
 }
 
 #[test]
+fn the_colors_of_grep_do_not_change_what_is_read() {
+    let read = |name: &str| {
+        let text = fs::read_to_string(recorded(TOOL_OUTPUTS).join(name)).unwrap();
+        describe_reading("", &text)
+    };
+    assert_eq!(read("grep-3.12-cor.txt"), read("grep-3.12-n.txt"));
+}
+
+#[test]
 fn no_password_reaches_the_list_outside_the_known_limits() {
     let lines = fs::read_to_string(recorded(EXPECTED_LINES)).unwrap();
     let tool_outputs = fs::read_to_string(recorded(EXPECTED_TOOL_OUTPUTS)).unwrap();

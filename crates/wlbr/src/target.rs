@@ -20,6 +20,7 @@ mod settings_found_by_grep;
 mod signed_users;
 pub mod sites;
 pub mod sites_of_the_names;
+mod terminal_codes;
 mod urls;
 mod values;
 mod windows_accounts;
@@ -54,6 +55,7 @@ use secrets::{Certainty, Secret, SecretKind, secrets_in, without_secrets};
 use settings_found_by_grep::password_of_a_setting_found_by_grep;
 use sites::Site;
 use sites_of_the_names::{SiteSummary, SitesOfTheNames};
+use terminal_codes::without_terminal_codes;
 use urls::{Ending, FoundUrl, find_urls, has_no_site, text_to_read};
 
 const MAX_LENGTH: usize = 100;
@@ -139,6 +141,7 @@ pub fn count_names(
     sites: &[Site],
     usage: &mut NameUsage,
 ) -> TextReport {
+    let text = &*without_terminal_codes(text);
     let mut report = TextReport::default();
     let mut form = FormPart::Outside;
     let parts_of_keys = lines_of_keys(text);
@@ -3142,7 +3145,52 @@ mod tests {
         "%2F",
     ];
 
+    #[test]
+    fn a_password_in_a_colored_output_is_reported() {
+        for line in [
+            "\x1b[32mhttps://loja.exemplo/area?senha=Abc123\x1b[0m",
+            "\x1b[35mrecon/.env\x1b[m\x1b[36m:\x1b[m\x1b[32m3\x1b[m\x1b[36m:\x1b[mDB_\x1b[1;31mPASSWORD\x1b[m=Abc123",
+            "\x1b[2K\x1b[1Grecon/.env:3:DB_PASSWORD=Abc123",
+            r#"{"log":"\u001b[1G\u001b[0Krecon/.env:3:DB_PASSWORD=Abc123\n"}"#,
+            "Dec 31 10:20:30 web loja[812]: #033[32mhttps://loja.exemplo/area?senha=Abc123#033[0m",
+            r#"{"log":"\u001b[32mhttps://loja.exemplo/area?senha=Abc123\u001b[0m\n"}"#,
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let report = read_as(lone_word, line).1;
+                assert_eq!(personal_data_in(&report), [1], "{line:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_password_beside_a_colored_user_never_reaches_the_list() {
+        let line = "https://loja.exemplo/area;\x1b[01;31m\x1b[Kmaria\x1b[m\x1b[K;Abc/xyz";
+        for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+            let (lists, report) = read_as(lone_word, line);
+            assert!(!lists.paths.iter().any(|path| path == "xyz"));
+            assert_eq!(credentials_in(&report), [1]);
+        }
+    }
+
     proptest::proptest! {
+        #[test]
+        fn the_colors_of_a_terminal_do_not_change_what_is_read(
+            pieces in proptest::collection::vec(
+                proptest::sample::select(PIECES_OF_A_LINE.to_vec()),
+                1..10,
+            ),
+            color in proptest::sample::select(vec!["\x1b[1;31m\x1b[K", "\x1b[m", r"\u001b[32m"]),
+        ) {
+            let colored: String = pieces.iter().flat_map(|piece| [color, piece]).collect();
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let (lists, report) = read_as(lone_word, &pieces.concat());
+                let (colored_lists, colored_report) = read_as(lone_word, &colored);
+                proptest::prop_assert_eq!(colored_lists.paths, lists.paths);
+                proptest::prop_assert_eq!(colored_lists.parameters, lists.parameters);
+                proptest::prop_assert_eq!(colored_report.lines_to_check, report.lines_to_check);
+            }
+        }
+
         #[test]
         fn a_secret_never_reaches_the_list(
             first in "[A-Z][a-z]{3,5}",

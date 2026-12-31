@@ -34,8 +34,8 @@ grep-3.12-contexto.txt
     arquivo: URLs: 4; nomes: api config consultar conta entrar estoque projeto v1 contas estoques projetos; aviso de senha: 2 3
     pasta: URLs: 2; nomes: api consultar estoque v1 estoques; aviso de senha: 2 3
 grep-3.12-cor.txt
-    arquivo: URLs: 7; nomes: config; aviso de senha: 3 4 9 11; aviso de e-mail ou conta: 10
-    pasta: URLs: 0
+    arquivo: URLs: 8; nomes: config conta entrar painel projeto api consultar estoque loja.exemplo relatorios v1 contas paineis projetos estoques; aviso de senha: 3 4 9 11; caminhos sem nome: 1
+    pasta: URLs: 6; nomes: painel api config consultar conta entrar estoque loja.exemplo projeto relatorios v1 paineis contas estoques projetos; aviso de senha: 3 4 9 11; caminhos sem nome: 1
 grep-3.12-n.txt
     arquivo: URLs: 8; nomes: config conta entrar painel projeto api consultar estoque loja.exemplo relatorios v1 contas paineis projetos estoques; aviso de senha: 3 4 9 11; caminhos sem nome: 1
     pasta: URLs: 6; nomes: painel api config consultar conta entrar estoque loja.exemplo projeto relatorios v1 paineis contas estoques projetos; aviso de senha: 3 4 9 11; caminhos sem nome: 1
