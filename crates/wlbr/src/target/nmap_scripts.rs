@@ -6,11 +6,13 @@ use regex::{Captures, Regex};
 use crate::target::credentials::starts_with_a_domain;
 use crate::target::grep::{is_a_file, text_after_the_file, text_of_a_line_around};
 use crate::target::text_in_lines::TextInLines;
+use crate::text_decoding::decode_utf8_or_latin1;
 use crate::url_terms::has_scheme;
 
 const NAME_OF_THE_RULES: &str = "| http-robots.txt: ";
 const START_OF_A_LINE: &str = "| ";
 const START_OF_THE_LAST_LINE: &str = "|_";
+const NO_BREAK_SPACE: char = '\u{a0}';
 const START_OF_A_PATTERN: [char; 3] = ['/', '*', '?'];
 
 static HEADER_OF_THE_RULES: LazyLock<Regex> = LazyLock::new(|| {
@@ -19,19 +21,27 @@ static HEADER_OF_THE_RULES: LazyLock<Regex> = LazyLock::new(|| {
 });
 static OUTPUT_IN_XML: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"<script id="([^"\n]+)" output="([^"\n]*)""#).unwrap());
+static LINE_OF_A_SCRIPT: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^\s*(?:\||</?(?:elem|hostscript|ports?|script|table)\b)").unwrap()
+});
+static ESCAPED_LETTERS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?:\\x[89A-F][0-9A-F])+").unwrap());
 static ENTITIES: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"&(?:amp|apos|gt|lt|quot);|(?:&#(?:x[0-9A-Fa-f]{1,6}|[0-9]{1,7});)+").unwrap()
 });
 
 pub fn with_the_scripts_of_nmap_in_lines(text: &str) -> TextInLines<'_> {
-    if !OUTPUT_IN_XML.is_match(text) && !text.contains(NAME_OF_THE_RULES) {
+    let has_a_script = OUTPUT_IN_XML.is_match(text)
+        || text.contains(NAME_OF_THE_RULES)
+        || ESCAPED_LETTERS.is_match(text);
+    if !has_a_script {
         return TextInLines::unchanged(text);
     }
     let lines: Vec<(usize, Cow<'_, str>)> = (1..)
         .zip(text.lines())
         .flat_map(|(number, line)| {
             let lines = with_the_outputs_in_lines(line).into_iter();
-            lines.map(move |line| (number, line))
+            lines.map(move |line| (number, with_the_letters(line)))
         })
         .collect();
     let mut text = String::with_capacity(text.len());
@@ -83,6 +93,19 @@ fn lines_of_a_script(name: &str, output: &str) -> Vec<String> {
         last.replace_range(..START_OF_A_LINE.len(), START_OF_THE_LAST_LINE);
     }
     lines
+}
+
+fn with_the_letters(line: Cow<'_, str>) -> Cow<'_, str> {
+    if !LINE_OF_A_SCRIPT.is_match(text_in_the_file(&line)) || !ESCAPED_LETTERS.is_match(&line) {
+        return line;
+    }
+    let letters = |escaped: &Captures| {
+        let bytes = escaped[0]
+            .split("\\x")
+            .filter_map(|byte| u8::from_str_radix(byte, 16).ok());
+        decode_utf8_or_latin1(&Vec::from_iter(bytes))
+    };
+    Cow::Owned(ESCAPED_LETTERS.replace_all(&line, letters).into_owned())
 }
 
 fn without_entities(output: &str) -> Cow<'_, str> {
@@ -140,7 +163,7 @@ fn may_be_of_another_script(line: &str) -> bool {
     let Some(text) = text_of_a_script(line) else {
         return true;
     };
-    text.starts_with(char::is_whitespace)
+    text.starts_with(|letter: char| letter.is_ascii_whitespace())
         || rules_in(line).any(|rule| {
             rule.contains(':') && !rule.starts_with(START_OF_A_PATTERN) && !has_scheme(rule)
         })
@@ -149,7 +172,7 @@ fn may_be_of_another_script(line: &str) -> bool {
 fn rules_in(line: &str) -> impl Iterator<Item = &str> {
     text_of_a_script(line)
         .unwrap_or_default()
-        .split_whitespace()
+        .split_ascii_whitespace()
 }
 
 fn text_of_a_script(line: &str) -> Option<&str> {
@@ -167,6 +190,7 @@ fn text_in_the_file(line: &str) -> &str {
 }
 
 fn address_of_a_rule(rule: &str) -> Option<String> {
+    let rule = rule.trim_matches(NO_BREAK_SPACE);
     let path = rule.trim_start_matches('*');
     let is_after_a_domain = || {
         path.split_once('/')
@@ -328,6 +352,60 @@ mod tests {
             read(text),
             numbered(&[(1, "/a"), (2, "<script id=\"a\" src=\"/a.js\">")])
         );
+    }
+
+    #[test]
+    fn a_letter_that_nmap_writes_as_bytes_is_undone() {
+        for (line, expected) in [
+            (r"|   /usu\xC3\xA1rios/: Pasta", "|   /usuários/: Pasta"),
+            (r"|_http-title: P\xE1gina", "|_http-title: Página"),
+            (r"a.txt:9:| /a\xC3\xA7\xC3\xA3o/", "a.txt:9:| /ação/"),
+            (r"<elem>/in\xC3\xADcio</elem>", "<elem>/início</elem>"),
+            (
+                r"</script><script><elem>/in\xC3\xADcio",
+                "</script><script><elem>/início",
+            ),
+            (
+                r"| \x1B \x41 \xc3\xa1 C:\xampp",
+                r"| \x1B \x41 \xc3\xa1 C:\xampp",
+            ),
+            (r"LOJA\xB12maria:Abc123", r"LOJA\xB12maria:Abc123"),
+            (
+                r"GET /usu\xC3\xA1rios HTTP/1.1",
+                r"GET /usu\xC3\xA1rios HTTP/1.1",
+            ),
+        ] {
+            assert_eq!(read(line), numbered(&[(1, expected)]), "{line}");
+        }
+        assert_eq!(
+            read(r#"<script id="a" output="&#xa;/usu\xC3\xA1rios/"/>"#),
+            numbered(&[
+                (1, r#"<script id="a"/>"#),
+                (1, "| a: "),
+                (1, "|_/usuários/")
+            ])
+        );
+    }
+
+    #[test]
+    fn a_space_without_a_break_does_not_split_a_rule() {
+        let header = "| http-robots.txt: 3 disallowed entries ";
+        for rules in [
+            "|_\u{a0}/minha/ admin /a\u{a0}b/",
+            r"|_\xC2\xA0/minha/ admin /a\xC2\xA0b/",
+        ] {
+            assert_eq!(
+                read(&format!("{header}\n{rules}")),
+                numbered(&[
+                    (1, header),
+                    (2, "| "),
+                    (2, "| /minha/"),
+                    (2, "| /admin"),
+                    (2, "| /a\u{a0}b/"),
+                ]),
+                "{rules}"
+            );
+        }
     }
 
     #[test]

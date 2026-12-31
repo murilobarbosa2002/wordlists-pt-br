@@ -1314,6 +1314,12 @@ https://loja.exemplo/painel/,200,1234,text/event-stream
 [package]
     arquivo: URLs: 1
     pasta: URLs: 0
+|   /usu\xC3\xA1rios/: Usuarios
+    arquivo e pasta: URLs: 1; nomes: usu%C3%A1rios usuarios
+|   /entrar?senha=\xC3\xA7Abc1/xyz: Pasta
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha; aviso de senha: 1
+<script id="http-enum" output="&#xa;  /relat\xC3\xB3rios/: Pasta&#xa;"/>
+    arquivo e pasta: URLs: 1; nomes: relat%C3%B3rios relatorios
 
 ## Limites conhecidos
 

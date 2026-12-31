@@ -3442,6 +3442,18 @@ mod tests {
     }
 
     #[test]
+    fn a_letter_written_as_bytes_by_nmap_is_read_like_the_letter() {
+        for (escaped, plain) in [
+            (r"/usu\xC3\xA1rios/", "/usuários/"),
+            (r"/entrar?senha=\xC3\xA7Abc1/xyz", "/entrar?senha=çAbc1/xyz"),
+        ] {
+            let read = |path: &str| read_as(LoneWord::IsIgnored, &format!("|   {path}: Pasta"));
+            assert_eq!(read(escaped), read(plain), "{escaped}");
+            assert_ne!(read(plain).0.paths, Vec::<String>::new());
+        }
+    }
+
+    #[test]
     fn a_word_in_the_rules_of_nmap_does_not_hide_the_others() {
         let text = "| http-robots.txt: 4 disallowed entries \n|_/painel/ admin /conta/ index.php\n";
         for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {

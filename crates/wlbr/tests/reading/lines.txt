@@ -608,6 +608,9 @@ https://loja.exemplo/odata/Pedidos/$count
 https://loja.exemplo/FUZZ/admin?FUZZ=1
 https://loja.exemplo/painel/,200,1234,text/event-stream
 [package]
+|   /usu\xC3\xA1rios/: Usuarios
+|   /entrar?senha=\xC3\xA7Abc1/xyz: Pasta
+<script id="http-enum" output="&#xa;  /relat\xC3\xB3rios/: Pasta&#xa;"/>
 
 ## Limites conhecidos
 
