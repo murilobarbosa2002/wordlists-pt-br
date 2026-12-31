@@ -4,7 +4,7 @@ O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir da
 
 **A lista pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`.** Siga os passos na ordem: montar, conferir e só então rodar.
 
-**Esta página descreve o código da `main`.** A `0.1.0-rc.4` deixa passar também, sem aviso, a senha de uma conta do Windows numa coluna, como a de `/entrar;LOJA\maria:Abc123`, e, num arquivo passado direto, a de `loja.exemplo/entrar;LOJA\maria:Abc123` e a de `.\maria:Abc123` sozinha na linha. As anteriores a ela deixam passar mais, como a de `loja.exemplo/login.php:52998224725:Abc123` e a de `maria:https://loja.exemplo/entrar:Abc1/xyz`. Até a próxima versão, [compile o código de agora](install.md#compilar) ou leia a lista com mais cuidado.
+**Esta página descreve o código da `main`.** A `0.1.0-rc.4` deixa passar também, sem aviso, a senha de uma conta do Windows numa coluna, como a de `/entrar;LOJA\maria:Abc123`, e, num arquivo passado direto, a de `loja.exemplo/entrar;LOJA\maria:Abc123` e a de `.\maria:Abc123` sozinha na linha. As anteriores a ela deixam passar mais, como a de `loja.exemplo/login.php:52998224725:Abc123` e a de `maria:https://loja.exemplo/entrar:Abc1/xyz`. Todas perdem, sem aviso, o nome que vem antes de um `|` sem espaço, como o `entrar` de `/painel/entrar|200`. Até a próxima versão, [compile o código de agora](install.md#compilar) ou leia a lista com mais cuidado.
 
 ## Montar a lista
 
@@ -110,6 +110,8 @@ Sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os li
 - `login.php` sozinho é tomado pelo nome de um site: ponha uma `/` na frente de um caminho que comece por um nome com ponto.
 - O corpo de um formulário entre aspas, dentro de um JSON ou de um comando, não é lido como formulário, e a senha pode não ser apontada. De um `multipart/form-data`, só o campo de senha ou de chave é reconhecido: o valor de outro campo é lido como uma linha qualquer.
 - Numa pasta, uma palavra sozinha na linha só é lida com a `/` na frente, com parâmetros, como `entrar?id=1`, ou com uma credencial depois de um domínio, porque pode vir de uma wordlist ou de uma lista de usuários. Para ler esse arquivo inteiro, passe-o direto no `--urls`.
+- Um log em colunas separadas por `;` ou `|`, em que o caminho não é a primeira, pode perder as rotas, e nada avisa. De `10.0.0.5|GET|/painel|200`, nada entra, nem com espaços em volta do `|`. De `10.0.0.5;GET;/painel;200`, `painel` só entra se o arquivo é passado direto. Com espaços no lugar dos separadores, como no log comum do nginx, a linha é lida. Antes de montar a lista, deixe só a coluna do caminho.
+- O último nome antes de um `|` sem espaço, quando ele pode ser uma senha: sem o `https://` e sem a `/` do começo, como o `entrar` de `loja.exemplo/painel/entrar|200`, e num caminho que tem um `:`, como o `itens` de `/api/:clienteId/itens|200`.
 
 ## O que vai para a lista
 
@@ -159,7 +161,7 @@ O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha o
     - Com um e-mail, um CPF ou um CNPJ, a linha aparece junto com as de dado pessoal, a não ser um CPF ou CNPJ com pontos numa linha sem endereço. Com um telefone, aparece junto com as de token.
 - A credencial pode vir depois de outras colunas, como em `endereço;200;maria;Abc/xyz`.
 - O que parece senha fica fora da lista, e a linha aparece à parte, se a senha dava um nome.
-- Com `|`, ou com o domínio do Windows depois de um `:`, como em `endereço:LOJA/maria:senha`, o último nome do endereço também não entra. Num caminho sem site, ele entra com o domínio junto: de `/entrar:LOJA/maria:Abc123`, `entrar:LOJA`.
+- Com o domínio do Windows depois de um `:`, como em `endereço:LOJA/maria:senha`, o último nome do endereço também não entra. Com `|` e um endereço sem o `https://` e sem a `/` do começo, também não. Num caminho sem site, ele entra com o domínio junto: de `/entrar:LOJA/maria:Abc123`, `entrar:LOJA`.
 - Um texto comum pode ter a mesma forma: de `https://loja.exemplo/pedidos;Vendas;Pedidos/Emitir`, `pedidos` fica e `Emitir` sai, de `https://loja.exemplo/imoveis,venda,Centro/apartamento`, `apartamento` sai, e de `https://loja.exemplo/wiki/Usuario:Maria/Testes:Rascunho/editar`, saem os dois nomes com `:` e o que vem depois deles no caminho.
 - Num arquivo passado direto, `base=loja/pedidos;` também perde o nome, e um CSV de rotas sem o site e sem a `/` do começo pode perder alguns: de `rota;Pedidos/V2x`, `V2x` sai, e de `rota;Pedidos/Lote2`, `Lote2` fica.
 - Depois de uma pasta que é um número comprido, como `98765`, ou que tem a forma de `nome.sobrenome`, como um pacote Java ou um site sem o `https://` e de final incomum, sai tudo o que vem depois da `/`, se o primeiro nome tem um número ou um sinal: de `loja.agency/oauth2/token`, saem `oauth2` e `token`, e de `loja.com/oauth2/token`, ficam. Acontece com a linha sozinha num arquivo passado direto e, também numa pasta, numa coluna, como em `https://loja.exemplo/painel;98765/Lote2`, depois de um parâmetro no caminho, como em `/api/users;id=12345/V2x9`, ou depois de uma porta de cinco dígitos no meio do caminho, se o site não tem um ponto, como em `/proxy/interno:10443/oauth2`. Uma pasta com a data a partir do ano, como `20241231/lote2`, não perde, e com o dia primeiro e sem sinais, como `31122024/lote2`, perde.

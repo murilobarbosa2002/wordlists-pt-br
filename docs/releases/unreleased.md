@@ -2,7 +2,8 @@
 
 - **Situação:** Em desenvolvimento
 - **Resumo:** O `wlbr target` deixa fora da lista a senha de uma conta do Windows, como `LOJA\maria:senha`, numa coluna,
-  e a de `.\maria:senha` sozinha na linha.
+  e a de `.\maria:senha` sozinha na linha. Ele lê também o último nome de um caminho seguido de uma barra vertical sem
+  espaço, que se perdia.
 
 ## Corrigido
 
@@ -44,3 +45,30 @@ classes em colunas, 95 perdem algum nome num arquivo passado direto, e 37 delas 
 coluna, e a de `.\maria:senha` e `10.0.0.5\maria:senha` sozinhas na linha, e aponta a linha, se dela saía um nome. A
 senha que começa por uma barra e a que é um número curto ainda podem entrar: leia a lista antes de usá-la. Uma lista
 feita com uma versão anterior a partir de linhas assim pode ter senhas: gere-a de novo.
+
+### O `wlbr target` perdia o nome que vem antes de uma barra vertical
+
+De `/painel/entrar|200` e de `https://loja.exemplo/painel/entrar|200`, `entrar` não ia para a lista, e nada avisava. Com
+`;` no lugar do `|`, com um espaço antes dele ou com uma query, ia.
+
+**Por quê.** De um arquivo com o caminho e o código de resposta separados por `|`, a lista perdia a última pasta de cada
+rota.
+
+**Como funciona.** O primeiro `|` depois de um caminho ou de uma URL encerra o nome, como o `;`. Ele fica como estava
+quando o que vem antes pode ser uma credencial: sem o `https://` e sem a `/` do começo, como em `maria/Abc123|200`, e
+com um `:`, um `;` ou uma `,` no caminho. Numa query também.
+
+**Onde está.** `with_a_semicolon_after_the_address` e `ends_with_a_name`, em `crates/wlbr/src/target/urls.rs`.
+
+**Limites.** Por causa dessa trava, `entrar` continua fora em `loja.exemplo/painel/entrar|200`, e `itens`, em
+`/api/:clienteId/itens|200`. Um log em que o caminho não é a primeira coluna, como `10.0.0.5|GET|/painel|200`, continua
+sem dar nomes. Uma senha no lugar de uma pasta, como em `/conta/Abc123|200`, passa agora em 40 de cada 100, como já
+passava em `/conta/Abc123`.
+
+**Testes.** Unitários em `target/urls.rs` e as linhas guardadas de `tests/reading`. De 180 formas de linha com senha e
+um `|`, um `;` ou nenhum dos dois, só passam mais as que têm a senha no lugar de uma pasta. As 514 formas medidas antes
+e as 71 gravadas de ferramentas ficam iguais. Nenhum nome se perde nos 38 mil termos das listas deste projeto, em 580
+mil linhas de código público nem em 200 mil inventadas de log, de CSV e de URLs, e em quase 2 mil destas volta algum.
+
+**Para quem usa:** o `wlbr target` lê o nome que vem antes de uma barra vertical sem espaço, como o `entrar` de
+`/painel/entrar|200`. Se você montou uma lista a partir de um arquivo assim, gere-a de novo: ela pode ter perdido rotas.
