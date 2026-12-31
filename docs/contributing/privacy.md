@@ -30,6 +30,11 @@ o que fazer se vazar.
   a não ser um formulário, uma linha de configuração, o campo de senha de um `multipart/form-data`, o começo ou o fim de
   uma chave privada, um CPF ou CNPJ sozinho na linha ou uma linha só de base64 que daria um nome, nem um arquivo que o
   comando pulou.
+- **O relato do `wlbr target` cita nomes do alvo:** os arquivos lidos e, sem o `--host`, os sites de onde vieram os
+  nomes. Do que está dentro dos arquivos, ele não mostra o dado que aponta nem o caminho que não deu nome. O nome de um
+  site com cara de documento, telefone ou token é só contado, mas o de uma pessoa num domínio aparece, e o nome de um
+  arquivo sai como ele é, mesmo com um CPF nele. O texto do terminal é dado do teste: não o cole numa issue nem num pull
+  request. Para relatar um defeito, repita-o com dados inventados.
 - O filtro é uma heurística e tem pontos cegos conhecidos, como o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).
 

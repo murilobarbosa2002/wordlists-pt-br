@@ -1,13 +1,17 @@
 mod sources;
 
+use std::cmp::Reverse;
 use std::fs::OpenOptions;
 use std::io::{ErrorKind, Write};
 use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
+use wlbr::target::lost_paths::line_of_each_lost_path;
 use wlbr::target::sites::Site;
-use wlbr::target::{NameUsage, TargetLists, TextReport, build_target_lists, count_names};
+use wlbr::target::{
+    NameUsage, SensitiveData, TargetLists, TextReport, build_target_lists, count_names,
+};
 use wlbr::terms::to_file_content;
 
 use crate::messages::{describe_opening, describe_searching};
@@ -15,10 +19,21 @@ use crate::target::sources::{LeftOut, describe_source, visit_sources};
 
 const REPOSITORY_MARK: [&str; 3] = ["crates", "wlbr", "Cargo.toml"];
 const PARAMETERS_SUFFIX: &str = "-parameters";
-const MOST_PERSONAL_DATA_LINES: usize = 100;
-const MOST_TOKEN_LINES: usize = 10;
-const MOST_CREDENTIAL_LINES: usize = 10;
+const WARNINGS_IN_ORDER: [SensitiveData; 7] = [
+    SensitiveData::Password,
+    SensitiveData::PrivateKey,
+    SensitiveData::WhatLooksLikeACredential,
+    SensitiveData::Token,
+    SensitiveData::Document,
+    SensitiveData::EmailOrAccount,
+    SensitiveData::Phone,
+];
+const MOST_LINES_OF_A_SECRET_OR_PERSONAL_DATA: usize = 100;
+const MOST_LINES_THAT_ONLY_LOOK_LIKE_IT: usize = 10;
+const MOST_LINES_WITH_A_LOST_PATH: usize = 10;
+const MOST_FILES_WITH_A_LOST_PATH: usize = 10;
 const MOST_FILES_WITHOUT_A_URL: usize = 10;
+const MOST_SITES: usize = 5;
 
 struct TargetFiles {
     paths: PathBuf,
@@ -56,7 +71,7 @@ fn create_target_lists(
             path: source.path,
         });
     })?;
-    let reading = describe_reading_of(&reports, &left_out, &sites);
+    let reading = describe_reading_of(&reports, &left_out, &sites, &usage);
     let lists = build_target_lists(usage, limit);
     if lists.paths.is_empty() && lists.parameters.is_empty() {
         bail!("nenhum nome aproveitável; {reading}");
@@ -100,7 +115,37 @@ fn describe_lists(files: &TargetFiles, lists: &TargetLists) -> String {
     report.join("\n")
 }
 
-fn describe_reading_of(reports: &[SourceReport], left_out: &LeftOut, sites: &[Site]) -> String {
+fn describe_reading_of(
+    reports: &[SourceReport],
+    left_out: &LeftOut,
+    sites: &[Site],
+    usage: &NameUsage,
+) -> String {
+    let warnings = WARNINGS_IN_ORDER
+        .into_iter()
+        .filter_map(|data| describe_lines(data, reports))
+        .collect();
+    let mut what_to_check = Vec::from_iter(describe_lost_paths(reports, usage));
+    if sites.is_empty() {
+        what_to_check.extend(describe_sites(usage));
+    }
+    [
+        describe_what_was_read(reports, left_out, sites),
+        warnings,
+        what_to_check,
+    ]
+    .iter()
+    .filter(|part| !part.is_empty())
+    .map(|part| part.join("\n"))
+    .collect::<Vec<String>>()
+    .join("\n\n")
+}
+
+fn describe_what_was_read(
+    reports: &[SourceReport],
+    left_out: &LeftOut,
+    sites: &[Site],
+) -> Vec<String> {
     let total = |count: fn(&TextReport) -> usize| -> usize {
         reports.iter().map(|report| count(&report.found)).sum()
     };
@@ -128,25 +173,7 @@ fn describe_reading_of(reports: &[SourceReport], left_out: &LeftOut, sites: &[Si
     if !left_out.unread.is_empty() {
         description.push(format!("não lidos:\n  {}", left_out.unread.join("\n  ")));
     }
-    description.extend(describe_lines(
-        "documento, e-mail, conta, senha ou chave privada",
-        reports,
-        |found| &found.lines_with_personal_data,
-        MOST_PERSONAL_DATA_LINES,
-    ));
-    description.extend(describe_lines(
-        "cara de token longo ou telefone",
-        reports,
-        |found| &found.lines_with_token_or_phone,
-        MOST_TOKEN_LINES,
-    ));
-    description.extend(describe_lines(
-        "cara de credencial, com um pedaço fora da lista",
-        reports,
-        |found| &found.lines_like_a_credential,
-        MOST_CREDENTIAL_LINES,
-    ));
-    description.join("\n")
+    description
 }
 
 fn describe_files(reports: &[SourceReport]) -> Option<String> {
@@ -172,16 +199,32 @@ fn describe_files(reports: &[SourceReport]) -> Option<String> {
     }
 }
 
-fn describe_lines(
-    finding: &str,
-    reports: &[SourceReport],
-    lines_of: fn(&TextReport) -> &[usize],
-    most_in_a_file: usize,
-) -> Option<String> {
+fn describe_warning(data: SensitiveData) -> (&'static str, usize) {
+    match data {
+        SensitiveData::Password => ("senha", MOST_LINES_OF_A_SECRET_OR_PERSONAL_DATA),
+        SensitiveData::PrivateKey => ("chave privada", MOST_LINES_OF_A_SECRET_OR_PERSONAL_DATA),
+        SensitiveData::Document => ("CPF ou CNPJ", MOST_LINES_OF_A_SECRET_OR_PERSONAL_DATA),
+        SensitiveData::EmailOrAccount => {
+            ("e-mail ou conta", MOST_LINES_OF_A_SECRET_OR_PERSONAL_DATA)
+        }
+        SensitiveData::WhatLooksLikeACredential => (
+            "cara de credencial, com um pedaço fora da lista",
+            MOST_LINES_THAT_ONLY_LOOK_LIKE_IT,
+        ),
+        SensitiveData::Token => (
+            "cara de token ou chave de API",
+            MOST_LINES_THAT_ONLY_LOOK_LIKE_IT,
+        ),
+        SensitiveData::Phone => ("cara de telefone", MOST_LINES_THAT_ONLY_LOOK_LIKE_IT),
+    }
+}
+
+fn describe_lines(data: SensitiveData, reports: &[SourceReport]) -> Option<String> {
+    let (finding, most_in_a_file) = describe_warning(data);
     let mut total = 0;
     let mut places = String::new();
     for report in reports {
-        let lines = lines_of(&report.found);
+        let lines = report.found.lines_with(data);
         if lines.is_empty() {
             continue;
         }
@@ -195,6 +238,76 @@ fn describe_lines(
         places.push_str(&first_of(lines, most_in_a_file));
     }
     (total > 0).then(|| format!("{total} linhas com {finding}:{places}"))
+}
+
+fn describe_lost_paths(reports: &[SourceReport], usage: &NameUsage) -> Option<String> {
+    let found: Vec<&TextReport> = reports.iter().map(|report| &report.found).collect();
+    let mut lost: Vec<(Option<&Path>, Vec<usize>)> = reports
+        .iter()
+        .map(|report| report.path.as_deref())
+        .zip(line_of_each_lost_path(&found, usage))
+        .filter(|(_, lines)| !lines.is_empty())
+        .collect();
+    lost.sort_by_key(|(_, lines)| Reverse(lines.len()));
+    let total: usize = lost.iter().map(|(_, lines)| lines.len()).sum();
+    let places: Vec<String> = lost
+        .iter()
+        .take(MOST_FILES_WITH_A_LOST_PATH)
+        .map(|(path, lines)| {
+            let line_numbers = describe_line_numbers(lines);
+            match path {
+                Some(path) => format!(
+                    "\n  {}: {}, {line_numbers}",
+                    describe_source(path),
+                    lines.len()
+                ),
+                None => format!(" {line_numbers}"),
+            }
+        })
+        .collect();
+    let other_files = lost.len().saturating_sub(MOST_FILES_WITH_A_LOST_PATH);
+    let rest = if other_files > 0 {
+        format!("\n  e mais {other_files} arquivos")
+    } else {
+        String::new()
+    };
+    (total > 0).then(|| {
+        format!(
+            "{total} caminhos entre aspas não deram nome:{}{rest}",
+            places.concat()
+        )
+    })
+}
+
+fn describe_line_numbers(lines: &[usize]) -> String {
+    let mut lines = lines.to_vec();
+    lines.dedup();
+    let place = if lines.len() == 1 {
+        "na linha"
+    } else {
+        "nas linhas"
+    };
+    format!("{place} {}", first_of(&lines, MOST_LINES_WITH_A_LOST_PATH))
+}
+
+fn describe_sites(usage: &NameUsage) -> Option<String> {
+    let sites = usage.sites();
+    let shown = sites.urls_by_shown_site.len();
+    let count = shown + sites.hidden_sites;
+    let mut description = vec![format!("sem o --host, entraram nomes de {count} sites:")];
+    for (site, urls) in sites.urls_by_shown_site.iter().take(MOST_SITES) {
+        description.push(format!("{site}: {urls} URLs"));
+    }
+    if shown > MOST_SITES {
+        description.push(format!("e mais {} sites", shown - MOST_SITES));
+    }
+    if sites.hidden_sites > 0 {
+        description.push(format!(
+            "{} sites com o nome escondido: {} URLs",
+            sites.hidden_sites, sites.urls_of_hidden_sites
+        ));
+    }
+    (count > 1).then(|| description.join("\n  "))
 }
 
 fn first_of(items: &[impl ToString], limit: usize) -> String {

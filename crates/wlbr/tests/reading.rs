@@ -1,7 +1,8 @@
 use std::fs;
 use std::path::PathBuf;
 
-use wlbr::target::{LoneWord, NameUsage, build_target_lists, count_names};
+use wlbr::target::lost_paths::line_of_each_lost_path;
+use wlbr::target::{LoneWord, NameUsage, SensitiveData, build_target_lists, count_names};
 
 const LINES: &str = "lines.txt";
 const EXPECTED_LINES: &str = "lines-expected.txt";
@@ -33,6 +34,7 @@ fn text_of(case: &str) -> String {
 fn describe_one_way(text: &str, lone_word: LoneWord) -> String {
     let mut usage = NameUsage::default();
     let found = count_names(text, lone_word, &[], &mut usage);
+    let lost_paths = line_of_each_lost_path(&[&found], &usage)[0].len();
     let lists = build_target_lists(usage, None);
     let mut parts = vec![format!("URLs: {}", found.urls)];
     for (label, names) in [(PATHS, lists.paths), (PARAMETERS, lists.parameters)] {
@@ -40,15 +42,26 @@ fn describe_one_way(text: &str, lone_word: LoneWord) -> String {
             parts.push(format!("{label}{}", names.join(" ")));
         }
     }
-    for (label, lines) in [
-        ("senha ou documento", found.lines_with_personal_data),
-        ("token ou telefone", found.lines_with_token_or_phone),
-        ("cara de credencial", found.lines_like_a_credential),
+    for (label, data) in [
+        ("senha", SensitiveData::Password),
+        ("chave privada", SensitiveData::PrivateKey),
+        ("CPF ou CNPJ", SensitiveData::Document),
+        ("e-mail ou conta", SensitiveData::EmailOrAccount),
+        ("token", SensitiveData::Token),
+        ("telefone", SensitiveData::Phone),
+        (
+            "cara de credencial",
+            SensitiveData::WhatLooksLikeACredential,
+        ),
     ] {
+        let lines = found.lines_with(data);
         if !lines.is_empty() {
             let lines: Vec<String> = lines.iter().map(ToString::to_string).collect();
             parts.push(format!("aviso de {label}: {}", lines.join(" ")));
         }
+    }
+    if lost_paths > 0 {
+        parts.push(format!("caminhos sem nome: {lost_paths}"));
     }
     parts.join(BETWEEN_PARTS)
 }

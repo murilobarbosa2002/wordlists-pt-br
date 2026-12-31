@@ -30,10 +30,11 @@ função corrige o caminho aqui no mesmo pull request.
 Fique com a primeira opção que resolve:
 
 1. **Uma função pura.**
-2. **Um `enum` com `match`,** quando os casos são conhecidos. Com um caso novo, o código
-   [não compila](https://doc.rust-lang.org/book/ch06-02-match.html) até cada `match` tratá-lo. Um `==` e uma tabela não
-   avisam: ao mexer em `TermKind`, procure também `clean_name`, `derived_names` e
-   `is_a_split_document`, em `target.rs`, e `build_generated_lists`, em `bin/wlbr-lists/generate.rs`.
+2. **Um `enum` com `match`,** quando os casos são conhecidos. Com um caso novo, o código [não
+   compila](https://doc.rust-lang.org/book/ch06-02-match.html) até cada `match` tratá-lo. Um `==` e uma tabela não
+   avisam: ao mexer em `TermKind`, procure também `clean_name`, `derived_names` e `is_a_split_document`, em `target.rs`,
+   e `build_generated_lists`, em `bin/wlbr-lists/generate.rs`. Ao mexer em `SensitiveData`, procure `WARNINGS_IN_ORDER`,
+   em `bin/wlbr/target.rs`, e a lista de avisos de `tests/reading.rs`: sem elas, um tipo novo é achado e nunca aparece.
 3. **Um passo recebido como parâmetro,** com `impl Fn`, como em `has_number`, em `pii.rs`.
 4. **Uma `trait` da biblioteca padrão,** como `Iterator`, `TryFrom` ou `Display`.
 5. **Uma `trait` nossa,** só com duas implementações reais e uma função genérica que receba as duas. Sem essa função, a
@@ -95,7 +96,7 @@ of Responsibility e Factory Method, a ligação com o nome do padrão é nossa, 
 | Chain of Responsibility | Uma sequência de `if` com saída cedo, ou [`find_map`](https://doc.rust-lang.org/std/iter/trait.Iterator.html) | `pluralize`, em `variations.rs`: a primeira regra que serve responde. Uma regra nova tem de entrar na ordem certa |
 | Factory Method | [Uma função associada ao tipo](https://rust-lang.github.io/api-guidelines/predictability.html#c-ctor), como `new`, ou `TryFrom` quando a conversão pode falhar | `Site::parse`, em `target/sites.rs`. A função livre `parse_handwritten`, em `generate.rs`, faz o mesmo papel: cria os `HandwrittenTerm` a partir do texto |
 | State | Um `enum` com os estados e uma função que devolve o próximo. O livro do Rust mostra também [um tipo por estado](https://doc.rust-lang.org/book/ch18-03-oo-design-patterns.html) | `FormPart`, em `target/multipart.rs`: `next` recebe a linha e diz em que parte do formulário a leitura está. Só serve a um formato que ocupa várias linhas |
-| Singleton | [`LazyLock`](https://doc.rust-lang.org/std/sync/struct.LazyLock.html), só para uma constante | As regex de `pii.rs`, de `target.rs` e, em `target/`, as de `codes_of_ads.rs`, `cracked_hashes.rs`, `field_values.rs`, `grep.rs`, `leading_users.rs`, `logins.rs`, `logins_with_a_slash.rs`, `marks_after_an_at_sign.rs`, `multipart.rs`, `numeric_users.rs`, `passwords_in_paths.rs`, `pem.rs`, `robots.rs`, `secrets.rs`, `settings.rs`, `settings_found_by_grep.rs`, `signed_users.rs`, `urls.rs`, `values.rs` e `windows_accounts.rs`. A pasta raiz é um argumento (`root: &Path`), nunca um `static` |
+| Singleton | [`LazyLock`](https://doc.rust-lang.org/std/sync/struct.LazyLock.html), só para uma constante | As regex de `pii.rs`, de `target.rs` e, em `target/`, as de `codes_of_ads.rs`, `cracked_hashes.rs`, `field_values.rs`, `grep.rs`, `leading_users.rs`, `logins.rs`, `logins_with_a_slash.rs`, `lost_paths.rs`, `marks_after_an_at_sign.rs`, `multipart.rs`, `numeric_users.rs`, `passwords_in_paths.rs`, `pem.rs`, `robots.rs`, `secrets.rs`, `settings.rs`, `settings_found_by_grep.rs`, `signed_users.rs`, `urls.rs`, `values.rs` e `windows_accounts.rs`. A pasta raiz é um argumento (`root: &Path`), nunca um `static` |
 
 Estes dois não entram hoje:
 

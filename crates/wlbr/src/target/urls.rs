@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
+use percent_encoding::percent_decode_str;
 use regex::Regex;
 use url::{Position, Url};
 
@@ -11,13 +12,14 @@ use crate::target::credentials::{
     address_before_a_credential, ends_with_a_credential, ends_with_a_user, starts_with_a_domain,
 };
 use crate::target::grep::{line_found_by_grep, text_after_the_file};
-use crate::target::logins::{has_a_login_before_a_host, text_before_a_parameter};
+use crate::target::logins::{has_a_login_before_a_host, is_a_placeholder, text_before_a_parameter};
 use crate::target::robots::{is_the_field_of_a_rule, path_of_a_rule};
 use crate::target::secrets::{COLUMN_SEPARATORS, MEDIA_TYPES};
 use crate::target::settings::{Setting, holds_a_password, setting_in};
 use crate::target::values::{urls_in_values, whole_values};
 use crate::target::{
-    LoneWord, SensitiveData, decoded_query, has_a_password, what_to_check, without_details,
+    LoneWord, SensitiveData, decoded_query, has_a_password, what_a_user_is, what_to_check,
+    without_details,
 };
 use crate::terms::TermKind;
 use crate::url_terms::{URL_START, has_scheme, names_in, parse_url};
@@ -46,6 +48,7 @@ pub const REQUEST_METHODS: [&str; 16] = [
     "TRACE",
     "UNLOCK",
 ];
+const SCHEMES_WITHOUT_A_USER: [&str; 2] = ["redis", "rediss"];
 const SCHEMES: [&str; 4] = ["http://", "https://", "ws://", "wss://"];
 const ESCAPES: [(&str, &str); 11] = [
     (r"\/", "/"),
@@ -76,7 +79,7 @@ static WINDOWS_USER: LazyLock<Regex> =
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Ending {
     AtTheAddress,
-    InACredential,
+    At(SensitiveData),
 }
 
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -115,12 +118,13 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
     let text_in_the_file = text_after_the_file(line);
     let line = text_to_read(line);
     if is_a_document(&line) {
-        return Vec::from_iter(without_a_site("", Ending::InACredential));
+        return Vec::from_iter(without_a_site("", Ending::At(SensitiveData::Document)));
     }
-    let has_a_hidden_secret = has_a_secret_in_a_value(&line) || is_a_document(text_in_the_file);
+    let document = is_a_document(text_in_the_file).then_some(SensitiveData::Document);
+    let hidden_data = what_a_value_hides(&line).max(document);
     if let Some(form) = form_in(&line) {
         let ending = if has_a_login_before_a_host(&decoded_query(&line)) {
-            Ending::InACredential
+            Ending::At(SensitiveData::Password)
         } else {
             Ending::AtTheAddress
         };
@@ -146,7 +150,7 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
         .collect();
     let has_a_login_in_the_url = |found: &FoundUrl| has_a_login_before_a_host(found.url.as_str());
     if has_a_login_before_a_host(&line) && !found.iter().any(has_a_login_in_the_url) {
-        found.extend(without_a_site("", Ending::InACredential));
+        found.extend(without_a_site("", Ending::At(SensitiveData::Password)));
     }
     add_the_path_of_a_log(&line, &mut found);
     add_the_path_of_a_robots_rule(&line, &mut found);
@@ -154,8 +158,8 @@ pub fn find_urls(line: &str, lone_word: LoneWord) -> Vec<FoundUrl> {
         let url = without_punctuation(url).to_owned();
         add_an_address((url, Ending::AtTheAddress), &mut found);
     }
-    if has_a_hidden_secret {
-        found.extend(without_a_site("", Ending::InACredential));
+    if let Some(data) = hidden_data {
+        found.extend(without_a_site("", Ending::At(data)));
     }
     let mut seen = HashSet::new();
     found.retain(|found| seen.insert(found.clone()));
@@ -168,18 +172,24 @@ fn is_a_document(line: &str) -> bool {
     }))
 }
 
-fn has_a_secret_in_a_value(line: &str) -> bool {
-    whole_values(line).any(|value| {
+fn what_a_value_hides(line: &str) -> Option<SensitiveData> {
+    let hidden_data = whole_values(line).filter_map(|value| {
         let has_a_named_password = value.until_the_quote.len() < value.text.len()
             && read_a_value(value.text)
                 .0
                 .is_some_and(|url| has_a_password(&url[Position::BeforePath..]));
-        let (url, ending) = read_a_value(value.until_the_quote);
-        has_a_named_password
-            || url.map_or(ending == Ending::InACredential, |url| {
-                what_to_check(&FoundUrl { url, ending }) == Some(SensitiveData::DocumentOrAccount)
-            })
-    })
+        if has_a_named_password {
+            return Some(SensitiveData::Password);
+        }
+        match read_a_value(value.until_the_quote) {
+            (Some(url), ending) => what_to_check(&FoundUrl { url, ending }),
+            (None, Ending::At(data)) => Some(data),
+            (None, Ending::AtTheAddress) => None,
+        }
+    });
+    hidden_data
+        .filter(|data| data.is_a_secret_or_personal())
+        .max()
 }
 
 fn read_a_value(value: &str) -> (Option<Url>, Ending) {
@@ -249,8 +259,11 @@ fn add_an_address((text, ending): (String, Ending), found: &mut Vec<FoundUrl>) {
 fn value_of_a_setting(name: &str, value: &str, lone_word: LoneWord) -> Option<FoundUrl> {
     let has_an_address =
         value.starts_with('/') || (value.contains(['/', ':']) && starts_with_a_domain(value));
-    if holds_a_password(name, value) || address_before_a_credential(value, None).is_some() {
-        without_a_site("", Ending::InACredential)
+    if holds_a_password(name, value)
+        || address_before_a_credential(value, None).is_some()
+        || has_a_password_before_the_host(value)
+    {
+        without_a_site("", Ending::At(SensitiveData::Password))
     } else if has_an_address && lone_word == LoneWord::IsAPath {
         parse_address(value).map(|url| FoundUrl {
             url,
@@ -261,6 +274,21 @@ fn value_of_a_setting(name: &str, value: &str, lone_word: LoneWord) -> Option<Fo
     } else {
         without_a_site(&format!("#{value}"), Ending::AtTheAddress)
     }
+}
+
+fn has_a_password_before_the_host(value: &str) -> bool {
+    let Some(url) = parse_address(value).filter(|_| has_scheme(value)) else {
+        return false;
+    };
+    let user_is_the_password = SCHEMES_WITHOUT_A_USER.contains(&url.scheme());
+    let password = match url.password() {
+        Some(password) => password,
+        None if user_is_the_password => url.username(),
+        None => {
+            return what_a_user_is(url.username(), &url) == Some(SensitiveData::Password);
+        }
+    };
+    !password.is_empty() && !is_a_placeholder(&percent_decode_str(password).decode_utf8_lossy())
 }
 
 fn without_a_site(text: &str, ending: Ending) -> Option<FoundUrl> {
@@ -392,10 +420,11 @@ fn read_after_a_colon(prefix: &str, line: &str, address: &str) -> (String, Endin
         text[..*colon].matches('/').count() > SLASHES_BEFORE_A_PATH && !text[*colon..].contains('/')
     });
     match secret_start {
-        Some(colon) if ends_with_a_user(prefix) => {
-            (text[..colon].to_owned(), Ending::InACredential)
-        }
-        _ if ends_with_a_credential(prefix) => (text, Ending::InACredential),
+        Some(colon) if ends_with_a_user(prefix) => (
+            text[..colon].to_owned(),
+            Ending::At(SensitiveData::Password),
+        ),
+        _ if ends_with_a_credential(prefix) => (text, Ending::At(SensitiveData::Password)),
         _ => (text, ending),
     }
 }
@@ -403,7 +432,7 @@ fn read_after_a_colon(prefix: &str, line: &str, address: &str) -> (String, Endin
 fn read_address(line: &str, address: &str) -> (String, Ending) {
     let next = line[address.len()..].chars().next();
     match address_before_a_credential(address, next) {
-        Some(before) => (before, Ending::InACredential),
+        Some(before) => (before, Ending::At(SensitiveData::Password)),
         None => (
             without_punctuation(address).to_owned(),
             Ending::AtTheAddress,
@@ -489,7 +518,7 @@ fn only_address(line: &str, lone_word: LoneWord) -> Option<(String, Ending)> {
         _ => words.into_iter().find(|word| word.contains("://"))?,
     };
     Some(match address_before_a_credential(word, None) {
-        Some(before) => (before, Ending::InACredential),
+        Some(before) => (before, Ending::At(SensitiveData::Password)),
         None => (word.to_owned(), Ending::AtTheAddress),
     })
 }
@@ -507,7 +536,7 @@ fn is_a_path(word: &str, lone_word: LoneWord) -> bool {
         }
 }
 
-fn parse_address(text: &str) -> Option<Url> {
+pub fn parse_address(text: &str) -> Option<Url> {
     let text = with_a_semicolon_after_the_address(text);
     let first_part = text.split(['/', '?']).next().unwrap_or_default();
     if first_part.contains(['<', ',', '"']) {

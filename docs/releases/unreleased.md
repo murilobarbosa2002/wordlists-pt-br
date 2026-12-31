@@ -6,7 +6,50 @@
   do método, como o do Gin, e o último nome de um caminho seguido de uma barra vertical sem espaço, que se perdiam. Uma
   linha enorme com o mesmo trecho repetido não leva mais segundos, uma imagem como `logo@2x.png` não é mais apontada
   como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na lista, e o código de um anúncio, como o `gclid`, não
-  é mais apontado como token.
+  é mais apontado como token. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos caminhos
+  não deram nome.
+
+## Alterado
+
+### O relato do `wlbr target` tem um aviso para cada tipo e diz o que não deu nome
+
+Documento, e-mail, conta, senha e chave privada saíam num aviso só, e era preciso abrir cada linha para saber qual era.
+Agora cada tipo tem o seu, com a senha e a chave privada primeiro. O relato diz também quantos caminhos entre aspas não
+deram nome e, sem o `--host`, de que sites vieram os nomes.
+
+**Por quê.** Uma senha se perdia no meio de centenas de e-mails. Uma especificação de API numa linha só dava "2 URLs
+lidas, 0 linhas sem URL", e as rotas dela sumiam sem aviso. E os nomes de sites de terceiros entravam na lista sem que o
+relato dissesse.
+
+**Como funciona.** Uma linha com mais de um tipo aparece uma vez, no mais grave. O que tem cara de credencial passou na
+frente de token e telefone: `+5511999998888/Abc123` saía junto com os tokens, e agora sai como credencial. Os limites
+são 100 linhas por arquivo para senha, chave privada, documento e e-mail, cada um com os seus 100, e 10 para os outros.
+
+Cada nome perdido conta uma vez, no primeiro arquivo em que aparece, e o relato mostra os 10 arquivos com mais deles,
+com as linhas. O caminho não aparece, porque pode ter uma senha. O nome de um site só aparece se está numa linha sem
+aviso e sem `@`, escrito como numa URL, e se não tem cara de documento, telefone ou token, porque um pedaço de senha
+pode ser lido como site. Os outros são só contados.
+
+O que vem antes do `@` de um endereço, sem senha, sai como senha se parece um token, como em
+`https://<token>@git.exemplo/loja.git`, ou se o endereço é um `redis://`.
+
+**Onde está.** `SensitiveData` e `find_sensitive_data`, em `crates/wlbr/src/target.rs`, `target/lost_paths.rs`,
+`target/sites_of_the_names.rs` e `describe_reading_of`, em `bin/wlbr/target.rs`.
+
+**Limites.** Um caminho sem aspas que não deu nome não é contado, nem um que não começa por `/`, como `"api/pedidos"`,
+nem uma rota que comece por uma pasta do sistema, como `/opt/out`. Uma linha com um e-mail e algo com cara de credencial
+aparece só como e-mail. O nome de um arquivo sai como ele é, mesmo com um CPF, e o de uma pessoa num domínio aparece
+entre os sites. O relato não diz a porcentagem de linhas sem URL, porque ela engana: a tela do `feroxbuster` tem 92% das
+linhas sem URL e é lida certa.
+
+**Testes.** Treze da regra na biblioteca, três do programa e o tipo de cada um dos 563 casos da leitura gravada. Em 1,3
+milhão de linhas de código público e inventadas, nenhum nome muda e nenhum aviso some, e 14 linhas inventadas com uma
+senha que não era apontada ganharam o aviso. Em 300 mil logins inventados, com senhas difíceis e o `@` escrito de cinco
+jeitos, nenhum pedaço de senha nem usuário aparece como site.
+
+**Para quem usa:** o relato do `wlbr target` separa senha, chave privada, credencial, token, CPF ou CNPJ, e-mail e
+telefone, diz quantos caminhos entre aspas não deram nome e, sem o `--host`, de que sites vieram os nomes. As frases
+mudaram: ajuste um script que as leia.
 
 ## Corrigido
 
@@ -142,8 +185,8 @@ arquivo gerado. A lista não muda.
 ### O `wlbr target` tomava por e-mail uma imagem como `logo@2x.png`
 
 `https://loja.exemplo/img/logo@2x.png` era apontado como e-mail, e `/npm/swiper@latest/swiper.js`, como conta. O relato
-mostra as 100 primeiras linhas de cada arquivo com um documento, um e-mail, uma conta ou uma senha: com 120 imagens
-assim antes dela, a linha com `?senha=Abc123` não aparecia.
+mostrava num aviso só as 100 primeiras linhas de cada arquivo com um documento, um e-mail, uma conta ou uma senha: com
+120 imagens assim antes dela, a linha com `?senha=Abc123` não aparecia.
 
 **Por quê.** Num site que usa imagens com `@2x` no nome, o aviso que serve para achar uma senha enchia delas.
 
@@ -185,9 +228,9 @@ vídeos.
 
 ### O código de um anúncio escondia um token de verdade no relato do `wlbr target`
 
-De `https://loja.exemplo/oferta?gclid=...`, o valor era apontado como token. O relato mostra as 10 primeiras linhas de
-cada arquivo com um token ou um telefone: com 300 URLs de uma campanha antes dela, a linha com `?token=...` não
-aparecia.
+De `https://loja.exemplo/oferta?gclid=...`, o valor era apontado como token. O relato mostrava num aviso só as 10
+primeiras linhas de cada arquivo com um token ou um telefone: com 300 URLs de uma campanha antes dela, a linha com
+`?token=...` não aparecia.
 
 **Por quê.** O Google, a Meta e outros põem um código comprido na URL de cada clique, e ele tem a mesma forma de um
 token. Não dá acesso a nada, e repetido em centenas de URLs ocupa o aviso inteiro.

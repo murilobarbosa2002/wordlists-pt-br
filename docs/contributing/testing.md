@@ -12,8 +12,8 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 - **Cubra as bordas:** vazio, falha, resposta cortada, duas vezes seguidas, a API que responde 500.
 - **Uma mudança no que o `wlbr target` lê ou aponta aparece em `tests/reading.rs`,** de `crates/wlbr`. Ele passa ao
   `target` as linhas e as saídas de ferramentas de [`tests/reading`](../../crates/wlbr/tests/reading/README.md) e falha
-  se um nome, um parâmetro ou um aviso é outro. Leia cada caso que ele mostra antes de aceitar o resultado novo: um nome
-  ou um aviso que sumiu pode ser um defeito, e [já
+  se um nome, um parâmetro, um aviso ou o número de caminhos sem nome é outro. Leia cada caso que ele mostra antes de
+  aceitar o resultado novo: um nome ou um aviso que sumiu pode ser um defeito, e [já
   foi](../bugs/target.md#o-wlbr-target-perdia-os-nomes-de-um-site-interno-com-porta).
 - **O que falta nessas linhas passa,** e [já
   passou](../bugs/target.md#o-wlbr-target-perdia-os-nomes-depois-de-uma-senha-vazia-ou-com-aspa). Uma mudança na leitura

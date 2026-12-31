@@ -4,7 +4,7 @@ O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir da
 
 **A lista pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`.** Siga os passos na ordem: montar, conferir e só então rodar.
 
-**Esta página descreve o código da `main`.** A `0.1.0-rc.4` deixa passar também, sem aviso, a senha de uma conta do Windows numa coluna, como a de `/entrar;LOJA\maria:Abc123`, e, num arquivo passado direto, a de `loja.exemplo/entrar;LOJA\maria:Abc123` e a de `.\maria:Abc123` sozinha na linha. As anteriores a ela deixam passar mais, como a de `loja.exemplo/login.php:52998224725:Abc123` e a de `maria:https://loja.exemplo/entrar:Abc1/xyz`. Todas perdem, sem aviso, o nome que vem antes de um `|` sem espaço, como o `entrar` de `/painel/entrar|200`, e as rotas de um log em colunas, como `10.0.0.5|GET|/painel|200`. Até a próxima versão, [compile o código de agora](install.md#compilar) ou leia a lista com mais cuidado.
+**Esta página descreve o código da `main`.** A `0.1.0-rc.4` deixa passar também, sem aviso, a senha de uma conta do Windows numa coluna, como a de `/entrar;LOJA\maria:Abc123`, e, num arquivo passado direto, a de `loja.exemplo/entrar;LOJA\maria:Abc123` e a de `.\maria:Abc123` sozinha na linha. As anteriores a ela deixam passar mais, como a de `loja.exemplo/login.php:52998224725:Abc123` e a de `maria:https://loja.exemplo/entrar:Abc1/xyz`. Todas perdem, sem aviso, o nome que vem antes de um `|` sem espaço, como o `entrar` de `/painel/entrar|200`, e as rotas de um log em colunas, como `10.0.0.5|GET|/painel|200`. O relato delas junta documento, e-mail, conta, senha e chave privada num aviso só, e não diz os caminhos que não deram nome nem de que sites vieram os nomes. Até a próxima versão, [compile o código de agora](install.md#compilar) ou leia a lista com mais cuidado.
 
 ## Montar a lista
 
@@ -74,7 +74,7 @@ O `--urls` pode se repetir, com arquivos e pastas. Numa pasta, ele lê também a
 
 ### De que site
 
-Com `--host alvo.exemplo`, só entram os nomes desse site e dos subdomínios dele. A opção pode se repetir. Um caminho sem o site, como `/painel` num log, e os campos de um formulário entram sempre, e o comando diz quantos foram. Num log em colunas, o site de outra coluna não é olhado: de `outro.exemplo|GET|/conta|200`, `conta` entra mesmo com `--host alvo.exemplo`. Se o log é de vários sites, separe antes as linhas do alvo. Uma wordlist com `/` na frente de cada linha entra do mesmo jeito: deixe-a fora da pasta. Sem o `--host`, entram também os nomes dos sites de terceiros que o histórico do Burp e os logs trazem.
+Com `--host alvo.exemplo`, só entram os nomes desse site e dos subdomínios dele. A opção pode se repetir. Um caminho sem o site, como `/painel` num log, e os campos de um formulário entram sempre, e o comando diz quantos foram. Num log em colunas, o site de outra coluna não é olhado: de `outro.exemplo|GET|/conta|200`, `conta` entra mesmo com `--host alvo.exemplo`. Se o log é de vários sites, separe antes as linhas do alvo. Uma wordlist com `/` na frente de cada linha entra do mesmo jeito: deixe-a fora da pasta. Sem o `--host`, entram também os nomes dos sites de terceiros que o histórico do Burp e os logs trazem. O relato diz [de que sites](#de-que-sites-vieram-os-nomes) eles vieram.
 
 ### O que ele aproveita de uma linha
 
@@ -98,7 +98,7 @@ Numa pasta, uma palavra solta não é lida. Depois de um número de até oito d�
 
 ### O corpo da página no JSON
 
-Sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela com `http://` ou `https://` também entram na lista. Os relativos, como `/conta`, não, e a senha ou o CPF de um deles, como em `<a href="/entrar?senha=Abc123">`, não é apontado. Vale também para uma página gravada pelo `curl`.
+Sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela com `http://` ou `https://` também entram na lista. Os relativos, como `/conta`, não, e a senha ou o CPF de um deles, como em `<a href="/entrar?senha=Abc123">`, não é apontado. Vale também para uma página gravada pelo `curl`. O relato conta os [caminhos entre aspas que não deram nome](#os-caminhos-que-não-deram-nome), com a linha.
 
 ### O que ele não lê
 
@@ -106,7 +106,7 @@ Sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os li
 - Numa linha que tem outra URL, a que está colada a um símbolo como `-`, `+`, `#`, `]` ou `)`. A senha num parâmetro dela não é apontada, e nada avisa.
 - O que vem depois do `#` não vira nome, e com ele as rotas de muitas SPAs. Uma URL dentro do parâmetro de outra também não dá nomes, mas a senha dela é apontada.
 - A tela do `ffuf` sem o `-v`, do `gobuster` e do `nikto`, em que o nome vem sem a `/` ou no meio de uma frase, e o XML do `nmap`. Do `ffuf`, passe o arquivo do `-of csv`: o do `json` põe também `FUZZ` na lista, e do `gobuster`, o do `-e -o`.
-- O destino de um redirecionamento sem o site, no CSV, no JSON e no Markdown do `ffuf`, no CSV e no JSON do `httpx`, no JSON do `feroxbuster` e entre colchetes no texto do `httpx`: de `/conta/entrar?proximo=/painel`, nada entra.
+- O destino de um redirecionamento sem o site, no CSV, no JSON e no Markdown do `ffuf`, no CSV e no JSON do `httpx`, no JSON do `feroxbuster` e entre colchetes no texto do `httpx`: de `/conta/entrar?proximo=/painel`, nada entra. No JSON, em que ele está entre aspas, o relato o conta entre os [caminhos que não deram nome](#os-caminhos-que-não-deram-nome).
 - `login.php` sozinho é tomado pelo nome de um site: ponha uma `/` na frente de um caminho que comece por um nome com ponto.
 - O corpo de um formulário entre aspas, dentro de um JSON ou de um comando, não é lido como formulário, e a senha pode não ser apontada. De um `multipart/form-data`, só o campo de senha ou de chave é reconhecido: o valor de outro campo é lido como uma linha qualquer.
 - Numa pasta, uma palavra sozinha na linha só é lida com a `/` na frente, com parâmetros, como `entrar?id=1`, ou com uma credencial depois de um domínio, porque pode vir de uma wordlist ou de uma lista de usuários. Para ler esse arquivo inteiro, passe-o direto no `--urls`.
@@ -135,13 +135,62 @@ Os caminhos vão para o arquivo do `--output`, e os parâmetros, para outro, com
 
 ## O que ele aponta
 
-### Dado pessoal na URL
+### O relato
 
-O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha ou chave privada (as 100 primeiras de cada arquivo) e, à parte, token longo ou telefone e o que tem cara de credencial (de cada um, as 10 primeiras de cada arquivo). A busca vale para todas as URLs, inclusive as que o `--host` deixa fora da lista. O `@` da densidade de uma imagem, como em `logo@2x.png`, e o de `swiper@latest` não contam como e-mail nem como conta.
+No fim, o comando diz o que leu e, para cada tipo de dado, em que linhas do seu arquivo ele está. Dos dados que aponta, ele mostra só o número da linha:
+
+```text
+35 URLs lidas, 47 linhas sem URL
+6 arquivos lidos, 1 sem nenhuma URL: recon/id_teste.pem
+
+3 linhas com senha:
+  recon/.env.producao: 1
+  recon/burp.txt: 3
+  recon/vazamento.txt: 1
+1 linhas com chave privada:
+  recon/id_teste.pem: 1
+1 linhas com cara de credencial, com um pedaço fora da lista:
+  recon/vazamento.txt: 2
+2 linhas com cara de token ou chave de API:
+  recon/.env.producao: 2
+  recon/burp.txt: 6
+1 linhas com CPF ou CNPJ:
+  recon/burp.txt: 4
+1 linhas com e-mail ou conta:
+  recon/burp.txt: 5
+
+2 caminhos entre aspas não deram nome:
+  recon/openapi.json: 2, na linha 1
+sem o --host, entraram nomes de 3 sites:
+  loja.exemplo: 33 URLs
+  cdn.exemplo: 1 URLs
+  pagamento.exemplo: 1 URLs
+```
+
+- **Os tipos** aparecem nessa ordem, e o último é cara de telefone.
+- **Uma linha com mais de um tipo aparece uma vez só,** no primeiro que achar nesta ordem: senha, chave privada, CPF ou CNPJ, e-mail ou conta, cara de credencial, token e telefone. Por isso uma linha com um e-mail pode ter também algo com cara de credencial: abra a linha. Numa coluna, uma senha com `@` e uma letra depois, como a de `https://loja.exemplo/entrar;maria;P@ssw0rd`, sai como e-mail ou conta.
+- **Quantas linhas:** de cada arquivo e de cada tipo, as 100 primeiras com senha, chave privada, CPF ou CNPJ e e-mail ou conta, e as 10 primeiras dos outros tipos. O total conta todas.
+- **De que URLs:** de todas, inclusive as que o `--host` deixa fora da lista. O `@` da densidade de uma imagem, como em `logo@2x.png`, e o de `swiper@latest` não contam como e-mail nem como conta.
+- **O nome de um arquivo sai como ele é,** mesmo com um CPF ou um e-mail nele.
+
+### Os caminhos que não deram nome
+
+Um caminho entre aspas que não deu nome pode ser uma rota perdida, como as de uma especificação de API, de um JavaScript ou de uma página HTML. O relato diz quantos foram ao todo e mostra os 10 arquivos com mais deles, com as 10 primeiras linhas de cada um. Abra a linha e ponha na lista o que servir. O caminho não aparece, porque pode ter uma senha, como em `"/entrar?senha=Abc123"`.
+
+- **Cada nome perdido conta uma vez,** no primeiro arquivo em que aparece: o menu repetido em todas as páginas de um site não enche o relato.
+- **Não conta** o caminho com todos os nomes já na lista ou numa URL da mesma linha, o que acaba num arquivo de imagem, som, vídeo, fonte ou estilo, como `"/img/logo.png"`, nem o de uma pasta do sistema: `/etc`, `/mnt`, `/opt`, `/proc`, `/root`, `/sys`, `/tmp`, `/usr` e `/var`. Uma rota que comece por uma delas, como `"/opt/out"`, se perde sem aviso.
+- **O que ele não vê:** um caminho sem aspas, um que não começa por `/`, como `"api/pedidos"`, `"./pedidos"` e `path:"pedidos/:id"`, um com espaço, e o parâmetro de um caminho já conhecido, como o `situacao` de `"/pedidos?situacao=aberto"`. Uma variável na frente, como em `` `${api}/pedidos` ``, não atrapalha.
+
+### De que sites vieram os nomes
+
+Sem o `--host`, se os nomes vieram de mais de um site, o relato diz de quantos e mostra os cinco com mais URLs.
+
+O nome de um site só aparece se ele está numa linha sem nenhum aviso e sem `@`, com o `https://` ou outro começo assim na frente, e se não tem cara de documento, telefone ou token. O motivo é que um pedaço de senha pode ser lido como site, e um site pode ter um CPF no nome. Os outros aparecem só como número, em "sites com o nome escondido". O nome de uma pessoa num domínio, como `maria-silva.exemplo`, aparece. Para deixar fora da lista os nomes de todo site que não é o do alvo, use o `--host`.
 
 ### O que conta como senha
 
-- o que vem antes do `@` de um endereço, como em `https://usuario:senha@loja.exemplo` e `mysql://root:Abc/xyz@10.0.0.5`, também com um sinal como `)`, `}`, `>` ou aspas na senha. Com um desses sinais, o endereço pode não dar nomes;
+- o que vem entre o usuário e o `@` de um endereço, como em `https://usuario:senha@loja.exemplo` e `mysql://root:Abc/xyz@10.0.0.5`, também com um sinal como `)`, `}`, `>` ou aspas na senha. Com um desses sinais, o endereço pode não dar nomes;
+- o usuário sem senha de um endereço, se tem um trecho de 20 sinais ou mais com letras e números, como o token de `https://<token>@git.exemplo/loja.git`. Se o caminho é só um número, ele sai como token. Num `redis://`, o usuário sem senha é sempre a senha. Nos outros, sai como e-mail ou conta, ou como CPF ou CNPJ;
 - um parâmetro com `senha`, `password`, `passwd` ou `pwd` no nome, como `?newpassword=`, ou com `pass` como palavra inteira, como `?user_pass=`;
 - uma linha de configuração, como `DB_PASSWORD=...`, também com `;` no fim, com `==` ou na saída do `grep -rn` de qualquer arquivo;
 - na saída do `grep` ou do `rg` de um arquivo de configuração, como `my.cnf`, `settings.toml`, `prod.tfvars`, `.env.local` e `app.conf.bak`, a mesma linha com espaços em volta do `=`, sem o número da linha ou nas linhas em volta que o `grep -nC` mostra. O nome de uma variável no lugar da senha, como `var.senha` e `${SENHA}`, e um valor que não é senha, como `yes`, `16` e `"7.3"`, não acrescentam aviso. Eles ainda são apontados à toa num `.env` e, com o número da linha, num `.conf`, um `.ini`, um `.yml`, um `.yaml` ou um `.properties`. Nos outros arquivos, também, com o número da linha e sem espaços em volta do `=`, como em `my.cnf:3:password=yes`, menos, numa pasta, um valor com cara de variável ou de modelo, como `$SENHA`, `{{senha}}`, `<senha>` e `getenv("SENHA")`. `env(SENHA)`, sem aspas, e `{senha}` são apontados à toa, com ou sem os espaços;
@@ -158,7 +207,7 @@ O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha o
 - Num arquivo passado direto, `maria;Abc1/xyz` sem o endereço, com `;` ou `|`, se a senha não tem a forma de um caminho.
 - A senha depois de um usuário e uma `/`, como em `maria.silva/Abc123`. Vale quando o login está sozinho na linha de um arquivo passado direto e, também numa pasta, quando ele está numa coluna separada por `;`, `|` ou `,`, como em `https://loja.exemplo/entrar;maria.silva/Abc123`, ou depois do `:` que vem depois de um caminho. Depois do `:`, o usuário fica na lista, junto com o último nome do endereço: de `https://loja.exemplo/entrar:maria.silva/Abc123`, entra `entrar:maria.silva`.
     - O usuário tem de ser um que quase nunca é um pedaço de um caminho: um `nome.sobrenome` em minúsculas, com um sobrenome de quatro letras ou mais, um e-mail, um domínio do Windows com `\`, como `LOJA\maria`, um CPF, um CNPJ, um telefone ou outro número com cinco dígitos ou mais.
-    - Com um e-mail, um CPF ou um CNPJ, a linha aparece junto com as de dado pessoal, a não ser um CPF ou CNPJ com pontos numa linha sem endereço. Com um telefone, aparece junto com as de token.
+    - Com um e-mail, um CPF ou um CNPJ, a linha aparece no aviso desse dado, a não ser um CPF ou CNPJ com pontos numa linha sem endereço.
 - A credencial pode vir depois de outras colunas, como em `endereço;200;maria;Abc/xyz`.
 - O que parece senha fica fora da lista, e a linha aparece à parte, se a senha dava um nome.
 - Com o domínio do Windows depois de um `:`, como em `endereço:LOJA/maria:senha`, o último nome do endereço também não entra. Com `|` e um endereço sem o `https://` e sem a `/` do começo, também não. Num caminho sem site, ele entra com o domínio junto: de `/entrar:LOJA/maria:Abc123`, `entrar:LOJA`.
@@ -188,6 +237,7 @@ O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha o
 ### O que é apontado à toa
 
 - Um nome que só cita a senha, como `PASSWORD_MIN_LENGTH=8` e `tem_senha=sim /conta/entrar`, em que o caminho também sai da lista.
+- A chave pública de um rastreador de erros, como a de `https://<chave>@erros.exemplo/34`, do Sentry, que sai como token.
 - Um `@` que não é de uma conta:
     - a versão de um pacote que começa por uma letra, como `vue@next`, `loja@main` e `loja@v1.2`, porque tem a forma de `ana@intranet`;
     - um arquivo com a versão no nome, como `jquery@3.7.1.min.js` e `swiper@latest.js`;

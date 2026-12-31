@@ -7,6 +7,7 @@ mod grep;
 mod leading_users;
 mod logins;
 mod logins_with_a_slash;
+pub mod lost_paths;
 mod marks_after_an_at_sign;
 mod multipart;
 mod numeric_users;
@@ -18,11 +19,12 @@ mod settings;
 mod settings_found_by_grep;
 mod signed_users;
 pub mod sites;
+pub mod sites_of_the_names;
 mod urls;
 mod values;
 mod windows_accounts;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::num::NonZeroUsize;
 use std::sync::LazyLock;
 
@@ -31,14 +33,19 @@ use regex::Regex;
 use url::{Position, Url};
 
 use crate::pii::{
-    SHORTEST_TOKEN, contains_cnpj, contains_document_or_email, is_personal_data_in_curated_list,
+    SHORTEST_TOKEN, contains_cnpj, contains_document, contains_email,
+    contains_token_in_curated_list, is_personal_data_in_curated_list,
 };
 use crate::terms::TermKind;
 use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
 use codes_of_ads::without_codes_of_ads;
 use grep::text_after_the_file;
-use logins::{has_a_login_before_a_host, has_a_login_with_a_plus};
+use logins::{
+    has_a_login_before_a_host, has_a_login_with_a_plus, has_a_login_with_an_email,
+    has_an_email_and_a_password,
+};
+use lost_paths::{LostPath, lost_paths_in};
 use marks_after_an_at_sign::{ends_with_a_mark, without_marks};
 use multipart::FormPart;
 use numeric_users::password_of_a_numeric_user;
@@ -46,6 +53,7 @@ use pem::{KeyPart, lines_of_keys};
 use secrets::{Certainty, Secret, SecretKind, secrets_in, without_secrets};
 use settings_found_by_grep::password_of_a_setting_found_by_grep;
 use sites::Site;
+use sites_of_the_names::{SiteSummary, SitesOfTheNames};
 use urls::{Ending, FoundUrl, find_urls, has_no_site, text_to_read};
 
 const MAX_LENGTH: usize = 100;
@@ -53,6 +61,7 @@ const MAX_WORDS: usize = 5;
 const MAX_DIGITS: usize = 4;
 const LONGEST_NUMBER: usize = 3;
 const SHORTEST_HASH: usize = 8;
+const SHORTEST_TOKEN_OF_A_USER: usize = 20;
 const SYMBOLS_IN_A_PATH: &str = "-_.~+:$";
 const SYMBOLS_IN_A_PARAMETER: &str = "-_.[]:$";
 const EQUAL_SIGNS: [&str; 3] = ["=", "%3D", "%3d"];
@@ -93,9 +102,8 @@ pub struct TextReport {
     pub urls_of_other_sites: usize,
     pub paths_without_a_site: usize,
     pub lines_without_a_url: usize,
-    pub lines_with_personal_data: Vec<usize>,
-    pub lines_with_token_or_phone: Vec<usize>,
-    pub lines_like_a_credential: Vec<usize>,
+    lines_to_check: BTreeMap<SensitiveData, Vec<usize>>,
+    lost_paths: Vec<LostPath>,
 }
 
 #[derive(Debug, Default)]
@@ -103,6 +111,7 @@ pub struct NameUsage {
     paths: HashMap<String, usize>,
     parameters: HashMap<String, usize>,
     names_by_page: HashMap<String, HashSet<(TermKind, String)>>,
+    sites: SitesOfTheNames,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -112,11 +121,15 @@ pub struct TargetLists {
     pub names_over_the_limit: usize,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum SensitiveData {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SensitiveData {
+    Phone,
+    Token,
     WhatLooksLikeACredential,
-    TokenOrPhone,
-    DocumentOrAccount,
+    EmailOrAccount,
+    Document,
+    PrivateKey,
+    Password,
 }
 
 #[must_use]
@@ -150,11 +163,16 @@ pub fn count_names(
                 .iter()
                 .map(|found| clean_names_in(&found.url).len())
                 .sum();
-            let found = what_a_line_has(&urls, &secrets, names);
-            report.point_at(index + 1, what_a_line_of_a_key_has(*part, found, names));
+            let kinds = kinds_in_a_line(&urls, &secrets, names);
+            report.point_at(index + 1, what_a_line_of_a_key_has(*part, &kinds, names));
             continue;
         }
-        let safe_names = names_without(&secrets, &text, lone_word);
+        let safe_text = without_secrets(&text, &secrets);
+        report
+            .lost_paths
+            .extend(lost_paths_in(index + 1, &safe_text, &urls));
+        let safe_names = (!secrets.is_empty()).then(|| names_in_a_line(&safe_text, lone_word));
+        let mut sites_with_names = Vec::new();
         let mut lost_names = 0;
         let addresses = count_addresses(&urls);
         if addresses == 0 {
@@ -174,44 +192,57 @@ pub fn count_names(
             if is_of_another_site(url, sites) {
                 report.urls_of_other_sites += 1;
             } else {
+                if !names.is_empty() && !has_no_site(url) {
+                    sites_with_names.extend(url.host_str());
+                }
                 usage.add(url, names);
             }
         }
-        report.point_at(index + 1, what_a_line_has(&urls, &secrets, lost_names));
+        let found = kinds_in_a_line(&urls, &secrets, lost_names)
+            .into_iter()
+            .max();
+        match found {
+            Some(_) => usage.sites.add_a_line_with_a_warning(&sites_with_names),
+            None => usage.sites.add_a_line(&sites_with_names, &text),
+        }
+        report.point_at(index + 1, found);
     }
     report
 }
 
 fn what_a_line_of_a_key_has(
     part: KeyPart,
-    found: Option<SensitiveData>,
+    kinds: &[SensitiveData],
     names: usize,
 ) -> Option<SensitiveData> {
+    let secret_or_personal = kinds
+        .iter()
+        .copied()
+        .filter(|kind| kind.is_a_secret_or_personal())
+        .max();
+    let is_a_piece_of_the_key = [SensitiveData::Token, SensitiveData::Phone]
+        .iter()
+        .any(|kind| kinds.contains(kind));
     match part {
-        KeyPart::Inside => match found {
-            Some(SensitiveData::DocumentOrAccount | SensitiveData::WhatLooksLikeACredential) => {
-                found
-            }
-            Some(SensitiveData::TokenOrPhone) | None => None,
-        },
-        KeyPart::EndWithoutAStart => Some(SensitiveData::DocumentOrAccount),
-        KeyPart::WithoutMarks => found.max((names > 0).then_some(SensitiveData::TokenOrPhone)),
+        KeyPart::EndWithoutAStart => Some(SensitiveData::PrivateKey),
+        KeyPart::Inside if is_a_piece_of_the_key => secret_or_personal,
+        KeyPart::WithoutMarks if names > 0 => secret_or_personal.or(Some(SensitiveData::Token)),
+        KeyPart::Inside | KeyPart::WithoutMarks => kinds.iter().copied().max(),
     }
 }
 
-fn what_a_line_has(
-    urls: &[FoundUrl],
-    secrets: &[Secret],
-    lost_names: usize,
-) -> Option<SensitiveData> {
-    let secret = secrets
+fn kinds_in_a_line(urls: &[FoundUrl], secrets: &[Secret], lost_names: usize) -> Vec<SensitiveData> {
+    let kinds_of_secrets = secrets
         .iter()
         .filter(|secret| match secret.certainty {
             Certainty::Sure => true,
             Certainty::OnlyIfANameLeaves => lost_names > 0,
         })
         .map(|secret| what_a_secret_is(secret.kind));
-    urls.iter().filter_map(what_to_check).chain(secret).max()
+    urls.iter()
+        .filter_map(what_to_check)
+        .chain(kinds_of_secrets)
+        .collect()
 }
 
 fn secrets_of_a_line(text: &str, form: FormPart) -> Vec<Secret> {
@@ -227,24 +258,19 @@ fn secrets_of_a_line(text: &str, form: FormPart) -> Vec<Secret> {
     secrets
 }
 
-fn names_without(
-    secrets: &[Secret],
-    text: &str,
-    lone_word: LoneWord,
-) -> Option<HashSet<(TermKind, String)>> {
-    (!secrets.is_empty()).then(|| {
-        find_urls(&without_secrets(text, secrets), lone_word)
-            .iter()
-            .flat_map(|found| clean_names_in(&found.url))
-            .collect()
-    })
+fn names_in_a_line(text: &str, lone_word: LoneWord) -> HashSet<(TermKind, String)> {
+    find_urls(text, lone_word)
+        .iter()
+        .flat_map(|found| clean_names_in(&found.url))
+        .collect()
 }
 
 fn what_a_secret_is(kind: SecretKind) -> SensitiveData {
     match kind {
         SecretKind::LooksLikeACredential => SensitiveData::WhatLooksLikeACredential,
-        SecretKind::Key => SensitiveData::TokenOrPhone,
-        SecretKind::Password | SecretKind::PrivateKey => SensitiveData::DocumentOrAccount,
+        SecretKind::Key => SensitiveData::Token,
+        SecretKind::Password => SensitiveData::Password,
+        SecretKind::PrivateKey => SensitiveData::PrivateKey,
     }
 }
 
@@ -273,19 +299,33 @@ pub fn build_target_lists(usage: NameUsage, limit: Option<NonZeroUsize>) -> Targ
 }
 
 impl TextReport {
+    #[must_use]
+    pub fn lines_with(&self, data: SensitiveData) -> &[usize] {
+        self.lines_to_check.get(&data).map_or(&[], Vec::as_slice)
+    }
+
     fn point_at(&mut self, line: usize, found: Option<SensitiveData>) {
-        match found {
-            Some(SensitiveData::DocumentOrAccount) => self.lines_with_personal_data.push(line),
-            Some(SensitiveData::TokenOrPhone) => self.lines_with_token_or_phone.push(line),
-            Some(SensitiveData::WhatLooksLikeACredential) => {
-                self.lines_like_a_credential.push(line);
-            }
-            None => {}
+        if let Some(data) = found {
+            self.lines_to_check.entry(data).or_default().push(line);
+        }
+    }
+}
+
+impl SensitiveData {
+    fn is_a_secret_or_personal(self) -> bool {
+        match self {
+            Self::Password | Self::PrivateKey | Self::Document | Self::EmailOrAccount => true,
+            Self::Token | Self::Phone | Self::WhatLooksLikeACredential => false,
         }
     }
 }
 
 impl NameUsage {
+    #[must_use]
+    pub fn sites(&self) -> SiteSummary {
+        self.sites.summary()
+    }
+
     fn add(&mut self, url: &Url, names: Vec<(TermKind, String)>) {
         let known_names = self.names_by_page.entry(page_key(url)).or_default();
         for (kind, name) in names {
@@ -317,7 +357,7 @@ fn is_of_another_site(url: &Url, sites: &[Site]) -> bool {
 
 fn what_to_check(found: &FoundUrl) -> Option<SensitiveData> {
     match found.ending {
-        Ending::InACredential => Some(SensitiveData::DocumentOrAccount),
+        Ending::At(data) => Some(data),
         Ending::AtTheAddress => find_sensitive_data(&found.url),
     }
 }
@@ -332,25 +372,66 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
     };
     let without_plus_signs = as_written.replace('+', " ");
     let text = without_marks(&without_plus_signs);
-    let has_credentials =
-        !is_a_file_or_a_package && (!url.username().is_empty() || url.password().is_some());
+    let user = if is_a_file_or_a_package {
+        ""
+    } else {
+        url.username()
+    };
     let decoded = decoded_query(as_written);
-    if has_credentials
-        || ACCOUNT.is_match(&without_marks(&decoded))
+    let without_ads = without_codes_of_ads(&text);
+    let in_the_login = what_a_user_is(user, url);
+    let in_the_text = if url.password().is_some()
         || has_a_login_before_a_host(&decoded)
+        || has_a_login_with_an_email(&decoded)
+        || has_an_email_and_a_password(&decoded)
         || has_a_login_with_a_plus(&percent_decode_str(as_written).decode_utf8_lossy())
         || has_a_password(&text)
-        || is_in_a_part_or_a_pair(&text, contains_document_or_email)
     {
-        Some(SensitiveData::DocumentOrAccount)
-    } else if is_in_a_part_or_a_pair(
-        &without_codes_of_ads(&text),
-        is_personal_data_in_curated_list,
-    ) {
-        Some(SensitiveData::TokenOrPhone)
-    } else {
+        Some(SensitiveData::Password)
+    } else if is_in_a_part_or_a_pair(&text, contains_document) {
+        Some(SensitiveData::Document)
+    } else if ACCOUNT.is_match(&without_marks(&decoded))
+        || is_in_a_part_or_a_pair(&text, contains_email)
+    {
+        Some(SensitiveData::EmailOrAccount)
+    } else if !is_in_a_part_or_a_pair(&without_ads, is_personal_data_in_curated_list) {
         None
+    } else if is_in_a_part_or_a_pair(&without_ads, contains_token_in_curated_list) {
+        Some(SensitiveData::Token)
+    } else {
+        Some(SensitiveData::Phone)
+    };
+    in_the_login.max(in_the_text)
+}
+
+fn what_a_user_is(user: &str, url: &Url) -> Option<SensitiveData> {
+    let has_a_project_as_the_path = url
+        .path()
+        .strip_prefix('/')
+        .is_some_and(|path| !path.is_empty() && path.bytes().all(|byte| byte.is_ascii_digit()));
+    if user.is_empty() {
+        None
+    } else if looks_like_a_token_of_a_user(user) && has_a_project_as_the_path {
+        Some(SensitiveData::Token)
+    } else if looks_like_a_token_of_a_user(user) {
+        Some(SensitiveData::Password)
+    } else if contains_document(user) {
+        Some(SensitiveData::Document)
+    } else {
+        Some(SensitiveData::EmailOrAccount)
     }
+}
+
+fn looks_like_a_token_of_a_user(user: &str) -> bool {
+    let has_a_long_code = user.split('.').any(|piece| {
+        piece.len() >= SHORTEST_TOKEN_OF_A_USER
+            && piece.contains(|character: char| character.is_ascii_digit())
+            && piece.contains(|character: char| character.is_ascii_alphabetic())
+    });
+    has_a_long_code
+        && user
+            .chars()
+            .all(|character| character.is_ascii_alphanumeric() || "-_.".contains(character))
 }
 
 fn is_in_a_part_or_a_pair(text: &str, is_sensitive: impl Fn(&str) -> bool) -> bool {
@@ -436,11 +517,7 @@ fn clean_name(raw_name: &str, kind: TermKind) -> Option<String> {
         TermKind::Path => SYMBOLS_IN_A_PATH,
         TermKind::Parameter => SYMBOLS_IN_A_PARAMETER,
     };
-    let is_static_file = kind == TermKind::Path
-        && [&IMAGE_EXTENSIONS[..], &OTHER_STATIC_EXTENSIONS]
-            .iter()
-            .any(|extensions| stem_before(name, extensions).is_some());
-    if is_static_file
+    if (kind == TermKind::Path && is_a_static_file(name))
         || !has_the_shape_of_a_name(name, symbols)
         || is_an_identifier(name)
         || is_personal_data_in_curated_list(name)
@@ -448,6 +525,12 @@ fn clean_name(raw_name: &str, kind: TermKind) -> Option<String> {
         return None;
     }
     Some(name.to_owned())
+}
+
+fn is_a_static_file(name: &str) -> bool {
+    [&IMAGE_EXTENSIONS[..], &OTHER_STATIC_EXTENSIONS]
+        .iter()
+        .any(|extensions| stem_before(name, extensions).is_some())
 }
 
 fn has_the_shape_of_a_name(name: &str, symbols: &str) -> bool {
@@ -541,6 +624,36 @@ mod tests {
         read(urls).1
     }
 
+    fn lines_with(report: &TextReport, kinds: &[SensitiveData]) -> Vec<usize> {
+        let mut lines: Vec<usize> = kinds
+            .iter()
+            .flat_map(|kind| report.lines_with(*kind))
+            .copied()
+            .collect();
+        lines.sort_unstable();
+        lines
+    }
+
+    fn personal_data_in(report: &TextReport) -> Vec<usize> {
+        lines_with(
+            report,
+            &[
+                SensitiveData::Password,
+                SensitiveData::PrivateKey,
+                SensitiveData::Document,
+                SensitiveData::EmailOrAccount,
+            ],
+        )
+    }
+
+    fn tokens_and_phones_in(report: &TextReport) -> Vec<usize> {
+        lines_with(report, &[SensitiveData::Token, SensitiveData::Phone])
+    }
+
+    fn credentials_in(report: &TextReport) -> Vec<usize> {
+        lines_with(report, &[SensitiveData::WhatLooksLikeACredential])
+    }
+
     fn has(list: &[String], name: &str) -> bool {
         list.iter().any(|term| term == name)
     }
@@ -600,7 +713,7 @@ mod tests {
         for data in ["529", "joao", "222", "0001", "abc", "345", "01de"] {
             assert!(!everything.to_lowercase().contains(data), "{data}");
         }
-        assert_eq!(report.lines_with_personal_data, [1, 2, 3, 4]);
+        assert_eq!(personal_data_in(&report), [1, 2, 3, 4]);
     }
 
     #[test]
@@ -700,7 +813,7 @@ mod tests {
         ]);
         let everything = [lists.paths, lists.parameters].concat().join("\n");
         assert!(!everything.contains("joao"), "{everything}");
-        assert_eq!(report.lines_with_personal_data, [1, 2, 3]);
+        assert_eq!(personal_data_in(&report), [1, 2, 3]);
     }
 
     #[test]
@@ -723,8 +836,8 @@ mod tests {
             "logo@2x.4f3a2b1c.png",
         ] {
             let report = report_from(&[line]);
-            assert_eq!(report.lines_with_personal_data, [0; 0], "{line}");
-            assert_eq!(report.lines_with_token_or_phone, [0; 0], "{line}");
+            assert_eq!(personal_data_in(&report), [0; 0], "{line}");
+            assert_eq!(tokens_and_phones_in(&report), [0; 0], "{line}");
         }
     }
 
@@ -741,7 +854,7 @@ mod tests {
             "swiper@latest",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [0; 0], "{line}");
+            assert_eq!(personal_data_in(&report), [0; 0], "{line}");
             assert!(!has(&lists.paths, "swiper"), "{line}");
         }
         for line in [
@@ -761,7 +874,7 @@ mod tests {
             "ana@intranet",
         ] {
             let report = report_from(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
         }
     }
 
@@ -794,7 +907,7 @@ mod tests {
             "ana@2x.com",
         ] {
             let report = report_from(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
         }
     }
 
@@ -884,8 +997,8 @@ mod tests {
             "https://admin:segredo@10.0.0.5/painel",
         ] {
             let report = report_from(&[url]);
-            assert_eq!(report.lines_with_personal_data, [1], "{url}");
-            assert!(report.lines_with_token_or_phone.is_empty(), "{url}");
+            assert_eq!(personal_data_in(&report), [1], "{url}");
+            assert!(tokens_and_phones_in(&report).is_empty(), "{url}");
         }
     }
 
@@ -910,7 +1023,7 @@ mod tests {
             for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
                 let mut usage = NameUsage::default();
                 let report = count_names(line, lone_word, &[], &mut usage);
-                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                assert_eq!(personal_data_in(&report), [1], "{line}");
                 assert_eq!(report.urls, 0, "{line}");
                 assert_eq!(report.lines_without_a_url, 1, "{line}");
                 assert_eq!(
@@ -932,7 +1045,7 @@ mod tests {
             "/clientes/a/52998224725",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(report.urls, 1, "{line}");
             assert!(has(&lists.paths, "clientes"), "{line}");
         }
@@ -949,7 +1062,7 @@ mod tests {
             "http://10.100.100.180:8080",
         ] {
             assert_eq!(
-                report_from(&[line]).lines_with_personal_data,
+                personal_data_in(&report_from(&[line])),
                 Vec::<usize>::new(),
                 "{line}"
             );
@@ -978,7 +1091,7 @@ mod tests {
             "curl --data 'volta=https://loja.exemplo/painel?senha=Abc123' -s",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(lists.paths, ["painel", "paineis"], "{line}");
             assert_eq!(lists.parameters, ["senha"], "{line}");
         }
@@ -1000,7 +1113,7 @@ mod tests {
             "cfg \"Server=https://loja.exemplo/b;Password=Abc/xyz\"",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(lists.paths, ["b"], "{line}");
         }
         for line in [
@@ -1013,11 +1126,7 @@ mod tests {
             "x http.url=https://loja.exemplo/b,senha=***",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
             assert_eq!(lists.paths, ["b"], "{line}");
         }
         for line in [
@@ -1032,7 +1141,7 @@ mod tests {
             "x http.url=https://loja.exemplo/b/maria.souza%40loja.exemplo/c",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(lists.paths, ["b"], "{line}");
         }
         for line in [
@@ -1044,11 +1153,7 @@ mod tests {
             "{\"message\":\"GET url=https://loja.exemplo/entrar?senha=\",\"status\":200}",
         ] {
             let report = report_from(&[line]);
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
         }
         let (lists, _) = read(&["x http.url=https://loja.exemplo/b;jsessionid=9?pagina=1"]);
         assert_eq!(lists.paths, ["b"]);
@@ -1063,7 +1168,7 @@ mod tests {
             "<iframe src=https://loja.exemplo/busca?q='a'&senha=Abc123>",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(lists.paths, ["busca", "buscas"], "{line}");
             assert_eq!(lists.parameters, ["q", "senha"], "{line}");
         }
@@ -1072,7 +1177,7 @@ mod tests {
             "level=info http.url=https://maria:Abc'123@loja.exemplo/painel status=200",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(lists.paths, ["painel", "paineis"], "{line}");
         }
     }
@@ -1110,7 +1215,7 @@ mod tests {
             "msg=d'agua http.url=https://loja.exemplo/b?q=d'agua&senha=Abc123",
             "x http.url=https://loja.exemplo/b,senha=\"Abc/xyz\"",
         ] {
-            assert_eq!(report_from(&[line]).lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report_from(&[line])), [1], "{line}");
         }
         for (line, name) in [
             ("/redirect/url=https://loja.exemplo/painel", "redirect"),
@@ -1173,8 +1278,8 @@ mod tests {
             "retorno=%2Fentrar%3Fsenha%3DAbc123",
         ] {
             let (lists, report) = read(&[&format!("https://loja.exemplo/entrar?{query}")]);
-            assert_eq!(report.lines_with_personal_data, [1], "{query}");
-            assert!(report.lines_with_token_or_phone.is_empty(), "{query}");
+            assert_eq!(personal_data_in(&report), [1], "{query}");
+            assert!(tokens_and_phones_in(&report).is_empty(), "{query}");
             let mut terms = lists.paths.iter().chain(&lists.parameters);
             assert!(!terms.any(|term| term.contains("123")), "{query}");
         }
@@ -1203,7 +1308,7 @@ mod tests {
             "https://loja.exemplo/entrar;jsessionid=AB12:maria:Abc/xyz",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(lists.paths, ["entrar"], "{line}");
             assert_eq!(lists.parameters, Vec::<String>::new(), "{line}");
         }
@@ -1215,7 +1320,7 @@ mod tests {
             "loja.exemplo:maria:Abc=1&xyz=2",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(report.urls, 1, "{line}");
             assert_eq!(
                 [lists.paths, lists.parameters].concat(),
@@ -1262,11 +1367,7 @@ mod tests {
             ":nota:https://loja.exemplo/painel",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
             assert_eq!(lists.paths, ["painel", "paineis"], "{line}");
         }
     }
@@ -1298,7 +1399,7 @@ mod tests {
             for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
                 let mut usage = NameUsage::default();
                 let report = count_names(line, lone_word, &[], &mut usage);
-                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                assert_eq!(personal_data_in(&report), [1], "{line}");
                 let lists = build_target_lists(usage, None);
                 assert_eq!(lists.paths, ["painel", "paineis"], "{line}");
                 assert_eq!(lists.parameters, Vec::<String>::new(), "{line}");
@@ -1313,7 +1414,7 @@ mod tests {
         ] {
             let line = format!("nome:valor{separator}url:https://loja.exemplo/painel");
             assert_eq!(
-                report_from(&[&line]).lines_with_personal_data,
+                personal_data_in(&report_from(&[&line])),
                 Vec::<usize>::new(),
                 "{line}"
             );
@@ -1324,7 +1425,7 @@ mod tests {
         ] {
             let line = format!("{level}:app:https://loja.exemplo/painel");
             assert_eq!(
-                report_from(&[&line]).lines_with_personal_data,
+                personal_data_in(&report_from(&[&line])),
                 Vec::<usize>::new(),
                 "{line}"
             );
@@ -1343,20 +1444,12 @@ mod tests {
             "recon/urls:https://loja.exemplo/pedidos:cancelar",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
             assert!(has(&lists.paths, "pedidos:cancelar"), "{line}");
         }
         for address in ["loja.exemplo:8443/painel", "loja.exemplo:8443"] {
             let report = report_from(&[&format!("maria:https://{address}")]);
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{address}"
-            );
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{address}");
         }
     }
 
@@ -1375,11 +1468,7 @@ mod tests {
             "a{background:url(https://loja.exemplo);color:red}@media{b:c}",
         ] {
             let report = report_from(&[line]);
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
         }
     }
 
@@ -1388,7 +1477,7 @@ mod tests {
         for text in ["DB_PASSWORD=Abc/xyz", "usuario=ana.silva&senha=Abc/xyz"] {
             let line = format!("recon/dump.txt:12:{text}");
             let (lists, report) = read(&[&line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
         }
     }
@@ -1426,7 +1515,7 @@ mod tests {
                 for piece in ["Abc123", "Abc1", "xyz", "flamengo", "entrar:Abc123"] {
                     assert!(!lists.paths.iter().any(|path| path == piece), "{line}");
                 }
-                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                assert_eq!(personal_data_in(&report), [1], "{line}");
             }
         }
     }
@@ -1501,9 +1590,9 @@ mod tests {
             }
             assert_eq!(report.lines_without_a_url, 0, "{line}");
             assert_eq!(
-                report.lines_like_a_credential.len()
-                    + report.lines_with_personal_data.len()
-                    + report.lines_with_token_or_phone.len(),
+                credentials_in(&report).len()
+                    + personal_data_in(&report).len()
+                    + tokens_and_phones_in(&report).len(),
                 1,
                 "{line}"
             );
@@ -1564,8 +1653,8 @@ mod tests {
         ] {
             let (lists, report) = read(&[line]);
             assert!(lists.paths.iter().any(|path| path == "painel"), "{line}");
-            assert_eq!(report.lines_with_personal_data, [], "{line}");
-            assert_eq!(report.lines_like_a_credential, [], "{line}");
+            assert_eq!(personal_data_in(&report), [], "{line}");
+            assert_eq!(credentials_in(&report), [], "{line}");
         }
     }
 
@@ -1574,7 +1663,7 @@ mod tests {
         let line = "https://loja.exemplo/a?inicio=2026-12-29T00:00:00.000-03:00&fim=2026-12-30T23:59:59.999-03:00&pagina=2";
         let (lists, report) = read(&[line]);
         assert_eq!(lists.parameters, ["fim", "inicio", "pagina"]);
-        assert_eq!(report.lines_with_personal_data, []);
+        assert_eq!(personal_data_in(&report), []);
     }
 
     fn assert_no_piece_of_a_password(line: &str) {
@@ -1590,7 +1679,7 @@ mod tests {
             ] {
                 assert!(!lists.paths.iter().any(|path| path == piece), "{line}");
             }
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
         }
     }
 
@@ -1611,7 +1700,7 @@ mod tests {
         ] {
             let (lists, report) = read(&[line]);
             assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
-            assert_eq!(report.lines_like_a_credential, [1], "{line}");
+            assert_eq!(credentials_in(&report), [1], "{line}");
         }
     }
 
@@ -1637,8 +1726,8 @@ mod tests {
         ] {
             let (lists, report) = read(&[line]);
             assert!(lists.paths.iter().any(|path| path == "painel"), "{line}");
-            assert_eq!(report.lines_with_personal_data, [], "{line}");
-            assert_eq!(report.lines_like_a_credential, [], "{line}");
+            assert_eq!(personal_data_in(&report), [], "{line}");
+            assert_eq!(credentials_in(&report), [], "{line}");
         }
         for line in [
             "recon/vazamento.txt:12:52998224725:123456",
@@ -1651,7 +1740,7 @@ mod tests {
             "web/app.min.js:1:12298:senha=\"Abc123\"",
             "web/app.min.js:1:17345:clientes/52998224725",
         ] {
-            assert_eq!(report_from(&[line]).lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report_from(&[line])), [1], "{line}");
         }
     }
 
@@ -1663,7 +1752,7 @@ mod tests {
             r#"{"site":"https://loja.exemplo/painel","db":"mysql://root:Abc123@10.0.0.5/banco"}"#,
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(report.urls, 1, "{line}");
             assert_eq!(lists.paths, ["painel", "paineis"], "{line}");
         }
@@ -1706,15 +1795,15 @@ mod tests {
             "  usuario=ana.silva&senha=Abc123]]></request>",
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert_eq!(lists.parameters, ["senha", "usuario"], "{line}");
             assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
         }
         let (lists, report) = read(&["entrar&usuario=ana.silva&senha=Abc123"]);
-        assert_eq!(report.lines_with_personal_data, [1]);
+        assert_eq!(personal_data_in(&report), [1]);
         assert_eq!(lists.parameters, ["entrar", "senha", "usuario"]);
         let empty = report_from(&["usuario=ana&senha=]]></request>"]);
-        assert_eq!(empty.lines_with_personal_data, Vec::<usize>::new());
+        assert_eq!(personal_data_in(&empty), Vec::<usize>::new());
     }
 
     #[test]
@@ -1848,7 +1937,7 @@ mod tests {
             "https://loja.exemplo/ir?volta=https://loja.exemplo/b&scope=read:org+user:email",
             "https://loja.exemplo/ir?volta=https://loja.exemplo/b&id=urn:li:share:1",
         ] {
-            assert_eq!(report_from(&[line]).lines_with_personal_data, [], "{line}");
+            assert_eq!(personal_data_in(&report_from(&[line])), [], "{line}");
         }
         for line in [
             "https://loja.exemplo/ir?u=https://ana:Abc&123@10.0.0.5",
@@ -1870,7 +1959,7 @@ mod tests {
             "level=info db=mysql://ana:8080&b=1@10.0.0.5 status=200",
             "http.url=https://loja.exemplo/a:ana:Abc123,x=1",
         ] {
-            assert_eq!(report_from(&[line]).lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report_from(&[line])), [1], "{line}");
         }
     }
 
@@ -1883,11 +1972,7 @@ mod tests {
             "https://loja.exemplo/busca?q=ver+http%3A%2F%2Floja%3A8080+com+a+%40bia",
         ] {
             let (_, report) = read(&[line]);
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
         }
     }
 
@@ -1913,7 +1998,7 @@ mod tests {
                     "{name} em {line}"
                 );
             }
-            assert_eq!(report.lines_with_personal_data, expected, "{line}");
+            assert_eq!(personal_data_in(&report), expected, "{line}");
         }
     }
 
@@ -1925,18 +2010,14 @@ mod tests {
             "banco=mysql://root:Abc123@127.0.0.1/loja&nome=ana",
             "https://loja.exemplo/a?u=https%3A%2F%2Fana%3AAbc123!%4010.0.0.5%2F",
         ] {
-            assert_eq!(report_from(&[line]).lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report_from(&[line])), [1], "{line}");
         }
         for line in [
             "https://loja.exemplo/a?u=https://loja.exemplo:8443/b",
             "https://loja.exemplo/a?u=https://loja.exemplo/b:c/@d",
         ] {
             let report = report_from(&[line]);
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
         }
     }
 
@@ -1958,7 +2039,7 @@ mod tests {
         ] {
             let line = format!("{field}=ana.silva&form:senha=Abc123");
             let (lists, report) = read(&[&line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
             assert!(has(&lists.parameters, "form:senha"), "{line}");
             assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
         }
@@ -2026,7 +2107,7 @@ mod tests {
             "usuario=ana&senha=Abc123&hora=12%3A30",
             "usuario=ana&senha=Abc123&volta=https%3A%2F%2Fintranet%2Fpainel",
         ] {
-            assert_eq!(report_from(&[line]).lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report_from(&[line])), [1], "{line}");
         }
         assert_eq!(
             lists_from(&["pedidos%3Acancelar"]).paths,
@@ -2052,11 +2133,7 @@ mod tests {
             ),
         ] {
             let (lists, report) = read(&[line]);
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
             for name in names {
                 assert!(has(&lists.paths, name), "{line} {name}");
             }
@@ -2074,7 +2151,7 @@ mod tests {
                 format!("usuario=ana&senha={symbol}Abc123"),
             ] {
                 let (lists, report) = read(&[&line]);
-                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                assert_eq!(personal_data_in(&report), [1], "{line}");
                 let mut terms = lists.paths.iter().chain(&lists.parameters);
                 assert!(!terms.any(|term| term.contains("123")), "{line}");
             }
@@ -2093,7 +2170,7 @@ mod tests {
             "dados=usuario%3Dana%3BPass=Abc123",
         ] {
             let report = report_from(&[&format!("https://loja.exemplo/a?{query}")]);
-            assert_eq!(report.lines_with_personal_data, [1], "{query}");
+            assert_eq!(personal_data_in(&report), [1], "{query}");
         }
     }
 
@@ -2123,7 +2200,7 @@ mod tests {
             for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
                 let (lists, report) = read_as(lone_word, line);
                 assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
-                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                assert_eq!(personal_data_in(&report), [1], "{line}");
             }
         }
     }
@@ -2180,7 +2257,7 @@ mod tests {
             for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
                 let (lists, report) = read_as(lone_word, line);
                 assert!(!lists.paths.iter().any(|path| path == "xyz"), "{line}");
-                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                assert_eq!(personal_data_in(&report), [1], "{line}");
             }
         }
     }
@@ -2227,12 +2304,8 @@ mod tests {
         ] {
             let (lists, report) = read(&[line]);
             assert_eq!(lists.paths, names, "{line}");
-            assert_eq!(report.lines_like_a_credential, [1], "{line}");
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(credentials_in(&report), [1], "{line}");
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
         }
     }
 
@@ -2240,7 +2313,7 @@ mod tests {
     fn a_document_can_be_the_user_of_a_credential() {
         let (lists, report) = read(&["https://loja.exemplo/b;529.982.247-25;Abc/xyz"]);
         assert_eq!(lists.paths, ["b"]);
-        assert_eq!(report.lines_with_personal_data, [1]);
+        assert_eq!(personal_data_in(&report), [1]);
     }
 
     #[test]
@@ -2254,7 +2327,7 @@ mod tests {
         ] {
             let (lists, report) = read(&[line]);
             assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
-            assert_eq!(report.lines_with_token_or_phone, [1], "{line}");
+            assert_eq!(tokens_and_phones_in(&report), [1], "{line}");
         }
         for line in ["CACHE_KEY=/api/b", "TOKEN_URL=/api/b"] {
             let (lists, report) = read(&[line]);
@@ -2300,7 +2373,7 @@ mod tests {
                 for name in ["Abc", "xyz", "Abc123"] {
                     assert!(!has(&lists.paths, name), "{value} {name}");
                 }
-                assert_eq!(report.lines_with_personal_data, [9], "{value}");
+                assert_eq!(personal_data_in(&report), [9], "{value}");
             }
         }
         let found_by_grep: Vec<String> = form("Abc123")
@@ -2310,10 +2383,10 @@ mod tests {
             .collect();
         let (lists, report) = read_as(LoneWord::IsAPath, &found_by_grep.join("\n"));
         assert!(!has(&lists.paths, "Abc123"));
-        assert_eq!(report.lines_with_personal_data, [9]);
+        assert_eq!(personal_data_in(&report), [9]);
         let (lists, report) = read_as(LoneWord::IsIgnored, &form(""));
         assert!(has(&lists.paths, "painel"));
-        assert_eq!(report.lines_with_personal_data, Vec::<usize>::new());
+        assert_eq!(personal_data_in(&report), Vec::<usize>::new());
     }
 
     #[test]
@@ -2347,16 +2420,8 @@ mod tests {
             for name in &names {
                 assert!(has(&lists.paths, name), "{line} {name}");
             }
-            assert_eq!(
-                report.lines_like_a_credential,
-                Vec::<usize>::new(),
-                "{line}"
-            );
-            assert_eq!(
-                report.lines_with_personal_data,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(credentials_in(&report), Vec::<usize>::new(), "{line}");
+            assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
         }
     }
 
@@ -2366,8 +2431,8 @@ mod tests {
         let report = report_from(&[&format!(
             "mysql://root:Abc/xyz@10.0.0.5 https://loja.exemplo/{token}"
         )]);
-        assert_eq!(report.lines_with_personal_data, [1]);
-        assert_eq!(report.lines_with_token_or_phone, Vec::<usize>::new());
+        assert_eq!(personal_data_in(&report), [1]);
+        assert_eq!(tokens_and_phones_in(&report), Vec::<usize>::new());
     }
 
     #[test]
@@ -2401,7 +2466,7 @@ mod tests {
             for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
                 let mut usage = NameUsage::default();
                 let report = count_names(line, lone_word, &[], &mut usage);
-                assert_eq!(report.lines_with_personal_data, [1], "{line}");
+                assert_eq!(personal_data_in(&report), [1], "{line}");
                 let lists = build_target_lists(usage, None);
                 let names = [lists.paths, lists.parameters].concat();
                 assert_eq!(names, Vec::<String>::new(), "{line}");
@@ -2424,8 +2489,8 @@ mod tests {
             .join("\n");
             let mut usage = NameUsage::default();
             let report = count_names(&text, lone_word, &[], &mut usage);
-            assert_eq!(report.lines_with_personal_data, [1, 2, 6, 7]);
-            assert_eq!(report.lines_with_token_or_phone, [4]);
+            assert_eq!(personal_data_in(&report), [1, 2, 6, 7]);
+            assert_eq!(tokens_and_phones_in(&report), [4]);
             assert_eq!(report.paths_without_a_site, paths);
         }
     }
@@ -2460,11 +2525,7 @@ mod tests {
             ] {
                 let mut usage = NameUsage::default();
                 let report = count_names(line, lone_word, &[], &mut usage);
-                assert_eq!(
-                    report.lines_with_personal_data,
-                    Vec::<usize>::new(),
-                    "{line}"
-                );
+                assert_eq!(personal_data_in(&report), Vec::<usize>::new(), "{line}");
                 assert_eq!(report.urls, usize::from(!names.is_empty()), "{line}");
                 assert_eq!(report.lines_without_a_url, 1 - report.urls, "{line}");
                 let paths = build_target_lists(usage, None).paths;
@@ -2497,10 +2558,7 @@ mod tests {
             "https://loja.exemplo/a?dados=campo%3Dsenha%3Bid%3D1",
             "https://loja.exemplo/a?senha=;ordem=nome",
         ] {
-            assert!(
-                report_from(&[url]).lines_with_personal_data.is_empty(),
-                "{url}"
-            );
+            assert!(personal_data_in(&report_from(&[url])).is_empty(), "{url}");
         }
     }
 
@@ -2516,7 +2574,7 @@ mod tests {
             .filter(|name| !name.ends_with('s'))
             .collect();
         assert_eq!(from_the_urls, ["boleto", "cliente", "empresa", "ficha"]);
-        assert_eq!(report.lines_with_personal_data, [1, 2]);
+        assert_eq!(personal_data_in(&report), [1, 2]);
     }
 
     #[test]
@@ -2548,8 +2606,8 @@ mod tests {
             "https://loja.exemplo/contato?telefone=%2811%29+91234-5678",
         ] {
             let report = report_from(&[url]);
-            assert_eq!(report.lines_with_token_or_phone, [1], "{url}");
-            assert!(report.lines_with_personal_data.is_empty(), "{url}");
+            assert_eq!(tokens_and_phones_in(&report), [1], "{url}");
+            assert!(personal_data_in(&report).is_empty(), "{url}");
         }
     }
 
@@ -2577,8 +2635,8 @@ mod tests {
                 format!("{parameter}={code}&id=1"),
             ] {
                 let report = report_from(&[&line]);
-                assert_eq!(report.lines_with_token_or_phone, [0; 0], "{line}");
-                assert_eq!(report.lines_with_personal_data, [0; 0], "{line}");
+                assert_eq!(tokens_and_phones_in(&report), [0; 0], "{line}");
+                assert_eq!(personal_data_in(&report), [0; 0], "{line}");
             }
         }
         for line in [
@@ -2586,13 +2644,13 @@ mod tests {
             "gad_campaignid=1234567890",
         ] {
             let report = report_from(&[line]);
-            assert_eq!(report.lines_with_token_or_phone, [0; 0], "{line}");
+            assert_eq!(tokens_and_phones_in(&report), [0; 0], "{line}");
         }
         for start in ["oferta?", "oferta?id=1&", "oferta#"] {
             let line =
                 format!("https://loja.exemplo/{start}_gl=1*ab1*_ga*{code}..*_ga_AB1*{code}.");
             let report = report_from(&[&line]);
-            assert_eq!(report.lines_with_token_or_phone, [0; 0], "{line}");
+            assert_eq!(tokens_and_phones_in(&report), [0; 0], "{line}");
         }
     }
 
@@ -2615,7 +2673,7 @@ mod tests {
             format!("codigo={code}"),
         ] {
             let report = report_from(&[&line]);
-            assert_eq!(report.lines_with_token_or_phone, [1], "{line}");
+            assert_eq!(tokens_and_phones_in(&report), [1], "{line}");
         }
         for line in [
             "https://loja.exemplo/oferta?gclid=529.982.247-25",
@@ -2625,7 +2683,165 @@ mod tests {
             "gclid=529.982.247-25",
         ] {
             let report = report_from(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
+        }
+    }
+
+    #[test]
+    fn each_kind_of_data_has_its_own_warning() {
+        let token = "abc1".repeat(10);
+        let user_is_a_token = format!("https://{token}@loja.exemplo/a.git");
+        let in_the_path = format!("https://loja.exemplo/convite/{token}");
+        let key_in_one_line = format!("-----BEGIN {}-----", "PRIVATE KEY");
+        let clone = format!("https://{}@git.exemplo/loja/app.git", "abc1".repeat(6));
+        let mail_key = format!(
+            "MAILER_DSN=mail+api://{}@default",
+            "abc1-".repeat(5) + "abc1"
+        );
+        let key_with_dots = format!("MAILER_DSN=mail+api://SG.{0}.{0}@default", "abc1".repeat(6));
+        let key_of_an_error_tracker = format!("https://{}@o12.exemplo/34", "abc1".repeat(8));
+        for (line, expected) in [
+            ("https://ana:Abc123@loja.exemplo/a", SensitiveData::Password),
+            (
+                "https://loja.exemplo/entrar?senha=Abc123",
+                SensitiveData::Password,
+            ),
+            (
+                "https://loja.exemplo/entrar:maria:Abc123",
+                SensitiveData::Password,
+            ),
+            ("DB_PASSWORD=Abc123", SensitiveData::Password),
+            (
+                "MAILER_DSN=smtp://ana%40loja.exemplo:Abc123@smtp.exemplo:587",
+                SensitiveData::Password,
+            ),
+            (
+                "DATABASE_URL=postgres://ana@banco:Abc123@banco.exemplo/loja",
+                SensitiveData::Password,
+            ),
+            (
+                "DATABASE_URL=mysql://root:Abc%23123@banco.exemplo/loja",
+                SensitiveData::Password,
+            ),
+            (
+                "https://loja.exemplo/ir?u=https%3A%2F%2Fana%40l.br%3AAbc123%40outra.exemplo",
+                SensitiveData::Password,
+            ),
+            (&clone, SensitiveData::Password),
+            (&mail_key, SensitiveData::Password),
+            (&key_with_dots, SensitiveData::Password),
+            (
+                "REDIS_URL=redis://Abc123@cache.exemplo:6379/0",
+                SensitiveData::Password,
+            ),
+            (
+                "https://loja.exemplo/a?b=c:ana@loja.exemplo:Abc123",
+                SensitiveData::Password,
+            ),
+            (
+                "https://loja.exemplo/a?b=mailto:ana@loja.exemplo:587",
+                SensitiveData::EmailOrAccount,
+            ),
+            (
+                "DATABASE_URL=mysql://ana@banco.exemplo/loja",
+                SensitiveData::EmailOrAccount,
+            ),
+            (&key_of_an_error_tracker, SensitiveData::Token),
+            (&user_is_a_token, SensitiveData::Password),
+            (&key_in_one_line, SensitiveData::PrivateKey),
+            ("529.982.247-25", SensitiveData::Document),
+            ("a.txt:3:529.982.247-25", SensitiveData::Document),
+            (
+                "https://loja.exemplo/a/11.222.333/0001-81",
+                SensitiveData::Document,
+            ),
+            (
+                "https://529.982.247-25@loja.exemplo/a",
+                SensitiveData::Document,
+            ),
+            (
+                "https://loja.exemplo/a/ana@loja.exemplo",
+                SensitiveData::EmailOrAccount,
+            ),
+            (
+                "https://loja.exemplo/a/ana@intranet",
+                SensitiveData::EmailOrAccount,
+            ),
+            ("https://ana@loja.exemplo/a", SensitiveData::EmailOrAccount),
+            (
+                "https://loja.exemplo/entrar;maria;Abc/xyz",
+                SensitiveData::WhatLooksLikeACredential,
+            ),
+            (&in_the_path, SensitiveData::Token),
+            ("API_KEY=/abc/xyz", SensitiveData::Token),
+            ("https://loja.exemplo/a/11987654321", SensitiveData::Phone),
+        ] {
+            let report = report_from(&[line]);
+            let kinds: Vec<&SensitiveData> = report.lines_to_check.keys().collect();
+            assert_eq!(kinds, [&expected], "{line}");
+            assert_eq!(report.lines_with(expected), [1], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_model_in_the_place_of_a_password_is_not_reported() {
+        for line in [
+            "REDIS_URL=redis://:${REDIS_PASSWORD}@cache:6379/0",
+            "REDIS_URL=redis://${REDIS_PASSWORD}@cache:6379/0",
+            "DATABASE_URL=postgres://${DB_USER}:${DB_PASS}@db:5432/loja",
+            "AMQP_URL=amqp://{{usuario}}:{{senha}}@fila:5672",
+        ] {
+            assert_eq!(report_from(&[line]).lines_to_check.len(), 0, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_line_of_a_key_that_also_looks_like_a_credential_is_not_reported() {
+        let body = "aB3/dE6gH9jK2mN5pQ8sT1vW4aB3/dE6gH9jK2mN5pQ8sT1vW4aB3dE6gH9jK2mN";
+        let marks = ["BEGIN", "END"].map(|mark| format!("-----{mark} {}-----", "PRIVATE KEY"));
+        let report = report_from(&[
+            &format!("recon/chave.pem:1:{}", marks[0]),
+            &format!("recon/chave.pem:2:{body}"),
+            &format!("recon/chave.pem:3:{}", marks[1]),
+        ]);
+        assert_eq!(report.lines_with(SensitiveData::PrivateKey), [1]);
+        assert_eq!(credentials_in(&report), [0; 0]);
+    }
+
+    #[test]
+    fn a_line_with_two_kinds_of_data_has_only_the_most_serious_warning() {
+        let token = "abc1".repeat(10);
+        let key = format!("a -----BEGIN {}-----", "PRIVATE KEY");
+        for (first, second, expected) in [
+            (
+                "a/529.982.247-25",
+                "a?senha=Abc123",
+                SensitiveData::Password,
+            ),
+            (
+                "a/ana@loja.exemplo",
+                "a/529.982.247-25",
+                SensitiveData::Document,
+            ),
+            (&token, "a/ana@loja.exemplo", SensitiveData::EmailOrAccount),
+            ("a/11987654321", &token, SensitiveData::Token),
+            ("a/529.982.247-25", &key, SensitiveData::PrivateKey),
+            ("a?senha=Abc123", &key, SensitiveData::Password),
+        ] {
+            for line in [
+                format!("https://loja.exemplo/{first} https://loja.exemplo/{second}"),
+                format!("https://loja.exemplo/{second} https://loja.exemplo/{first}"),
+            ] {
+                let report = report_from(&[&line]);
+                let kinds: Vec<&SensitiveData> = report.lines_to_check.keys().collect();
+                assert_eq!(kinds, [&expected], "{line}");
+            }
+        }
+        for line in [
+            "+5511999998888/Abc123".to_owned(),
+            format!("https://loja.exemplo/{token};maria;Abc/xyz"),
+        ] {
+            assert_eq!(credentials_in(&report_from(&[&line])), [1], "{line}");
         }
     }
 
@@ -2636,12 +2852,8 @@ mod tests {
             "https://loja.exemplo/entrar?senha=Abc123 https://loja.exemplo/abcdefghijklmnopqrstuvwxyzabcdefghij",
         ] {
             let report = report_from(&[line]);
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
-            assert_eq!(
-                report.lines_with_token_or_phone,
-                Vec::<usize>::new(),
-                "{line}"
-            );
+            assert_eq!(personal_data_in(&report), [1], "{line}");
+            assert_eq!(tokens_and_phones_in(&report), Vec::<usize>::new(), "{line}");
         }
     }
 
@@ -2652,8 +2864,8 @@ mod tests {
             "http://192.168.10.25:8080/usuarios",
             "https://loja.exemplo/sobre",
         ]);
-        assert_eq!(report.lines_with_personal_data, Vec::<usize>::new());
-        assert_eq!(report.lines_with_token_or_phone, Vec::<usize>::new());
+        assert_eq!(personal_data_in(&report), Vec::<usize>::new());
+        assert_eq!(tokens_and_phones_in(&report), Vec::<usize>::new());
     }
 
     #[test]
@@ -2744,7 +2956,7 @@ mod tests {
         );
         assert_eq!((report.urls, report.urls_of_other_sites), (5, 2));
         assert_eq!(report.paths_without_a_site, 1);
-        assert_eq!(report.lines_with_personal_data, [3]);
+        assert_eq!(personal_data_in(&report), [3]);
         let lists = build_target_lists(usage, None);
         assert_eq!(lists.paths[..3], ["clientes", "painel", "pedidos"]);
         assert_eq!(lists.parameters, ["ordem"]);
@@ -2794,8 +3006,8 @@ mod tests {
             "https://loja.exemplo/zebra?senha=Abc123\n\
              https://loja.exemplo/abelha/a\nhttps://loja.exemplo/abelha/b\n",
         );
-        assert_eq!(first.lines_with_personal_data, [2]);
-        assert_eq!(second.lines_with_personal_data, [1]);
+        assert_eq!(personal_data_in(&first), [2]);
+        assert_eq!(personal_data_in(&second), [1]);
         assert_eq!(build_target_lists(usage, None).paths[0], "abelha");
     }
 
@@ -2867,26 +3079,6 @@ mod tests {
         "%2F",
     ];
 
-    fn warning_of_the_first_line(report: &TextReport) -> Option<SensitiveData> {
-        [
-            (
-                &report.lines_with_personal_data,
-                SensitiveData::DocumentOrAccount,
-            ),
-            (
-                &report.lines_with_token_or_phone,
-                SensitiveData::TokenOrPhone,
-            ),
-            (
-                &report.lines_like_a_credential,
-                SensitiveData::WhatLooksLikeACredential,
-            ),
-        ]
-        .into_iter()
-        .find(|(lines, _)| !lines.is_empty())
-        .map(|(_, warning)| warning)
-    }
-
     proptest::proptest! {
         #[test]
         fn a_secret_never_reaches_the_list(
@@ -2938,7 +3130,7 @@ mod tests {
                 let names: HashSet<String> =
                     usage.paths.into_keys().chain(usage.parameters.into_keys()).collect();
                 proptest::prop_assert!(names.is_subset(&every_name), "{line} {names:?}");
-                let warning = warning_of_the_first_line(&report);
+                let warning = report.lines_to_check.keys().max().copied();
                 let warning_of_the_urls = urls.iter().filter_map(what_to_check).max();
                 proptest::prop_assert!(warning >= warning_of_the_urls, "{line}");
                 proptest::prop_assert!(
@@ -3016,7 +3208,7 @@ mod tests {
                             assert!(!names.contains(piece), "{piece} em {text}");
                         }
                         assert!(names.contains("antes") && names.contains("depois"));
-                        assert_eq!(report.lines_with_personal_data, [2], "{text}");
+                        assert_eq!(personal_data_in(&report), [2], "{text}");
                     }
                 }
             }
@@ -3045,8 +3237,8 @@ mod tests {
         let (lists, report) = read_as(lone_word, text);
         (
             lists.paths,
-            report.lines_with_personal_data,
-            report.lines_with_token_or_phone,
+            personal_data_in(&report),
+            tokens_and_phones_in(&report),
         )
     }
 
@@ -3194,7 +3386,7 @@ mod tests {
         ] {
             let (lists, report) = read(&[&line, "/entrar"]);
             assert_eq!(lists.paths, ["entrar"], "{line}");
-            assert_eq!(report.lines_with_personal_data, [1], "{line}");
+            assert_eq!(personal_data_in(&report), [1], "{line}");
         }
     }
 
@@ -3210,7 +3402,7 @@ mod tests {
                 let body = "/Abc/xyz+D3f0uVw".repeat(4);
                 let text = format!("-----BEGIN {kind}-----\n{body}\n{line}\n/fim");
                 let (_, report) = read_as(LoneWord::IsAPath, &text);
-                let lines = report.lines_with_personal_data;
+                let lines = personal_data_in(&report);
                 assert!(lines.ends_with(&[3]), "{kind} {line}");
             }
         }
@@ -3224,8 +3416,8 @@ mod tests {
         let text = format!("-----BEGIN {kind}-----\n{body}\n{password}\n-----END {kind}-----");
         let (lists, report) = read_as(LoneWord::IsAPath, &text);
         assert_eq!(lists.paths, Vec::<String>::new());
-        assert_eq!(report.lines_with_personal_data, [1, 3]);
-        assert_eq!(report.lines_with_token_or_phone, Vec::<usize>::new());
+        assert_eq!(personal_data_in(&report), [1, 3]);
+        assert_eq!(tokens_and_phones_in(&report), Vec::<usize>::new());
     }
 
     #[test]
@@ -3243,8 +3435,8 @@ mod tests {
                 assert!(has(&lists.paths, &name), "{name} em {line}");
             }
             assert_eq!(
-                report.lines_with_token_or_phone.len(),
-                expected_report.lines_with_token_or_phone.len(),
+                tokens_and_phones_in(&report).len(),
+                tokens_and_phones_in(&expected_report).len(),
                 "{line}"
             );
         }
@@ -3258,7 +3450,7 @@ mod tests {
             "",
             &format!("-----BEGIN {kind}-----"),
         ]);
-        assert_eq!(report.lines_with_personal_data, [3]);
-        assert_eq!(report.lines_with_token_or_phone, Vec::<usize>::new());
+        assert_eq!(personal_data_in(&report), [3]);
+        assert_eq!(tokens_and_phones_in(&report), Vec::<usize>::new());
     }
 }

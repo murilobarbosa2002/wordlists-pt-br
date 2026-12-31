@@ -237,6 +237,10 @@ HEAD:etc/my.cnf:3:password = Abc123
 origin/main:etc/my.cnf:3:password = Abc123
 app/.env.local:4:API_URL=https://ana:Abc1,xyz9@loja.exemplo/api
 Makefile:DB_PASSWORD := Abc123
+REDIS_URL=redis://Abc123@cache.exemplo:6379/0
+REDIS_URL=redis://:${REDIS_PASSWORD}@cache:6379/0
+MAILER_DSN=smtp://ana%40loja.exemplo:Abc123@smtp.exemplo:587
+MAILER_DSN=mail+api://abc1abc1abc1abc1abc1abc1@default
 
 ## Chave e token
 
