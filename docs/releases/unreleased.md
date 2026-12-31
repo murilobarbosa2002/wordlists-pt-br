@@ -5,7 +5,8 @@
   e a de `.\maria:senha` sozinha na linha. Ele lê também as rotas de um log em colunas em que o caminho vem logo depois
   do método, como o do Gin, e o último nome de um caminho seguido de uma barra vertical sem espaço, que se perdiam. Uma
   linha enorme com o mesmo trecho repetido não leva mais segundos, uma imagem como `logo@2x.png` não é mais apontada
-  como e-mail, e um `.wav`, um `.avi` ou um `.tiff` não entra mais na lista.
+  como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na lista, e o código de um anúncio, como o `gclid`, não
+  é mais apontado como token.
 
 ## Corrigido
 
@@ -181,3 +182,33 @@ um `.wav`.
 
 **Para quem usa:** arquivos `.wav`, `.avi` e `.tiff` saem da lista do `wlbr target`, como as outras imagens, sons e
 vídeos.
+
+### O código de um anúncio escondia um token de verdade no relato do `wlbr target`
+
+De `https://loja.exemplo/oferta?gclid=...`, o valor era apontado como token. O relato mostra as 10 primeiras linhas de
+cada arquivo com um token ou um telefone: com 300 URLs de uma campanha antes dela, a linha com `?token=...` não
+aparecia.
+
+**Por quê.** O Google, a Meta e outros põem um código comprido na URL de cada clique, e ele tem a mesma forma de um
+token. Não dá acesso a nada, e repetido em centenas de URLs ocupa o aviso inteiro.
+
+**Como funciona.** Antes da busca de token e de telefone, o comando apaga o valor de dez parâmetros: `gclid`, `gbraid`,
+`wbraid`, `srsltid`, `_gl` e `gad_campaignid`, do Google, `fbclid`, da Meta, `msclkid`, da Microsoft, `ttclid`, do
+TikTok, e `li_fat_id`, do LinkedIn. O `gad_campaignid` é o número da campanha, que com 10 dígitos quase sempre parece um
+telefone. Vale também depois de um `#`, com o parâmetro sozinho na linha e na URL codificada dentro de outra, uma ou
+mais vezes. O resto da URL é conferido como antes, e um e-mail, um CPF ou uma senha nela é apontado, mesmo no valor de
+um deles.
+
+**Onde está.** `PARAMETERS_OF_ADS` e `without_codes_of_ads`, em `crates/wlbr/src/target/codes_of_ads.rs`,
+`find_sensitive_data`, em `target.rs`, e `value_of_a_setting`, em `target/urls.rs`.
+
+**Limites.** Um token ou um telefone posto no valor de um desses parâmetros não é apontado. O código de outros serviços,
+como o `_hsenc`, do HubSpot, ainda é, e um número de campanha em outro parâmetro também, quando parece um telefone.
+Cerca de um em cada cem números de campanha com 11 dígitos passa por acaso na conta do CPF. Os códigos dos testes são
+inventados: a regra não foi medida com URLs de uma campanha de verdade.
+
+**Testes.** Quatro da regra na biblioteca, um do programa, com 300 URLs antes do token, e cinco linhas na leitura
+gravada. Em 450 mil linhas sorteadas, a lista não muda.
+
+**Para quem usa:** o código de um anúncio, como o `gclid` do Google e o `fbclid` da Meta, não aparece mais como token no
+relato do `wlbr target`, e um token de verdade não fica escondido atrás dele.

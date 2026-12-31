@@ -555,6 +555,10 @@ https://loja.exemplo/a/abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1/painel
     arquivo e pasta: URLs: 1; nomes: a painel paineis; aviso de token ou telefone: 1
 https://loja.exemplo/a?token=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
     arquivo e pasta: URLs: 1; nomes: a; parâmetros: token; aviso de token ou telefone: 1
+https://loja.exemplo/a?gclid=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1&token=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+    arquivo e pasta: URLs: 1; nomes: a; parâmetros: gclid token; aviso de token ou telefone: 1
+https://loja.exemplo/a?_hsenc=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+    arquivo e pasta: URLs: 1; nomes: a; parâmetros: _hsenc hsenc; aviso de token ou telefone: 1
 CHAVE=Abc/xyz;
     arquivo: URLs: 1; aviso de cara de credencial: 1
     pasta: URLs: 0
@@ -673,6 +677,12 @@ swiper@latest
     pasta: URLs: 0
 https://loja.exemplo/som/abertura.wav
     arquivo e pasta: URLs: 1; nomes: som
+https://loja.exemplo/oferta?gad_source=1&gad_campaignid=1234567890&gbraid=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1&gclid=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+    arquivo e pasta: URLs: 1; nomes: oferta ofertas; parâmetros: gad_campaignid gad_source gbraid gclid gadCampaignid gadcampaignid gadSource gadsource
+gclid=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+    arquivo e pasta: URLs: 0
+https://loja.exemplo/oferta#_gl=1*ab1*_ga*abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+    arquivo e pasta: URLs: 1; nomes: oferta ofertas
 https://loja.exemplo/a)b/conta
     arquivo e pasta: URLs: 1; nomes: a
 https://loja.exemplo/#/painel/clientes

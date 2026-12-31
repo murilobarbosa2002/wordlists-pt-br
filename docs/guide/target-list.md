@@ -183,6 +183,7 @@ O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha o
 - Outro nome, como `GITHUB_TOKEN`, não conta.
 - Um valor que é uma URL inteira, como `https://loja.exemplo/conta`, dá os nomes dele.
 - Com `:`, como em `API_KEY: /abc/xyz`, os nomes ficam, sem aviso.
+- O código que um anúncio põe na URL não conta como token nem como telefone: o valor de `gclid`, `gbraid`, `wbraid`, `srsltid`, `_gl` e `gad_campaignid`, do Google, de `fbclid`, da Meta, de `msclkid`, da Microsoft, de `ttclid`, do TikTok, e de `li_fat_id`, do LinkedIn. Um e-mail ou um CPF nele é apontado.
 
 ### O que é apontado à toa
 
@@ -192,6 +193,7 @@ O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha o
     - um arquivo com a versão no nome, como `jquery@3.7.1.min.js` e `swiper@latest.js`;
     - a densidade num formato que o comando não conhece como imagem, como `sprite@2x.json` e `logo@2x.tif`, ou uma palavra no lugar dela, como `hero@mobile.jpg`;
     - uma imagem com um ponto e uma palavra sem número depois da densidade, como `logo@2x.min.png`, ou com um `:` depois do nome, como `logo@2x.png:200`.
+- O código de outro serviço de campanha, como o `_hsenc`, do HubSpot, e um número de campanha em outro parâmetro, que com 10 dígitos quase sempre parece um telefone. O de `gad_campaignid`, com 11 dígitos, passa por acaso na conta do CPF em cerca de um caso em cem.
 - Um texto que só cita o `-----BEGIN` de uma chave privada ou o `Private-Lines` de um `.ppk`.
 - Um número de 11 ou 14 dígitos sozinho na linha que passe por acaso na conta do CPF ou do CNPJ, um em cada cem.
 - Um texto que só tem a forma de uma credencial, como em `loja.exemplo/a:b:c` ou `app:worker:https://loja.exemplo`. O que vem depois dele não vira nome, a não ser a URL. O mesmo acontece com uma URL que tem um `:` no caminho e está colada depois de uma palavra, como em `maria:https://loja.exemplo/wiki/Especial:Busca/abc`: `Especial:Busca` e `abc` saem da lista.
@@ -200,6 +202,7 @@ O comando diz em que linhas do seu arquivo há documento, e-mail, conta, senha o
 
 O comando não é um buscador de segredos. Entre o que passa sem aviso estão:
 
+- um token ou um telefone no valor de um parâmetro de anúncio, como `gclid`;
 - uma conta num servidor chamado `latest`, como `ana@latest`, que tem a forma da versão de um pacote;
 - um parâmetro com outro nome, como `?pin=` ou `?userpass=`, e uma chave que não dava nome, como `API_KEY=Abc123`;
 - a senha que é um campo de um JSON, de um YAML ou de um XML, que está no meio de um código ou que tem um espaço num formulário;

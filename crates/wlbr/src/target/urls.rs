@@ -5,6 +5,7 @@ use regex::Regex;
 use url::{Position, Url};
 
 use crate::pii::is_only_a_document;
+use crate::target::codes_of_ads::is_a_parameter_of_an_ad;
 use crate::target::columns_of_a_log::path_in_columns;
 use crate::target::credentials::{
     address_before_a_credential, ends_with_a_credential, ends_with_a_user, starts_with_a_domain,
@@ -255,6 +256,8 @@ fn value_of_a_setting(name: &str, value: &str, lone_word: LoneWord) -> Option<Fo
             url,
             ending: Ending::AtTheAddress,
         })
+    } else if is_a_parameter_of_an_ad(name) {
+        without_a_site(&format!("#{name}={value}"), Ending::AtTheAddress)
     } else {
         without_a_site(&format!("#{value}"), Ending::AtTheAddress)
     }

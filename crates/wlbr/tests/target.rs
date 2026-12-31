@@ -252,6 +252,29 @@ fn target_shows_a_password_after_more_images_than_the_report_shows() {
 }
 
 #[test]
+fn target_shows_a_token_after_more_ads_than_the_report_shows() {
+    let folder = tempfile::tempdir().unwrap();
+    let source = folder.path().join("urls.txt");
+    let code = "abc1".repeat(10);
+    let ads =
+        format!("https://loja.exemplo/oferta?gad_campaignid=1234567890&gclid={code}\n").repeat(300);
+    let token = format!("https://loja.exemplo/convite?token={code}\n");
+    fs::write(&source, ads + &token).unwrap();
+    cargo_bin_cmd!("wlbr")
+        .arg("target")
+        .arg("--urls")
+        .arg(&source)
+        .arg("--output")
+        .arg(folder.path().join("alvo.txt"))
+        .assert()
+        .success()
+        .stderr(predicate::str::contains(format!(
+            "1 linhas com cara de token longo ou telefone:\n  {}: 301\n",
+            source.display()
+        )));
+}
+
+#[test]
 fn target_reads_a_file_in_latin_1() {
     let folder = tempfile::tempdir().unwrap();
     let bytes = b"https://loja.exemplo/relat\xf3rio\nhttps://loja.exemplo/painel\n";

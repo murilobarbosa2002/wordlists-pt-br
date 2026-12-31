@@ -1,3 +1,4 @@
+mod codes_of_ads;
 mod columns_of_a_log;
 mod cracked_hashes;
 mod credentials;
@@ -35,6 +36,7 @@ use crate::pii::{
 use crate::terms::TermKind;
 use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
+use codes_of_ads::without_codes_of_ads;
 use grep::text_after_the_file;
 use logins::{has_a_login_before_a_host, has_a_login_with_a_plus};
 use marks_after_an_at_sign::{ends_with_a_mark, without_marks};
@@ -330,11 +332,6 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
     };
     let without_plus_signs = as_written.replace('+', " ");
     let text = without_marks(&without_plus_signs);
-    let parts: Vec<&str> = text.split('/').filter(|part| !part.is_empty()).collect();
-    let is_in_a_part_or_a_pair = |is_sensitive: fn(&str) -> bool| {
-        parts.iter().any(|part| is_sensitive(part))
-            || parts.windows(2).any(|pair| is_sensitive(&pair.join("/")))
-    };
     let has_credentials =
         !is_a_file_or_a_package && (!url.username().is_empty() || url.password().is_some());
     let decoded = decoded_query(as_written);
@@ -343,14 +340,23 @@ fn find_sensitive_data(url: &Url) -> Option<SensitiveData> {
         || has_a_login_before_a_host(&decoded)
         || has_a_login_with_a_plus(&percent_decode_str(as_written).decode_utf8_lossy())
         || has_a_password(&text)
-        || is_in_a_part_or_a_pair(contains_document_or_email)
+        || is_in_a_part_or_a_pair(&text, contains_document_or_email)
     {
         Some(SensitiveData::DocumentOrAccount)
-    } else if is_in_a_part_or_a_pair(is_personal_data_in_curated_list) {
+    } else if is_in_a_part_or_a_pair(
+        &without_codes_of_ads(&text),
+        is_personal_data_in_curated_list,
+    ) {
         Some(SensitiveData::TokenOrPhone)
     } else {
         None
     }
+}
+
+fn is_in_a_part_or_a_pair(text: &str, is_sensitive: impl Fn(&str) -> bool) -> bool {
+    let parts: Vec<&str> = text.split('/').filter(|part| !part.is_empty()).collect();
+    parts.iter().any(|part| is_sensitive(part))
+        || parts.windows(2).any(|pair| is_sensitive(&pair.join("/")))
 }
 
 fn decoded_query(text: &str) -> String {
@@ -2544,6 +2550,82 @@ mod tests {
             let report = report_from(&[url]);
             assert_eq!(report.lines_with_token_or_phone, [1], "{url}");
             assert!(report.lines_with_personal_data.is_empty(), "{url}");
+        }
+    }
+
+    #[test]
+    fn the_code_of_an_ad_is_not_a_token() {
+        let code = "abc1".repeat(10);
+        for parameter in [
+            "gclid",
+            "gbraid",
+            "wbraid",
+            "srsltid",
+            "fbclid",
+            "msclkid",
+            "ttclid",
+            "li_fat_id",
+        ] {
+            for line in [
+                format!("https://loja.exemplo/oferta?{parameter}={code}"),
+                format!("https://loja.exemplo/oferta?id=1&{parameter}={code}&pagina=2"),
+                format!("/oferta?{parameter}={code}"),
+                format!("https://loja.exemplo/ir?u=%2Foferta%3F{parameter}%3D{code}%26a%3D1"),
+                format!("https://loja.exemplo/ir?u=%2Foferta%3Fa%3D1%26{parameter}%3D{code}"),
+                format!("https://loja.exemplo/ir?u=%2Fb%3Fu%3D%252Fc%253F{parameter}%253D{code}"),
+                format!("{parameter}={code}"),
+                format!("{parameter}={code}&id=1"),
+            ] {
+                let report = report_from(&[&line]);
+                assert_eq!(report.lines_with_token_or_phone, [0; 0], "{line}");
+                assert_eq!(report.lines_with_personal_data, [0; 0], "{line}");
+            }
+        }
+        for line in [
+            "https://loja.exemplo/oferta?gad_source=1&gad_campaignid=1234567890",
+            "gad_campaignid=1234567890",
+        ] {
+            let report = report_from(&[line]);
+            assert_eq!(report.lines_with_token_or_phone, [0; 0], "{line}");
+        }
+        for start in ["oferta?", "oferta?id=1&", "oferta#"] {
+            let line =
+                format!("https://loja.exemplo/{start}_gl=1*ab1*_ga*{code}..*_ga_AB1*{code}.");
+            let report = report_from(&[&line]);
+            assert_eq!(report.lines_with_token_or_phone, [0; 0], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_token_beside_the_code_of_an_ad_is_still_reported() {
+        let code = "abc1".repeat(10);
+        for line in [
+            format!("https://loja.exemplo/oferta?gclid={code}&token={code}"),
+            format!("https://loja.exemplo/oferta?token={code}&gclid={code}"),
+            format!("https://loja.exemplo/oferta?gclid={code};token={code}"),
+            format!("https://loja.exemplo/oferta?gclid={code}%26token%3D{code}"),
+            format!("https://loja.exemplo/oferta?gclid={code}#{code}"),
+            format!("https://loja.exemplo/{code}?gclid={code}"),
+            format!("https://loja.exemplo/oferta?codigo={code}"),
+            format!("https://loja.exemplo/oferta?meugclid={code}"),
+            format!("https://loja.exemplo/oferta?gclid_token={code}"),
+            format!("https://loja.exemplo/gclid/{code}"),
+            "https://loja.exemplo/oferta?gclid=1&fone=11987654321".to_owned(),
+            "https://loja.exemplo/oferta?campanha=1234567890".to_owned(),
+            format!("codigo={code}"),
+        ] {
+            let report = report_from(&[&line]);
+            assert_eq!(report.lines_with_token_or_phone, [1], "{line}");
+        }
+        for line in [
+            "https://loja.exemplo/oferta?gclid=529.982.247-25",
+            "https://loja.exemplo/oferta?gclid=ana@loja.exemplo",
+            "https://loja.exemplo/oferta?gclid=abc&senha=Abc123",
+            "https://loja.exemplo/oferta?gad_campaignid=52998224725",
+            "gclid=529.982.247-25",
+        ] {
+            let report = report_from(&[line]);
+            assert_eq!(report.lines_with_personal_data, [1], "{line}");
         }
     }
 
