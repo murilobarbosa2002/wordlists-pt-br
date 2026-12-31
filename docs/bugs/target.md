@@ -1776,3 +1776,59 @@ como em `senha=)Abc123|POST|/entrar`, que ela tomava por um campo vazio. Na prim
 
 **Lição:** o que é lido em mais de um lugar tem de ser reconhecido em todos. A leitura de um log em colunas ganhou uma
 forma nova de requisição, e a trava contra senhas continuou só com a antiga.
+
+## O `wlbr target` não lia o XML do `nmap` e apontava à toa a linha do `hydra`
+
+- **Data:** 2026-12-31
+- **Severidade:** média
+- **Commit:** `c4c4e802`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+Do arquivo do `-oX` do `nmap`, nenhuma rota ia para a lista, e um CPF, uma chave privada ou a senha de um endereço dele
+podia não ser apontado. Do `http-robots.txt`, na saída normal, uma palavra comum no meio da linha, como em
+`| /painel/ admin /conta/`, fazia perder as outras. E a linha em que o `hydra` diz o formulário que vai atacar era
+apontada como senha por causa do `senha=^PASS^`, que só marca onde a senha entra.
+
+### Causa raiz
+
+O XML traz a saída de cada script numa linha só, com `&#xa;` no lugar das quebras, e a leitura é feita por linha. No
+`robots.txt`, uma linha solta com uma palavra comum pode ser um texto ou uma credencial, e por isso era recusada: quem
+diz que ali só há regras é a linha de cima, `http-robots.txt: 3 disallowed entries`, que a leitura não lembrava. Na do
+`hydra`, o corpo do formulário vem depois de um `:`, como numa credencial, e `^PASS^` tinha a forma de uma senha.
+
+### Como foi encontrado
+
+Na revisão do [conserto da tela das ferramentas](#o-wlbr-target-perdia-as-rotas-da-tela-do-gobuster-do-nmap-e-do-nikto),
+que os deixou escritos como limite.
+
+### Impacto
+
+Do mesmo teste do `nmap`, o `-oN` dava 12 nomes, e o `-oX`, nenhum. O defeito está em todas as versões publicadas até a
+`0.1.0-rc.4`.
+
+### Correção
+
+`with_the_scripts_of_nmap_in_lines`, em `target/nmap_scripts.rs`, roda antes de toda a leitura: desfaz a linha do XML
+nas da saída normal e guarda o número da original, para o aviso. Assim, a busca de senhas e a de chaves leem o mesmo que
+leem no `-oN`. A linha que abre o `http-robots.txt` diz quantas regras vêm, e `lines_with_the_rules`, no mesmo arquivo,
+conta as palavras até a linha que começa por `|_`: se são tantas, cada uma é uma regra, lida sozinha. Se a conta não
+fecha, as linhas são lidas como antes, porque podem ser de outro script, com uma senha.
+`with_the_form_of_hydra_as_a_query`, em `target/screens_of_tools.rs`, lê um formulário simples como uma query, sem as
+marcas: os campos entram na lista de parâmetros, e uma senha ou um token de verdade nele é apontado. O corpo em JSON ou
+em XML e o que tem um `:` ficam como antes, apontados.
+
+O relato passa também a dizer em que arquivos há palavras da tela do `ffuf`, que ficam de fora, e o que passar no lugar.
+
+### Verificação
+
+`the_xml_of_nmap_gives_the_names_of_the_normal_output`, em `crates/wlbr/tests/reading.rs`,
+`a_word_in_the_rules_of_nmap_does_not_hide_the_others` e `a_form_of_hydra_only_with_marks_is_not_reported`, em
+`crates/wlbr/src/target.rs`, falham sem o conserto. O XML e o `-oN` gravados do mesmo teste dão os mesmos nomes, e 9 mil
+pares inventados, com senhas, chaves e certificados, os mesmos nomes e avisos. Só o `nmap` 7.98 e o `hydra` 9.6 foram
+rodados.
+
+**Lição:** quando um formato traz várias linhas numa só, desfaça-o antes de toda a leitura. A primeira versão deste
+conserto o desfazia só na busca de endereços: a busca de chaves não via o `BEGIN`, e pedaços de um certificado iam para
+a lista. E quando uma linha é ambígua sozinha, procure quem a explica: a de cima, o começo do arquivo ou o formato dele.
