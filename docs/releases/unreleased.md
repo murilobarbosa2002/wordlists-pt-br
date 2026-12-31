@@ -478,3 +478,27 @@ avisos, num arquivo e numa pasta.
 
 **Para quem usa:** o XML do Burp dá a mesma lista e os mesmos avisos com ou sem o base64, e não é mais pulado por ter
 uma imagem.
+
+### A rota com acento na saída do `nmap` virava um nome cortado
+
+O `nmap` escreve um acento como os bytes dele, na saída normal e no XML: `/usuários/` sai como `/usu\xC3\xA1rios/`. O
+`wlbr target` tomava a barra invertida pelo fim do nome, e a lista ficava com `usu`. A senha de um endereço assim também
+deixava de ser apontada.
+
+**Por quê.** Um nome cortado não existe no alvo, gasta uma requisição e esconde a rota de verdade.
+
+**Como funciona.** Antes da leitura, os bytes escritos viram a letra, em UTF-8 ou, se eles não formam uma, em Latin-1.
+Isso vale nas linhas que começam por `|`, que são as dos scripts do `nmap`, e nas dos elementos do XML dele. Uma tabela
+que começa por `|` também é desfeita.
+
+**Onde está.** `with_the_letters`, em `crates/wlbr/src/target/nmap_scripts.rs`.
+
+**Limites.** A mesma forma no log do nginx e do Apache não é desfeita, nem a linha do `grep` num arquivo `.nmap`, que o
+comando ainda não reconhece como o começo de uma saída do `grep`. A forma foi conferida no código da `main` dele de
+2026-12-31, e não numa saída.
+
+**Testes.** Dois em `target/nmap_scripts.rs`, um em `target.rs` e três linhas gravadas. Em 8 mil saídas sorteadas, com
+rotas, credenciais e senhas, a com os bytes e a com o acento dão os mesmos nomes, parâmetros e avisos, na saída normal e
+no XML.
+
+**Para quem usa:** uma rota com acento achada pelo `nmap` entra inteira na lista.
