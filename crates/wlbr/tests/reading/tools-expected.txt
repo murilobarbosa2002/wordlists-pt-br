@@ -69,7 +69,7 @@ katana-1.9.0-jsonl.txt
 katana-1.9.0.txt
     arquivo e pasta: URLs: 56; nomes: pedidos api v1 clientes conta produtos admin app.js arquivos consultar detalhe.php emitir entrar estoque fale-conosco imprimir intranet notas notas_fiscais painel relatorios sair static trabalhe-conosco contas admins detalhe detalhes estoques fale_conosco faleconosco notas-fiscais notasfiscais paineis trabalhe_conosco trabalheconosco; parâmetros: ano codigo id_cliente mes pagina situacao idCliente idcliente; aviso de senha ou documento: 7 8 9 10 11 12 17; aviso de token ou telefone: 31
 nikto-2.1.5-csv.txt
-    arquivo e pasta: URLs: 0
+    arquivo e pasta: URLs: 3; nomes: admin robots.txt sitemap.xml admins sitemap
 nikto-2.1.5-xml.txt
     arquivo e pasta: URLs: 21; nomes: admin robots.txt sitemap.xml admins sitemap
 nikto-2.1.5.txt

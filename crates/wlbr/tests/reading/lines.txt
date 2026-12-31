@@ -137,6 +137,14 @@ LOJA\maria:Abc;123/xyz
 https://loja.exemplo|maria/Abc123
 maria|/Abc123|200
 /entrar|maria|/Abc123|200
+10.0.0.5|maria|/Abc123|/entrar
+10.0.0.5|123456|/Abc123|200
+| 10.0.0.5 | /Abc123 |
+10.0.0.5|POST|/Abc123|/entrar|401
+10.0.0.5|POST|/entrar|401|maria|Abc123
+10:20:30;POST;/entrar;maria;/Abc123;401
+2026-12-30T10:20:30;maria;/Abc123;POST;/entrar?volta=1;302
+2026-12-30|POST|/entrar|usuario=maria&senha=Abc123|401
 
 ## Senha antes do @
 
@@ -484,6 +492,24 @@ http://intranet:8080/painel/entrar|200
 ftp://10.0.0.5/pasta/arquivos|200
 /painel/entrar|/conta/sair
 /busca?q=a|b&ordem=1
+10.0.0.5|GET|/painel/entrar|200
+10.0.0.5 | GET | /painel/entrar | 200
+10.0.0.5;GET;/painel/entrar;200
+10.0.0.5,GET,/painel/entrar,200
+"10.0.0.5";"GET";"/painel/entrar";"200"
+10:20:30;GET;/painel/entrar;200
+2001:db8::1|30/Dec/2026:10:20:30 -0300|GET|/painel/entrar|200
+10.0.0.5|GET|/painel/entrar|?pagina=1|200
+10.0.0.5;GET;/painel/entrar;?pagina=1;200
+10.0.0.5|GET|/painel/entrar|200|https://loja.exemplo/conta
+[GIN] 2026/12/30 - 10:20:30 | 200 | 1.23ms | 10.0.0.5 | GET      "/painel/entrar"
+/painel/entrar;GET;302;/conta
+/painel/entrar|GET|/conta|200
+2026-12-30 10:20:30|ERROR|/var/www/painel/index.php|42
+/painel/entrar;GET;/conta;200;"curl/8.4.0"
+2026-12-30|GET|/painel|200|/entrar?pagina=1
+2026-12-30|GET|/conta|529.982.247-25|200
+10.0.0.5;GET;//painel/entrar;200
 
 ## Limites conhecidos
 
@@ -545,3 +571,5 @@ loja.agency/suporte2
 loja.agency/oauth2/token
 202405/Abc123
 https://loja.exemplo/ir?volta=/conta&u=maria:Abc123&xyz456
+10.0.0.5;ssh;maria;/Abc123
+10.0.0.5|POST|/Abc123|401

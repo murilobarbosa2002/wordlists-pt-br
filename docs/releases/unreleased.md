@@ -2,8 +2,8 @@
 
 - **Situação:** Em desenvolvimento
 - **Resumo:** O `wlbr target` deixa fora da lista a senha de uma conta do Windows, como `LOJA\maria:senha`, numa coluna,
-  e a de `.\maria:senha` sozinha na linha. Ele lê também o último nome de um caminho seguido de uma barra vertical sem
-  espaço, que se perdia.
+  e a de `.\maria:senha` sozinha na linha. Ele lê também as rotas de um log em colunas em que o caminho vem logo depois
+  do método, como o do Gin, e o último nome de um caminho seguido de uma barra vertical sem espaço, que se perdiam.
 
 ## Corrigido
 
@@ -61,9 +61,8 @@ com um `:`, um `;` ou uma `,` no caminho. Numa query também.
 **Onde está.** `with_a_semicolon_after_the_address` e `ends_with_a_name`, em `crates/wlbr/src/target/urls.rs`.
 
 **Limites.** Por causa dessa trava, `entrar` continua fora em `loja.exemplo/painel/entrar|200`, e `itens`, em
-`/api/:clienteId/itens|200`. Um log em que o caminho não é a primeira coluna, como `10.0.0.5|GET|/painel|200`, continua
-sem dar nomes. Uma senha no lugar de uma pasta, como em `/conta/Abc123|200`, passa agora em 40 de cada 100, como já
-passava em `/conta/Abc123`.
+`/api/:clienteId/itens|200`. Uma senha no lugar de uma pasta, como em `/conta/Abc123|200`, passa agora em 40 de cada
+100, como já passava em `/conta/Abc123`.
 
 **Testes.** Unitários em `target/urls.rs` e as linhas guardadas de `tests/reading`. De 180 formas de linha com senha e
 um `|`, um `;` ou nenhum dos dois, só passam mais as que têm a senha no lugar de uma pasta. As 514 formas medidas antes
@@ -72,3 +71,39 @@ mil linhas de código público nem em 200 mil inventadas de log, de CSV e de URL
 
 **Para quem usa:** o `wlbr target` lê o nome que vem antes de uma barra vertical sem espaço, como o `entrar` de
 `/painel/entrar|200`. Se você montou uma lista a partir de um arquivo assim, gere-a de novo: ela pode ter perdido rotas.
+
+### O `wlbr target` perdia as rotas de um log em colunas
+
+De `10.0.0.5|GET|/painel/entrar|200`, nada ia para a lista, e nada avisava. O mesmo valia com `,`, com aspas, com
+espaços em volta do separador e com uma hora antes do método. Com `;`, a linha só era lida se o arquivo fosse passado
+direto, e com `--host loja.exemplo` a rota de `loja.exemplo;GET;/painel;200` ficava de fora, como se fosse de outro
+site.
+
+**Por quê.** A lista do alvo recomenda passar a pasta do teste. Quem tinha nela um log assim, como o do Gin, um CSV do
+Excel ou um `log_format` do nginx feito à mão, perdia todas as rotas dele.
+
+**Como funciona.** A linha é separada por `;`, `|` ou `,`, e a coluna que começa por `/` logo depois de um método, como
+`GET`, é o caminho, até a primeira `,`, `;` ou `|` dentro dela, porque o que vem depois pode ser um usuário e uma senha.
+Se a coluna seguinte começa por `?` e tem um `=`, é a query dele. Se ela também começa por `/` e não tem espaço, uma das
+duas pode ser uma senha, e nada é acrescentado. O que já era lido não muda: o caminho só é acrescentado se traz um nome
+que a linha ainda não dava. A rota entra como um caminho sem site, que o `--host` não descarta.
+
+**Onde está.** `path_in_columns`, em `crates/wlbr/src/target/columns_of_a_log.rs`, chamada por `add_the_path_of_a_log`,
+em `target/urls.rs`.
+
+**Limites.** Um log sem o método, ou com outra coluna entre ele e o caminho, continua de fora. Sem o método, a mesma
+linha pode ser `ip|usuário|senha`, ou trazer um arquivo do servidor, como `/var/www/index.php`. O site de outra coluna
+não é olhado, e a rota de `outro.exemplo|GET|/conta|200` entra também com o `--host`. Uma senha que começa por `/` na
+coluna depois de um método, como em `10.0.0.5|POST|/Abc123|401`, vai para a lista em 47 de cada 100, também numa pasta:
+a linha é igual à de um log.
+
+**Testes.** Unitários em `target/columns_of_a_log.rs`, `target/urls.rs` e `target.rs`, as linhas guardadas de
+`tests/reading` e a saída em CSV do `nikto`, que passa a ser lida. De 1.097 formas de linha com senha, a maioria em
+colunas, só passam mais as que têm a senha no caminho depois de um método, ou na query dele. As 514 formas medidas antes
+e as 71 gravadas de ferramentas ficam iguais. Nenhum nome se perde nos 38 mil termos das listas deste projeto, em 580
+mil linhas de código público, em 185 mil da saída do `grep` em arquivos públicos nem em 315 mil inventadas.
+
+**Para quem usa:** o `wlbr target` lê as rotas de um log separado por `|`, `;` ou `,`, também numa pasta, se o caminho
+vem logo depois do método, como em `10.0.0.5|GET|/painel|200`. Se você montou uma lista a partir de um log assim, gere-a
+de novo: ela pode ter perdido as rotas dele. Uma senha que começa por uma barra, nessa coluna, também entra: leia a
+lista antes de usá-la.

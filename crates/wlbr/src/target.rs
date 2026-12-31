@@ -1,3 +1,4 @@
+mod columns_of_a_log;
 mod cracked_hashes;
 mod credentials;
 mod field_values;
@@ -2556,6 +2557,25 @@ mod tests {
         assert_eq!(lists.paths[..3], ["clientes", "painel", "pedidos"]);
         assert_eq!(lists.parameters, ["ordem"]);
         assert!(!has(&lists.paths, "coleta") && !has(&lists.paths, "anuncios"));
+    }
+
+    #[test]
+    fn a_path_in_a_column_of_a_log_is_kept_as_one_without_a_site() {
+        for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+            let mut usage = NameUsage::default();
+            let report = count_names(
+                "loja.exemplo;GET;/painel;200\n10.0.0.5|GET|/conta|200",
+                lone_word,
+                &sites(&["loja.exemplo"]),
+                &mut usage,
+            );
+            let lists = build_target_lists(usage, None);
+            assert_eq!(lists.paths, ["conta", "painel", "contas", "paineis"]);
+            assert_eq!(
+                (report.paths_without_a_site, report.urls_of_other_sites),
+                (2, 0)
+            );
+        }
     }
 
     #[test]
