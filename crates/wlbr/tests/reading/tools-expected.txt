@@ -28,8 +28,8 @@ ffuf-2.3.0.txt
 gobuster-3.8.2-e.txt
     arquivo e pasta: URLs: 13; nomes: admin arquivos .env conta entrar fale-conosco painel pedidos produtos robots.txt sitemap.xml trabalhe-conosco admins contas fale_conosco faleconosco paineis sitemap trabalhe_conosco trabalheconosco; parâmetros: proximo
 gobuster-3.8.2.txt
-    arquivo: URLs: 2; nomes: Finished finished
-    pasta: URLs: 1
+    arquivo: URLs: 12; nomes: .env Finished admin arquivos fale-conosco painel pedidos produtos robots.txt sitemap.xml trabalhe-conosco finished admins fale_conosco faleconosco paineis sitemap trabalhe_conosco trabalheconosco
+    pasta: URLs: 11; nomes: .env admin arquivos fale-conosco painel pedidos produtos robots.txt sitemap.xml trabalhe-conosco admins fale_conosco faleconosco paineis sitemap trabalhe_conosco trabalheconosco
 grep-3.12-contexto.txt
     arquivo: URLs: 4; nomes: api config consultar conta entrar estoque projeto v1 contas estoques projetos; aviso de senha: 2 3
     pasta: URLs: 2; nomes: api consultar estoque v1 estoques; aviso de senha: 2 3
@@ -55,7 +55,7 @@ hydra-9.6-o.txt
 hydra-9.6-v.txt
     arquivo e pasta: URLs: 3; nomes: basico thc-hydra vanhauser-thc basicos thc_hydra thchydra vanhauser_thc vanhauserthc
 hydra-9.6.txt
-    arquivo e pasta: URLs: 3; nomes: conta thc-hydra vanhauser-thc contas thc_hydra thchydra vanhauser_thc vanhauserthc; aviso de senha: 5
+    arquivo e pasta: URLs: 4; nomes: conta entrar thc-hydra vanhauser-thc contas thc_hydra thchydra vanhauser_thc vanhauserthc; aviso de senha: 5
 john-1.9.0-pot.txt
     arquivo e pasta: URLs: 0
 john-1.9.0-show.txt
@@ -73,7 +73,7 @@ nikto-2.1.5-csv.txt
 nikto-2.1.5-xml.txt
     arquivo e pasta: URLs: 21; nomes: admin robots.txt sitemap.xml admins sitemap
 nikto-2.1.5.txt
-    arquivo e pasta: URLs: 0; caminhos sem nome: 1
+    arquivo e pasta: URLs: 3; nomes: admin sitemap.xml admins sitemap
 nmap-7.98-senhas-xml.txt
     arquivo e pasta: URLs: 0
 nmap-7.98-senhas.txt
@@ -81,7 +81,7 @@ nmap-7.98-senhas.txt
 nmap-7.98-xml.txt
     arquivo e pasta: URLs: 0
 nmap-7.98.txt
-    arquivo e pasta: URLs: 10; nomes: arquivos clientes conta intranet notas notas_fiscais painel pedidos produtos static contas notas-fiscais notasfiscais paineis; aviso de CPF ou CNPJ: 14 30; aviso de token: 22
+    arquivo e pasta: URLs: 14; nomes: admin arquivos clientes conta intranet notas notas_fiscais painel pedidos produtos robots.txt static admins contas notas-fiscais notasfiscais paineis; aviso de CPF ou CNPJ: 14 30; aviso de token: 22
 python-3.14.4-http-server.txt
     arquivo e pasta: URLs: 4; nomes: emitir entrar notas_fiscais painel relatorios rotas.js src notas-fiscais notasfiscais paineis; parâmetros: mes senha; aviso de senha: 5
 python-3.14.4-urllib3.txt

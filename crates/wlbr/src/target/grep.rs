@@ -40,11 +40,20 @@ static FILE_AND_COLON: LazyLock<Regex> =
 static FILE_AND_NUMBER_OF_A_LINE_AROUND: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!("^({ANY_PATH})-[0-9]+-")).unwrap());
 
+static DATA_FILE_OF_A_LINE_AROUND: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(r"(?i)^\S*?\.(?:{DATA_EXTENSIONS})-(?:[0-9]+-)?")).unwrap()
+});
 static DATA_FILE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r"(?i)\.(?:{DATA_EXTENSIONS})$")).unwrap());
 
 pub fn text_after_the_file(line: &str) -> &str {
     FILE_AND_LINE
+        .find(line)
+        .map_or(line, |prefix| &line[prefix.end()..])
+}
+
+pub fn text_of_a_line_around(line: &str) -> &str {
+    DATA_FILE_OF_A_LINE_AROUND
         .find(line)
         .map_or(line, |prefix| &line[prefix.end()..])
 }
@@ -109,6 +118,18 @@ mod tests {
             ("web/app.js:12:5:var x", "var x"),
         ] {
             assert_eq!(line_found_by_grep(line), expected, "{line}");
+        }
+    }
+
+    #[test]
+    fn the_file_and_the_number_of_a_line_around_leave() {
+        for (line, expected) in [
+            ("recon/urls.txt-12-painel", "painel"),
+            ("recon/urls.txt-painel", "painel"),
+            ("recon/urls.txt:12:painel", "recon/urls.txt:12:painel"),
+            ("painel-2-novo", "painel-2-novo"),
+        ] {
+            assert_eq!(text_of_a_line_around(line), expected, "{line}");
         }
     }
 
