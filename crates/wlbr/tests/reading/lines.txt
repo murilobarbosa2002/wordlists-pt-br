@@ -279,6 +279,9 @@ https://loja.exemplo/cliente/529.982.247-25/boleto
 https://loja.exemplo/cliente/52998224725/boleto
 https://loja.exemplo/busca?cpf=529.982.247-25
 https://loja.exemplo/conta/ana@loja.exemplo/pedidos
+https://loja.exemplo/conta/ana@2x.com
+https://loja.exemplo/conta/ana@intranet
+https://loja.exemplo/fotos/ana@loja.exemplo-logo@2x.png
 http://intranet:8080/busca?q=abc&email=ana@loja.exemplo
 https://loja.exemplo/contato/11987654321
 https://loja.exemplo/empresa/12ABC345/01DE-35
@@ -298,6 +301,11 @@ https://loja.exemplo/app,v2/pedidos
 https://loja.exemplo:8443/painel/relatorio
 https://loja.exemplo/login.php
 https://loja.exemplo/logo@2x.png
+https://loja.exemplo/img/logo@2x.4f3a2b1c.png
+logo@2x.png
+https://loja.exemplo/npm/swiper@latest/swiper.js
+swiper@latest
+https://loja.exemplo/som/abertura.wav
 https://loja.exemplo/a)b/conta
 https://loja.exemplo/#/painel/clientes
 http://intranet/painel/clientes

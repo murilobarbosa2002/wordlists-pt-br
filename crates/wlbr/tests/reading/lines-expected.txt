@@ -620,6 +620,12 @@ https://loja.exemplo/busca?cpf=529.982.247-25
     arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: cpf; aviso de senha ou documento: 1
 https://loja.exemplo/conta/ana@loja.exemplo/pedidos
     arquivo e pasta: URLs: 1; nomes: conta pedidos contas; aviso de senha ou documento: 1
+https://loja.exemplo/conta/ana@2x.com
+    arquivo e pasta: URLs: 1; nomes: conta contas; aviso de senha ou documento: 1
+https://loja.exemplo/conta/ana@intranet
+    arquivo e pasta: URLs: 1; nomes: conta contas; aviso de senha ou documento: 1
+https://loja.exemplo/fotos/ana@loja.exemplo-logo@2x.png
+    arquivo e pasta: URLs: 1; nomes: fotos; aviso de senha ou documento: 1
 http://intranet:8080/busca?q=abc&email=ana@loja.exemplo
     arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: email q; aviso de senha ou documento: 1
 https://loja.exemplo/contato/11987654321
@@ -654,7 +660,19 @@ https://loja.exemplo:8443/painel/relatorio
 https://loja.exemplo/login.php
     arquivo e pasta: URLs: 1; nomes: login.php login logins
 https://loja.exemplo/logo@2x.png
-    arquivo e pasta: URLs: 1; aviso de senha ou documento: 1
+    arquivo e pasta: URLs: 1
+https://loja.exemplo/img/logo@2x.4f3a2b1c.png
+    arquivo e pasta: URLs: 1; nomes: img
+logo@2x.png
+    arquivo: URLs: 1
+    pasta: URLs: 0
+https://loja.exemplo/npm/swiper@latest/swiper.js
+    arquivo e pasta: URLs: 1; nomes: npm swiper.js
+swiper@latest
+    arquivo: URLs: 1
+    pasta: URLs: 0
+https://loja.exemplo/som/abertura.wav
+    arquivo e pasta: URLs: 1; nomes: som
 https://loja.exemplo/a)b/conta
     arquivo e pasta: URLs: 1; nomes: a
 https://loja.exemplo/#/painel/clientes
