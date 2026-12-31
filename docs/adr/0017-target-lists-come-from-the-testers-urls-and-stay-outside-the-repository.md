@@ -28,7 +28,10 @@ só aparece se foi escrito como numa URL, numa linha sem aviso e sem `@`, e se n
 os outros são só contados. A decisão é a mesma. Emendado (2026-12-31): a senha colada a uma requisição por um sinal que
 não separa colunas, como em `[senha=Abc123][POST /entrar]`, também é apontada, e a rota entra na lista. O mesmo vale
 para a colada à coluna do método, quando o caminho está na coluna seguinte, como em
-`10.0.0.5|senha=Abc123|POST|/entrar`.
+`10.0.0.5|senha=Abc123|POST|/entrar`. Emendado (2026-12-31): do XML do Burp são lidas a requisição e a resposta, com ou
+sem o base64, porque quem salva o histórico não escolhe a forma pensando na lista. O preço é que, sem o `--host`, entram
+também nomes de sites de terceiros que a página cita. Fica de fora só o que não é texto, como uma imagem. O base64 é
+decodificado por um código do próprio `wlbr`, para o programa publicado não ganhar uma dependência por 30 linhas.
 
 ## Contexto
 

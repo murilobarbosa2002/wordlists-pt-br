@@ -39,6 +39,7 @@ cada, e `hashes.txt`, dois hashes md5crypt. A pasta `projeto` tem `config/.env.p
 
 | Saída | Comando |
 | --- | --- |
+| `burp-*` | Não saiu do programa: foi escrito por um script, na forma do "Save items", com o mesmo histórico sem e com o base64 |
 | `curl-*-i`, `robots` e `sitemap-xml` | `curl -si SITE/pedidos`, `curl -s SITE/robots.txt` e `curl -s SITE/sitemap.xml` |
 | `curl-*-v` | `curl -sv -d 'usuario=maria&senha=Abc123' SITE/conta/entrar`, com os dois canais |
 | `feroxbuster-*` | `feroxbuster -u SITE -w palavras.txt --no-state -o ARQUIVO`, e com `--json` |
@@ -56,6 +57,6 @@ cada, e `hashes.txt`, dois hashes md5crypt. A pasta `projeto` tem `config/.env.p
 | `python-*` | Um script de quatro `GET` com o `urllib3` e o `logging` em `DEBUG`, e o que `python3 -m http.server` escreve ao receber outros quatro |
 | `ripgrep-*` | `rg --hidden --vimgrep 'http\|/\|senha' projeto recon`, e com `--json` |
 
-O Burp e o `gau` não foram rodados: um é um programa com tela, e o outro só consulta arquivos da internet. As
-linhas deles, em `lines.txt`, foram escritas a partir do formato conhecido, e as de log do `nginx` e do Apache, também. O
-`Server: nginx` das saídas é só o que a loja inventada responde.
+O Burp e o `gau` não foram rodados: um é um programa com tela, e o outro só consulta arquivos da internet. As linhas
+deles, em `lines.txt`, e o XML do Burp foram escritos a partir do formato conhecido, e as de log do `nginx` e do Apache,
+também. O `Server: nginx` das saídas é só o que a loja inventada responde.

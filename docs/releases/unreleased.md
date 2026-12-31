@@ -8,8 +8,9 @@
   uma imagem como `logo@2x.png` não é mais apontada como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na
   lista, o código de um anúncio, como o `gclid`, não é mais apontado como token, e uma saída com cor é lida como a sem
   cor, sem deixar passar a senha dela. As rotas da tela do `gobuster`, do `nmap`, também no XML dele, e do `nikto`
-  entram na lista, e as de um log em colunas ao lado de uma senha e as de uma coleção do Postman também. O relato tem um
-  aviso para cada tipo de dado, com a senha primeiro, e diz quantos caminhos não deram nome.
+  entram na lista, e as de um log em colunas ao lado de uma senha e as de uma coleção do Postman também, e o XML do Burp
+  em base64 é lido como o outro. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos
+  caminhos não deram nome.
 
 ## Alterado
 
@@ -446,3 +447,34 @@ em 40 mil linhas com uma senha nenhum aviso se perdeu.
 
 **Para quem usa:** o `wlbr target` lê as rotas e os parâmetros de uma coleção do Postman, e `:id`, `{id}` e parecidos
 vão para a lista de parâmetros.
+
+### O XML do Burp em base64 perdia os campos dos formulários e as senhas
+
+Com o "Base64-encode requests and responses" marcado, o Burp grava a requisição e a resposta em base64, e o
+`wlbr target` só aproveitava as URLs: os campos de um POST não iam para a lista de parâmetros, e a senha dele não era
+apontada. Sem o base64, um arquivo com uma imagem no começo era pulado numa pasta, por não parecer texto.
+
+**Por quê.** O histórico do proxy é o que um teste mais tem, e a forma de salvá-lo mudava a lista e escondia uma senha.
+
+**Como funciona.** Antes de toda a leitura, a requisição e a resposta em base64 são trocadas pelo texto delas, com o
+número da linha do arquivo, e passam pela mesma leitura das outras. O corpo que não é texto, como uma imagem, é pulado
+nas duas formas, e num formulário, só o arquivo enviado que não é texto. Uma palavra sozinha na linha de uma mensagem é
+lida como numa pasta, também num arquivo passado direto, e não vira nome. O XML do Burp é lido numa pasta mesmo com
+bytes que não são texto.
+
+**Onde está.** `with_the_messages_of_burp`, em `crates/wlbr/src/target/burp.rs`, `decode_base64`, em `target/base64.rs`,
+`TextInLines`, em `target/text_in_lines.rs`, e `looks_like_text`, em `text_decoding.rs`.
+
+**Limites.** O aviso de uma mensagem em base64 aponta a linha em que ela começa, porque no arquivo ela é uma linha só.
+Os campos de um corpo em JSON não são lidos em nenhuma das duas formas. Um corpo com mais de um caractere de controle em
+cada 50, nos primeiros 8 mil, conta como binário, e o relato não diz que ele foi pulado. Uma credencial, um e-mail ou um
+token sozinho na linha de uma mensagem não é apontado, como já era numa pasta. O XML dos testes foi escrito por um
+script, na forma do "Save items", e não saiu do Burp.
+
+**Testes.** Sete em `target/burp.rs`, dois em `target/base64.rs`, um em `target.rs`, um caso em `text_decoding.rs`, um
+do programa, com uma imagem no meio, e um que compara o mesmo histórico gravado com e sem o base64. Em 8 mil históricos
+sorteados, com formulários, JSON, arquivos enviados, imagens e senhas, as duas formas dão os mesmos nomes, parâmetros e
+avisos, num arquivo e numa pasta.
+
+**Para quem usa:** o XML do Burp dá a mesma lista e os mesmos avisos com ou sem o base64, e não é mais pulado por ter
+uma imagem.

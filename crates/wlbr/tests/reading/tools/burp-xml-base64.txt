@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<!DOCTYPE items [
+<!ELEMENT items (item*)>
+<!ATTLIST items burpVersion CDATA "">
+<!ATTLIST items exportTime CDATA "">
+<!ELEMENT item (time, url, host, port, protocol, method, path, extension, request, status, responselength, mimetype, response, comment)>
+<!ELEMENT time (#PCDATA)>
+<!ELEMENT url (#PCDATA)>
+<!ELEMENT host (#PCDATA)>
+<!ATTLIST host ip CDATA "">
+<!ELEMENT request (#PCDATA)>
+<!ATTLIST request base64 (true|false) "false">
+<!ELEMENT response (#PCDATA)>
+<!ATTLIST response base64 (true|false) "false">
+]>
+<items burpVersion="2026.1" exportTime="Wed Dec 30 14:18:31 BRT 2026">
+  <item>
+    <time>Wed Dec 30 14:18:31 BRT 2026</time>
+    <url><![CDATA[https://loja.exemplo/api/v2/pedidos?pagina=1]]></url>
+    <host ip="10.0.0.5">loja.exemplo</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/api/v2/pedidos?pagina=1]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[R0VUIC9hcGkvdjIvcGVkaWRvcz9wYWdpbmE9MSBIVFRQLzEuMQ0KSG9zdDogbG9qYS5leGVtcGxvDQpSZWZlcmVyOiBodHRwczovL2xvamEuZXhlbXBsby9wYWluZWwvdmVuZGFzDQoNCg==]]></request>
+    <status>200</status>
+    <responselength>412</responselength>
+    <mimetype>HTML</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8yIDIwMCBPSw0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29uDQoNCnsibG9qYSI6Imh0dHBzOi8vbG9qYS5leGVtcGxvL2FwaS92Mi9sb2phcy9jZW50cm8iLCJ0b3RhbCI6M30=]]></response>
+    <comment></comment>
+  </item>
+  <item>
+    <time>Wed Dec 30 14:18:31 BRT 2026</time>
+    <url><![CDATA[https://loja.exemplo/conta/entrar]]></url>
+    <host ip="10.0.0.5">loja.exemplo</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[POST]]></method>
+    <path><![CDATA[/conta/entrar]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[UE9TVCAvY29udGEvZW50cmFyIEhUVFAvMS4xDQpIb3N0OiBsb2phLmV4ZW1wbG8NCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24veC13d3ctZm9ybS11cmxlbmNvZGVkDQoNCnVzdWFyaW89YW5hJnNlbmhhPUFiYzEyMyZsZW1icmFyPTE=]]></request>
+    <status>200</status>
+    <responselength>412</responselength>
+    <mimetype>HTML</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogaHR0cHM6Ly9sb2phLmV4ZW1wbG8vY29udGEvcGFpbmVsDQoNCg==]]></response>
+    <comment></comment>
+  </item>
+  <item>
+    <time>Wed Dec 30 14:18:31 BRT 2026</time>
+    <url><![CDATA[https://loja.exemplo/conta/foto]]></url>
+    <host ip="10.0.0.5">loja.exemplo</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[POST]]></method>
+    <path><![CDATA[/conta/foto]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[UE9TVCAvY29udGEvZm90byBIVFRQLzEuMQ0KSG9zdDogbG9qYS5leGVtcGxvDQpDb250ZW50LVR5cGU6IG11bHRpcGFydC9mb3JtLWRhdGE7IGJvdW5kYXJ5PUxpbWl0ZQ0KDQotLUxpbWl0ZQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJzZW5oYSINCg0KQWJjMS94eXoNCi0tTGltaXRlLS0NCg==]]></request>
+    <status>200</status>
+    <responselength>412</responselength>
+    <mimetype>HTML</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjEgMjAwIE9LDQpTZXJ2ZXI6IG5naW54DQpMb2NhdGlvbjogaHR0cHM6Ly9sb2phLmV4ZW1wbG8vY29udGEvcGFpbmVsDQpDb250ZW50LVR5cGU6IHRleHQvaHRtbDsgY2hhcnNldD11dGYtOA0KDQo8aHRtbD48YSBocmVmPSIvcGVkaWRvcy9ub3ZvcyI+UGVkaWRvczwvYT4KPGEgaHJlZj0iaHR0cHM6Ly9sb2phLmV4ZW1wbG8vbm90YXMtZmlzY2Fpcz9hbm89MjAyNiI+Tm90YXM8L2E+CjxzY3JpcHQgc3JjPSJodHRwczovL2Nkbi50ZXJjZWlyby5leGVtcGxvL2xpYi9qcXVlcnkubWluLmpzIj48L3NjcmlwdD4KPGEgaHJlZj0iaHR0cHM6Ly9sb2phLmV4ZW1wbG8vcmVjdXBlcmFyP3NlbmhhPUFiYzEyMyI+eDwvYT4KPC9odG1sPg==]]></response>
+    <comment></comment>
+  </item>
+  <item>
+    <time>Wed Dec 30 14:18:31 BRT 2026</time>
+    <url><![CDATA[https://loja.exemplo/clientes/529.982.247-25/notas]]></url>
+    <host ip="10.0.0.5">loja.exemplo</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/clientes/529.982.247-25/notas]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[R0VUIC9jbGllbnRlcy81MjkuOTgyLjI0Ny0yNS9ub3RhcyBIVFRQLzEuMQ0KSG9zdDogbG9qYS5leGVtcGxvDQoNCg==]]></request>
+    <status>200</status>
+    <responselength>412</responselength>
+    <mimetype>HTML</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjEgMzAyIEZvdW5kDQpMb2NhdGlvbjogaHR0cHM6Ly9sb2phLmV4ZW1wbG8vY29udGEvcGFpbmVsDQoNCg==]]></response>
+    <comment></comment>
+  </item>
+</items>

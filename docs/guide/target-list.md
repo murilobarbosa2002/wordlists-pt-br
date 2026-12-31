@@ -4,7 +4,7 @@ O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir da
 
 **A lista pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`.** Siga os passos na ordem: montar, conferir e só então rodar.
 
-**Esta página descreve o código da `main`.** A `0.1.0-rc.4` deixa passar também, sem aviso, a senha de uma conta do Windows numa coluna, como a de `/entrar;LOJA\maria:Abc123`, e, num arquivo passado direto, a de `loja.exemplo/entrar;LOJA\maria:Abc123` e a de `.\maria:Abc123` sozinha na linha. As anteriores a ela deixam passar mais, como a de `loja.exemplo/login.php:52998224725:Abc123` e a de `maria:https://loja.exemplo/entrar:Abc1/xyz`. Todas perdem, sem aviso, o nome que vem antes de um `|` sem espaço, como o `entrar` de `/painel/entrar|200`, as rotas de um log em colunas, como `10.0.0.5|GET|/painel|200`, as da tela do `gobuster` a partir da 3.8.1, do `nikto` e de parte do `nmap`, as do XML do `nmap`, as de uma coleção do Postman, como `{{baseUrl}}/api/pedidos`, e o último nome de uma requisição entre aspas simples, como `'POST /conta/entrar' 200`, e leem mal uma saída com cor, como a do `grep --color=always`: perdem a URL colada a um código de cor e o aviso da senha dela, e podem pôr na lista um pedaço de senha, também sem aviso. A `0.1.0-rc.3` e a `0.1.0-rc.4` perdem também a rota de um log depois de uma senha vazia, como a de `usuario=ana senha= [POST /entrar] 200`, e apontam a linha como senha. O relato de todas essas versões junta documento, e-mail, conta, senha e chave privada num aviso só, e não diz os caminhos que não deram nome nem de que sites vieram os nomes. Até a próxima versão, [compile o código de agora](install.md#compilar) ou leia a lista com mais cuidado.
+**Esta página descreve o código da `main`.** A `0.1.0-rc.4` deixa passar também, sem aviso, a senha de uma conta do Windows numa coluna, como a de `/entrar;LOJA\maria:Abc123`, e, num arquivo passado direto, a de `loja.exemplo/entrar;LOJA\maria:Abc123` e a de `.\maria:Abc123` sozinha na linha. As anteriores a ela deixam passar mais, como a de `loja.exemplo/login.php:52998224725:Abc123` e a de `maria:https://loja.exemplo/entrar:Abc1/xyz`. Todas perdem, sem aviso, o nome que vem antes de um `|` sem espaço, como o `entrar` de `/painel/entrar|200`, as rotas de um log em colunas, como `10.0.0.5|GET|/painel|200`, as da tela do `gobuster` a partir da 3.8.1, do `nikto` e de parte do `nmap`, as do XML do `nmap`, as de uma coleção do Postman, como `{{baseUrl}}/api/pedidos`, os campos, as senhas e as rotas de uma mensagem em base64 no XML do Burp, e o último nome de uma requisição entre aspas simples, como `'POST /conta/entrar' 200`, e leem mal uma saída com cor, como a do `grep --color=always`: perdem a URL colada a um código de cor e o aviso da senha dela, e podem pôr na lista um pedaço de senha, também sem aviso. A `0.1.0-rc.3` e a `0.1.0-rc.4` perdem também a rota de um log depois de uma senha vazia, como a de `usuario=ana senha= [POST /entrar] 200`, e apontam a linha como senha. O relato de todas essas versões junta documento, e-mail, conta, senha e chave privada num aviso só, e não diz os caminhos que não deram nome nem de que sites vieram os nomes. Até a próxima versão, [compile o código de agora](install.md#compilar) ou leia a lista com mais cuidado.
 
 ## Montar a lista
 
@@ -13,7 +13,7 @@ O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir da
 wlbr target --urls recon --host alvo.exemplo --max 500 --output alvo.txt
 ```
 
-As URLs podem vir do Burp, com "Copy URLs", do `gau`, do `katana` ou do `httpx`: uma por linha, no JSON dessas ferramentas (`katana -jsonl` e `httpx -json`), num CSV, no XML do Burp, num `robots.txt`, num `sitemap.xml`, num log ou no meio de uma nota.
+As URLs podem vir do Burp, com "Copy URLs", do `gau`, do `katana` ou do `httpx`: uma por linha, no JSON dessas ferramentas (`katana -jsonl` e `httpx -json`), num CSV, no XML do Burp, do "Save items", com ou sem o base64, num `robots.txt`, num `sitemap.xml`, num log ou no meio de uma nota.
 
 Se elas não têm senhas, podem vir também de um arquivo só ou direto de outro comando. O `katana` acessa o alvo e segue os links das páginas:
 
@@ -70,7 +70,7 @@ O ganho sobre a lista geral ainda não foi medido.
 
 ### Os arquivos e as pastas
 
-O `--urls` pode se repetir, com arquivos e pastas. Numa pasta, ele lê também as subpastas, menos as que começam com ponto, como a `.git`, e pula o que não é texto, como uma imagem. Ele não segue atalhos. No fim, diz quantos arquivos leu, quantos não tinham nenhuma URL, com o nome dos 10 primeiros, e o que não conseguiu abrir.
+O `--urls` pode se repetir, com arquivos e pastas. Numa pasta, ele lê também as subpastas, menos as que começam com ponto, como a `.git`, e pula o que não é texto, como uma imagem, menos o XML do Burp, que pode ter uma no meio. Ele não segue atalhos. No fim, diz quantos arquivos leu, quantos não tinham nenhuma URL, com o nome dos 10 primeiros, e o que não conseguiu abrir.
 
 ### De que site
 
@@ -100,9 +100,9 @@ Na saída do `grep -rn`, uma palavra solta depois do número da linha pode ser a
 
 Numa pasta, uma palavra solta não é lida. Depois de um número de até oito dígitos, só é apontada a que tem um número, depois de um endereço como o de um site e de um número de cinco dígitos ou mais, como em `loja.exemplo/login.php:123456:Abc123`. Um caminho com a `/` do começo não sai, a não ser depois de um número de nove dígitos ou mais. Na mesma saída, sai o fim de uma URL com um `:` no caminho e um número depois dele, como `pedidos:120` e `wiki/Especial:Pagina2`, com o texto que vem depois. O que sai nas outras linhas está em [o que tem cara de credencial](#o-que-tem-cara-de-credencial).
 
-### O corpo da página no JSON
+### A resposta do servidor
 
-Sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela com `http://` ou `https://` também entram na lista. Os relativos, como `/conta`, não, e a senha ou o CPF de um deles, como em `<a href="/entrar?senha=Abc123">`, não é apontado. Vale também para uma página gravada pelo `curl`. O relato conta os [caminhos entre aspas que não deram nome](#os-caminhos-que-não-deram-nome), com a linha.
+Sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela com `http://` ou `https://` também entram na lista. Os relativos, como `/conta`, não, e a senha ou o CPF de um deles, como em `<a href="/entrar?senha=Abc123">`, não é apontado. Vale também para uma página gravada pelo `curl` e para o XML do Burp. Dele, o corpo que não é texto, como uma imagem, é pulado, e, num formulário, só o arquivo enviado que não é texto. Conta como texto o que tem no máximo um caractere de controle em cada 50. Uma palavra sozinha na linha de uma mensagem é lida como numa pasta, também num arquivo passado direto: ela não vira nome, e uma credencial, um e-mail ou um token sozinho ali não é apontado. O relato conta os [caminhos entre aspas que não deram nome](#os-caminhos-que-não-deram-nome), com a linha.
 
 ### O que ele não lê
 

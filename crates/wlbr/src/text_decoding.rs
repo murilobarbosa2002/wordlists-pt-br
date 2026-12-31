@@ -1,4 +1,5 @@
 pub const SAMPLE_LENGTH: usize = 8_000;
+const VERSION_OF_BURP: &[u8] = b" burpVersion=\"";
 const UTF_8_MARK: [u8; 3] = [0xef, 0xbb, 0xbf];
 const UTF_16_LITTLE_ENDIAN_MARK: [u8; 2] = [0xff, 0xfe];
 const UTF_16_BIG_ENDIAN_MARK: [u8; 2] = [0xfe, 0xff];
@@ -32,7 +33,16 @@ pub fn decode_file(bytes: &[u8]) -> String {
 pub fn looks_like_text(start: &[u8]) -> bool {
     start.starts_with(&UTF_16_LITTLE_ENDIAN_MARK)
         || start.starts_with(&UTF_16_BIG_ENDIAN_MARK)
+        || is_a_history_of_burp(start)
         || !start.iter().take(SAMPLE_LENGTH).any(|byte| *byte == 0)
+}
+
+fn is_a_history_of_burp(start: &[u8]) -> bool {
+    let without_a_mark = start.strip_prefix(&UTF_8_MARK).unwrap_or(start);
+    without_a_mark.trim_ascii_start().starts_with(b"<")
+        && start
+            .windows(VERSION_OF_BURP.len())
+            .any(|bytes| bytes == VERSION_OF_BURP)
 }
 
 #[must_use]
@@ -85,6 +95,15 @@ mod tests {
             assert!(looks_like_text(text), "{text:?}");
         }
         assert!(!looks_like_text(b"PK\x03\x04\0\0"));
+        for history in [
+            b"<items burpVersion=\"2026.1\">\0".as_slice(),
+            b"\xef\xbb\xbf\n<?xml version=\"1.0\"?><issues burpVersion=\"2026.1\">\0",
+        ] {
+            assert!(looks_like_text(history), "{history:?}");
+        }
+        assert!(!looks_like_text(
+            b"burp.xml\0<items burpVersion=\"2026.1\">"
+        ));
         let zero_after = |length: usize| [vec![b'a'; length], vec![0]].concat();
         assert!(!looks_like_text(&zero_after(7_999)));
         assert!(looks_like_text(&zero_after(8_000)));

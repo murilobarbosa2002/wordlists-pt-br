@@ -709,6 +709,31 @@ fn target_points_at_the_password_of_a_form_saved_in_a_folder() {
 }
 
 #[test]
+fn target_reads_a_history_of_burp_with_an_image_in_a_folder() {
+    let folder = tempfile::tempdir().unwrap();
+    fs::create_dir(folder.path().join("recon")).unwrap();
+    let start = "<?xml version=\"1.0\"?>\n<items burpVersion=\"2026.1\">\n\
+                 <response base64=\"false\"><![CDATA[HTTP/1.1 200 OK\r\n\r\n";
+    let end = "\n/Abc/xyz]]></response>\n\
+               <request base64=\"false\"><![CDATA[GET /painel HTTP/1.1\n\n]]></request>\n</items>\n";
+    let image = b"\x89PNG\r\n\x1a\n\0\0\0\r";
+    fs::write(
+        folder.path().join("recon").join("burp.xml"),
+        [start.as_bytes(), image, end.as_bytes()].concat(),
+    )
+    .unwrap();
+    cargo_bin_cmd!("wlbr")
+        .current_dir(folder.path())
+        .args(["target", "--output", "alvo.txt", "--urls", "recon"])
+        .assert()
+        .success();
+    assert_eq!(
+        read_lines(&folder.path().join("alvo.txt")),
+        ["painel", "paineis"]
+    );
+}
+
+#[test]
 fn target_points_at_the_passwords_of_an_env_file_in_a_folder() {
     let folder = tempfile::tempdir().unwrap();
     fs::create_dir(folder.path().join("recon")).unwrap();

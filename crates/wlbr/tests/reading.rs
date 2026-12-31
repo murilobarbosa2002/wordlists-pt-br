@@ -163,6 +163,21 @@ fn every_tool_output_is_read_as_recorded() {
 }
 
 #[test]
+fn the_history_of_burp_gives_the_same_with_and_without_base64() {
+    let [plain, in_base64] = ["burp-xml.txt", "burp-xml-base64.txt"].map(|name| {
+        let text = fs::read_to_string(recorded(TOOL_OUTPUTS).join(name)).unwrap();
+        let reading = describe_reading("", &text);
+        let without_the_lines = |part: &str| match part.split_once(": ") {
+            Some((title, _)) if title.starts_with("aviso") => title.to_owned(),
+            _ => part.to_owned(),
+        };
+        Vec::from_iter(reading.split(BETWEEN_PARTS).map(without_the_lines))
+    });
+    assert!(plain.iter().any(|part| part == "aviso de senha"));
+    assert_eq!(in_base64, plain);
+}
+
+#[test]
 fn the_xml_of_nmap_gives_the_names_of_the_normal_output() {
     let names = |name: &str| {
         let text = fs::read_to_string(recorded(TOOL_OUTPUTS).join(name)).unwrap();
