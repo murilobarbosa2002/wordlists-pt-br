@@ -8,8 +8,8 @@
   uma imagem como `logo@2x.png` não é mais apontada como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na
   lista, o código de um anúncio, como o `gclid`, não é mais apontado como token, e uma saída com cor é lida como a sem
   cor, sem deixar passar a senha dela. As rotas da tela do `gobuster`, do `nmap`, também no XML dele, e do `nikto`
-  entram na lista, e as de um log em colunas ao lado de uma senha também. O relato tem um aviso para cada tipo de dado,
-  com a senha primeiro, e diz quantos caminhos não deram nome.
+  entram na lista, e as de um log em colunas ao lado de uma senha e as de uma coleção do Postman também. O relato tem um
+  aviso para cada tipo de dado, com a senha primeiro, e diz quantos caminhos não deram nome.
 
 ## Alterado
 
@@ -404,11 +404,45 @@ relato diz também em que arquivos há palavras da tela do `ffuf`, que ficam de 
 `H=Cookie`, ou com um `=`, um `@` ou uma `/` na condição, como `F=Usuário/senha inválidos`, ainda é apontada à toa,
 porque pode ter um segredo. As regras do `http-robots.txt` com uma palavra comum entre elas ainda se perdem se nenhuma
 tem `/`, `*` ou `?`, se uma tem um espaço no meio ou se faltam linhas do bloco, como na saída de um `grep`. A linha do
-`nikto` com um número entre colchetes, como `+ [001436] /admin/:`, é lida, mas não foi confirmada numa saída nem no
-código dele.
+`nikto` com um número entre colchetes, como `+ [001436] /admin/:`, foi confirmada no código da `main` dele de
+2026-12-31, e não numa saída.
 
 **Testes.** Sete em `target/nmap_scripts.rs`, três em `target/screens_of_tools.rs`, quatro em `target.rs`, um que
 compara o XML e o `-oN` gravados do mesmo teste, um do programa, com a tela do `ffuf`, e 19 linhas gravadas. Em um
 milhão de linhas de código público e inventadas, a lista não muda.
 
 **Para quem usa:** o `wlbr target` lê também o XML do `nmap`, do `-oX`, e o relato diz o que fazer com a tela do `ffuf`.
+
+### O `wlbr target` não lia uma coleção do Postman e punha `:id` e `FUZZ` na lista
+
+De uma coleção do Postman, em que o endereço costuma ser `{{baseUrl}}/api/v2/pedidos`, nenhuma rota saía: a lista ficava
+com pedaços do endereço do próprio Postman, e o comando terminava como se tivesse dado certo. Restos de formato também
+entravam nela: `:idPedido`, `$id`, `FUZZ`, do JSON do `ffuf`, e tipos de conteúdo menos comuns, como `event-stream`.
+
+**Por quê.** A coleção é a lista de rotas mais completa que um teste costuma ter, e cada resto gasta uma requisição e um
+lugar no `--max`.
+
+**Como funciona.** Uma variável entre `{{` e `}}` no lugar do site é trocada por um site inventado antes da leitura, e o
+resto da linha é lido como o de qualquer URL, com as mesmas travas de senha. As rotas contam como caminhos sem o site.
+Se a variável é só um pedaço dele, como em `https://{{sub}}.loja.exemplo`, `https://{sub}.loja.exemplo` ou
+`https://${sub}.loja.exemplo`, o resto do site continua valendo para o `--host`, e a senha de `/entrar/maria:Abc123`,
+que entrava na lista sem aviso, passa a ser apontada. O parâmetro escrito na rota, em sete formas, vai para a lista de
+parâmetros. `FUZZ` em maiúsculas e os nomes dos endereços do Postman ficam de fora, e uma chave neles continua apontada.
+
+**Onde está.** `with_a_site_in_place_of_a_variable`, `segment_of_a_route` e `is_a_word_of_a_fuzzer`, em
+`crates/wlbr/src/target/templates.rs`, `is_of_postman`, em `target/urls.rs`, e `clean_names_in`, em `target.rs`.
+
+**Limites.** Os campos do corpo de uma requisição da coleção não são lidos. Um parâmetro de rota com um número no nome,
+como `{endereco1}`, não vai para a lista de parâmetros, porque pode ser uma senha, e de um caminho que começa sem site
+nem variável não saem os da primeira pasta que começam por `$`, `[` ou `{{`, nem os de uma rota sem nenhum nome fixo.
+Numa pasta, uma variável com outro nome, como `{{loja}}/pedidos`, só é lida depois de `http://`, `raw`, `url`, `uri`,
+`endpoint` ou um método. Um nome com `$` que não está na lista de nomes conhecidos vira parâmetro. `/voos/:de-:ate` é
+apontado como senha, como antes. A coleção gravada nos testes foi escrita à mão, no formato 2.1, e não exportada do
+programa.
+
+**Testes.** Sete em `target/templates.rs`, cinco em `target.rs`, um caso em `target/urls.rs`, uma coleção inteira e 28
+linhas gravadas. Em 20 mil pares de linhas inventadas, a com a variável e a com um site dão os mesmos nomes e avisos, e
+em 40 mil linhas com uma senha nenhum aviso se perdeu.
+
+**Para quem usa:** o `wlbr target` lê as rotas e os parâmetros de uma coleção do Postman, e `:id`, `{id}` e parecidos
+vão para a lista de parâmetros.

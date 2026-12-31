@@ -580,6 +580,34 @@ nmap.txt:7:| http-robots.txt: 2 disallowed entries ¶nmap.txt-8-|_/painel/ admin
 [DATA] attacking http-post-forms://(2 targets):443/entrar:usuario=^USER^&senha=Abc1/xyz:F=erro
 [DATA] attacking http-post-form://loja.exemplo:80/entrar:usuario=^USER^&senha=^PASS^:S=/clientes/529.982.247-25/
 [DATA] attacking http-post-form://loja.exemplo:80/entrar:{"senha"\:"^PASS^"}:F=erro
+"raw": "{{baseUrl}}/api/v2/pedidos/:idPedido?pagina=1",
+"url": "{{ _.base_url }}/entrar/{{ _.usuario }}?senha=Abc123"
+curl --location '{{baseUrl}}/clientes/{{id}}'
+{{pagina}}/{{total}} pedidos
+"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+/api/pedidos/<int:id>/notas
+"raw": "http://{{host}}:{{port}}/entrar/:id-loja?senha=Abc123"
+"raw": "localhost:3000/api/pedidos"
+"url": "{{proto}}://{{sub}}.{{dominio}}:{{porta}}/conta"
+<a href="{{ entrar }}/sso?volta=https://loja.exemplo/a&senha=Abc123">
+https://loja.exemplo/entrar/:Abc123
+'/pedidos/{id}':
+"raw": "https://{{sub}}.loja.exemplo:{{porta}}/entrar/maria:Abc123"
+"url": "{{sub}}.loja.exemplo"
+https://{sub}.loja.exemplo/entrar/maria:Abc123
+"raw": "{{rede}}.0.10/entrar?senha=Abc123"
+image: {{ registro }}.azurecr.io/loja-api:1.0
+DB_PASSWORD={{ db_password }}
+{{ security_dir }}/certificados/loja.pem
+https://api.postman.com/collections/1?access_key=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1
+https://loja.exemplo/entrar/maria/{Abc:99x}
+https://loja.exemplo/fhir/ValueSet/$expand
+/pedidos/{idPedido}:
+/perfil/@maria/fotos
+https://loja.exemplo/odata/Pedidos/$count
+https://loja.exemplo/FUZZ/admin?FUZZ=1
+https://loja.exemplo/painel/,200,1234,text/event-stream
+[package]
 
 ## Limites conhecidos
 

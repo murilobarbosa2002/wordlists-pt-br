@@ -22,6 +22,7 @@ mod settings_found_by_grep;
 mod signed_users;
 pub mod sites;
 pub mod sites_of_the_names;
+mod templates;
 mod terminal_codes;
 mod urls;
 mod values;
@@ -59,8 +60,11 @@ use secrets::{Certainty, Secret, SecretKind, secrets_in, without_secrets};
 use settings_found_by_grep::password_of_a_setting_found_by_grep;
 use sites::Site;
 use sites_of_the_names::{SiteSummary, SitesOfTheNames};
+use templates::{SegmentOfARoute, is_a_word_of_a_fuzzer, segment_of_a_route, starts_as_a_variable};
 use terminal_codes::without_terminal_codes;
-use urls::{Ending, FoundUrl, find_urls, has_no_site, text_to_read};
+use urls::{
+    Ending, FoundUrl, find_urls, has_no_site, is_of_postman, starts_with_the_path, text_to_read,
+};
 
 const MAX_LENGTH: usize = 100;
 const MAX_WORDS: usize = 5;
@@ -377,9 +381,37 @@ impl NameUsage {
 }
 
 fn clean_names_in(url: &Url) -> Vec<(TermKind, String)> {
-    without_split_documents(names_in(url))
+    if is_of_postman(url) {
+        return Vec::new();
+    }
+    let names = without_split_documents(names_in(url));
+    let has_a_route = !starts_with_the_path(url)
+        || names.iter().any(|(kind, name)| {
+            *kind == TermKind::Path
+                && segment_of_a_route(without_details(name)) == SegmentOfARoute::Name
+        });
+    names
         .into_iter()
-        .filter_map(|(kind, raw_name)| Some((kind, clean_name(&raw_name, kind)?)))
+        .enumerate()
+        .filter_map(|(index, (kind, raw_name))| {
+            let name = without_details(&raw_name);
+            let is_in_place_of_a_folder =
+                index == 0 && starts_with_the_path(url) && starts_as_a_variable(name);
+            let segment = match kind {
+                TermKind::Path => segment_of_a_route(name),
+                TermKind::Parameter => SegmentOfARoute::Name,
+            };
+            match segment {
+                SegmentOfARoute::Name => Some((kind, clean_name(name, kind)?)),
+                SegmentOfARoute::Parameter(parameter)
+                    if has_a_route && !is_in_place_of_a_folder && !is_a_static_file(name) =>
+                {
+                    let kind = TermKind::Parameter;
+                    Some((kind, clean_name(parameter, kind)?))
+                }
+                SegmentOfARoute::Parameter(_) | SegmentOfARoute::Variable => None,
+            }
+        })
         .collect()
 }
 
@@ -555,6 +587,7 @@ fn clean_name(raw_name: &str, kind: TermKind) -> Option<String> {
     };
     if (kind == TermKind::Path && is_a_static_file(name))
         || !has_the_shape_of_a_name(name, symbols)
+        || is_a_word_of_a_fuzzer(name)
         || is_an_identifier(name)
         || is_personal_data_in_curated_list(name)
     {
@@ -3259,6 +3292,133 @@ mod tests {
             let line = format!("{word}                  {result}");
             let report = read_as(LoneWord::IsAPath, &line).1;
             assert_eq!(report.words_left_out_of_ffuf, left_out, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_variable_is_read_like_the_site_in_its_place() {
+        for rest in [
+            "/api/{{id}}/pedidos?pagina=1",
+            "/entrar?senha=Abc123",
+            "/entrar/maria:Abc1/xyz",
+            "/clientes/529.982.247-25",
+        ] {
+            for before in ["\"raw\": \"", "GET ", "url: "] {
+                let [with_a_variable, with_a_site] = ["{{baseUrl}}", "https://loja.exemplo"]
+                    .map(|site| read_as(LoneWord::IsIgnored, &format!("{before}{site}{rest}")));
+                assert_eq!(with_a_variable.0, with_a_site.0, "{before}{rest}");
+                assert_eq!(
+                    with_a_variable.1.lines_to_check, with_a_site.1.lines_to_check,
+                    "{before}{rest}"
+                );
+                assert_eq!(with_a_variable.1.paths_without_a_site, 1);
+            }
+        }
+        for site in [
+            "https://{{sub}}.loja.exemplo",
+            "{{proto}}://{{sub}}.loja.exemplo:{{porta}}",
+            "https://{sub}.loja.exemplo",
+            "https://${sub}.loja.exemplo",
+        ] {
+            let line = format!("GET {site}/entrar/maria:Abc123");
+            let (lists, report) = read_as(LoneWord::IsIgnored, &line);
+            assert_eq!(lists.paths, ["entrar"], "{line}");
+            assert_eq!(
+                report.lines_with(SensitiveData::WhatLooksLikeACredential),
+                [1],
+                "{line}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_parameter_of_a_route_goes_to_the_list_of_parameters() {
+        for line in [
+            "/pedidos/:id/notas",
+            "/pedidos/<int:id>/notas",
+            "https://loja.exemplo/pedidos/{id}/notas",
+            "GET {{baseUrl}}/pedidos/{{ id }}/notas",
+        ] {
+            let lists = lists_from(&[line]);
+            assert_eq!(lists.paths, ["notas", "pedidos"], "{line}");
+            assert_eq!(lists.parameters, ["id"], "{line}");
+        }
+        for line in ["$base/pedidos", "${base}/pedidos", "[Ana](/pedidos/2)"] {
+            let lists = lists_from(&[line]);
+            assert_eq!(lists.paths, ["pedidos"], "{line}");
+            assert_eq!(lists.parameters, Vec::<String>::new(), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_mark_that_is_not_in_a_route_gives_no_name() {
+        for line in [
+            "[package]",
+            "$ensure",
+            ":root",
+            "${SRC}/$OUT",
+            "{{ pagina }}/{{ total }}",
+            "[Entrar](/{id})",
+            "$base/{{SAIDA}}.png",
+            "https://loja.exemplo/FUZZ?FUZZ=1",
+            "https://loja.exemplo/:foto.png",
+            "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+            "https://equipe.postman.co/workspace/Loja?action=share",
+            "https://www.postman.com./explore",
+        ] {
+            assert_eq!(lists_from(&[line]), TargetLists::default(), "{line}");
+        }
+        assert_eq!(
+            lists_from(&["https://naopostman.com/conta"]).paths,
+            ["conta", "contas"]
+        );
+    }
+
+    #[test]
+    fn a_secret_in_an_address_of_postman_is_still_reported() {
+        for (line, data) in [
+            (
+                "https://api.postman.com/collections/1?access_key=abc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+                SensitiveData::Token,
+            ),
+            (
+                "https://equipe.postman.co/entrar?senha=Abc123",
+                SensitiveData::Password,
+            ),
+        ] {
+            let (lists, report) = read(&[line]);
+            assert_eq!(lists, TargetLists::default(), "{line}");
+            assert_eq!(report.lines_with(data), [1], "{line}");
+        }
+    }
+
+    #[test]
+    fn a_variable_in_place_of_the_site_enters_with_the_host() {
+        let sites = [Site::parse("loja.exemplo").unwrap()];
+        for site in [
+            "{{baseUrl}}",
+            "https://{{host}}",
+            "http://{{host}}:{{port}}",
+        ] {
+            let mut usage = NameUsage::default();
+            let line = format!("GET {site}/pedidos/{{{{id}}}}");
+            let report = count_names(&line, LoneWord::IsIgnored, &sites, &mut usage);
+            assert_eq!(report.urls_of_other_sites, 0, "{line}");
+            assert_eq!(build_target_lists(usage, None).paths, ["pedidos"], "{line}");
+        }
+        for site in [
+            "https://outra.exemplo{{path}}",
+            "https://{{sub}}.outra.exemplo",
+        ] {
+            let mut usage = NameUsage::default();
+            let line = format!("GET {site}/pedidos");
+            let report = count_names(&line, LoneWord::IsIgnored, &sites, &mut usage);
+            assert_eq!(report.urls_of_other_sites, 1, "{line}");
+            assert_eq!(
+                build_target_lists(usage, None),
+                TargetLists::default(),
+                "{line}"
+            );
         }
     }
 

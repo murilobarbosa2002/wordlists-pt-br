@@ -9,10 +9,10 @@ cinco passos estão feitos, e falta só a pasta `target/`, que por enquanto tem 
 `field_values.rs`, `numeric_users.rs`, `leading_users.rs`, `signed_users.rs`, `passwords_in_paths.rs`,
 `cracked_hashes.rs`, `logins_with_a_slash.rs`, `settings_found_by_grep.rs`, `windows_accounts.rs`,
 `columns_of_a_log.rs`, `marks_after_an_at_sign.rs`, `codes_of_ads.rs`, `lost_paths.rs`, `sites_of_the_names.rs`,
-`terminal_codes.rs`, `screens_of_tools.rs` e `nmap_scripts.rs`. A árvore abaixo é a prevista na decisão: a de hoje está
-em [arquitetura](../contributing/architecture.md#camadas). Emendado (2026-12-30): os comandos que cuidam das listas do
-repositório foram para um pacote próprio, o [`wlbr-lists`](#o-pacote-das-listas), e cada pacote tem as duas partes. A
-decisão é a mesma.
+`terminal_codes.rs`, `screens_of_tools.rs`, `nmap_scripts.rs` e `templates.rs`. A árvore abaixo é a prevista na decisão:
+a de hoje está em [arquitetura](../contributing/architecture.md#camadas). Emendado (2026-12-30): os comandos que cuidam
+das listas do repositório foram para um pacote próprio, o [`wlbr-lists`](#o-pacote-das-listas), e cada pacote tem as
+duas partes. A decisão é a mesma.
 
 ## Contexto
 

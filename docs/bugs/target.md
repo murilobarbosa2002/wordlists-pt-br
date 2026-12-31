@@ -1712,7 +1712,7 @@ como `+ /Abc123: texto`, e 3 em cada 100 de uma em que o número de espaços coi
 
 Foram rodados o `gobuster` 3.8.2, o `nmap` 7.98, o `nikto` 2.1.5 e o `hydra` 9.6. As linhas das outras versões saíram do
 código, e a do `nikto` com um número entre colchetes, como `+ [001436] /admin/:`, de uma leitura parcial dele, sem uma
-saída que a mostre.
+saída que a mostre. Ela foi confirmada depois, no código da `main` do `nikto` de 2026-12-31.
 
 **Lição:** uma ferramenta muda a saída dela numa versão pequena. Grave a saída com o número da versão, e confira a forma
 no código da ferramenta antes de escrever a regra.
@@ -1832,3 +1832,53 @@ rodados.
 **Lição:** quando um formato traz várias linhas numa só, desfaça-o antes de toda a leitura. A primeira versão deste
 conserto o desfazia só na busca de endereços: a busca de chaves não via o `BEGIN`, e pedaços de um certificado iam para
 a lista. E quando uma linha é ambígua sozinha, procure quem a explica: a de cima, o começo do arquivo ou o formato dele.
+
+## O `wlbr target` não lia uma coleção do Postman e punha `:id` e `FUZZ` na lista
+
+- **Data:** 2026-12-31
+- **Severidade:** alta
+- **Commit:** `36f04228`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De uma coleção do Postman, nenhuma rota escrita com `{{baseUrl}}` ia para a lista. Entravam `collection`, `json` e
+`v2.1.0`, do endereço do esquema do próprio Postman. E de `/api/pedidos/:idPedido` e `https://loja.exemplo/FUZZ`,
+`:idPedido` e `FUZZ` entravam como caminhos. De `https://{{sub}}.loja.exemplo/entrar/maria:Abc123`, e também com `{sub}`
+ou `${sub}` no lugar, a senha ia para a lista sem aviso.
+
+### Causa raiz
+
+`{{baseUrl}}/api` não começa por `http://` nem por `/`: não era lido, nem contado entre os caminhos que não deram nome,
+que só olham o que começa por `/` ou por `${...}/`. Os nomes eram limpos um a um, pela forma, e `:` e `$` são aceitos
+num caminho: nada sabia que ali estava o lugar de outro valor. E as travas de senha não reconheciam um site com chaves
+no nome.
+
+### Como foi encontrado
+
+Numa revisão dos formatos que um teste costuma juntar, com uma coleção inventada.
+
+### Impacto
+
+Quem passava uma coleção recebia uma lista quase vazia, sem aviso. O defeito está em todas as versões publicadas até a
+`0.1.0-rc.4`.
+
+### Correção
+
+`target/templates.rs` reúne o que se escreve num endereço para outro valor entrar no lugar.
+`with_a_site_in_place_of_a_variable` troca a variável por um site inventado, antes da leitura, e a linha passa pelas
+mesmas regras das outras, com os mesmos limites. Se a variável é só um pedaço do nome do site, ela vira a palavra
+`variable`, e o domínio escrito fica, para o `--host`. `segment_of_a_route` diz se um pedaço do caminho é um nome, um
+parâmetro ou uma variável, e `is_a_word_of_a_fuzzer`, se é o `FUZZ`. Os endereços do Postman não dão nome, e uma chave
+neles, como a de `?access_key=`, continua apontada.
+
+### Verificação
+
+`a_variable_is_read_like_the_site_in_its_place`, `a_variable_in_place_of_the_site_enters_with_the_host`,
+`a_parameter_of_a_route_goes_to_the_list_of_parameters` e `a_mark_that_is_not_in_a_route_gives_no_name`, em
+`crates/wlbr/src/target.rs`, falham sem o conserto, e a coleção `postman-2.1-colecao.json` está entre as saídas
+gravadas. Ela foi escrita à mão, e nenhuma exportada do programa foi lida.
+
+**Lição:** um formato novo entra pela leitura que já existe. Trocar a variável por um site deixou todas as travas de
+senha valendo sem uma regra a mais. E tirar um site da lista não é deixar de ler a linha: a primeira versão deste
+conserto calava também o aviso de uma chave num endereço do Postman.
