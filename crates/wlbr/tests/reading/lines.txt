@@ -447,6 +447,14 @@ usuario=ana senha=	POST	/entrar/cliente	200
 usuario=ana senha= POST  /entrar/cliente 200
 level=info usuario=ana senha= request="POST /entrar/cliente" status=200
 10.0.0.5|usuario=ana&senha=|302|POST /entrar/cliente
+10.0.0.5|usuario=ana&senha=|POST|/entrar/cliente|200
+10.0.0.5|usuario=ana&senha=Abc123|POST|/entrar/cliente|200
+10.0.0.5|usuario=ana&senha=Abc123|POST   |/entrar/cliente|200
+10.0.0.5,usuario=ana&senha=Abc123,POST,"/entrar/cliente",200
+10.0.0.5 | "usuario=ana&senha=" | POST | /entrar/cliente | 200
+10.0.0.5 | "usuario=ana&senha=" | 200 | POST      "/entrar/cliente"
+'POST /entrar/cliente' 200
+'POST https://loja.exemplo/entrar/cliente' 200
 usuario=ana senha= request=[POST /entrar/cliente] 200
 usuario=ana senha=Abc123,[POST /entrar/cliente] 200
 api_key=Abc123[POST /entrar/cliente] 200
