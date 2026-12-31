@@ -1926,3 +1926,44 @@ XML foi escrito por um script, e nenhum que tenha saído do Burp foi lido.
 **Lição:** o mesmo dado em duas formas pede um teste que compare as duas. Só a forma sem o base64 tinha um teste, e a
 outra não era lida por nenhum. E um byte estranho não faz de um texto um binário: a primeira versão deste conserto
 pulava a página inteira por causa de um só, e com ela a senha.
+
+## A rota com acento na saída do `nmap` virava um nome cortado
+
+- **Data:** 2026-12-31
+- **Severidade:** média
+- **Commit:** `00ce376f`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `|   /usu\xC3\xA1rios/: Pasta`, do script `http-enum` do `nmap`, a lista ficava com `usu`, que não existe no alvo, no
+lugar de `usuários`. De `/entrar?senha=\xC3\xA7Abc1/x`, a senha não era apontada, e com o acento era.
+
+### Causa raiz
+
+O `nmap` troca todo byte fora do ASCII que se imprime por `\x` e dois algarismos, em `escape_for_screen` e
+`protect_xml`, do `output.cc` dele. Um endereço, na leitura, acaba numa barra invertida.
+
+### Como foi encontrado
+
+Na revisão da leitura do XML do `nmap`, ao conferir no código dele como um acento é escrito.
+
+### Impacto
+
+Toda rota com acento achada pelo `nmap` entrava cortada, sem aviso, e a que começa pelo acento, como `/área/`, não
+entrava. Nas versões publicadas, até a `0.1.0-rc.4`, isso acontece com uma URL inteira, como a do redirecionamento no
+`http-title`, e com o último caminho de cada linha do `http-robots.txt`: o resto dos scripts elas não leem.
+
+### Correção
+
+`with_the_letters`, em `target/nmap_scripts.rs`, desfaz os bytes antes da leitura, nas linhas que começam por `|` e nas
+dos elementos do XML do `nmap`. Os bytes de um caractere de controle, como `\x1B`, ficam como estão.
+
+### Verificação
+
+`a_letter_that_nmap_writes_as_bytes_is_undone`, em `crates/wlbr/src/target/nmap_scripts.rs`, e
+`a_letter_written_as_bytes_by_nmap_is_read_like_the_letter`, em `crates/wlbr/src/target.rs`, falham sem o conserto.
+Nenhuma saída do `nmap` com acento foi gravada: a forma foi lida no código dele.
+
+**Lição:** ao ler a saída de uma ferramenta, veja no código dela o que ela faz com um caractere que não é ASCII. Um
+exemplo só com letras comuns não mostra isso.
