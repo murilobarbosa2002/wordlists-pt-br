@@ -20,7 +20,10 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
   traz os casos dela: o que tem de mudar e o que não pode. Para achar o que ninguém previu, passe outras linhas
   inventadas à última versão publicada e ao programa com a mudança, e compare. Só com a `main` não basta: um defeito que
   já está nela não aparece. Ponha um site interno com porta, um e-mail, um JSON e um campo de senha vazio, com aspa e
-  com uma sonda de injeção. Nada faz isso sozinho.
+  com uma sonda de injeção. Leia também cada linha com `origem=` no lugar de `senha=`: o nome que só essa dá foi a trava
+  contra senhas que tirou, e às vezes [à
+  toa](../bugs/target.md#o-wlbr-target-perdia-a-rota-de-um-log-depois-de-uma-senha-vazia). Conte ainda os avisos que
+  somem com a senha preenchida e os que aparecem com ela vazia. Nada faz isso sozinho.
 - **Um teste que falha é um defeito,** no código ou no teste. Descubra qual antes de mudar qualquer um dos dois. "Já
   estava falhando" não é resposta, e nunca se enfraquece um teste para ele passar.
 

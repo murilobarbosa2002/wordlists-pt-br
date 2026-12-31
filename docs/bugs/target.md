@@ -1521,3 +1521,75 @@ regra contra URLs de uma campanha de verdade.
 **Lição:** a mesma da [imagem tomada por e-mail](#o-wlbr-target-tomava-por-e-mail-uma-imagem-como-logo2xpng). Ao
 consertar um aviso à toa, meça também os parecidos que a issue não cita: um dos quatro parâmetros que ela cita nunca foi
 apontado, e sete que ela não cita eram.
+
+## O `wlbr target` perdia a rota de um log depois de uma senha vazia
+
+- **Data:** 2026-12-31
+- **Severidade:** média
+- **Commit:** `dbfab3d4`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `usuario=ana senha= [POST /entrar/cliente] 200`, nenhum nome saía, e a linha era apontada como senha. O mesmo valia
+com `(`, `{` ou `*` no lugar do `[`, com um campo ou uma hora antes do método, como em `request=[POST /entrar/cliente]`
+e `[10:20:30][POST /entrar/cliente]`, e com uma tabulação ou dois espaços entre o método e a rota.
+
+### Causa raiz
+
+Com a senha vazia, o que vem depois do `=` é tomado pelo valor dela, a não ser que seja uma requisição. A expressão que
+a reconhece, `REQUEST`, em `field_values.rs`, só aceitava o método seguido de um espaço, com uma aspa antes ou nada. Em
+`[POST`, a trava contra o pedaço de senha escondia o método, e sem ele a rota no meio da linha não é lida.
+
+### Como foi encontrado
+
+Na medição do [conserto da senha vazia](#o-wlbr-target-perdia-os-nomes-depois-de-uma-senha-vazia-ou-com-aspa), que criou
+essa expressão. A página da `0.1.0-rc.3` já dizia que a requisição entre colchetes ou com tabulação se perdia.
+
+### Impacto
+
+De 5.850 linhas inventadas de log com um campo de senha, 2.397 perdiam uma rota que a mesma linha dá com outro nome de
+campo. O aviso dizia que havia uma senha, e não que a rota saiu. O defeito está na `0.1.0-rc.3` e na `0.1.0-rc.4`. A
+`0.1.0-rc.2`, que não tinha a trava, dava as 2.397.
+
+### Correção
+
+O valor sem aspas acaba no sinal que vem logo antes de uma requisição, e ela aceita qualquer espaço entre o método e a
+rota. O que está antes do sinal continua sendo a senha, e a linha é apontada, como em
+`[senha=Abc123][POST /entrar/cliente]`: antes, o aviso só aparecia porque a rota se perdia junto. Onde a rota já
+entrava, nada muda: depois de um separador de coluna ou de uma aspa, como em
+`usuario=ana senha=Abc123|POST /entrar/cliente`, a linha continua sem aviso. Um valor que começa por um separador ou por
+um sinal que fecha, como `|302`, é um campo vazio e a coluna seguinte.
+
+A revisão recusou duas versões. A primeira procurava a requisição a partir do `=`, com até três sinais e um campo antes
+dela: em `senha=QWJjMTI==|POST /entrar/cliente`, a senha passava por um campo vazio, e o aviso sumia. A segunda apontava
+todo valor colado a uma requisição: cada linha de um log com a senha vazia, como
+`usuario=ana senha=|10.0.0.17|POST /entrar/cliente` e `usuario=ana senha= request="POST /entrar/cliente"`, saía como
+senha.
+
+Um caminho sem o método no fim da linha, como em `"usuario=ana&senha=" /entrar/cliente`, continua de fora: ele tem a
+mesma forma de uma senha que começa por `/`. Aceitá-lo devolveria à lista de 458 a 1.906 de 60 mil senhas inventadas,
+sem aviso.
+
+### Verificação
+
+`a_request_after_an_empty_password_keeps_its_path` e `a_password_glued_to_a_request_is_still_reported`, em
+`crates/wlbr/src/target.rs`, falham sem o conserto. `a_lone_path_after_an_empty_password_can_be_the_password`, no mesmo
+arquivo, guarda o que ficou de fora.
+
+- Das 5.850 linhas, nenhuma perde mais a rota por causa do campo de senha.
+- De 360 mil senhas sorteadas, em 25 formas de linha, nenhuma deixa um pedaço que não deixava antes. Nenhuma delas tem
+  um método seguido de um espaço.
+- De 40 mil senhas feitas com essa forma, como `!POST /Abc123`, 27.011 deixam um pedaço na lista, quase todas sem aviso.
+  Antes eram 13.433. A linha é a mesma de um log com a senha vazia.
+- De 777 linhas com a senha vazia ou `null`, em 37 formas de log, 122 eram apontadas, e agora 108.
+- De 40 mil linhas com a senha preenchida e um espaço depois do método, 647 perdem o aviso, todas com uma aspa, um `<`,
+  um `>` ou um `&` colado ao método, como `DB_PASSWORD = Abc123"POST /entrar`. Não achamos um log escrito assim.
+- Com uma tabulação ou dois espaços depois do método, a linha passa a ser lida como a de um espaço, e pode perder o
+  aviso que com um espaço nunca teve, como em `usuario=ana senha=Abc123|POST` seguido de uma tabulação, da rota e de
+  outra coluna.
+
+**Lição:** para saber se a trava tira um nome à toa, leia a mesma linha com `senha=` e com um nome que não é de senha,
+como `origem=`. O que só a segunda dá foi a trava que tirou. E um conserto que devolve um nome mexe no aviso que
+dependia da perda dele: conte os que somem com a senha preenchida e os que aparecem com ela vazia. A regra está em
+[testes](../contributing/testing.md).
