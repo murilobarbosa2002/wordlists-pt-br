@@ -3,7 +3,8 @@
 - **Situação:** Em desenvolvimento
 - **Resumo:** O `wlbr target` deixa fora da lista a senha de uma conta do Windows, como `LOJA\maria:senha`, numa coluna,
   e a de `.\maria:senha` sozinha na linha. Ele lê também as rotas de um log em colunas em que o caminho vem logo depois
-  do método, como o do Gin, e o último nome de um caminho seguido de uma barra vertical sem espaço, que se perdiam.
+  do método, como o do Gin, e o último nome de um caminho seguido de uma barra vertical sem espaço, que se perdiam. Uma
+  linha enorme com o mesmo trecho repetido não leva mais segundos.
 
 ## Corrigido
 
@@ -107,3 +108,31 @@ mil linhas de código público, em 185 mil da saída do `grep` em arquivos públ
 vem logo depois do método, como em `10.0.0.5|GET|/painel|200`. Se você montou uma lista a partir de um log assim, gere-a
 de novo: ela pode ter perdido as rotas dele. Uma senha que começa por uma barra, nessa coluna, também entra: leia a
 lista antes de usá-la.
+
+### O `wlbr target` levava segundos numa linha enorme com o mesmo padrão repetido
+
+Com `a/b.c:1:2:3x;` repetido até 200 mil caracteres, como num arquivo gerado sem quebra de linha, o `wlbr target` levava
+6,5 segundos num arquivo passado direto. Também numa pasta, um caminho cheio de `%3A` levava 2 segundos em só 40 mil
+caracteres, e muitas senhas seguidas de uma URL, mais de 10 em 200 mil. O tempo quadruplicava a cada vez que a linha
+dobrava.
+
+**Por quê.** Quem passa a pasta do teste não escolhe o que tem nela, e um arquivo assim parecia travar o comando.
+
+**Como funciona.** Três buscas voltavam ao começo da linha, ou iam até o fim dela, a cada `:` ou a cada senha. A do
+endereço antes de uma credencial e a que reconhece uma linha de código anotam uma vez, e só se precisarem, onde estão os
+sinais que procuram. A do fim de um nome e a do fim de uma senha param no primeiro sinal que as encerra. A conferência
+de um documento deixa de olhar duas vezes o texto que não tem `%`. O que é lido não muda.
+
+**Onde está.** `SignPositions`, em `crates/wlbr/src/target/credentials.rs`, `length_of_a_name` e `is_code_in_a_file`, em
+`target/passwords_in_paths.rs`, `end_without_quotes`, em `target/field_values.rs`, e `is_true_raw_or_decoded`, em
+`pii.rs`.
+
+**Limites.** O tempo ainda cresce com o tamanho da linha: uma de 200 mil caracteres com um acento a cada dois leva um
+segundo. Uma linha enorme de texto comum já era rápida, e continua.
+
+**Testes.** Três unitários com entradas de 400 mil caracteres a 2,6 milhões, que a versão anterior não termina em 45
+segundos. Cada função mudada dá a mesma resposta da anterior em 4,5 milhões de textos sorteados. De 40 mil combinações
+de pedaços repetidos, nenhuma cresce mais com o quadrado do tamanho.
+
+**Para quem usa:** o `wlbr target` não demora mais numa linha enorme em que o mesmo trecho se repete, como a de um
+arquivo gerado. A lista não muda.

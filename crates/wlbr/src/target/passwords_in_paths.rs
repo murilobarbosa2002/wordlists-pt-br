@@ -1,11 +1,13 @@
 use std::borrow::Cow;
+use std::cell::LazyCell;
 use std::sync::LazyLock;
 
 use percent_encoding::percent_decode_str;
 use regex::Regex;
 
 use crate::target::credentials::{
-    NAMES_WITH_COLONS_OF_THEIR_OWN, SCHEME_END, WORD_SEPARATORS, is_a_mac_address, is_a_time,
+    NAMES_WITH_COLONS_OF_THEIR_OWN, SCHEME_END, WORD_SEPARATORS, first_from, is_a_mac_address,
+    is_a_time, last_before, starts_with_a_known_name,
 };
 use crate::target::secrets::{Certainty, Secret, SecretKind};
 use crate::target::signed_users::until_the_end_of_a_password;
@@ -75,6 +77,8 @@ pub fn passwords_in_paths(text: &str) -> Vec<Secret> {
     let mut secrets = Vec::new();
     let mut position = 0;
     let queries = Queries::of(text);
+    let colons = LazyCell::new(|| positions_of(':', text));
+    let dots = LazyCell::new(|| positions_of('.', text));
     while let Some(groups) = PATH_BEFORE_A_COLON.captures_at(text, position) {
         let path = groups.get(1).map_or("", |path| path.as_str());
         let start_of_the_path = groups.get_match().start();
@@ -86,7 +90,7 @@ pub fn passwords_in_paths(text: &str) -> Vec<Secret> {
         let mut colon = start_of_the_path + path.len();
         let mut piece_start = colon - last_piece(path).len();
         position = groups.get_match().end();
-        if !path.contains(SCHEME_END) && CODE_IN_A_FILE.is_match(&text[piece_start..]) {
+        if !path.contains(SCHEME_END) && is_code_in_a_file(text, piece_start, &colons, &dots) {
             continue;
         }
         loop {
@@ -124,6 +128,18 @@ pub fn passwords_in_paths(text: &str) -> Vec<Secret> {
     secrets
 }
 
+fn positions_of(sign: char, text: &str) -> Vec<usize> {
+    text.match_indices(sign)
+        .map(|(position, _)| position)
+        .collect()
+}
+
+fn is_code_in_a_file(text: &str, start: usize, colons: &[usize], dots: &[usize]) -> bool {
+    first_from(colons, start)
+        .and_then(|colon| last_before(dots, colon))
+        .is_some_and(|dot| dot >= start && CODE_IN_A_FILE.is_match(&text[dot..]))
+}
+
 struct Queries {
     starts_and_ends: Vec<(usize, bool)>,
 }
@@ -158,9 +174,8 @@ fn last_piece(path: &str) -> &str {
 }
 
 fn is_a_password(piece: &str, colon_and_value: &str, value: &str) -> bool {
-    let first = piece.split(':').next().unwrap_or_default();
-    let has_colons_of_its_own =
-        NAMES_WITH_COLONS_OF_THEIR_OWN.contains(&first) || NAMES_OF_HASHES.contains(&first);
+    let has_colons_of_its_own = starts_with_a_known_name(piece, &NAMES_WITH_COLONS_OF_THEIR_OWN)
+        || starts_with_a_known_name(piece, &NAMES_OF_HASHES);
     let is_a_parameter = piece.is_empty() && NAME_OF_A_PARAMETER.is_match(colon_and_value);
     !has_colons_of_its_own
         && !is_a_parameter
@@ -203,14 +218,16 @@ fn is_a_digit(character: char) -> bool {
 }
 
 fn length_of_a_name(text: &str) -> usize {
-    let end = text
-        .find(|character: char| character.is_whitespace() || ENDS_OF_A_NAME.contains(character))
-        .unwrap_or(text.len());
-    ENCODED_COLONS
-        .iter()
-        .filter_map(|colon| text[..end].find(colon))
-        .min()
-        .unwrap_or(end)
+    text.char_indices()
+        .find(|(position, character)| {
+            character.is_whitespace()
+                || ENDS_OF_A_NAME.contains(*character)
+                || (*character == '%'
+                    && ENCODED_COLONS
+                        .iter()
+                        .any(|colon| text[*position..].starts_with(colon)))
+        })
+        .map_or(text.len(), |(position, _)| position)
 }
 
 fn decoded(text: &str) -> Cow<'_, str> {
@@ -226,6 +243,31 @@ mod tests {
             .into_iter()
             .map(|secret| &text[secret.range])
             .collect()
+    }
+
+    #[test]
+    fn an_accent_apart_from_its_letter_is_part_of_the_extension() {
+        for text in [
+            "/painel/1.situac\u{327}a\u{303}o:campo=/Relatorio2",
+            "/painel/2.introduc\u{327}a\u{303}o:12:link=/Relatorio2",
+        ] {
+            assert_eq!(found(text), Vec::<&str>::new(), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_colon_before_the_extension_is_not_code_in_a_file() {
+        assert_eq!(found("/:Ab1.php:12:x=1"), ["Ab1.php:12:x=1"]);
+        assert_eq!(found("/a.php:12:x=1"), Vec::<&str>::new());
+    }
+
+    #[test]
+    fn a_huge_path_with_encoded_colons_is_read_only_once() {
+        assert_eq!(
+            found(&("/".to_owned() + &"a%3Ab%3A".repeat(50_000))).len(),
+            0
+        );
+        assert_eq!(found(&"/a%3AAbc1 ".repeat(50_000)).len(), 50_000);
     }
 
     #[test]

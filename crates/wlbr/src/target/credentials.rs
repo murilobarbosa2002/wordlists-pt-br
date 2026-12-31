@@ -1,3 +1,4 @@
+use std::cell::LazyCell;
 use std::net::Ipv4Addr;
 
 use crate::target::grep::is_a_file;
@@ -28,14 +29,66 @@ const NAMES_OF_AN_ADDRESS: [&str; 10] = [
 pub const WORD_SEPARATORS: &str = "(){}[]<>\"'`;,|";
 const PIECE_STARTS: [char; 4] = ['/', '?', '&', '#'];
 
+enum Start {
+    Scheme,
+    SiteOrPath,
+}
+
+struct SignPositions {
+    start: Start,
+    piece_starts: Vec<usize>,
+    query_starts: Vec<usize>,
+    parameter_ends: Vec<usize>,
+    equal_signs: Vec<usize>,
+    quotes: Vec<usize>,
+    dots: Vec<usize>,
+}
+
 pub fn address_before_a_credential(address: &str, next: Option<char>) -> Option<String> {
     let (site, rest) = address.split_at(end_of_the_site(address)?);
     let address = format!("{site}{}", rest.replace("%3A", ":").replace("%3a", ":"));
+    let signs = LazyCell::new(|| SignPositions::of(&address));
     address
         .match_indices(':')
         .map(|(position, _)| position)
-        .find(|position| *position >= site.len() && starts_a_credential(&address, *position, next))
+        .find(|position| {
+            *position >= site.len() && starts_a_credential(&address, *position, next, &signs)
+        })
         .map(|position| address[..position].to_owned())
+}
+
+impl SignPositions {
+    fn of(address: &str) -> Self {
+        let positions_of = |signs: &[char]| {
+            address
+                .match_indices(signs)
+                .map(|(position, _)| position)
+                .collect()
+        };
+        Self {
+            start: if has_scheme(address) {
+                Start::Scheme
+            } else {
+                Start::SiteOrPath
+            },
+            piece_starts: positions_of(&PIECE_STARTS),
+            query_starts: positions_of(&['?', '#']),
+            parameter_ends: positions_of(&['&', '#']),
+            equal_signs: positions_of(&['=']),
+            quotes: positions_of(&['"']),
+            dots: positions_of(&['.']),
+        }
+    }
+}
+
+pub fn last_before(positions: &[usize], end: usize) -> Option<usize> {
+    let following = positions.partition_point(|position| *position < end);
+    positions[..following].last().copied()
+}
+
+pub fn first_from(positions: &[usize], start: usize) -> Option<usize> {
+    let following = positions.partition_point(|position| *position < start);
+    positions.get(following).copied()
 }
 
 pub fn length_of_a_user(text: &str) -> usize {
@@ -141,20 +194,41 @@ fn length_of_the_port(after_the_host: &str) -> usize {
         .map_or(0, |port| port.len() + 1)
 }
 
-fn starts_a_credential(address: &str, position: usize, next: Option<char>) -> bool {
+fn starts_a_credential(
+    address: &str,
+    position: usize,
+    next: Option<char>,
+    signs: &SignPositions,
+) -> bool {
     let (before, after) = (&address[..position], &address[position + 1..]);
     let Some(user) = user_before_a_secret(after, next) else {
         return false;
     };
-    let piece_start = before.rfind(PIECE_STARTS).map_or(0, |start| start + 1);
+    let piece_start = last_before(&signs.piece_starts, position).map_or(0, |start| start + 1);
     let name = &before[piece_start..];
+    let is_in_the_name = |positions: &[usize]| {
+        last_before(positions, position).is_some_and(|sign| sign >= piece_start)
+    };
+    let is_in_a_query = last_before(&signs.query_starts, position).is_some();
+    let is_in_a_named_value =
+        is_in_a_query && (is_in_the_name(&signs.equal_signs) || has_a_name_after(position, signs));
+    let is_a_line_of_a_file = match signs.start {
+        Start::Scheme => false,
+        Start::SiteOrPath => is_in_the_name(&signs.dots) && is_a_line_number(user),
+    };
     !before.ends_with(':')
-        && !name.contains('"')
+        && !is_in_the_name(&signs.quotes)
         && !has_colons_of_its_own(name, user)
         && !is_a_time(before, after)
         && !is_a_mac_address(before, after)
-        && !is_a_named_value(before, name, after)
-        && (has_scheme(address) || !is_a_line_of_a_file(name, user))
+        && !is_in_a_named_value
+        && !is_a_line_of_a_file
+}
+
+fn has_a_name_after(position: usize, signs: &SignPositions) -> bool {
+    first_from(&signs.equal_signs, position).is_some_and(|sign| {
+        first_from(&signs.parameter_ends, position).is_none_or(|end| sign < end)
+    })
 }
 
 fn user_before_a_secret(text: &str, next: Option<char>) -> Option<&str> {
@@ -165,18 +239,16 @@ fn user_before_a_secret(text: &str, next: Option<char>) -> Option<&str> {
     (is_a_secret && !user.is_empty()).then_some(user)
 }
 
-fn is_a_named_value(before: &str, name: &str, after: &str) -> bool {
-    before.contains(['?', '#'])
-        && (name.contains('=')
-            || after
-                .split(['&', '#'])
-                .next()
-                .is_some_and(|parameter| parameter.contains('=')))
+fn has_colons_of_its_own(name: &str, user: &str) -> bool {
+    starts_with_a_known_name(name, &NAMES_WITH_COLONS_OF_THEIR_OWN)
+        || (name.is_empty() && user.len() == 1)
 }
 
-fn has_colons_of_its_own(name: &str, user: &str) -> bool {
-    let first = name.split(':').next().unwrap_or_default();
-    NAMES_WITH_COLONS_OF_THEIR_OWN.contains(&first) || (name.is_empty() && user.len() == 1)
+pub fn starts_with_a_known_name(text: &str, known_names: &[&str]) -> bool {
+    known_names.iter().any(|known| {
+        text.strip_prefix(known)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with(':'))
+    })
 }
 
 pub fn is_a_time(before: &str, after: &str) -> bool {
@@ -196,10 +268,8 @@ pub fn is_a_mac_address(before: &str, after: &str) -> bool {
     .all(|pair| pair.len() == 2 && pair.bytes().all(|byte| byte.is_ascii_hexdigit()))
 }
 
-fn is_a_line_of_a_file(name: &str, user: &str) -> bool {
-    name.contains('.')
-        && user.len() <= LONGEST_LINE_NUMBER
-        && user.bytes().all(|byte| byte.is_ascii_digit())
+fn is_a_line_number(user: &str) -> bool {
+    user.len() <= LONGEST_LINE_NUMBER && user.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 #[cfg(test)]
@@ -208,6 +278,13 @@ mod tests {
 
     fn before(text: &str) -> Option<String> {
         address_before_a_credential(text, None)
+    }
+
+    #[test]
+    fn a_huge_address_with_many_colons_is_read_only_once() {
+        for piece in ["x/a.js:12:", "a/b.c:1:2:3x;"] {
+            assert_eq!(before(&piece.repeat(200_000)), None, "{piece}");
+        }
     }
 
     #[test]

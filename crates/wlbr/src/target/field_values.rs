@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::target::urls::REQUEST_METHODS;
+use crate::target::urls::{REQUEST_METHODS, starts_with_a_scheme};
 use crate::url_terms::URL_START;
 
 pub const QUOTES: [char; 2] = ['"', '\''];
@@ -92,17 +92,16 @@ fn end_before_an_address(text: &str) -> usize {
 }
 
 fn end_without_quotes(text: &str, place: Place) -> usize {
-    let end = text
-        .char_indices()
+    text.char_indices()
         .find_map(|(position, character)| {
             let is_the_end = character.is_whitespace()
                 || (place != Place::OnlyFieldOfTheLine && SIGNS_AFTER_A_VALUE.contains(character))
                 || (SIGNS_BEFORE_A_FIELD.contains(character)
-                    && NEXT_FIELD.is_match(&text[position..]));
+                    && NEXT_FIELD.is_match(&text[position..]))
+                || starts_with_a_scheme(&text[position..]);
             is_the_end.then_some(position)
         })
-        .unwrap_or(text.len());
-    end_before_an_address(&text[..end])
+        .unwrap_or(text.len())
 }
 
 #[cfg(test)]
