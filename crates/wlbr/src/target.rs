@@ -2238,6 +2238,69 @@ mod tests {
     }
 
     #[test]
+    fn a_request_after_an_empty_password_keeps_its_path() {
+        for line in [
+            "usuario=ana senha= [POST /entrar/cliente] 200",
+            "usuario=ana senha= (POST /entrar/cliente) 200",
+            "usuario=ana senha=\tPOST\t/entrar/cliente\t200",
+            "usuario=ana senha=  POST  /entrar/cliente  200",
+            "usuario=ana senha= [POST\t/entrar/cliente] 200",
+            "\"usuario=ana&senha=\"\tPOST\t/entrar/cliente\t200",
+            "senha= [POST /entrar/cliente] 200",
+            "level=info usuario=ana senha= request=\"POST /entrar/cliente\" status=200",
+            "10.0.0.5|usuario=ana&senha=|302|POST /entrar/cliente",
+            "10.0.0.5|usuario=ana&senha=|302|[POST /entrar/cliente]|200",
+            "[usuario=ana senha=][10:20:30][POST /entrar/cliente] 200",
+            "api_key= [POST /entrar/cliente] 200",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let (lists, report) = read_as(lone_word, line);
+                for name in ["entrar", "cliente"] {
+                    assert!(lists.paths.iter().any(|path| path == name), "{line}");
+                }
+                assert_eq!(report.lines_to_check.len(), 0, "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_password_glued_to_a_request_is_still_reported() {
+        for line in [
+            "senha=Abc123|POST /entrar/cliente|200",
+            "senha=QWJjMTI=|POST /entrar/cliente|200",
+            "senha=QWJjMTI==|POST /entrar/cliente|200",
+            "senha=QWJjMTI=;[POST /entrar/cliente];200",
+            "\"senha=QWJjMTI=\",\"POST /entrar/cliente\",\"200\"",
+            "ana.log:12:senha=QWJjMTI=;POST /entrar/cliente;200",
+            "usuario=ana senha=Abc123,[POST /entrar/cliente] 200",
+            "usuario=ana senha=Abc123](POST /entrar/cliente) 200",
+            "usuario=ana senha = Abc123][POST /entrar/cliente] 200",
+            "usuario=ana senha= request=[POST /entrar/cliente] 200",
+            "usuario=ana senha= [10:20:30][POST /entrar/cliente] 200",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let (lists, report) = read_as(lone_word, line);
+                assert!(lists.paths.iter().any(|path| path == "cliente"), "{line}");
+                assert_eq!(personal_data_in(&report), [1], "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_lone_path_after_an_empty_password_can_be_the_password() {
+        for line in [
+            "\"usuario=ana&senha=\" /entrar/cliente",
+            "usuario=ana senha= /entrar/cliente",
+        ] {
+            for lone_word in [LoneWord::IsAPath, LoneWord::IsIgnored] {
+                let (lists, report) = read_as(lone_word, line);
+                assert_eq!(lists.paths, Vec::<String>::new(), "{line}");
+                assert_eq!(personal_data_in(&report), [1], "{line}");
+            }
+        }
+    }
+
+    #[test]
     fn a_password_in_quotes_never_reaches_the_list() {
         for line in [
             r#"        "DB_PASSWORD=\"!Abc /xyz\"","#,

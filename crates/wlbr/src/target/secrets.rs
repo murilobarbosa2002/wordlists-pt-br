@@ -6,7 +6,9 @@ use regex::Regex;
 use crate::pii::is_only_a_document;
 use crate::target::cracked_hashes::cracked_hashes_in;
 use crate::target::credentials::{NEVER_IN_A_USER, length_of_a_user, starts_with_a_domain};
-use crate::target::field_values::{Place, QUOTES, place_after, value_of_a_field};
+use crate::target::field_values::{
+    Place, QUOTES, is_glued_to_a_request, place_after, value_of_a_field,
+};
 use crate::target::leading_users::{passwords_of_leading_users, starts_with_a_lowercase_word};
 use crate::target::logins::{
     DETAILS_OF_AN_ADDRESS, has_a_parameter, has_an_encoded_login, is_a_port, is_a_site,
@@ -228,11 +230,13 @@ fn secrets_in_fields(text: &str) -> Vec<Secret> {
             position
         };
         let is_sure = is_alone && !has_spaces && is_a_literal(raw_value);
+        let is_glued = is_glued_to_a_request(raw_value, &text[position..]);
         secrets.push(Secret {
             range: line_start.unwrap_or(field.end())..end,
             kind,
             certainty: match kind {
-                SecretKind::Password if is_sure => Certainty::Sure,
+                SecretKind::Password if is_sure || is_glued => Certainty::Sure,
+                SecretKind::Key if is_glued => Certainty::Sure,
                 SecretKind::Password
                 | SecretKind::Key
                 | SecretKind::PrivateKey
@@ -805,6 +809,13 @@ mod tests {
         }
     }
 
+    fn certainties_in(text: &str) -> Vec<Certainty> {
+        secrets_in(text)
+            .iter()
+            .map(|found| found.certainty)
+            .collect()
+    }
+
     #[test]
     fn a_password_with_a_literal_value_is_a_sure_secret() {
         for (text, certainty) in [
@@ -819,11 +830,30 @@ mod tests {
             ("senha='nova';", Certainty::OnlyIfANameLeaves),
             ("API_KEY=/a/b", Certainty::OnlyIfANameLeaves),
         ] {
-            let found: Vec<Certainty> = secrets_in(text)
-                .iter()
-                .map(|found| found.certainty)
-                .collect();
-            assert_eq!(found, [certainty], "{text}");
+            assert_eq!(certainties_in(text), [certainty], "{text}");
+        }
+    }
+
+    #[test]
+    fn a_value_glued_to_a_request_is_a_sure_secret() {
+        for (text, certainty) in [
+            ("a=1 senha=x[GET /b]", Certainty::Sure),
+            ("a=1 senha = x[GET /b]", Certainty::Sure),
+            ("a=1 senha= b=[GET /b]", Certainty::Sure),
+            ("a=1 senha=x,[GET /b]", Certainty::Sure),
+            ("a=1 API_KEY=x[GET /b]", Certainty::Sure),
+            ("a=1 senha=x|GET /b", Certainty::OnlyIfANameLeaves),
+            ("a=1 senha=|x|GET /b", Certainty::OnlyIfANameLeaves),
+            ("a=1 senha=x,\"GET /b\"", Certainty::OnlyIfANameLeaves),
+            ("a=1 senha=x\"[GET /b]", Certainty::OnlyIfANameLeaves),
+            ("a=1 senha='x'[GET /b]", Certainty::OnlyIfANameLeaves),
+            ("a=1 senha= b=\"GET /b\"", Certainty::OnlyIfANameLeaves),
+            ("a=1 senha = b(\"GET /b\")", Certainty::OnlyIfANameLeaves),
+            ("a=1 senha=|x|[GET /b]", Certainty::OnlyIfANameLeaves),
+            ("[a=1 senha=][x][GET /b]", Certainty::OnlyIfANameLeaves),
+            ("a=1 senha=x GET /b", Certainty::OnlyIfANameLeaves),
+        ] {
+            assert_eq!(certainties_in(text), [certainty], "{text}");
         }
     }
 

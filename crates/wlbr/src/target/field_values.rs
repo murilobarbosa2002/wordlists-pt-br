@@ -10,13 +10,15 @@ pub const QUOTES: [char; 2] = ['"', '\''];
 const SIGNS_BEFORE_A_NAME: &str = "?&=\"'<>;,|";
 const SIGNS_BEFORE_A_FIELD: &str = "&;,|";
 const SIGNS_AFTER_A_VALUE: &str = "&\"'`<>";
+const SIGNS_AFTER_AN_EMPTY_VALUE: &str = ";,|)]}";
 const SIGNS_AFTER_A_QUOTED_TEXT: &str = "&\"'|`<>,;:.#\\)]}";
 const NAME: &str = r"(?:[\w.\[\]-]|%[[:xdigit:]]{2})+=";
 
-static REQUEST: LazyLock<String> = LazyLock::new(|| format!("(?:{}) /", REQUEST_METHODS.join("|")));
+static REQUEST: LazyLock<String> =
+    LazyLock::new(|| format!(r"(?:{})\s+/", REQUEST_METHODS.join("|")));
 static NEXT_FIELD: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
-        r#"^.(?:{NAME}|(?i:{URL_START})|["']?{})"#,
+        r#"^[{SIGNS_BEFORE_A_FIELD}](?:{NAME}|(?i:{URL_START})|["']?{})"#,
         *REQUEST
     ))
     .unwrap()
@@ -24,6 +26,20 @@ static NEXT_FIELD: LazyLock<Regex> = LazyLock::new(|| {
 static WHAT_FOLLOWS_AN_EMPTY_VALUE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
         r#"^(?:{NAME}["']?(?i:{URL_START})|["']?{})"#,
+        *REQUEST
+    ))
+    .unwrap()
+});
+static REQUEST_AFTER_SIGNS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"^[^\w\s/][^\w\s/{SIGNS_BEFORE_A_FIELD}]?{}",
+        *REQUEST
+    ))
+    .unwrap()
+});
+static REQUEST_IN_THE_SAME_WORD: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"^[^\w\s/{SIGNS_AFTER_A_VALUE}]?[^\w\s/{SIGNS_BEFORE_A_FIELD}{SIGNS_AFTER_A_VALUE}]{}",
         *REQUEST
     ))
     .unwrap()
@@ -67,6 +83,11 @@ pub fn value_of_a_field(rest: &str, place: Place) -> Range<usize> {
     }
 }
 
+pub fn is_glued_to_a_request(value: &str, after_the_value: &str) -> bool {
+    let is_empty = value.starts_with(|sign| SIGNS_AFTER_AN_EMPTY_VALUE.contains(sign));
+    !is_empty && !value.starts_with(QUOTES) && REQUEST_IN_THE_SAME_WORD.is_match(after_the_value)
+}
+
 fn is_a_probe(quote: char, inside: &str, closing: Option<usize>) -> bool {
     let quoted = &inside[..closing.unwrap_or(inside.len())];
     let end = end_before_an_address(quoted);
@@ -96,8 +117,8 @@ fn end_without_quotes(text: &str, place: Place) -> usize {
         .find_map(|(position, character)| {
             let is_the_end = character.is_whitespace()
                 || (place != Place::OnlyFieldOfTheLine && SIGNS_AFTER_A_VALUE.contains(character))
-                || (SIGNS_BEFORE_A_FIELD.contains(character)
-                    && NEXT_FIELD.is_match(&text[position..]))
+                || NEXT_FIELD.is_match(&text[position..])
+                || REQUEST_AFTER_SIGNS.is_match(&text[position..])
                 || starts_with_a_scheme(&text[position..]);
             is_the_end.then_some(position)
         })
@@ -180,6 +201,8 @@ mod tests {
             ("a=1 senha=', b=https://l.br/c, d=')", "', b="),
             ("a=1 senha='Abc HTTPS://l.br/b", "'Abc "),
             ("a=1 senha='-- POST /b", "'-- "),
+            ("a=1 senha=' [POST /b] 200", "' ["),
+            ("a=1 senha='\tPOST\t/b\t200", "'\t"),
             ("a=1 senha='Abc post /b", "'Abc post /b"),
             ("a=1 senha=' + \"Abc /x\"", "' + \"Abc /x\""),
             ("?senha=' HTTP/1.1", "' HTTP/1.1"),
@@ -228,6 +251,17 @@ mod tests {
             ("senha=Abc&a%b=1", "Abc&a%b=1"),
             ("senha=Abc|GET /b", "Abc"),
             ("senha=Abc,\"GET /b\"", "Abc"),
+            ("senha=Abc;GET\t/b", "Abc"),
+            ("senha=Abc;[GET /b]", "Abc"),
+            ("senha=Abc=|GET /b", "Abc="),
+            ("senha=Abc==,\"GET /b\"", "Abc=="),
+            ("senha=<GET /b>", ""),
+            ("a=1 senha=b=GET /b", "b"),
+            ("a=1 senha=b=[GET  /b]", "b"),
+            ("a=1 senha=(b=GET /b)", "(b"),
+            ("a=1 senha=b:GET\t/b", "b"),
+            ("a=1 senha=[b][GET /b]", "[b"),
+            ("a=1 senha=**[GET /b]**", "*"),
             ("senha=a['b'];c(\"d:https://l.br\")", "a['b'];c(\"d:"),
             ("senha=**https://l.br**", "**"),
             ("senha=**HTTPS://l.br**", "**"),
@@ -245,8 +279,29 @@ mod tests {
             "senha=b=\"https://l.br/c\"",
             "a=1 senha=GET /b 200",
             "a=1 senha=\"POST /b HTTP/1.1\"",
+            "a=1 senha=[POST /b] 200",
+            "a=1 senha=(POST /b) 200",
+            "a=1 senha=POST\t/b\t200",
+            "a=1 senha=POST  /b  200",
+            "a=1 senha=\"POST\t/b\"\t200",
+            "senha=[POST /b] 200",
         ] {
             assert_eq!(value_in(line), "", "{line}");
+        }
+    }
+
+    #[test]
+    fn a_value_that_only_looks_like_a_request_is_a_value() {
+        for (line, value) in [
+            ("a=1 senha=AbcPOST /b", "AbcPOST"),
+            ("a=1 senha=Abc_POST /b", "Abc_POST"),
+            ("a=1 senha=Abc/POST /b", "Abc/POST"),
+            ("a=1 senha=[POST/b] 200", "[POST/b]"),
+            ("a=1 senha=[POSTAL /b] 200", "[POSTAL"),
+            ("a=1 senha=[post /b] 200", "[post"),
+            ("a=1 senha=[POST b] 200", "[POST"),
+        ] {
+            assert_eq!(value_in(line), value, "{line}");
         }
     }
 }

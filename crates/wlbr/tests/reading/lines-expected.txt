@@ -963,6 +963,26 @@ $senha=$_POST['senha'];header("Location:https://loja.exemplo/area");
     arquivo e pasta: URLs: 1; nomes: area areas
 DB_PASSWORD="" https://loja.exemplo/area
     arquivo e pasta: URLs: 1; nomes: area areas
+usuario=ana senha= [POST /entrar/cliente] 200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+usuario=ana senha= (POST /entrar/cliente) 200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+usuario=ana senha=	POST	/entrar/cliente	200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+usuario=ana senha= POST  /entrar/cliente 200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+level=info usuario=ana senha= request="POST /entrar/cliente" status=200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+10.0.0.5|usuario=ana&senha=|302|POST /entrar/cliente
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes
+usuario=ana senha= request=[POST /entrar/cliente] 200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes; aviso de senha: 1
+usuario=ana senha=Abc123,[POST /entrar/cliente] 200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes; aviso de senha: 1
+api_key=Abc123[POST /entrar/cliente] 200
+    arquivo e pasta: URLs: 1; nomes: cliente entrar clientes; aviso de token: 1
+"usuario=ana&senha=" /entrar/cliente
+    arquivo e pasta: URLs: 1; aviso de senha: 1
 PASSWORD_RESET_URL=https://loja.exemplo/conta/recuperar
     arquivo e pasta: URLs: 1; nomes: conta recuperar contas
 LOGIN_URL=/conta/entrar
