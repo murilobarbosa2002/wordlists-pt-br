@@ -1968,3 +1968,67 @@ Nenhuma saída do `nmap` com acento foi gravada: a forma foi lida no código del
 
 **Lição:** ao ler a saída de uma ferramenta, veja no código dela o que ela faz com um caractere que não é ASCII. Um
 exemplo só com letras comuns não mostra isso.
+
+## A senha depois de um endereço com query ia para a lista
+
+- **Data:** 2027-01-01
+- **Severidade:** alta
+- **Commit:** `5e218c1b`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `https://loja.exemplo/entrar?id=10:ana.x:Abc&Xyz12`, uma linha de lista vazada, `Xyz12` ia para a lista de
+parâmetros, sem aviso, também numa pasta. Acontecia o mesmo com `;`, `|` ou `,` no lugar do `:`, e com o usuário antes
+de um endereço sem caminho, em `ana.x:https://loja.exemplo?id=10:Abc&Xyz12`. De `https://loja.exemplo/entrar?sair:Abc123`, a senha ia
+inteira, como o parâmetro `sair:Abc123`. Sem query, com um `;jsessionid=A1B2C3` no endereço, ia o pedaço depois de uma
+`/`: de `ana.x:https://loja.exemplo/entrar;jsessionid=A1B2C3:Abc1/xyz`, `xyz`.
+
+### Causa raiz
+
+Três partes tomavam o que vem depois do endereço pelo que aquilo costuma ser num endereço comum:
+
+- todo `:` depois de um `=` era parte do valor do parâmetro, por causa de `?ordem=nome:cidade:asc`, e a busca por uma
+  credencial parava ali. O `&` da senha começava, então, um parâmetro novo;
+- um nome de parâmetro pode ter um `:`, como os do JSF, em `?form:dados:cpf=1`, e valia o mesmo sem o `=`;
+- o `;jsessionid=A1B2C3` era lido como uma coluna, e a senha, procurada depois do separador errado.
+
+### Como foi encontrado
+
+Na leitura do texto da `0.1.0`, ao medir de novo as formas que a página da lista do alvo dava como limite. A página dizia
+que a credencial no valor de um parâmetro passava sem aviso, e não dizia que um pedaço da senha ia para a lista. A do
+parâmetro sem valor, a pior das três, foi achada na revisão do conserto.
+
+### Impacto
+
+De cada 100 senhas, passavam de 1 a 3 com um valor na query ou com o `;jsessionid=`, e de 39 a 46 depois de um parâmetro
+sem valor. Uma senha de lista vazada podia ir nos pedidos do `ffuf` ao alvo. O defeito está em todas as versões
+publicadas até a `0.1.0-rc.5`.
+
+### Correção
+
+`passwords_of_logins_after_a_query`, em `target/logins_after_a_query.rs`, acha o usuário dentro do valor ou antes do
+endereço e toma o resto por uma senha, se depois de um `&` tem um pedaço sem `=` que não é uma palavra. Depois de um
+parâmetro sem valor, toma por senha o que não tem a forma de uma rota. `PARAMETER_OF_A_PATH`, em
+`target/credentials.rs`, faz do `;nome=valor` uma parte do endereço. Nas linhas em volta do `grep -C`, o usuário passou a
+ser procurado também depois do nome do arquivo.
+
+Duas versões foram recusadas na revisão. A primeira tomava por senha todo nome que não fosse feito de palavras, e um
+parâmetro comum do JSF, `form:painel:j_idt45_input`, não passava: sumiam ele e os seguintes, com um aviso de senha. Ela
+tirava também o `_embed` do WordPress e, de uma linha com duas URLs sem espaço entre elas, a segunda inteira. A segunda
+deixava passar a senha inteira em `?sair:maria:Flamengo2024;ip=10.0.0.5`, porque o `=` da outra coluna a fazia parecer um
+nome, perdia rotas entre crases num JavaScript e lia uma linha enorme em tempo que crescia ao quadrado. A regra pelo nome
+ficou só para o que tem dois `:` e uma letra minúscula colada a um número.
+
+### Verificação
+
+`every_line_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, e os testes de `target/logins_after_a_query.rs`,
+`the_password_is_the_word_after_the_address_of_a_user`, em `target/leading_users.rs`, e
+`a_parameter_of_the_path_is_part_of_the_address`, em `target/secrets.rs`, falham sem a parte do conserto que cada um
+cobre. Em 1 milhão de linhas de código público e 190 mil endereços inventados com query, a leitura é a mesma, e nenhuma
+de 408 formas de senha medidas antes piorou. O que ainda passa está em
+[as senhas que ainda podem ir para a lista](../guide/target-list.md#as-senhas-que-ainda-podem-ir-para-a-lista).
+
+**Lição:** "passa sem aviso" não diz se a senha vai ou não para a lista. Um limite escrito na página diz as duas coisas,
+com o número medido. E as linhas inventadas para achar um nome perdido não podem vir só de quem escreveu a regra: as da
+primeira versão só tinham um nome do JSF, sem número, e nada do WordPress, e a perda não apareceu.

@@ -353,6 +353,44 @@ maria|/Abc123|200
     arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: volta
 2026-12-30|POST|/entrar|usuario=maria&senha=Abc123|401
     arquivo e pasta: URLs: 2; nomes: entrar; aviso de senha: 1
+https://loja.exemplo/entrar?id=10:ana.x:Abc&Xyz12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de cara de credencial: 1
+https://loja.exemplo/entrar?id=10;ana.x;Abc&Xyz12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de cara de credencial: 1
+https://loja.exemplo/entrar?id=10,ana.x,Abc&Xyz12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de cara de credencial: 1
+https://loja.exemplo/entrar?id=10|maria|Abc&Xyz12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de cara de credencial: 1
+https://loja.exemplo/entrar?id=10:maria@loja.exemplo:Abc&Xyz12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de senha: 1
+https://loja.exemplo?id=10:1234:Abc&Xyz12
+    arquivo e pasta: URLs: 1; parâmetros: id; aviso de cara de credencial: 1
+loja.exemplo/entrar?id=10:LOJA\maria:Abc&Xyz12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de cara de credencial: 1
+ana.x:https://loja.exemplo?id=10:Abc&Xyz12
+    arquivo e pasta: URLs: 1; parâmetros: id; aviso de cara de credencial: 1
+ana.x;loja.exemplo/entrar?id=10;Abc&Xyz12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de cara de credencial: 1
+https://loja.exemplo/entrar?sair:maria:1Abc=x
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+maria:https://loja.exemplo/entrar;id=1:Abc1/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha: 1
+https://loja.exemplo/entrar;jsessionid=A1B2C3|maria|Abc1/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/entrar;jsessionid=0000A1B2:1c2d|maria|Abc1/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+https://loja.exemplo/entrar?id=10;maria;Abc&Xyz12;ip=10.0.0.5
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de cara de credencial: 1
+LOJA/maria:https://loja.exemplo/entrar?id=10:Abc&Xyz12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de cara de credencial: 1
+https://loja.exemplo/entrar?sair:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+12:maria:https://loja.exemplo/entrar?sair:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de senha: 1
+https://loja.exemplo/entrar?sair:maria:Flamengo2024;ip=10.0.0.5
+    arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
+recon/vazamento.txt-12-maria:https://loja.exemplo/entrar?id=10:Abc&Xyz12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de cara de credencial: 1
 
 ## Senha antes do @
 
@@ -906,6 +944,30 @@ js/jquery-3.7.1
 wsnfselote/RecepcaoNFSePort
     arquivo: URLs: 1; nomes: RecepcaoNFSePort wsnfselote recepcaonfseport wsnfselotes
     pasta: URLs: 0
+https://loja.exemplo/agenda?hora=10:30:00&loja=5
+    arquivo e pasta: URLs: 1; nomes: agenda agendas; parâmetros: hora loja
+https://loja.exemplo/agenda?hora=10:30:00&detalhes
+    arquivo e pasta: URLs: 1; nomes: agenda agendas; parâmetros: detalhes hora
+https://loja.exemplo/pedidos?ordem=nome:cidade:asc&resumo&pagina=2
+    arquivo e pasta: URLs: 1; nomes: pedidos; parâmetros: ordem pagina resumo
+https://loja.exemplo/pedidos?campos=id,nome,valor&pretty
+    arquivo e pasta: URLs: 1; nomes: pedidos; parâmetros: campos pretty
+https://loja.exemplo/pedidos?filtro=a|b|c&v2&mostrarTudo
+    arquivo e pasta: URLs: 1; nomes: pedidos; parâmetros: filtro mostrarTudo v2 mostrartudo
+https://loja.exemplo/consulta?form:abas:j_idt45=1&form:abas:cpf=2
+    arquivo e pasta: URLs: 1; nomes: consulta consultas; parâmetros: form:abas:cpf form:abas:j_idt45 form:abas:jIdt45 form:abas:jidt45
+https://loja.exemplo/consulta?form:abas:j_idt45_input=1&form:abas:cpf=2&pagina=3
+    arquivo e pasta: URLs: 1; nomes: consulta consultas; parâmetros: form:abas:cpf form:abas:j_idt45_input pagina form:abas:jIdt45Input form:abas:jidt45input
+https://loja.exemplo/consulta?form:abas:endereco2Cidade=1&pagina=3
+    arquivo e pasta: URLs: 1; nomes: consulta consultas; parâmetros: form:abas:endereco2Cidade pagina form:abas:endereco2cidade
+return e?null:fetch(`https://loja.exemplo/clientes/lista`).then(t)
+    arquivo e pasta: URLs: 1; nomes: clientes lista listas
+https://loja.exemplo/agenda?inicio=2026-12-30T10:30:00&utf8
+    arquivo e pasta: URLs: 1; nomes: agenda agendas; parâmetros: inicio utf8
+https://loja.exemplo/wp-json/wp/v2/posts?_fields=id,title,link&_embed
+    arquivo e pasta: URLs: 1; nomes: posts v2 wp wp-json wp_json wpjson; parâmetros: _embed _fields embed fields
+10.0.0.5;GET;/painel?aba=1;200;https://loja.exemplo/pedidos/lista?pagina=2&utf8
+    arquivo e pasta: URLs: 2; nomes: lista painel pedidos listas paineis; parâmetros: aba pagina utf8
 
 ## Linhas comuns: logs, código e ferramentas
 
@@ -1353,8 +1415,20 @@ maria:https://loja.exemplo/entrar:flamengo/10
     arquivo e pasta: URLs: 1; nomes: entrar:flamengo
 maria:https://loja.exemplo:Abc@1/xyz
     arquivo e pasta: URLs: 1; nomes: xyz; aviso de senha: 1
-maria:https://loja.exemplo/entrar;id=1:Abc1/xyz
+maria:https://loja.exemplo/entrar;12:Abc1/xyz
     arquivo e pasta: URLs: 1; nomes: entrar xyz
+https://loja.exemplo/entrar?id=10:maria:Abc&flamengo
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: flamengo id
+https://loja.exemplo/entrar?id=10:Abc&Xyz12
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: Xyz12 id xyz12
+https://loja.exemplo/pedidos?ordem=nome:cidade:asc&utf8
+    arquivo e pasta: URLs: 1; nomes: pedidos; parâmetros: ordem; aviso de cara de credencial: 1
+https://loja.exemplo/entrar?sair:maria:Flamengo2024:status=200
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: sair:maria:Flamengo2024:status sair:maria:flamengo2024:status
+https://loja.exemplo/entrar;sair|maria|Abc1/xyz
+    arquivo e pasta: URLs: 1; nomes: entrar xyz
+https://loja.exemplo/consulta?form:abas:item3d=1
+    arquivo e pasta: URLs: 1; nomes: consulta consultas; aviso de cara de credencial: 1
 ERROR:maria:https://loja.exemplo/entrar:flamengo
     arquivo e pasta: URLs: 1; nomes: entrar:flamengo
 senha: /Abc/xyz

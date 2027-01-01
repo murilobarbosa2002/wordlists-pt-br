@@ -5,7 +5,10 @@ use regex::Regex;
 
 use crate::pii::is_only_a_document;
 use crate::target::cracked_hashes::cracked_hashes_in;
-use crate::target::credentials::{NEVER_IN_A_USER, length_of_a_user, starts_with_a_domain};
+use crate::target::credentials::{
+    NEVER_IN_A_USER, PARAMETER_OF_A_PATH, last_word_outside_quotes, length_of_a_user,
+    starts_with_a_domain,
+};
 use crate::target::field_values::{
     Place, QUOTES, is_glued_to_a_request, place_after, value_of_a_field,
 };
@@ -14,6 +17,7 @@ use crate::target::logins::{
     DETAILS_OF_AN_ADDRESS, has_a_parameter, has_an_encoded_login, is_a_port, is_a_site,
     passwords_with_a_sign, starts_with_the_port_of_a_site,
 };
+use crate::target::logins_after_a_query::passwords_of_logins_after_a_query;
 use crate::target::logins_with_a_slash::password_of_a_login;
 use crate::target::passwords_in_paths::{is_a_name, passwords_in_paths};
 use crate::target::pem::private_keys_in;
@@ -55,23 +59,23 @@ static START_OF_THE_ONLY_FIELD: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 static ADDRESS_IN_A_COLUMN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+    Regex::new(&format!(
         r#"(?xi)
         (?: [a-z][a-z0-9+.-]* :// [^\s"<>?\#|;]+
           | ^ \s* (?: [^\s:@|;]* \. \w+ : )? (?: [\w-]+ (?: \. [\w-]+ )+ (?: : [0-9]+ )? )? (?: / [^\s"<>?\#|;]* )?
-        ) [|;]
-        "#,
-    )
+        ) {PARAMETER_OF_A_PATH}* [|;]
+        "#
+    ))
     .unwrap()
 });
 static ADDRESS_BEFORE_A_COMMA: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+    Regex::new(&format!(
         r#"(?xi)
         (?: [a-z][a-z0-9+.-]* :// [^\s"<>?\#|;,]+
           | ^ \s* (?: [\w-]+ (?: \. [\w-]+ )+ (?: : [0-9]+ )? )? / [^\s"<>?\#|;,]*
-        ) ,
-        "#,
-    )
+        ) {PARAMETER_OF_A_PATH}* ,
+        "#
+    ))
     .unwrap()
 });
 static SPACE_OR_URL: LazyLock<Regex> =
@@ -138,6 +142,7 @@ pub fn secrets_in(text: &str) -> Vec<Secret> {
     secrets.extend(passwords_of_leading_users(text));
     secrets.extend(passwords_of_signed_users(text));
     secrets.extend(passwords_in_paths(text));
+    secrets.extend(passwords_of_logins_after_a_query(text));
     secrets.extend(cracked_hashes_in(text));
     secrets.extend(logins_in_one_column(text));
     let encoded = has_an_encoded_login(text).then_some(0..0);
@@ -427,7 +432,7 @@ fn secret_of_a_user(columns: &str, separators: [char; 2]) -> Option<Range<usize>
     is_a_credential.then_some(start_of_the_mask..start + secret.len())
 }
 
-fn is_a_user(text: &str) -> bool {
+pub fn is_a_user(text: &str) -> bool {
     let is_a_word = text.contains(char::is_alphabetic) && !text.contains(char::is_whitespace);
     (is_a_word && !REQUEST_METHODS.contains(&text)) || is_the_number_of_a_user(text)
 }
@@ -457,10 +462,7 @@ fn accounts_of_a_domain(text: &str) -> Vec<Secret> {
         .captures_at(text, position)
         .and_then(|groups| groups.get(1))
     {
-        let address = text[position..account.start()]
-            .rsplit(|character: char| character.is_whitespace() || "\"'<>".contains(character))
-            .next()
-            .unwrap_or_default();
+        let address = last_word_outside_quotes(&text[position..account.start()]);
         let end = account.start() + until_the_end(&text[account.start()..]).len();
         if is_an_address(address) {
             accounts.extend(account_in(text, account.start()..end));
@@ -529,6 +531,22 @@ mod tests {
 
     fn masked(text: &str) -> String {
         without_secrets(text, &secrets_in(text))
+    }
+
+    #[test]
+    fn a_parameter_of_the_path_is_part_of_the_address() {
+        for address in [
+            "https://l.br/a;b=1",
+            "https://l.br/a;b=1:2c",
+            "https://l.br/a;b=1/c",
+            "l.br/a;b=1",
+            "/a;b=1;c=",
+        ] {
+            for separator in ["|", ",", ";"] {
+                let login = format!("{address}{separator}ana{separator}");
+                assert_eq!(masked(&format!("{login}Abc/x")), format!("{login}000/0"));
+            }
+        }
     }
 
     #[test]
