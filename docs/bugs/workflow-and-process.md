@@ -339,3 +339,48 @@ A página traz os comandos de um ambiente virtual para o Ubuntu.
 
 Num Ubuntu 26.04, os comandos novos criaram o ambiente, o `pre-commit install` instalou os três hooks, e os testes dos
 scripts passaram. Nada roda essa página sozinho: uma mudança nela pede um teste no sistema de que ela fala.
+
+## O texto da versão final repetia defeitos já consertados
+
+- **Data:** 2026-12-31
+- **Severidade:** média
+- **Commit:** `15960109`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+O texto da versão final juntava as linhas de todos os pré-lançamentos dela. Montado numa cópia, o da `0.1.0` teria 2.539
+palavras: abriria com o resumo da última correção e traria 35 consertos de defeitos que nenhuma versão final teve. Um item
+diria que uma senha com `;` no fim ainda pode entrar na lista, e outro, que ela fica fora. E o primeiro item de
+Adicionado diria que o `wlbr` traz o `generate`, o `combine`, o `verify` e o `diff`, que saíram dele na `0.1.0-rc.4`.
+
+### Causa raiz
+
+A junção supunha que cada linha continua verdadeira até a versão final. Uma linha vale na data dela: o pré-lançamento
+seguinte conserta o limite ou tira o comando, e a página fechada não pode ser editada. O conserto de [a versão final que
+não fechava](#a-versão-final-não-fechava-depois-de-um-pré-lançamento) deixava ainda fechar sem texto nenhum, com o resumo
+do último pré-lançamento.
+
+### Como foi encontrado
+
+Lendo o que `just release-notes 0.1.0` mostra depois de fechar a versão numa cópia do repositório.
+
+### Impacto
+
+Nenhum: a `0.1.0` ainda não saiu. Publicado, o erro ficaria também na página da versão, que a tag prende.
+
+### Correção
+
+O texto de uma versão sai só da página dela. O `just release` recusa a versão final de um pré-lançamento se o
+`unreleased.md` não tem nenhuma linha que apareça na release e, na primeira versão final, se alguma aparece em Alterado,
+Corrigido ou Removido. O [guia das versões](../releases/README.md#o-texto-da-versão-final) diz o que escrever e o que
+conferir.
+
+### Verificação
+
+`test_the_final_version_repeats_nothing_of_its_prereleases`, em `scripts/changelog/test_release_notes.py`, e
+`test_the_final_version_needs_a_text_of_its_own` e
+`test_the_first_final_version_does_not_tell_what_changed_since_a_prerelease`, em `scripts/changelog/test_changelog.py`,
+falham sem o conserto. Se o texto escrito é verdadeiro, nada confere.
+
+**Lição:** antes de publicar um texto montado por script, monte-o numa cópia e leia-o inteiro.

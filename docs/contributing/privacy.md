@@ -186,8 +186,7 @@ Na dúvida, siga o primeiro caso. Os passos são de quem mantém o projeto:
 6. **Tire o termo da origem,** que é `vocabulary/`, `lists/frameworks/` ou `third-party/`, e gere as listas de novo. Se
     ele sair só da lista gerada, o `wlbr-lists generate` o traz de volta. Numa cópia de terceiros, mude também o
     README da pasta e o `SHA256SUMS` ([listas](lists.md#licenças)). Se o dado está na página de uma versão, em `docs/releases`,
-    tire-o dela, porque o texto da versão final repete linhas dos pré-lançamentos. Depois do merge, repita a busca do
-    passo 3.
+    tire-o dela. Depois do merge, repita a busca do passo 3.
 7. **Publique outra versão** ([como fechar e publicar](../releases/README.md#fechar-uma-versão)). O número da apagada não
     se usa de novo. O changelog diz que ela foi retirada e qual usar. Se o histórico não foi limpo, não diga o motivo:
     comparar as duas versões mostra o termo. Feche o relato sem publicá-lo.

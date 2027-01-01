@@ -11,6 +11,7 @@ from pathlib import Path
 PROBLEMS_FOUND = 1
 
 USER_SECTIONS = ("Adicionado", "Alterado", "Corrigido", "Removido", "Segurança")
+SECTIONS_THAT_NEED_A_FINAL_VERSION_BEFORE = ("Alterado", "Corrigido", "Removido")
 SECTIONS = (*USER_SECTIONS, "Build e publicação", "Testes", "Documentação")
 SUMMARY_FIELD = "Resumo"
 STATUS_FIELD = "Situação"
@@ -29,6 +30,7 @@ VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z][0-9A-Za-z.]*))?$")
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FIELD_LINE = re.compile(r"^- \*\*([^:*]+):\*\* ?(.*)$")
 USER_LINE = re.compile(rf"^\*\*{USER_LINE_LABEL}:\*\* ?(\S.*(?:\n.*\S.*)*)$", re.MULTILINE)
+HIDDEN_LINE = re.compile(r"não aparece(?:[,.:;]| porque\b|$)", re.IGNORECASE)
 
 RELEASES_DIR = Path("docs") / "releases"
 UNRELEASED_FILE = "unreleased.md"
@@ -221,6 +223,23 @@ def has_entries(page: Page) -> bool:
     return any(entries for _, entries in page.sections)
 
 
+def read_user_line(entry: Entry) -> str | None:
+    match = USER_LINE.search(entry.body)
+    if match is None:
+        return None
+    line = " ".join(match[1].split())
+    return None if HIDDEN_LINE.match(line) else line[0].upper() + line[1:]
+
+
+def read_user_lines(page: Page, section: str) -> list[str]:
+    entries = [entry for name, found in page.sections if name == section for entry in found]
+    return [line for line in map(read_user_line, entries) if line is not None]
+
+
+def sections_with_user_lines(page: Page) -> list[str]:
+    return [section for section in USER_SECTIONS if read_user_lines(page, section)]
+
+
 def counts_cell(page: Page) -> str:
     counts = [f"{name}: {len(entries)}" for name, entries in page.sections if entries and name in SECTIONS]
     ordered = sorted(counts, key=lambda c: SECTIONS.index(c.split(":")[0]))
@@ -294,6 +313,24 @@ def describe_invalid_version(version: str) -> str:
     return f"'{version}' não é uma versão válida (X.Y.Z ou X.Y.Z-sufixo)"
 
 
+def find_final_text_problems(unreleased: Page, version: str, existing: list[str]) -> list[str]:
+    shown = sections_with_user_lines(unreleased)
+    if not shown:
+        return [
+            f"a versão final {version} precisa do texto dela em docs/releases/{UNRELEASED_FILE}: o '{SUMMARY_FIELD}', que "
+            f"apresenta o projeto, e uma linha '**{USER_LINE_LABEL}:**' que apareça na release, em "
+            f"{', '.join(USER_SECTIONS)}, para cada coisa que ela traz. Nada é copiado dos pré-lançamentos"
+        ]
+    if any(status_of(name) == STATUS_RELEASED for name in existing):
+        return []
+    return [
+        f"a {version} é a primeira versão final, e não há outra antes dela para comparar: em '{section}', comece cada linha "
+        f"'**{USER_LINE_LABEL}:**' por 'não aparece, porque' e diga o motivo"
+        for section in shown
+        if section in SECTIONS_THAT_NEED_A_FINAL_VERSION_BEFORE
+    ]
+
+
 def release(root: Path, version: str, release_date: str) -> list[str]:
     if not VERSION.match(version):
         return [describe_invalid_version(version)]
@@ -309,14 +346,15 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
         return [f"a versão {version} não é maior que a última ({existing[0]})"]
 
     unreleased = parse(read(root / RELEASES_DIR / UNRELEASED_FILE))
-    prereleases = find_prereleases(root, version)
-    if not has_entries(unreleased) and not prereleases:
+    if find_prereleases(root, version):
+        problems = find_final_text_problems(unreleased, version, existing)
+        if problems:
+            return problems
+    if not has_entries(unreleased):
         return [f"não há mudanças em docs/releases/{UNRELEASED_FILE} para fechar"]
     summary = unreleased.fields[SUMMARY_FIELD]
     if summary == NO_CHANGES_SUMMARY:
-        if has_entries(unreleased):
-            return [f"escreva o '{SUMMARY_FIELD}' do {UNRELEASED_FILE} antes de fechar a versão"]
-        summary = read_version_page(root, prereleases[0]).fields[SUMMARY_FIELD]
+        return [f"escreva o '{SUMMARY_FIELD}' do {UNRELEASED_FILE} antes de fechar a versão"]
 
     cargo_toml = root / "Cargo.toml"
     cargo_lock = root / "Cargo.lock"

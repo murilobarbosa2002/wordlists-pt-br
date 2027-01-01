@@ -4,7 +4,10 @@
 
 Aceito (2026-12-23). Emendado (2026-12-27): a GitHub Release passa a sair da página da versão sozinha
 ([ADR-0021](0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md)), e a página de uma versão
-fechada pode ser editada num caso. A decisão é a mesma.
+fechada pode ser editada num caso. A decisão é a mesma. Emendado (2026-12-31): o texto de uma versão sai só da página
+dela. O da versão final juntava as linhas dos pré-lançamentos, que contam consertos de defeitos que nenhuma versão final
+teve e limites que a seguinte já tirou. O custo é que quem fecha a versão final escreve o texto dela e o confere contra o
+programa.
 
 ## Contexto
 
@@ -16,7 +19,7 @@ contradizendo o outro.
 
 - O histórico é um só, o técnico, em `docs/releases/`: `unreleased.md` e uma página por versão.
 - Nas seções que mudam algo para quem usa, cada entrada traz a linha `**Para quem usa:**`. Ela vira o texto da GitHub
-  Release.
+  Release daquela versão, e só dela.
 - O `CHANGELOG.md` da raiz é só a tabela de índice, gerada por `just changelog-index`. Ninguém o edita à mão.
 - `just changelog-check`, dentro do `just check`, recusa uma página fora do formato ou um índice velho.
 - Uma versão fechada não é editada, a não ser para tirar da página [um dado que não devia estar

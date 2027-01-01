@@ -504,6 +504,30 @@ no XML.
 
 **Para quem usa:** uma rota com acento achada pelo `nmap` entra inteira na lista.
 
+## Build e publicação
+
+### O texto da versão final é escrito para ela, e não juntado dos pré-lançamentos
+
+O texto da GitHub Release de uma versão final começava pelas linhas de todos os pré-lançamentos dela. Agora ele sai só da
+página da versão, e o `just release` recusa fechar a final sem nenhuma linha para quem usa.
+
+**Por quê.** O da `0.1.0` abriria com o resumo da última correção, traria 35 consertos de defeitos que nenhuma versão
+final teve e diria que o `wlbr` tem quatro comandos que já saíram dele. Uma página fechada não pode ser editada, e uma
+tag não se refaz.
+
+**Como funciona.** `build_notes` lê só a página da versão. `release` recusa a versão final de um pré-lançamento se o
+`unreleased.md` não tem nenhuma linha `**Para quem usa:**` que apareça na release e, na primeira versão final, se alguma
+aparece em Alterado, Corrigido ou Removido: não há outra final com que comparar. Um pré-lançamento continua como era.
+
+**Onde está.** `scripts/changelog/release_notes.py`, `release`, em `scripts/changelog/changelog.py`, e "O texto da versão
+final", em `docs/releases/README.md`.
+
+**Limites.** Nada confere se o resumo apresenta o projeto ou ainda é o da última mudança, nem se cada limite vale: é de
+quem fecha a versão.
+
+**Testes.** `test_the_final_version_repeats_nothing_of_its_prereleases`, `test_the_final_version_needs_a_text_of_its_own` e
+`test_the_first_final_version_does_not_tell_what_changed_since_a_prerelease` falham sem a mudança.
+
 ## Documentação
 
 ### Uma página diz como usar as listas num teste

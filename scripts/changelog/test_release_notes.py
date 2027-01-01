@@ -74,23 +74,18 @@ def test_the_internal_sections_stay_out_even_with_a_user_line(tmp_path):
     assert build_notes(root, "0.1.0") == "r\n"
 
 
-def test_the_final_version_adds_its_prereleases_from_the_oldest(tmp_path):
+def test_the_final_version_repeats_nothing_of_its_prereleases(tmp_path):
     root = make_project(tmp_path)
-    first = write_unreleased("um", [("Adicionado", ["**Para quem usa:** a."]), ("Segurança", ["**Para quem usa:** b."])])
-    second = write_unreleased("dois", [("Adicionado", ["**Para quem usa:** c."])])
-    final = write_unreleased("três", [("Adicionado", ["**Para quem usa:** d."]), ("Corrigido", ["**Para quem usa:** e."])])
+    sections = ["Adicionado", "Alterado", "Corrigido", "Removido", "Segurança"]
+    first = write_unreleased("um", [(name, [f"**Para quem usa:** velho em {name}."]) for name in sections])
     close(root, "0.1.0-rc.0", first)
-    close(root, "0.1.0-rc.1", second)
-    close(root, "0.1.0", final)
-    assert build_notes(root, "0.1.0") == (
-        "três\n\n## Adicionado\n\n- A.\n- C.\n- D.\n\n## Corrigido\n\n- E.\n\n## Segurança\n\n- B.\n"
-    )
-    assert build_notes(root, "0.1.0-rc.1") == "dois\n\n## Adicionado\n\n- C.\n"
+    close(root, "0.1.0", write_unreleased("dois", [("Adicionado", ["**Para quem usa:** novo."])]))
+    assert build_notes(root, "0.1.0") == "dois\n\n## Adicionado\n\n- Novo.\n"
+    assert build_notes(root, "0.1.0-rc.0").count("Velho em") == len(sections)
 
 
 def test_another_version_stays_out(tmp_path):
     root = make_project(tmp_path, pages={"0.1.0": PAGE_0_1_0})
-    close(root, "0.1.1-rc.0")
     close(root, "0.1.1")
     close(root, "0.1.10", UNRELEASED.replace("`wlbr novo`", "`wlbr outro`"))
     assert "wlbr novo" in build_notes(root, "0.1.1")
