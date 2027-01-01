@@ -241,7 +241,7 @@ Com `-o saida.json`, o `ffuf` grava o que achou, e o `wlbr target` lê esse arqu
 
 ## Quanto as listas acham
 
-Ensaio de 31 de dezembro de 2026, com as listas e o `wlbr` da `main`, depois da `0.1.0-rc.4`, no MapOS 6.0.0, no SAPL 3.1.165 e no i-Educar 2.11.0. Os três foram instalados na própria máquina, sem internet e com dados inventados. As [regras da conta](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/207#issuecomment-8266843672) foram publicadas antes da medição. A outra medida, contra as rotas de projetos públicos, está no [`README.md`](../../README.md#resultados).
+Ensaio de 31 de dezembro de 2026, com as listas e o `wlbr` da `main`, depois da `0.1.0-rc.4`, no MapOS 6.0.0, no SAPL 3.1.165 e no i-Educar 2.11.0. Os três foram instalados na própria máquina, sem internet e com dados inventados. Uma parte foi [repetida com a `0.1.0-rc.5`](#a-repetição-com-a-010-rc5), e as colunas da `-top1k` não mudaram. As [regras da conta](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/207#issuecomment-8266843672) foram publicadas antes da medição. A outra medida, contra as rotas de projetos públicos, está no [`README.md`](../../README.md#resultados).
 
 Conta como achada a rota que existe no código do sistema e responde diferente de um nome inventado na mesma pasta, mesmo com um redirecionamento, um 401 ou um 404 próprio. Só entram as rotas que respondem sem número nem outro parâmetro. A tabela traz as achadas por um usuário com login, que cadastra e edita, mas não administra o sistema. São 875 linhas de cada lista: a `-top1k`, sem os nomes de ação, e o começo do `raft`.
 
@@ -271,3 +271,11 @@ O que o ensaio **não** diz:
 - Não foram medidos os parâmetros, a lista combinada, as extensões com `-e`, o `feroxbuster` e a busca textual do SAPL.
 - O SAPL e o i-Educar serviram de referência para o vocabulário da lista de caminhos deste projeto, o que a ajuda neles.
 - Os scripts do ensaio não estão no repositório, então ninguém de fora refaz a conta sem escrevê-los.
+
+### A repetição com a `0.1.0-rc.5`
+
+Em 1º de janeiro de 2027, com o programa publicado da `0.1.0-rc.5`, uma navegação nova montou a lista do alvo de cada sistema, e ela, a primeira passada e a `-top1k` sem as ações rodaram de novo na raiz e nas pastas, com e sem login. As duas do repositório acharam as mesmas rotas, e as contas com [a navegação inteira](target-list.md#quanto-ela-acha) deram o mesmo.
+
+- **Só o i-Educar mudou.** A tela de turmas mostra as do ano atual, e as inventadas são de 2026. A navegação trouxe 107 URLs, e não 110, 13 dos 500 nomes da lista do alvo são outros, e a única pasta dele que responde a qualquer nome não apareceu.
+- **O resto dos números é só do primeiro ensaio,** como os do `raft`, das rotas que respondem, do `-ac`, do `katana` e dos sorteios da lista do alvo. As listas dos sorteios, montadas de novo com o programa publicado e as URLs do primeiro ensaio, saíram idênticas.
+- **Na raiz,** só a primeira passada foi a 3 pedidos por segundo: as outras duas foram a 40.
