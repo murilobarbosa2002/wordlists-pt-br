@@ -57,7 +57,7 @@ O filtro dos nomes de ação pede o `grep`, que o PowerShell não tem. Para roda
 
 ## Compilar
 
-Para usar o código de agora, ou num sistema sem pacote, compile com o [Rust](https://rustup.rs) e um linker de C ([o que instalar](../contributing/setup.md#o-que-instalar)), na pasta deste repositório, com a `main` aberta ([como baixar](../../README.md#uso-das-listas)):
+Para usar o código de agora, ou num sistema sem pacote, compile com o [Rust](https://rustup.rs) e um linker de C ([o que instalar](../contributing/setup.md#o-que-instalar)), na pasta deste repositório, com a `main` aberta ([como baixar](using-the-lists.md#baixar)):
 
 ```bash
 cargo install --locked --path crates/wlbr

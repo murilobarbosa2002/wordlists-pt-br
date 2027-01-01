@@ -10,7 +10,8 @@
   cor, sem deixar passar a senha dela. As rotas da tela do `gobuster`, do `nmap`, também no XML dele, e do `nikto`
   entram na lista, e as de um log em colunas ao lado de uma senha e as de uma coleção do Postman também, e o XML do Burp
   em base64 é lido como o outro. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos
-  caminhos não deram nome. O `README.md` diz também o que as listas acharam em três sistemas instalados.
+  caminhos não deram nome. Uma página nova diz como usar as listas num teste e
+  quanto elas acharam em três sistemas instalados.
 
 ## Alterado
 
@@ -505,6 +506,33 @@ no XML.
 
 ## Documentação
 
+### Uma página diz como usar as listas num teste
+
+`docs/guide/using-the-lists.md` traz, na ordem de um teste, que lista rodar, quantos pedidos e quanto tempo ela leva, o
+que tirar antes, o teste com login, o site que responde igual a tudo, uma API, as rotas do JavaScript e os parâmetros. O
+`README.md` fica com o essencial e aponta para ela.
+
+**Por quê.** Os comandos estavam no `README.md`, sem ordem, e só um deles limitava a velocidade. Os de caminhos não
+tratavam o site que responde a qualquer nome e só rodavam na raiz, e o aviso do terminal ficava no meio de um parágrafo
+longo.
+
+**Como funciona.** Os comandos de caminhos e de parâmetros ganham o `-rate 3`, o `-ac`, que esconde a resposta igual à de
+um nome inventado, o `-mc all -fc 404`, que mostra também o 400, o 422 e o 429, e o `-sa`, que para quando o alvo recusa
+os pedidos. O do `katana` fica no endereço do alvo e não abre
+os links de ação. A pasta `lists/api/` sai do planejado: as listas de caminhos já servem para uma API, e a página diz
+como.
+
+**Onde está.** `docs/guide/using-the-lists.md`, o `README.md` e os comandos de `docs/guide/target-list.md` e de
+`lists/frameworks/README.md`.
+
+**Limites.** Os comandos foram rodados no Linux, com o `ffuf` 2.3.0, o `katana` 1.9.0 e o `feroxbuster` 2.14.0, contra
+sites inventados e os três sistemas do ensaio. No Windows, só o
+`grep`, o `awk`, o `sed` e o `curl`, no Git Bash. Os números de linhas e de minutos são os das listas de hoje, e nada os
+confere.
+
+**Testes.** `no_example_sends_parameters_from_a_list_with_actions` confere também a página nova: um exemplo de parâmetros
+com a lista sem filtro o faz falhar.
+
 ### O README diz o que as listas acham num sistema instalado
 
 O `README.md` só trazia a comparação com as rotas de projetos públicos e avisava que nenhum teste contra um alvo tinha
@@ -519,7 +547,8 @@ caso se ela não achasse mais que a geral.
 pastas, 38, 26 e 25. Com o mesmo número de linhas da geral, a lista do alvo achou mais rotas novas no SAPL, quase o mesmo
 no MapOS e menos no i-Educar.
 
-**Onde está.** `README.md`, em "Em sistemas instalados", e `docs/guide/target-list.md`, em "Quanto ela acha". O
+**Onde está.** `README.md`, em "Em sistemas instalados", `docs/guide/using-the-lists.md`, em "Quanto as listas acham", e
+`docs/guide/target-list.md`, em "Quanto ela acha". O
 [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) e o
 [ADR-0023](../adr/0023-the-first-pass-list-is-a-separate-selection-without-actions.md) foram revistos com esses números e
 continuam valendo.

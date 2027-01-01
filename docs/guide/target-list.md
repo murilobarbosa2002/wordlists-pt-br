@@ -15,12 +15,12 @@ wlbr target --urls recon --host alvo.exemplo --max 500 --output alvo.txt
 
 As URLs podem vir do Burp, com "Copy URLs", do `gau`, do `katana` ou do `httpx`: uma por linha, no JSON dessas ferramentas (`katana -jsonl` e `httpx -json`), num CSV, no XML do Burp, do "Save items", com ou sem o base64, num `robots.txt`, num `sitemap.xml`, num log ou no meio de uma nota.
 
-Se elas não têm senhas, podem vir também de um arquivo só ou direto de outro comando. O `katana` acessa o alvo e segue os links das páginas:
+Se elas não têm senhas, podem vir também de um arquivo só ou direto de outro comando. O `katana` acessa o alvo e segue os links das páginas, inclusive os de sair e de excluir: veja antes [como barrá-los](using-the-lists.md#as-rotas-do-javascript):
 
 ```bash
 wlbr target --urls urls.txt --output alvo-2.txt
 gau alvo.exemplo | wlbr target --output alvo-3.txt
-katana -u https://alvo.exemplo -jsonl -omit-raw -omit-body | wlbr target --output alvo-4.txt
+katana -u https://alvo.exemplo -rl 3 -fs fqdn -jsonl -omit-raw -omit-body | wlbr target --output alvo-4.txt
 ```
 
 ## Antes de usar a lista
@@ -41,7 +41,7 @@ grep -viEf ../wordlists-pt-br/lists/actions.grep alvo.txt > alvo-sem-acoes.txt
 grep -viEf ../wordlists-pt-br/lists/actions.grep alvo-parameters.txt > alvo-parametros-sem-acoes.txt
 ```
 
-- **De onde vem o filtro:** ele é um arquivo deste repositório, e não vem no pacote do `wlbr`. O comando supõe o [clone](../../README.md#uso-das-listas) ao lado da pasta do teste. As versões até a `0.1.0-rc.3` não têm o arquivo: use o da última.
+- **De onde vem o filtro:** ele é um arquivo deste repositório, e não vem no pacote do `wlbr`. O comando supõe o [clone](using-the-lists.md#baixar) ao lado da pasta do teste. As versões até a `0.1.0-rc.3` não têm o arquivo: use o da última.
 - **Se o `grep` der erro,** o arquivo de saída fica vazio. Acerte o caminho antes de seguir. Se o que falta é o `alvo-parameters.txt`, as URLs não tinham nenhum parâmetro: pule essa lista.
 - **No Windows,** o PowerShell não tem o `grep`: rode no Git Bash ou no WSL.
 - **Leia o que ficou.** O filtro não conhece toda ação de um sistema: `sangria` e `clone`, por exemplo, passam.
@@ -52,13 +52,15 @@ Só num sistema seu ou com [autorização por escrito](../legal.md#uso-permitido
 
 ```bash
 # A 3 por segundo: sem o -rate, o ffuf não limita a velocidade
-ffuf -w alvo-sem-acoes.txt -rate 3 -u https://alvo.exemplo/FUZZ
+ffuf -w alvo-sem-acoes.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/FUZZ
 
 # O valor não é um número, para um nome de ação que escapou do filtro não achar o registro 1
-ffuf -w alvo-parametros-sem-acoes.txt -rate 3 -u "https://alvo.exemplo/pagina?FUZZ=zz9" -ac
+ffuf -w alvo-parametros-sem-acoes.txt -rate 3 -ac -sa -mc all -fc 404 -u "https://alvo.exemplo/pagina?FUZZ=zz9"
 ```
 
-Para continuar com a lista geral, junte as duas, com a do alvo na frente. A geral também tem nomes de ação, e por isso passa pelo filtro. Ela pede ainda arquivos com segredo, como `.env` e `dump.sql`: leia antes [o que fazer se um deles responder](../../README.md#uso-das-listas).
+O que cada opção faz, como rodar com login e em cada pasta já vista está em [usar as listas num teste](using-the-lists.md#rodar).
+
+Para continuar com a lista geral, junte as duas, com a do alvo na frente. A geral também tem nomes de ação, e por isso passa pelo filtro. Ela pede ainda arquivos com segredo, como `.env` e `dump.sql`: leia antes [o que fazer se um deles responder](using-the-lists.md#arquivos-com-segredo).
 
 ```bash
 awk '!visto[$0]++' alvo-sem-acoes.txt ../wordlists-pt-br/lists/content/directories.txt | grep -viEf ../wordlists-pt-br/lists/actions.grep > alvo-e-geral.txt
@@ -66,7 +68,7 @@ awk '!visto[$0]++' alvo-sem-acoes.txt ../wordlists-pt-br/lists/content/directori
 
 ### Quanto ela acha
 
-No [ensaio com três sistemas abertos](../../README.md#em-sistemas-instalados), metade das rotas da navegação, sorteada, montou a lista do alvo. Só contaram as rotas que essa metade não tinha, nem com um número no fim: `os/visualizar` não conta se ela tinha `os/visualizar/5`. As duas listas rodaram com login, com o mesmo número de linhas e sem os nomes de ação, na raiz e nas pastas que a metade mostrava. Os números são a mediana de 200 sorteios:
+No [ensaio com três sistemas abertos](using-the-lists.md#quanto-as-listas-acham), metade das rotas da navegação, sorteada, montou a lista do alvo. Só contaram as rotas que essa metade não tinha, nem com um número no fim: `os/visualizar` não conta se ela tinha `os/visualizar/5`. As duas listas rodaram com login, com o mesmo número de linhas e sem os nomes de ação, na raiz e nas pastas que a metade mostrava. Os números são a mediana de 200 sorteios:
 
 | Sistema | Linhas de cada lista | Rotas novas com a do alvo | Rotas novas com a geral | Sorteios em que a do alvo achou mais |
 | --- | --- | --- | --- | --- |
@@ -74,7 +76,7 @@ No [ensaio com três sistemas abertos](../../README.md#em-sistemas-instalados), 
 | MapOS 6.0.0 | 23 | 6 | 5 | 83, com 48 empates |
 | i-Educar 2.11.0 | 285 | 4 | 10 | 0 |
 
-- **O comando acima roda só na raiz,** e ali as duas acham menos: na mediana, 7 rotas novas contra 6 da geral no SAPL, nenhuma no MapOS e 1 contra 4 no i-Educar. Rode a lista também em cada pasta já vista, como em `https://alvo.exemplo/index.php/FUZZ`, menos nas que respondem a qualquer nome.
+- **O comando acima roda só na raiz,** e ali as duas acham menos: na mediana, 7 rotas novas contra 6 da geral no SAPL, nenhuma no MapOS e 1 contra 4 no i-Educar. Rode a lista também [em cada pasta já vista](using-the-lists.md#em-cada-pasta-já-vista).
 - **Ela rende onde os nomes se repetem entre as pastas.** No SAPL, a maior parte das rotas novas é da API, que usa os mesmos nomes dos cadastros.
 - **Ela não troca o final de um nome.** No i-Educar, 188 das 394 rotas acabam em `_lst`, `_det` ou `_cad`, como `educar_aluno_lst.php`. As [variações](#o-tamanho-e-a-ordem) mudam o plural, o hífen e a extensão, e não levam de um final a outro.
 - **Continue com a geral, como acima.** Com a navegação inteira, só a do alvo achou 29 rotas novas no SAPL, 1 no i-Educar e nenhuma no MapOS. Só as 875 linhas da `-top1k` sem ações acharam 11, 10 e 15.

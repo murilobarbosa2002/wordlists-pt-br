@@ -187,7 +187,8 @@ motivo está no [ADR-0013](../adr/0013-own-lists-complement-raft-and-seclists-un
 ## Medição
 
 O [`README.md`](../../README.md#resultados) traz duas medidas: a que compara as listas com as rotas de projetos públicos
-e o ensaio com três sistemas instalados na própria máquina. Nenhuma delas prevê quantos caminhos serão achados num
+e o ensaio com três sistemas instalados na própria máquina, que está inteiro em [usar as listas num
+teste](../guide/using-the-lists.md#quanto-as-listas-acham). Nenhuma delas prevê quantos caminhos serão achados num
 sistema em produção: não afirme o contrário. Uma mudança que mexe na ordem ou no tamanho das listas pode deixar esses
 números velhos: meça de novo ou diga no PR que não mediu.
 

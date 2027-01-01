@@ -52,6 +52,7 @@ plugins:
 nav:
   - Início: index.md
   - Guia:
+      - Usar as listas num teste: guide/using-the-lists.md
       - Instalar o wlbr: guide/install.md
       - A lista do alvo: guide/target-list.md
   - Listas:

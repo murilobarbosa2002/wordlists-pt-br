@@ -8,7 +8,7 @@ De onde vieram os caminhos de cada arquivo de [`lists/frameworks/`](../lists/fra
 - **Código público no GitHub** quer dizer que o caminho foi visto em código público de terceiros, porque o produto não publica suas rotas.
 - **Conhecimento geral** marca caminhos conhecidos de quem trabalha com o produto, sem uma página pública que os confirme. Eles são da primeira versão: um termo novo precisa de fonte pública.
 
-Só o caminho ou o nome do arquivo foi aproveitado, que é um fato sobre o funcionamento do produto. Nenhum código, texto ou lista de terceiros foi copiado. A licença de cada fonte não foi verificada uma a uma. A consulta foi só a documentação e a código. Depois dela, só `br/mapos`, `br/sapl` e `br/i-educar` foram [testados num sistema instalado](../README.md#em-sistemas-instalados).
+Só o caminho ou o nome do arquivo foi aproveitado, que é um fato sobre o funcionamento do produto. Nenhum código, texto ou lista de terceiros foi copiado. A licença de cada fonte não foi verificada uma a uma. A consulta foi só a documentação e a código. Depois dela, só `br/mapos`, `br/sapl` e `br/i-educar` foram [testados num sistema instalado](guide/using-the-lists.md#quanto-as-listas-acham).
 
 | Arquivo | Fontes |
 | --- | --- |
