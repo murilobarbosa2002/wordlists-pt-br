@@ -282,26 +282,73 @@ def test_release_refuses_without_changes(tmp_path):
     assert not (root / "docs/releases/0.1.0.md").exists()
 
 
-def test_the_final_version_closes_after_its_prereleases_without_new_changes(tmp_path):
+NOTHING_FOR_USERS = [
+    "# Não lançado\n\n- **Situação:** Em desenvolvimento\n- **Resumo:** Nenhuma mudança ainda.\n",
+    UNRELEASED[: UNRELEASED.index("## Adicionado")] + UNRELEASED[UNRELEASED.index("## Testes") :],
+    UNRELEASED.replace("o comando `wlbr novo` existe.", "não aparece, porque é interno."),
+    UNRELEASED[: UNRELEASED.index("## Adicionado")] + "## Testes\n\n### Um teste\n\nA.\n\n**Para quem usa:** nada.\n",
+]
+
+
+def write_unreleased(root, text):
+    (root / "docs/releases/unreleased.md").write_text(text, encoding="utf-8")
+    write_index(root)
+
+
+@pytest.mark.parametrize("unreleased", NOTHING_FOR_USERS)
+def test_the_final_version_needs_a_text_of_its_own(tmp_path, unreleased):
     root = make_project(tmp_path)
     assert release(root, "0.1.0-rc.0", "2026-12-20") == []
+    write_unreleased(root, unreleased)
+    assert release(root, "0.1.0", "2026-12-21") == [
+        "a versão final 0.1.0 precisa do texto dela em docs/releases/unreleased.md: o 'Resumo', que apresenta o projeto, "
+        "e uma linha '**Para quem usa:**' que apareça na release, em Adicionado, Alterado, Corrigido, Removido, Segurança, "
+        "para cada coisa que ela traz. Nada é copiado dos pré-lançamentos"
+    ]
+    assert not (root / "docs/releases/0.1.0.md").exists()
+
+
+def test_the_final_version_closes_with_the_text_written_for_it(tmp_path):
+    root = make_project(tmp_path)
+    assert release(root, "0.1.0-rc.0", "2026-12-20") == []
+    write_unreleased(root, UNRELEASED.replace("O CLI ganha o comando novo.\n  Segunda linha do resumo.", "As listas."))
     assert release(root, "0.1.0", "2026-12-21") == []
-    assert (root / "docs/releases/0.1.0.md").read_text(encoding="utf-8") == (
-        "# 0.1.0\n\n- **Data:** 2026-12-21\n- **Situação:** Lançada\n"
-        "- **Resumo:** O CLI ganha o comando novo. Segunda linha do resumo.\n- **Base:** [0.1.0-rc.0](0.1.0-rc.0.md)\n"
-    )
+    page = (root / "docs/releases/0.1.0.md").read_text(encoding="utf-8")
+    assert "- **Resumo:** As listas.\n- **Base:** [0.1.0-rc.0](0.1.0-rc.0.md)\n" in page
     assert check(root) == []
 
 
-def test_the_final_version_takes_the_summary_of_its_last_prerelease(tmp_path):
+def with_a_line_in(section, line):
+    return UNRELEASED.replace("\n## Testes\n", f"\n## {section}\n\n### Outra mudança\n\nA.\n\n**Para quem usa:** {line}\n\n## Testes\n")
+
+
+@pytest.mark.parametrize("section", ["Alterado", "Corrigido", "Removido"])
+def test_the_first_final_version_does_not_tell_what_changed_since_a_prerelease(tmp_path, section):
     root = make_project(tmp_path)
     assert release(root, "0.1.0-rc.0", "2026-12-20") == []
-    fixed = UNRELEASED.replace("O CLI ganha o comando novo.\n  Segunda linha do resumo.", "O segundo ensaio.")
-    (root / "docs/releases/unreleased.md").write_text(fixed, encoding="utf-8")
-    write_index(root)
+    write_unreleased(root, with_a_line_in(section, "o defeito do ensaio sumiu."))
+    assert release(root, "0.1.0", "2026-12-21") == [
+        f"a 0.1.0 é a primeira versão final, e não há outra antes dela para comparar: em '{section}', comece cada linha "
+        "'**Para quem usa:**' por 'não aparece, porque' e diga o motivo"
+    ]
+    write_unreleased(root, with_a_line_in(section, "não aparece, porque só um pré-lançamento tinha o defeito."))
+    assert release(root, "0.1.0", "2026-12-21") == []
+
+
+@pytest.mark.parametrize("section", ["Alterado", "Corrigido", "Removido", "Segurança"])
+def test_a_final_version_after_another_tells_what_changed(tmp_path, section):
+    root = make_project(tmp_path, pages={"0.1.0": PAGE_0_1_0})
+    assert release(root, "0.2.0-rc.0", "2026-12-21") == []
+    write_unreleased(root, with_a_line_in(section, "o defeito da 0.1.0 sumiu."))
+    assert release(root, "0.2.0", "2026-12-22") == []
+
+
+@pytest.mark.parametrize("unreleased", NOTHING_FOR_USERS[1:])
+def test_a_prerelease_closes_without_a_line_for_users(tmp_path, unreleased):
+    root = make_project(tmp_path)
+    assert release(root, "0.1.0-rc.0", "2026-12-20") == []
+    write_unreleased(root, unreleased)
     assert release(root, "0.1.0-rc.1", "2026-12-21") == []
-    assert release(root, "0.1.0", "2026-12-22") == []
-    assert "- **Resumo:** O segundo ensaio.\n" in (root / "docs/releases/0.1.0.md").read_text(encoding="utf-8")
 
 
 def test_new_changes_after_a_prerelease_still_need_a_summary(tmp_path):
@@ -314,7 +361,7 @@ def test_new_changes_after_a_prerelease_still_need_a_summary(tmp_path):
 
 
 @pytest.mark.parametrize("version", ["0.1.0-rc.1", "0.1.1", "0.2.0"])
-def test_only_the_final_version_of_a_prerelease_closes_without_changes(tmp_path, version):
+def test_a_version_without_prereleases_of_its_own_needs_changes(tmp_path, version):
     root = make_project(tmp_path)
     assert release(root, "0.1.0-rc.0", "2026-12-20") == []
     assert release(root, version, "2026-12-21") == ["não há mudanças em docs/releases/unreleased.md para fechar"]

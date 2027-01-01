@@ -75,7 +75,7 @@ endereços ou detalhes de segurança que não sejam públicos.
 ```
 
 O `Resumo` vira o resumo da página da versão e a primeira linha da GitHub Release. `Nenhuma mudança ainda.` é o valor de
-um `unreleased.md` vazio, e impede fechar a versão, menos a final de um pré-lançamento.
+um `unreleased.md` vazio, e impede fechar a versão.
 
 ## Antes da versão final
 
@@ -89,9 +89,10 @@ quando:
 - o ensaio foi feito com o programa do último pré-lançamento e as listas da `main`, contra sistemas de código aberto na
   própria máquina, e o `README.md` diz o que foi medido e o que não foi;
 - tudo o que o `README.md` chama de "Planejado" tem uma issue aberta;
-- o código é o do último pré-lançamento.
+- o código é o do último pré-lançamento;
+- o `unreleased.md` tem [o texto dela](#o-texto-da-versão-final), e cada frase foi conferida contra o programa.
 
-Para o último item, com a tag do último pré-lançamento no lugar da `v0.1.0-rc.3`, este comando só pode mostrar o número
+Para o do código, com a tag do último pré-lançamento no lugar da `v0.1.0-rc.3`, este comando só pode mostrar o número
 da versão:
 
 ```bash
@@ -100,6 +101,26 @@ git diff v0.1.0-rc.3 HEAD -- crates/wlbr/src crates/wlbr/Cargo.toml Cargo.toml C
 
 Um conserto no código depois do último pré-lançamento pede outro, e o ensaio de novo. Nada confere esta lista: quem
 fecha a versão responde a cada item no pull request.
+
+### O texto da versão final
+
+O texto da versão final é escrito para ela: nada é copiado dos pré-lançamentos. As linhas deles contam consertos de
+defeitos que nenhuma versão final teve, e o que uma dizia pode ter deixado de ser verdade na seguinte. No
+`unreleased.md`:
+
+- **O `Resumo` apresenta o projeto** a quem nunca o viu: o que são as listas, o que o `wlbr` faz e o que ainda não foi
+  medido. Ele não conta o que mudou desde o último pré-lançamento.
+- **Uma entrada em Adicionado para cada coisa que a versão traz,** com a linha `**Para quem usa:**`. Numa versão que vem
+  depois de outra final, conte também em Alterado, Corrigido, Removido e Segurança o que mudou desde ela, com os
+  pré-lançamentos como rascunho.
+- **Uma entrada que já estava lá,** de uma mudança feita depois do último pré-lançamento, só aparece se interessa a quem
+  nunca usou um. Se não, comece a linha dela por "não aparece, porque".
+- **Confira cada limite contra o programa,** e não contra a página de um pré-lançamento: rode o caso com o `wlbr` do
+  último.
+
+O `just release` recusa a versão final sem nenhuma linha que apareça na release. Recusa também, na primeira versão final,
+uma linha que apareça em Alterado, Corrigido ou Removido, porque não há outra antes com que comparar. Ele não sabe se o
+`Resumo` ainda é o da última mudança nem se cada frase é verdade: leia o texto com `just release-notes`.
 
 ## Fechar uma versão
 
@@ -115,8 +136,8 @@ O comando:
 
 1. roda a conferência e se recusa a continuar se ela reprovar;
 2. recusa se não houver mudanças, se o `Resumo` ainda for `Nenhuma mudança ainda.`, se a versão já existir ou se ela não
-   for maior que a última. Depois de um pré-lançamento, como `0.1.0-rc.0`, a versão final `0.1.0` pode sair sem mudança
-   nova, e leva o resumo dele;
+   for maior que a última. Recusa também a versão final de um pré-lançamento sem [o texto
+   dela](#o-texto-da-versão-final);
 3. cria `docs/releases/0.1.0.md` com data, situação (`Lançada`, ou `Pré-lançamento` se a versão tem sufixo), resumo, a
    base (a versão anterior) e todas as seções do `unreleased.md`;
 4. zera o `unreleased.md`;
@@ -165,8 +186,8 @@ Se o `unreleased.md` já tem mudanças, passe o commit que fechou a versão, ou 
 
 ## O texto da GitHub Release
 
-`just release-notes 0.1.0` mostra o texto: o `Resumo` da página e as linhas `**Para quem usa:**`, por seção. Na versão
-final, cada seção começa pelas linhas dos pré-lançamentos dela, do mais antigo para o mais novo, e o resumo é só o dela.
+`just release-notes 0.1.0` mostra o texto: o `Resumo` da página e as linhas `**Para quem usa:**` dela, por seção. Nenhuma
+linha de outra versão entra, nem dos pré-lançamentos.
 
 ## O que o workflow publica
 
