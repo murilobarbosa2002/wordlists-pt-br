@@ -2032,3 +2032,68 @@ de 408 formas de senha medidas antes piorou. O que ainda passa está em
 **Lição:** "passa sem aviso" não diz se a senha vai ou não para a lista. Um limite escrito na página diz as duas coisas,
 com o número medido. E as linhas inventadas para achar um nome perdido não podem vir só de quem escreveu a regra: as da
 primeira versão só tinham um nome do JSF, sem número, e nada do WordPress, e a perda não apareceu.
+
+## O acento no log do nginx e do Apache escondia a senha da linha
+
+- **Data:** 2027-01-01
+- **Severidade:** alta
+- **Commit:** `64bb143b`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+De `GET /servi\xC3\xA7os/entrar?usuario=ana&senha=Abc123`, numa linha de log, a lista ficava com `servi`, que não existe
+no alvo, e a senha não era apontada. Um CPF depois do acento também não era. De `GET
+/login/maria.silva:cora\xC3\xA7ao2024`, um pedaço da senha, `maria.silva:cora`, ia para a lista sem aviso, também numa
+pasta.
+
+### Causa raiz
+
+O nginx e o Apache trocam por `\x` e dois algarismos todo byte fora do ASCII. Um endereço, na leitura, acaba numa barra
+invertida: o resto deixava de ser parte dele, e com ele os parâmetros.
+
+### Como foi encontrado
+
+O nome cortado foi visto ao consertar [o mesmo defeito na saída do
+`nmap`](#a-rota-com-acento-na-saída-do-nmap-virava-um-nome-cortado) e ficou numa issue. Ela dizia que a senha "pode
+deixar de ser apontada", e não que um pedaço ia para a lista. Isso só foi medido na leitura do texto da `0.1.0`.
+
+### Impacto
+
+No formato `combined` e num log separado por `|`, nenhuma senha de parâmetro depois do acento era apontada. Num caminho
+sem o site, sozinho na linha ou num log separado por `;`, ela já era. Um pedaço da senha ia para a lista num login do
+caminho ou da query, se o que vinha antes do acento tinha a forma de uma rota: só letras, um número de até três dígitos
+ou com cara de ano, ou uma versão. Um navegador codifica o acento, e no formato comum do log ele fica `%C3%A7`, que já
+era lido. Mas um log com o caminho já decodificado, como o `$uri` do nginx e o `%U` do Apache, escreve `\xC3\xA7` para
+qualquer acento. Pelo código, o defeito existe desde a `0.1.0-rc.2`: nas duas primeiras versões, um endereço não acabava
+na barra.
+
+### Correção
+
+`with_the_letters_of_a_log`, em `target/bytes_in_a_log.rs`, desfaz os bytes antes de toda a leitura. Os que formam uma
+letra em UTF-8 são desfeitos em qualquer lugar, porque não podem ser outra coisa. Um byte sozinho, como `\xE7`, pode ser
+também o começo de um usuário do Windows, como em `LOJA\xe7ana`, e só é desfeito na requisição, onde quem o escreveu foi
+o servidor.
+
+Três versões foram recusadas na revisão:
+
+- a primeira tirava a regra que já existia para o `nmap`, e uma rota dele com um acento em Latin-1 voltava a sair
+  cortada;
+- as duas primeiras tentavam separar o byte da conta do Windows pelo `:` da senha. Com outro sinal depois, a conta
+  virava um caminho: de `/entrar;LOJA\xfelipe/Abc123`, a senha passava a ir para a lista;
+- as três desfaziam também a aspa e a barra, `\x22` e `\x5C`. A barra é a de uma conta, e sem ela a de
+  `LOJA\x5Cmaria/Abc123` deixava de ser reconhecida: na terceira, bastava o site ter uma porta. A aspa e a barra ficaram
+  como estavam, e são um limite.
+
+### Verificação
+
+`a_letter_written_as_bytes_in_a_log_is_read_like_the_letter`, em `crates/wlbr/src/target.rs`, e
+`every_line_is_read_as_recorded` e `every_tool_output_is_read_as_recorded`, em `crates/wlbr/tests/reading.rs`, falham
+sem o conserto. O último lê quatro logs gravados pelo nginx 1.28.3 e pelo Apache 2.4.72. Em 300 mil leituras de linhas
+sorteadas, nenhuma conta do Windows fora de uma requisição mudou, e nenhum aviso se perdeu, a não ser os que a mesma
+linha com a letra também não tem.
+
+**Lição:** um defeito que corta o nome corta também o aviso. Ao registrar um, meça o que acontece com uma senha na mesma
+linha antes de dizer a severidade. E, quando o mesmo texto pode ser duas coisas, é melhor achar o lugar em que só pode
+ser uma do que adivinhar pelo que vem depois. O que não estava na issue entrou no conserto sem ser medido à parte, e foi
+de onde veio a última regressão.
