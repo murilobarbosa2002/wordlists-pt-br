@@ -414,7 +414,8 @@ programa de Windows, que são os dele, e não os da função de mesmo nome do GC
 ### Impacto
 
 Quem redistribui os pacotes até a `0.1.0-rc.4` precisa juntar os avisos. Só os dessa versão foram abertos. Os das
-anteriores foram montados sem eles também, pelo `package.py` de cada tag.
+anteriores foram montados sem eles também, pelo `package.py` de cada tag. As releases da `0.1.0-rc.1` à `0.1.0-rc.4`
+foram apagadas do GitHub em 2027-01-01, e as tags ficaram.
 
 ### Correção
 
