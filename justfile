@@ -30,7 +30,7 @@ changelog-check:
 changelog-index:
     python scripts/changelog/changelog.py index
 
-# Fecha a versão: cria a página, zera o unreleased.md, muda a versão do workspace e refaz o índice.
+# Fecha a versão: cria a página, zera o unreleased.md, muda a versão do workspace e a dos bugs e refaz o índice.
 release version:
     python scripts/changelog/changelog.py release {{version}}
 

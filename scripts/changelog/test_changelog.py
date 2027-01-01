@@ -3,9 +3,11 @@ from pathlib import Path
 import pytest
 from changelog import (
     NO_CHANGES_SUMMARY,
+    PAGES_THAT_NAME_THE_LATEST_VERSION,
     build_index,
     check,
     main,
+    names_only_the_version,
     parse,
     release,
     version_key,
@@ -206,7 +208,10 @@ def test_the_commands_say_what_they_did(tmp_path, capsys):
     root = make_project(tmp_path, index=False)
     assert run_main(capsys, root, "index") == (0, "CHANGELOG.md atualizado\n", "")
     assert run_main(capsys, root, "check") == (0, "changelog ok\n", "")
-    closed = "versão 0.1.0 fechada: página criada, unreleased.md zerado e índice refeito\n"
+    closed = (
+        "versão 0.1.0 fechada: página criada, unreleased.md zerado, registro de bugs com o número e índice refeito. "
+        "Falta trocar a versão em README.md e docs/guide/using-the-lists.md\n"
+    )
     assert run_main(capsys, root, "release", "0.1.0", "--date", "2026-12-20") == (0, closed, "")
 
 
@@ -219,6 +224,45 @@ def test_the_commands_fail_with_the_reason(tmp_path, capsys):
     assert run_main(capsys, root, "check") == (1, "", refused)
     invalid = "'abc' não é uma versão válida (X.Y.Z ou X.Y.Z-sufixo)\n"
     assert run_main(capsys, root, "release", "abc") == (1, "", invalid)
+
+
+LINK = "[0.1.0](https://github.com/a/b/releases/tag/v0.1.0)"
+
+
+@pytest.mark.parametrize("text", ["v0.1.0", "`v0.1.0`", LINK, "tags/v0.1.0.zip", "a v0.1.0.\nA outra", "v0.1.0, até a `0.0.9`"])
+def test_a_page_names_the_latest_version_in_a_link_or_in_a_command(text):
+    assert names_only_the_version(text, "0.1.0")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "v0.1.0-rc.4", "v0.1.01", "v0.1.0.1", "v0.0.9", "0.1.0", "v0a1b0", "xv0.1.0", "",
+        "v0.1.0 e tags/v0.0.9.zip", "v0.1.0 e v0.1.0-rc.4", LINK.replace("[0.1.0]", "[0.0.9]"),
+    ],
+)
+def test_a_page_with_another_version_is_not_up_to_date(text):
+    assert not names_only_the_version(text, "0.1.0")
+
+
+def write_pages(root, text):
+    for page in PAGES_THAT_NAME_THE_LATEST_VERSION:
+        (root / page).parent.mkdir(parents=True, exist_ok=True)
+        (root / page).write_text(text, encoding="utf-8")
+
+
+def test_the_check_refuses_a_page_left_with_the_version_before(tmp_path, capsys):
+    root = make_project(tmp_path, pages={"0.1.0": PAGE_0_1_0})
+    write_pages(root, "v0.1.0")
+    assert run_main(capsys, root, "check") == (0, "changelog ok\n", "")
+    assert run_main(capsys, root, "release", "0.2.0", "--date", "2026-12-21")[0] == 0
+    (root / "docs/guide/using-the-lists.md").unlink()
+    refused = (
+        "Changelog recusado (veja docs/releases/README.md):\n"
+        "  - README.md: não cita a v0.2.0, ou cita também outra versão; troque nele a versão atual\n"
+        "  - docs/guide/using-the-lists.md: não cita a v0.2.0, ou cita também outra versão; troque nele a versão atual\n"
+    )
+    assert run_main(capsys, root, "check") == (1, "", refused)
 
 
 def test_file_name_must_be_a_version(tmp_path):
@@ -246,6 +290,30 @@ def test_release_creates_page_resets_unreleased_and_bumps_versions(tmp_path):
     assert 'name = "outro"\nversion = "9.9.9"' in lock
     assert "[0.2.0](docs/releases/0.2.0.md)" in (root / "CHANGELOG.md").read_text(encoding="utf-8")
     assert check(root) == []
+
+
+def test_release_writes_the_version_of_the_bugs_that_had_none(tmp_path):
+    root = make_project(tmp_path)
+    bugs = root / "docs/bugs"
+    bugs.mkdir()
+    guide = '- **Versão:** `X.Y.Z`, "ainda não lançada" ou "não há"\n'
+    (bugs / "README.md").write_text(guide, encoding="utf-8")
+    entries = "## Um\n\n- **Versão:** ainda não lançada\n\n## Dois\n\n- **Versão:** `0.0.9`\n\nA versão ainda não lançada.\n"
+    (bugs / "lists.md").write_bytes((entries + "\n## Três\n\n- **Versão:** ainda não lançada\n").encode("utf-8"))
+    assert release(root, "0.1.0", "2026-12-20") == []
+    assert (bugs / "lists.md").read_bytes().decode("utf-8") == (
+        entries.replace("**Versão:** ainda não lançada", "**Versão:** `0.1.0`") + "\n## Três\n\n- **Versão:** `0.1.0`\n"
+    )
+    assert (bugs / "README.md").read_text(encoding="utf-8") == guide
+
+
+def test_a_refused_release_leaves_the_bugs_as_they_were(tmp_path):
+    root = make_project(tmp_path, pages={"0.1.0": PAGE_0_1_0})
+    (root / "docs/bugs").mkdir()
+    page = root / "docs/bugs/lists.md"
+    page.write_text("- **Versão:** ainda não lançada\n", encoding="utf-8")
+    assert release(root, "0.1.0", "2026-12-20") != []
+    assert page.read_text(encoding="utf-8") == "- **Versão:** ainda não lançada\n"
 
 
 def test_first_release_has_no_previous_base(tmp_path):

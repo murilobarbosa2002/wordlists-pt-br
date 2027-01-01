@@ -142,15 +142,22 @@ O comando:
    base (a versão anterior) e todas as seções do `unreleased.md`;
 4. zera o `unreleased.md`;
 5. muda a versão do workspace em `Cargo.toml` e a do `wlbr` em `Cargo.lock`;
-6. refaz o `CHANGELOG.md`.
+6. troca "ainda não lançada" pelo número da versão no [registro de bugs](../bugs/README.md);
+7. refaz o `CHANGELOG.md`.
 
-Troque também a versão no [`README.md`](../../README.md) da raiz: a situação, com o número, o link e a data, o zip das
-listas e o `git switch`. Tire a frase que diz que algo só está na `main`, se ele sai nesta versão, e procure o número
-antigo com `git grep -n -F <versão anterior> -- README.md SECURITY.md docs/guide`. No [registro de
-bugs](../bugs/README.md), troque "ainda não lançada" pelo número da versão nas entradas que
-`git grep -n 'Versão:.* ainda não lançada' -- docs/bugs` mostra. Nada confere isso. Revise o resultado, faça o commit
-**numa branch de uma issue** (`chore(release): fecha a versão 0.1.0`) e abra o pull request. Nada escreve direto na
-`main`.
+Depois, à mão:
+
+- **Troque a versão no [`README.md`](../../README.md) da raiz,** na situação: o número, o link e a data.
+- **Troque-a em [usar as listas num teste](../guide/using-the-lists.md#baixar),** no `git switch` e no zip das listas.
+- **Reescreva a frase que diz que algo só está na `main`,** se ele sai nesta versão, como a do começo de [a lista do
+  alvo](../guide/target-list.md). `git grep -n -E 'código da .main|próxima versão' -- README.md docs/guide lists` mostra
+  quais são.
+- **Procure o número anterior** com `git grep -n -F <versão anterior> -- README.md SECURITY.md docs/guide` e leia cada
+  linha. A que conta um defeito daquela versão, ou quando uma medição foi feita, fica com o número dela.
+
+O `just changelog-check`, que o CI roda, recusa enquanto uma das duas primeiras páginas não citar a versão nova ou citar
+também outra com o `v` na frente. Nada confere a data nem as outras frases. Revise o resultado, faça o commit **numa branch
+de uma issue** (`chore(release): fecha a versão 0.1.0`) e abra o pull request. Nada escreve direto na `main`.
 
 ## Publicar a versão
 
@@ -177,12 +184,65 @@ enviada. O comando recusa a tag se:
 - o `Cargo.toml` desse commit está em outra versão;
 - falta nele a página da versão;
 - o `unreleased.md` dele já tem mudanças, que sairiam sem estar na página;
+- o registro de bugs dele tem uma entrada sem o número de uma versão nem "não há";
+- o `README.md` ou a página de usar as listas dele não citam a versão, ou citam também outra;
 - a tag já existe;
 - o clone não tem o histórico inteiro.
 
 Se o `unreleased.md` já tem mudanças, passe o commit que fechou a versão, ou outro entre ele e elas:
 `just tag 0.1.0 <commit>`. Para conferir uma tag que já existe, rode
-`python scripts/changelog/release_tag.py check v0.1.0`.
+`python scripts/changelog/release_tag.py check v0.1.0`. As de antes da `0.1.0-rc.5` são recusadas, porque não têm a página
+de usar as listas.
+
+## Depois de publicar
+
+O envio da tag roda o workflow [Release](#o-que-o-workflow-publica), que leva uns quatro minutos. Numa pasta vazia, fora do
+repositório:
+
+1. **Espere o workflow** e veja se ele ficou verde. Se a lista vier vazia, espere alguns segundos e repita. Se ele ficou
+   vermelho, nada foi publicado: veja [o que fazer](#o-que-o-workflow-publica).
+
+    ```bash
+    gh run list --repo murilobarbosa2002/wordlists-pt-br --workflow release.yml --branch v0.1.0
+    gh run watch --repo murilobarbosa2002/wordlists-pt-br --exit-status <ID que o comando acima mostra>
+    ```
+
+2. **Leia o texto publicado,** como quem chega pela primeira vez. Um pré-lançamento tem de estar marcado como tal, e os
+   arquivos são três:
+
+    ```bash
+    gh release view v0.1.0 --repo murilobarbosa2002/wordlists-pt-br
+    ```
+
+3. **Baixe e confira** os hashes e o atestado de cada arquivo:
+
+    ```bash
+    gh release download v0.1.0 --repo murilobarbosa2002/wordlists-pt-br
+    sha256sum --check SHA256SUMS
+    for file in wlbr-* SHA256SUMS; do
+      gh attestation verify "$file" --repo murilobarbosa2002/wordlists-pt-br || echo "RECUSADO: $file"
+    done
+    ```
+
+4. **Abra o programa nos dois sistemas.** Ele tem de dizer a versão nova e montar uma lista. No Linux, ou no WSL:
+
+    ```bash
+    tar -xzf wlbr-*-linux-x86_64.tar.gz
+    ./wlbr-*-linux-x86_64/wlbr --version
+    echo https://loja.exemplo/clientes | ./wlbr-*-linux-x86_64/wlbr target --output alvo-linux.txt
+    ```
+
+    No Windows, no PowerShell:
+
+    ```powershell
+    Get-Item wlbr-*-windows-x86_64.zip | Expand-Archive -DestinationPath .
+    & (Get-Item wlbr-*-windows-x86_64\wlbr.exe) --version
+    "https://loja.exemplo/clientes" | & (Get-Item wlbr-*-windows-x86_64\wlbr.exe) target --output alvo-windows.txt
+    ```
+
+5. **Se algo estiver errado, não troque a versão publicada:** abra uma issue, e o conserto sai em outra versão. Só
+   um dado de alguém, uma credencial ou um arquivo que uma licença não deixa distribuir pede [outro
+   caminho](#publicar-a-versão).
 
 ## O texto da GitHub Release
 

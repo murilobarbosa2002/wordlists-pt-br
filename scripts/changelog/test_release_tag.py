@@ -2,7 +2,7 @@ import os
 import subprocess
 
 import pytest
-from changelog import release
+from changelog import PAGES_THAT_NAME_THE_LATEST_VERSION, describe_page_of_another_version, release
 from release_tag import check_tag, create_tag, main
 from test_changelog import UNRELEASED, make_project
 
@@ -52,8 +52,16 @@ def set_main_on_github(root, commit="HEAD"):
     git(root, "update-ref", "refs/remotes/origin/main", commit)
 
 
-def make_repository(folder, signing_key):
+def write_the_latest_version(root, version):
+    for page in PAGES_THAT_NAME_THE_LATEST_VERSION:
+        path = root / page
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"A atual: https://github.com/a/b/releases/tag/v{version}.\n", encoding="utf-8")
+
+
+def make_repository(folder, signing_key, version="0.1.0"):
     root = make_project(folder)
+    write_the_latest_version(root, version)
     git(root, "init", "--quiet", "--initial-branch", "main")
     for name, value in {
         "user.name": "t",
@@ -100,7 +108,7 @@ def test_no_tag_is_left_when_it_cannot_be_signed(closed, capsys):
 
 
 def test_a_prerelease_gets_its_tag(tmp_path, signing_key):
-    root = make_repository(tmp_path / "project", signing_key)
+    root = make_repository(tmp_path / "project", signing_key, "0.1.0-rc.0")
     assert release(root, "0.1.0-rc.0", "2026-12-20") == []
     commit_all(root)
     set_main_on_github(root)
@@ -150,6 +158,7 @@ def test_every_mismatch_with_the_version_is_said_in_order(closed):
         "o Cargo.toml desse commit está na versão 0.1.0",
         "falta docs/releases/0.2.0.md nesse commit: feche a versão com `just release 0.2.0`",
         "o docs/releases/unreleased.md desse commit já tem mudanças que não estão na página da versão",
+        *(describe_page_of_another_version(page, "0.2.0") for page in PAGES_THAT_NAME_THE_LATEST_VERSION),
     ]
     assert list_tags(closed) == ""
 
@@ -168,6 +177,37 @@ def test_the_commit_decides_and_not_what_is_open_in_the_folder(closed):
     (closed / "docs/releases/0.1.0.md").unlink()
     add_a_change(closed)
     assert create_tag(closed, "0.1.0", "HEAD") == []
+
+
+@pytest.mark.parametrize(
+    "line", [" ainda não lançada", " `0.0.9`, e a outra parte ainda não\n  lançada", " Ainda não lançada", ""]
+)
+def test_a_bug_without_a_version_is_refused(closed, line):
+    bugs = closed / "docs/bugs"
+    bugs.mkdir()
+    (bugs / "README.md").write_text('- **Versão:** `X.Y.Z` ou "ainda não lançada"\n', encoding="utf-8")
+    known = "- **Versão:** `0.1.0-rc.0`\n\nEla ainda não lançada.\n\n- **Versão:** não há\n"
+    (bugs / "ção.md").write_text(known, encoding="utf-8")
+    (bugs / "lists.md").write_text(f"{known}- **Versão:**{line}\n", encoding="utf-8")
+    commit_all(closed)
+    set_main_on_github(closed)
+    assert create_tag(closed, "0.1.0", "HEAD") == [
+        "docs/bugs/lists.md tem um bug sem o número da versão nesse commit: se o conserto sai na 0.1.0, ponha o número; "
+        "se entrou depois de fechá-la, passe o commit que a fechou"
+    ]
+    assert list_tags(closed) == ""
+
+
+def test_a_page_of_another_version_is_refused(closed):
+    readme, guide = PAGES_THAT_NAME_THE_LATEST_VERSION
+    (closed / readme).write_text("A atual é a v0.1.0-rc.4.\n", encoding="utf-8")
+    (closed / guide).unlink()
+    commit_all(closed)
+    set_main_on_github(closed)
+    assert create_tag(closed, "0.1.0", "HEAD") == [
+        describe_page_of_another_version(page, "0.1.0") for page in (readme, guide)
+    ]
+    assert list_tags(closed) == ""
 
 
 def test_an_existing_tag_is_not_replaced(closed):

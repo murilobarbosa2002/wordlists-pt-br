@@ -89,7 +89,7 @@ gh pr create --repo murilobarbosa2002/wordlists-pt-br
 | `just test` | `cargo test --workspace` |
 | `just lists` | `wlbr-lists verify`, `wlbr-lists generate --check` e `wlbr-lists combine --check` |
 | `just changelog-index` | Refaz o `CHANGELOG.md` a partir de `docs/releases` |
-| `just changelog-check` | Confere o formato das páginas de `docs/releases` e se o índice está em dia |
+| `just changelog-check` | Confere o formato das páginas de `docs/releases`, se o índice está em dia e se o `README.md` e a página de usar as listas citam a última versão |
 | `just hooks` | Os hooks da etapa de commit, em todos os arquivos, menos o que recusa commit na `main`. O gitleaks, o bloqueio de nomes de clientes e o limite de 2 MB leem só o que está no stage. Os hooks de mensagem e de envio rodam no commit e no push |
 | `just audit` | `cargo deny check` e `cargo audit` |
 | `just site` | Monta o [site da documentação](documentation-site.md) em `target/site/html` |

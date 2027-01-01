@@ -6,7 +6,8 @@ Aceito (2026-12-23). Emendado (2026-12-25): a pasta `docs/bugs` passou a existir
 de PR pedem a entrada. Emendado (2026-12-28): a entrada diz também a primeira versão com o conserto, e os bugs do
 `wlbr target` ganham uma página própria. Emendado (2026-12-29): a senha que ainda vai para a lista do alvo só fica numa
 issue quando a tabela do ADR-0017 manda. Emendado (2026-12-30): o limite fica escrito em [a lista do
-alvo](../guide/target-list.md), e não mais no `README.md`. A decisão é a mesma.
+alvo](../guide/target-list.md), e não mais no `README.md`. Emendado (2026-12-31): o `just release` escreve o número da
+versão nas entradas, e o `just tag` recusa a que não tem um número nem "não há". A decisão é a mesma.
 
 ## Contexto
 
@@ -32,7 +33,7 @@ próximo hook ou o próximo teste não descobre isso lendo o código.
 
 - Cada correção custa mais uma entrada, além do changelog. Quem usa uma versão antiga descobre pela entrada se o
   conserto já está nela.
-- Fechar uma versão custa mais um passo: trocar "ainda não lançada" pelo número. Nada confere isso sozinho.
+- Uma entrada nova diz "ainda não lançada", e fechar a versão troca isso pelo número.
 - [`docs/bugs`](../bugs/README.md) começa com os bugs corrigidos antes de a pasta existir.
 - Nenhuma ferramenta cobra a entrada. A skill `record-change` e o modelo de PR a pedem, e a revisão confere.
 
