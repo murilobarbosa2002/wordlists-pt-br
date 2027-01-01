@@ -64,7 +64,22 @@ Para continuar com a lista geral, junte as duas, com a do alvo na frente. A gera
 awk '!visto[$0]++' alvo-sem-acoes.txt ../wordlists-pt-br/lists/content/directories.txt | grep -viEf ../wordlists-pt-br/lists/actions.grep > alvo-e-geral.txt
 ```
 
-O ganho sobre a lista geral ainda não foi medido.
+### Quanto ela acha
+
+No [ensaio com três sistemas abertos](../../README.md#em-sistemas-instalados), metade das rotas da navegação, sorteada, montou a lista do alvo. Só contaram as rotas que essa metade não tinha, nem com um número no fim: `os/visualizar` não conta se ela tinha `os/visualizar/5`. As duas listas rodaram com login, com o mesmo número de linhas e sem os nomes de ação, na raiz e nas pastas que a metade mostrava. Os números são a mediana de 200 sorteios:
+
+| Sistema | Linhas de cada lista | Rotas novas com a do alvo | Rotas novas com a geral | Sorteios em que a do alvo achou mais |
+| --- | --- | --- | --- | --- |
+| SAPL 3.1.165 | 166 | 25 | 8 | 200 |
+| MapOS 6.0.0 | 23 | 6 | 5 | 83, com 48 empates |
+| i-Educar 2.11.0 | 285 | 4 | 10 | 0 |
+
+- **O comando acima roda só na raiz,** e ali as duas acham menos: na mediana, 7 rotas novas contra 6 da geral no SAPL, nenhuma no MapOS e 1 contra 4 no i-Educar. Rode a lista também em cada pasta já vista, como em `https://alvo.exemplo/index.php/FUZZ`, menos nas que respondem a qualquer nome.
+- **Ela rende onde os nomes se repetem entre as pastas.** No SAPL, a maior parte das rotas novas é da API, que usa os mesmos nomes dos cadastros.
+- **Ela não troca o final de um nome.** No i-Educar, 188 das 394 rotas acabam em `_lst`, `_det` ou `_cad`, como `educar_aluno_lst.php`. As [variações](#o-tamanho-e-a-ordem) mudam o plural, o hífen e a extensão, e não levam de um final a outro.
+- **Continue com a geral, como acima.** Com a navegação inteira, só a do alvo achou 29 rotas novas no SAPL, 1 no i-Educar e nenhuma no MapOS. Só as 875 linhas da `-top1k` sem ações acharam 11, 10 e 15.
+- **Sorteando módulos inteiros,** e não rotas, a metade deixa de mostrar as pastas do resto, e a geral achou mais: na mediana, 7 contra 6 no SAPL, 2 contra 1 no MapOS e 7 contra 1 no i-Educar.
+- **Contando também a tela já vista com um número,** seriam 38 rotas contra 8 no SAPL e 11 contra 5 no MapOS. As regras publicadas antes da medição não diziam o que fazer com esse caso.
 
 ## O que ele lê
 

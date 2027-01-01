@@ -30,7 +30,7 @@ Um nome genérico, como `console`, aparece em mais de um arquivo.
 - **Algumas rotas agem com uma simples visita.** Leia o arquivo antes de rodá-lo num sistema em produção e tire o que tiver cara de tarefa agendada (`cron`), saída (`logout`), exclusão, cancelamento, emissão de cobrança ou de nota, instalação, atualização, desconexão, limpeza, reinício ou desligamento (`shutdown`, `restart`, `quit`). As versões atuais costumam exigir POST para isso, mas as antigas nem sempre. O comando `grep -viEf lists/actions.grep lists/frameworks/glpi.txt > glpi-sem-acoes.txt` tira os nomes que conhecemos, e os arquivos de uma pasta `install/` e a tela `setup/` do phpMyAdmin saem com eles.
 - **Algumas rotas são pesadas ou devolvem segredos.** É o caso das que geram despejo de memória ou perfil de execução. Só as use com autorização expressa para isso.
 - **Algumas rotas devolvem dados pessoais.** Cadastros de clientes, alunos e servidores costumam pedir login. Se um deles responder sem pedir, pare na primeira evidência, não guarde a resposta e avise o responsável pelo sistema.
-- **Nenhum caminho foi testado num sistema real.** A lista diz onde o produto costuma responder, segundo a documentação ou o código dele. A versão instalada pode ser outra.
+- **Só três arquivos foram testados num sistema instalado:** `br/mapos`, `br/sapl` e `br/i-educar`, num [ensaio](../../README.md#em-sistemas-instalados) na própria máquina. Na raiz, com login e sem os nomes de ação, acharam rota 7 de 28 linhas, 44 de 56 e 20 de 27. Os outros dizem onde o produto costuma responder, segundo a documentação ou o código dele. A versão instalada pode ser outra.
 
 ## Arquivos
 

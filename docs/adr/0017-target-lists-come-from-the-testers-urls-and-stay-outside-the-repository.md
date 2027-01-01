@@ -32,6 +32,12 @@ para a colada à coluna do método, quando o caminho está na coluna seguinte, c
 sem o base64, porque quem salva o histórico não escolhe a forma pensando na lista. O preço é que, sem o `--host`, entram
 também nomes de sites de terceiros que a página cita. Fica de fora só o que não é texto, como uma imagem. O base64 é
 decodificado por um código do próprio `wlbr`, para o programa publicado não ganhar uma dependência por 30 linhas.
+Emendado (2026-12-31): o ganho sobre a lista geral foi medido em três sistemas abertos, com o mesmo número de linhas para
+as duas ([os números](../guide/target-list.md#quanto-ela-acha)). A do alvo achou mais com clareza só no SAPL. No MapOS
+foi quase o mesmo, e no i-Educar, menos. O ensaio pedia a revisão se ela não achasse mais em pelo menos dois dos três, e
+por isso o caso foi revisto. A decisão fica, porque a lista do alvo se soma à geral, e não a substitui: no SAPL, ela
+achou 29 rotas novas que as 875 linhas da `-top1k` sem as ações não acham. No i-Educar foi 1, com 500 linhas, e no
+MapOS, nenhuma, com 34.
 
 ## Contexto
 
@@ -108,5 +114,5 @@ Nada confere esta conta, e o script que a fez não está no repositório.
 
 ## Rever quando
 
-Uma medição mostrar que a lista do alvo não acha mais do que a geral, ou quem testa precisar de uma fonte de URLs dentro
-do próprio `wlbr`.
+Outra medição, com três sistemas ou mais, não achar nenhum em que a lista do alvo dê rotas novas que a geral não dá, ou
+quem testa precisar de uma fonte de URLs dentro do próprio `wlbr`.
