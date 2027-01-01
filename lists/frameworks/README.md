@@ -7,13 +7,15 @@ Todos são [MIT](../../LICENSE), escritos a partir de documentação oficial e d
 ## Como usar
 
 ```bash
-# Uma tecnologia
-ffuf -w lists/frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
+# Uma tecnologia, a 3 pedidos por segundo
+ffuf -w lists/frameworks/laravel.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/FUZZ
 
 # Várias de uma vez, sem repetir termos
-awk '!visto[$0]++' lists/frameworks/spring-boot.txt lists/frameworks/api-docs.txt lists/frameworks/exposed-*.txt > alvo.txt
-ffuf -w alvo.txt -u https://alvo.exemplo/FUZZ
+awk '!visto[$0]++' lists/frameworks/spring-boot.txt lists/frameworks/api-docs.txt lists/frameworks/exposed-*.txt > tecnologias.txt
+ffuf -w tecnologias.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/FUZZ
 ```
+
+Em produção, tire antes os nomes de ação. Isso, as opções do `ffuf` e o teste com login estão em [usar as listas num teste](../../docs/guide/using-the-lists.md).
 
 Não sabe qual é a tecnologia? Comece por `lists/content/directories-first-pass.txt`: em 150 linhas, ela traz caminhos que revelam as stacks mais comuns, de um, como `jenkins`, a sete, do Laravel. Para saber que arquivo usar em seguida, procure o caminho que respondeu:
 
@@ -30,7 +32,7 @@ Um nome genérico, como `console`, aparece em mais de um arquivo.
 - **Algumas rotas agem com uma simples visita.** Leia o arquivo antes de rodá-lo num sistema em produção e tire o que tiver cara de tarefa agendada (`cron`), saída (`logout`), exclusão, cancelamento, emissão de cobrança ou de nota, instalação, atualização, desconexão, limpeza, reinício ou desligamento (`shutdown`, `restart`, `quit`). As versões atuais costumam exigir POST para isso, mas as antigas nem sempre. O comando `grep -viEf lists/actions.grep lists/frameworks/glpi.txt > glpi-sem-acoes.txt` tira os nomes que conhecemos, e os arquivos de uma pasta `install/` e a tela `setup/` do phpMyAdmin saem com eles.
 - **Algumas rotas são pesadas ou devolvem segredos.** É o caso das que geram despejo de memória ou perfil de execução. Só as use com autorização expressa para isso.
 - **Algumas rotas devolvem dados pessoais.** Cadastros de clientes, alunos e servidores costumam pedir login. Se um deles responder sem pedir, pare na primeira evidência, não guarde a resposta e avise o responsável pelo sistema.
-- **Só três arquivos foram testados num sistema instalado:** `br/mapos`, `br/sapl` e `br/i-educar`, num [ensaio](../../README.md#em-sistemas-instalados) na própria máquina. Na raiz, com login e sem os nomes de ação, acharam rota 7 de 28 linhas, 44 de 56 e 20 de 27. Os outros dizem onde o produto costuma responder, segundo a documentação ou o código dele. A versão instalada pode ser outra.
+- **Só três arquivos foram testados num sistema instalado:** `br/mapos`, `br/sapl` e `br/i-educar`, num [ensaio](../../docs/guide/using-the-lists.md#quanto-as-listas-acham) na própria máquina. Na raiz, com login e sem os nomes de ação, acharam rota 7 de 28 linhas, 44 de 56 e 20 de 27. Os outros dizem onde o produto costuma responder, segundo a documentação ou o código dele. A versão instalada pode ser outra.
 
 ## Arquivos
 

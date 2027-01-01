@@ -11,7 +11,7 @@ Tudo aqui aparece também no [site da documentação](https://murilobarbosa2002.
 
 ## Por onde começar
 
-- Para usar as listas num teste: o [`README.md`](../README.md#uso-das-listas) e as [listas por tecnologia](../lists/frameworks/README.md).
+- Para usar as listas num teste: [o passo a passo](guide/using-the-lists.md) e as [listas por tecnologia](../lists/frameworks/README.md).
 - Para montar uma lista com as URLs do seu teste: [a lista do alvo](guide/target-list.md) e [como instalar o
   `wlbr`](guide/install.md).
 - Para montar a máquina e rodar o projeto: [setup](contributing/setup.md).
@@ -30,6 +30,7 @@ Para quem está num teste.
 
 | Arquivo | O que é |
 | --- | --- |
+| [`guide/using-the-lists.md`](guide/using-the-lists.md) | **Usar as listas num teste.** Que lista rodar, em que ordem e quanto tempo leva, o que tirar antes, o teste com login, o site que responde igual a tudo, uma API e quanto as listas acharam |
 | [`guide/install.md`](guide/install.md) | **Instalar o `wlbr`.** Baixar, conferir, pôr no `PATH` e compilar |
 | [`guide/target-list.md`](guide/target-list.md) | **A lista do alvo.** Os comandos do `wlbr target`, o que ler antes de usar a lista, o que ele aponta e o que pode passar |
 

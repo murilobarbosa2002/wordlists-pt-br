@@ -284,10 +284,14 @@ fn a_name_that_only_looks_like_an_action_stays() {
 
 #[test]
 fn no_example_sends_parameters_from_a_list_with_actions() {
-    for page in ["README.md", "docs/guide/target-list.md"] {
+    let guides = ["docs/guide/using-the-lists.md", "docs/guide/target-list.md"];
+    for page in guides.into_iter().chain(["README.md"]) {
         let text = read(page);
         let with_parameters = || text.lines().filter(|line| line.contains("?FUZZ="));
-        assert_ne!(with_parameters().count(), 0, "{page}");
+        assert!(
+            with_parameters().count() > 0 || !guides.contains(&page),
+            "{page}"
+        );
         for line in with_parameters() {
             assert!(line.contains("sem-acoes"), "{page}: {line}");
         }

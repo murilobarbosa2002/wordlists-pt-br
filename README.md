@@ -28,7 +28,7 @@ Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de
 | `vocabulary/sectors/` | Fonte dos caminhos, escrita à mão: um núcleo comum a todo sistema, ordenado por uso (`00-core.txt`), caminhos que revelam a tecnologia do alvo (`02-stack-markers.txt`), financeiro, saúde, educação, e-commerce, governo, RH, ERP, infraestrutura brasileira e as ações (`01-actions.txt`) | Existe |
 | `vocabulary/seeds/` | Fonte dos nomes de parâmetro, escrita à mão: os comuns e os de produtos e integrações | Existe |
 | `third-party/` | As duas listas de terceiros, sem alteração, cada uma com a sua licença | Existe |
-| `lists/api/`, `lists/subdomains/` | Endpoints de API e subdomínios | Planejado |
+| `lists/subdomains/` | Subdomínios ([#201](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/201)) | Planejado |
 
 A lista de caminhos sai nesta ordem: o núcleo, as ações, os caminhos que revelam a tecnologia, os setores e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
 
@@ -36,73 +36,29 @@ A `directories-first-pass.txt` é outra seleção, para a primeira passada em ca
 
 ## Uso das listas
 
-As listas são arquivos de texto deste repositório, e não vêm no pacote do `wlbr`. Baixe tudo com o `git`:
+As listas são arquivos de texto deste repositório, e não vêm no pacote do `wlbr`. No Linux, no WSL ou no Git Bash:
 
 ```bash
 git clone https://github.com/murilobarbosa2002/wordlists-pt-br.git
-cd wordlists-pt-br
-```
 
-O repositório usa o formato SHA-256 do Git, que um Git anterior ao 2.29 não lê. Nesse caso, baixe o [zip da `main`](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/heads/main.zip).
+# Uma pasta para o teste, fora do clone, que é público
+mkdir teste && cp -r wordlists-pt-br/lists teste/ && cd teste
 
-Para citar num relatório a lista que você usou, fixe a versão: o [zip do código da 0.1.0-rc.4](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.4.zip) traz as listas dela, e no clone o comando é `git switch --detach v0.1.0-rc.4`.
-
-**Antes de rodar em produção:** as listas têm nomes de ação, como `excluir`, `delete`, `reset` e `logout-all`, e eles já aparecem entre as primeiras linhas. Num sistema mal feito, uma simples visita pode executar a ação ou encerrar a sua sessão. Vale também para um parâmetro: em sistemas antigos, `clientes?excluir=1` apaga o cadastro 1. Tire esses nomes antes, ou combine o uso deles com o responsável pelo sistema. A `directories-first-pass.txt` já vem sem os que conhecemos. Um comando só serve a qualquer outra lista, a de caminhos, a de parâmetros, a de uma tecnologia ou a do alvo:
-
-```bash
+# Tira da lista os nomes que executam uma ação, como excluir e logout
 grep -viEf lists/actions.grep lists/content/directories-top1k.txt > sem-acoes.txt
-grep -viEf lists/actions.grep lists/parameters/parameters.txt > parametros-sem-acoes.txt
+
+# Primeira passada: 150 nomes, a 3 por segundo
+ffuf -w lists/content/directories-first-pass.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/FUZZ
+
+# Depois, os nomes mais prováveis, na raiz e em cada pasta que você já viu, menos a de uma ação, como clientes/excluir/
+ffuf -w sem-acoes.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/FUZZ
+ffuf -w sem-acoes.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/index.php/FUZZ
 ```
 
-O primeiro tira 125 das 1.000 linhas. Para ver na tela o que ele tira, sem gravar nada:
+- **Nomes de ação:** num sistema mal feito, uma simples visita a `excluir` ou `logout` executa a ação. O filtro tira os que conhecemos, e não todos: leia a lista antes de rodá-la em produção.
+- **Arquivos com segredo:** as listas pedem também arquivos como `.env` e `dump.sql`. Se um deles responder, pare na primeira evidência, não guarde a resposta e avise o responsável pelo sistema.
 
-```bash
-grep -iEf lists/actions.grep lists/content/directories-top1k.txt
-```
-
-O filtro procura a raiz do verbo, e por isso pega `gerar-boleto`, `gera_boleto.php`, `cancelaPedido` e `restoreBackup`. Os nomes que só mostram algo ficam, como `listar`. Dos de formulário, `edit`, `new` e `novo` ficam, e `create`, `editar` e `cadastrar` saem, porque em alguns sistemas gravam na hora. Ele também tira algum nome que não age, como `pagar-me`, e nenhum filtro conhece toda ação de um sistema, como `sangria.php` ou `clone.php`: leia o que ficou antes de rodar. No Windows, use o Git Bash ou o WSL. O arquivo não existe nas versões até a `0.1.0-rc.3`: quem fixou uma delas usa o da `main`.
-
-Nos exemplos abaixo, a `sem-acoes.txt` e a `parametros-sem-acoes.txt` são as duas listas desse comando. Os que usam `directories.txt`, `laravel.txt` ou a lista combinada pedem a lista inteira: em produção, passe cada uma pelo filtro antes, com outro nome de saída.
-
-**Arquivos com segredo:** a primeira passada e a `-top1k.txt` pedem também arquivos que podem trazer senhas ou dados pessoais, como `.env`, `actuator/env`, `backup.zip` e `dump.sql`. Se um deles responder, pare na primeira evidência, não guarde a resposta e avise o responsável pelo sistema. As listas de `lists/frameworks/` pedem mais cuidado ainda: leia os [avisos delas](lists/frameworks/README.md#cuidados).
-
-```bash
-# Primeira passada: 150 linhas, a 3 por segundo (sem o -rate, o ffuf não limita a velocidade)
-ffuf -w lists/content/directories-first-pass.txt -rate 3 -u https://alvo.exemplo/FUZZ
-
-# Depois, as linhas mais prováveis, já sem os nomes de ação
-ffuf -w sem-acoes.txt -u https://alvo.exemplo/FUZZ
-
-# PHP antigo: sem a extensão, nomes como conexao e cadastro não são encontrados
-# (para nomes gerais em inglês, como lib e fonts, rode a lista combinada, abaixo)
-# Cada extensão repete a lista inteira: com estas cinco, são 6 vezes mais requisições
-ffuf -w lists/content/directories.txt -e .php,.bak,.old,.zip,.sql -u https://alvo.exemplo/FUZZ
-
-# Parâmetros: -ac descarta as respostas iguais às de um parâmetro inexistente. O valor não é um número, para um nome de
-# ação que escapou do filtro não achar o registro 1. Alguns só reagem ao 1, como debug: rode de novo com ele
-ffuf -w parametros-sem-acoes.txt -u "https://alvo.exemplo/pagina?FUZZ=zz9" -ac
-
-# Tecnologia conhecida: a lista dela
-ffuf -w lists/frameworks/laravel.txt -u https://alvo.exemplo/FUZZ
-
-# feroxbuster: sem as duas últimas opções, ele repete a lista em cada pasta achada, até 4 níveis,
-# e visita os links das páginas, inclusive os de sair e de excluir
-feroxbuster -u https://alvo.exemplo -w sem-acoes.txt --no-recursion --dont-extract-links
-```
-
-Para cobertura máxima, use a lista combinada. Ela começa por esta lista e continua com o `raft` e com a do SecLists. São cerca de 32.900 linhas, contra cerca de 2.000 da lista deste projeto, então ela faz cerca de 16 vezes mais requisições. Ela não inclui os arquivos de `lists/frameworks/`:
-
-```bash
-ffuf -w lists/combined/directories.txt -u https://alvo.exemplo/FUZZ
-```
-
-Para usar com outra lista sua, junte as duas num arquivo só, com esta na frente. Passar duas opções `-w` ao `ffuf` não soma as listas: multiplica o número de requisições.
-
-```bash
-awk '!visto[$0]++' lists/content/directories.txt minha-lista.txt > juntas.txt
-```
-
-No Burp Intruder, carregue o arquivo como lista de payloads simples. Em "Payload encoding", confira se a `/` não é codificada: com `%2F` no lugar dela, um caminho como `.git/HEAD` pode não ser encontrado.
+**O passo a passo está em [usar as listas num teste](docs/guide/using-the-lists.md):** que lista escolher e quanto tempo cada uma leva, o teste com login, o site que responde igual a tudo, uma API, os parâmetros, o `feroxbuster` e o Burp.
 
 ### Uma lista sob medida para o alvo
 
@@ -113,9 +69,7 @@ O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir da
 wlbr target --urls recon --host alvo.exemplo --max 500 --output alvo.txt
 ```
 
-Leia a lista antes de rodá-la ou de entregá-la a alguém: ela pode ter o nome de uma pessoa ou uma senha. Se o que você juntou pode ter senhas, passe a pasta no `--urls`, e não os arquivos dela nem a saída de outro comando por `|`, porque assim passam bem menos. Tire os nomes que executam uma ação, como `excluir` e `logout`, que aqui existem no alvo.
-
-Os comandos para isso, o que ele aponta e o que ainda pode passar estão em [a lista do alvo](docs/guide/target-list.md).
+Leia a lista antes de rodá-la ou de entregá-la a alguém: ela pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`. Os cuidados, o filtro das ações, o que ele aponta e o que ainda pode passar estão em [a lista do alvo](docs/guide/target-list.md).
 
 ## O CLI `wlbr`
 
@@ -150,9 +104,7 @@ O que esses números **não** dizem:
 
 ### Em sistemas instalados
 
-Ensaio de 31 de dezembro de 2026, com as listas e o `wlbr` da `main`, depois da `0.1.0-rc.4`. Foram três sistemas brasileiros de código aberto, instalados na própria máquina, sem internet e com dados inventados: MapOS 6.0.0, SAPL 3.1.165 e i-Educar 2.11.0. As [regras da conta](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/207#issuecomment-8266843672) foram publicadas antes da medição.
-
-Conta como achada a rota que existe no código do sistema e responde diferente de um nome inventado na mesma pasta, mesmo com um redirecionamento, um 401 ou um 404 próprio. Só entram as rotas que respondem sem número nem outro parâmetro. A tabela traz as achadas por um usuário com login, que cadastra e edita, mas não administra o sistema. São 875 linhas de cada lista: a `-top1k`, sem os nomes de ação, e o começo do `raft`.
+Ensaio de 31 de dezembro de 2026 com três sistemas brasileiros de código aberto, instalados na própria máquina, sem internet e com dados inventados: MapOS 6.0.0, SAPL 3.1.165 e i-Educar 2.11.0. A tabela traz as rotas achadas com login e 875 linhas de cada lista: a `-top1k`, sem os nomes de ação, e o começo do `raft`.
 
 | Sistema | Rotas que respondem | `-top1k`, só na raiz | `-top1k`, na raiz e nas pastas já vistas | `raft`, na raiz e nas mesmas pastas |
 | --- | --- | --- | --- | --- |
@@ -160,26 +112,12 @@ Conta como achada a rota que existe no código do sistema e responde diferente d
 | SAPL | 517 | 11 | 26, com 41 pastas | 4 |
 | i-Educar | 394 | 5 | 25, com 11 pastas | 18 |
 
-- **A raiz mostra pouco.** No MapOS, as telas ficam dentro de `index.php/`, e na raiz `clientes` dá 404. Cada pasta a mais são outros 875 pedidos, quase cinco minutos a 3 por segundo.
-- **As pastas já vistas** são as que apareceram ao seguir, com login, os links do sistema, menos as que respondem a qualquer nome: 11 no MapOS, 15 no SAPL e 1 no i-Educar.
-- **Parte das rotas os links já mostravam.** Sem elas, e sem as que eles mostravam com um número no fim, como `os/visualizar/5`, a `-top1k` achou 16, 14 e 11 rotas, e o `raft`, 3, 4 e 9.
-- **Sem login,** nas mesmas pastas, a `-top1k` achou as mesmas rotas no MapOS e no SAPL. No i-Educar achou só 3, porque quase tudo leva à tela de entrada. Quem não tem conta conhece menos pastas: no MapOS só vê a `index.php/`, e com ela são 16 rotas, e não 38.
-- **A primeira passada,** de 150 linhas, achou 1, 6 e 4 rotas na raiz e 13, 8 e 15 com as pastas. As 150 primeiras linhas da `-top1k` sem as ações acharam 14, 8 e 16 com as pastas.
-- **A lista do produto,** sem os nomes de ação e só na raiz, achou rota em 7 de 28 linhas no MapOS, 44 de 56 no SAPL e 20 de 27 no i-Educar. As três saíram do código desses mesmos sistemas.
-- **A lista do alvo,** com o mesmo número de linhas da `-top1k`, achou mais rotas novas no SAPL, quase o mesmo no MapOS e menos no i-Educar ([os números](docs/guide/target-list.md#quanto-ela-acha)).
-- **Respostas falsas:** sem login, o i-Educar manda quase qualquer nome para a tela de entrada, e o `ffuf` mostrou 869 das 875 linhas na raiz. O MapOS responde 403 a qualquer nome que comece por ponto ou acabe em `.sql`, `.json` ou `.xml`, e 17 das 23 linhas mostradas nele tinham a mesma resposta de um nome inventado. Com o `-ac`, sobraram 14 linhas no i-Educar e 3 no MapOS, com todas as rotas que a lista acha ali. No MapOS, ele escondeu também o que existe e está bloqueado com o mesmo 403, como a pasta `docs/` e o `composer.json`.
-- **As listas não mudaram nenhum cadastro,** nem com os nomes de ação, pedidos numa cópia descartável. Isso não prova que uma ação é inofensiva: no MapOS e no i-Educar esse usuário não podia excluir, nenhum nome levou o número de um registro, e os redirecionamentos não foram seguidos. Só navegar já pode gravar: no i-Educar, abrir uma tela criou um registro para o usuário.
+- **A raiz mostra pouco:** rode a lista também [nas pastas que você já viu](docs/guide/using-the-lists.md#em-cada-pasta-já-vista).
+- **Sem login, nas mesmas pastas,** a `-top1k` achou as mesmas rotas no MapOS e no SAPL, e só 3 no i-Educar. Mas quem não tem conta conhece menos pastas: no MapOS, seriam 16 rotas, e não 38.
+- **A lista do alvo,** com o mesmo número de linhas da `-top1k`, achou mais rotas novas no SAPL, quase o mesmo no MapOS e menos no i-Educar.
+- **São três instalações novas.** O resultado num sistema em produção pode ser outro.
 
-O que o ensaio **não** diz:
-
-- São três instalações novas, na configuração de fábrica ou perto dela. O i-Educar usou a do arquivo de exemplo dele, que liga o modo de depuração. O resultado num sistema em produção pode ser outro.
-- Ficaram fora da conta as rotas que pedem um número ou outro parâmetro (31 no MapOS, 1.434 no SAPL e 44 no i-Educar), as que respondem a esse usuário como a um nome inventado (4, 264 e 17) e as que deram erro do servidor (nenhuma, 31 e 19).
-- Das rotas que respondem, 75 no MapOS, 72 no SAPL e 14 no i-Educar têm nome de ação, que a lista filtrada não pede. Das 517 do SAPL, 141 são do painel do Django, que esse usuário não abre.
-- Nas pastas, quem fez os pedidos foi um script, sem limite de velocidade. Na raiz, em 7.994 pedidos, o `ffuf` a 3 por segundo mostrou os mesmos nomes, com o mesmo código, que o script sem limite.
-- No MapOS, a troca do cookie de sessão estava desligada: de fábrica, ela derruba a cada 5 minutos o cookie passado ao `ffuf`. Nas pastas, o limite da API dele, que de fábrica é de 300 pedidos por minuto, também estava desligado.
-- Não foram medidos os parâmetros, a lista combinada, as extensões com `-e`, o `feroxbuster` e a busca textual do SAPL.
-- O SAPL e o i-Educar serviram de referência para o vocabulário da lista de caminhos deste projeto, o que a ajuda neles.
-- Os scripts do ensaio não estão no repositório, então ninguém de fora refaz a conta sem escrevê-los.
+O que contou como rota achada, os outros números e o que não foi medido estão em [quanto as listas acham](docs/guide/using-the-lists.md#quanto-as-listas-acham).
 
 ## Aviso legal
 

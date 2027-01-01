@@ -130,8 +130,8 @@ uma página sobre o assunto.
   no `README.md` da pasta. Página nova entra no índice no mesmo commit.
 - Por que o projeto é como é: as decisões em [`docs/adr/`](./docs/adr/README.md).
 - O que já deu errado, por quê e como saber que não voltou: [`docs/bugs/`](./docs/bugs/README.md).
-- O que é o projeto, como usar as listas e o aviso legal: `README.md`. A lista do alvo e a instalação do `wlbr`:
-  [`docs/guide/`](./docs/guide/target-list.md). Como contribuir: `CONTRIBUTING.md`. Como reportar falha, inclusive dado
+- O que é o projeto e o aviso legal: `README.md`. Como usar as listas, a lista do alvo e a instalação do `wlbr`:
+  [`docs/guide/`](./docs/guide/using-the-lists.md). Como contribuir: `CONTRIBUTING.md`. Como reportar falha, inclusive dado
   pessoal achado numa lista: `SECURITY.md`.
 - O que mudou: [`docs/releases/`](./docs/releases/README.md), com `unreleased.md` e uma página por versão.
   `CHANGELOG.md` é só a tabela de índice, gerada por `just changelog-index`: nunca o edite à mão.
