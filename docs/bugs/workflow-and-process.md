@@ -345,7 +345,7 @@ scripts passaram. Nada roda essa página sozinho: uma mudança nela pede um test
 - **Data:** 2026-12-31
 - **Severidade:** média
 - **Commit:** `15960109`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -390,7 +390,7 @@ falham sem o conserto. Se o texto escrito é verdadeiro, nada confere.
 - **Data:** 2027-01-01
 - **Severidade:** média
 - **Commit:** `b6dd724d`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 

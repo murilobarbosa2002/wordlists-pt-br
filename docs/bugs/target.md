@@ -1181,7 +1181,7 @@ versão são um teste: rodá-los no programa antes de publicar achou o que as me
 - **Data:** 2026-12-30
 - **Severidade:** alta
 - **Commit:** `d0994977`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1242,7 +1242,7 @@ lugar de uma antiga precisa ser medida em tudo o que a antiga cobria.
 - **Data:** 2026-12-30
 - **Severidade:** média
 - **Commit:** `7313df62`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1291,7 +1291,7 @@ não só os nomes que voltam.
 - **Data:** 2026-12-30
 - **Severidade:** média
 - **Commit:** `57c60ead`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1350,7 +1350,7 @@ casos, tirá-la é melhor do que tapar um por um. E uma leitura nova deve somar 
 - **Data:** 2026-12-31
 - **Severidade:** baixa
 - **Commit:** `d6383b6b`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1409,7 +1409,7 @@ piorar.
 - **Data:** 2026-12-31
 - **Severidade:** média
 - **Commit:** `05da1bbe`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1467,7 +1467,7 @@ lugar um sinal que separa.
 - **Data:** 2026-12-31
 - **Severidade:** média
 - **Commit:** `2ed5575e`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1527,7 +1527,7 @@ apontado, e sete que ela não cita eram.
 - **Data:** 2026-12-31
 - **Severidade:** média
 - **Commit:** `dbfab3d4`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1599,7 +1599,7 @@ dependia da perda dele: conte os que somem com a senha preenchida e os que apare
 - **Data:** 2026-12-31
 - **Severidade:** alta
 - **Commit:** `6e1b3a6f`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1664,7 +1664,7 @@ sem o que ela tem de diferente, e olhe também o que ela põe a mais na lista.
 - **Data:** 2026-12-31
 - **Severidade:** média
 - **Commit:** `2d040916`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1722,7 +1722,7 @@ no código da ferramenta antes de escrever a regra.
 - **Data:** 2026-12-31
 - **Severidade:** média
 - **Commit:** `9c6dc248`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1783,7 +1783,7 @@ forma nova de requisição, e a trava contra senhas continuou só com a antiga.
 - **Data:** 2026-12-31
 - **Severidade:** média
 - **Commit:** `c4c4e802`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1839,7 +1839,7 @@ a lista. E quando uma linha é ambígua sozinha, procure quem a explica: a de ci
 - **Data:** 2026-12-31
 - **Severidade:** alta
 - **Commit:** `36f04228`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1889,7 +1889,7 @@ conserto calava também o aviso de uma chave num endereço do Postman.
 - **Data:** 2026-12-31
 - **Severidade:** média
 - **Commit:** `9f3c2d03`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
@@ -1933,7 +1933,7 @@ pulava a página inteira por causa de um só, e com ela a senha.
 - **Data:** 2026-12-31
 - **Severidade:** média
 - **Commit:** `00ce376f`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.5`
 
 ### O que aconteceu
 
