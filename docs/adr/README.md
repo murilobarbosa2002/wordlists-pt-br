@@ -35,6 +35,6 @@ assunto antes de propor uma mudança que vá contra ele.
 | [0020](0020-ready-lists-live-in-lists-and-handwritten-vocabulary-in-vocabulary.md) | As listas prontas ficam em lists/, e o vocabulário escrito à mão, em vocabulary/ | Emendado (2026-12-30) | 2026-12-26 |
 | [0021](0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md) | Uma tag assinada publica a versão, com hashes e atestado | Emendado (2026-12-29) | 2026-12-27 |
 | [0022](0022-the-documentation-site-is-built-from-docs-with-zensical.md) | O site da documentação é montado a partir de docs/, com o Zensical, no GitHub Pages | Aceito | 2026-12-27 |
-| [0023](0023-the-first-pass-list-is-a-separate-selection-without-actions.md) | A primeira passada tem uma lista própria, curta e sem os nomes que executam uma ação | Emendado (2026-12-30) | 2026-12-27 |
+| [0023](0023-the-first-pass-list-is-a-separate-selection-without-actions.md) | A primeira passada tem uma lista própria, curta e sem os nomes que executam uma ação | Emendado (2026-12-31) | 2026-12-27 |
 | [0024](0024-every-change-ships-with-its-documentation-up-to-date.md) | Toda mudança entra com a documentação dela em dia | Emendado (2026-12-30) | 2026-12-27 |
 | [0025](0025-the-profile-card-is-in-english-and-changes-with-the-project.md) | O card do perfil é em inglês e muda junto com o projeto | Aceito | 2026-12-28 |

@@ -3,7 +3,12 @@
 ## Status
 
 Aceito (2026-12-27). Emendado (2026-12-30): o `generate` é do `wlbr-lists`
-([ADR-0019](0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md)). A decisão é a mesma.
+([ADR-0019](0019-the-library-only-has-rules-and-the-program-lives-in-src-bin-wlbr.md)). A decisão é a mesma. Emendado
+(2026-12-31): a medição com sistemas instalados, que pedia a revisão, foi feita com o MapOS, o SAPL e o i-Educar. Na raiz
+e nas pastas já vistas, a lista achou 13, 8 e 15 rotas, e as 150 primeiras linhas da `-top1k` sem as ações, 14, 8 e 16
+([o ensaio](../../README.md#em-sistemas-instalados)). Só ela achou 5 rotas, como `api/docs` e `_ignition/health-check`,
+que mostram a tecnologia, e só as 150 linhas acharam 7. A decisão é a mesma, porque a diferença é pequena e os nomes de
+ação ficam de fora sem precisar do filtro.
 
 ## Contexto
 
@@ -41,5 +46,5 @@ Três caminhos foram descartados:
 
 ## Rever quando
 
-Houver uma medição pública com sistemas instalados, e não só com o código deles, ou `02-stack-markers.txt` passar de 120
-termos.
+Outra medição com sistemas instalados mostrar que a lista acha menos de três quartos do que acha o começo da
+`-top1k` sem as ações, ou `02-stack-markers.txt` passar de 120 termos.

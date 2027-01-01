@@ -10,7 +10,7 @@
   cor, sem deixar passar a senha dela. As rotas da tela do `gobuster`, do `nmap`, também no XML dele, e do `nikto`
   entram na lista, e as de um log em colunas ao lado de uma senha e as de uma coleção do Postman também, e o XML do Burp
   em base64 é lido como o outro. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos
-  caminhos não deram nome.
+  caminhos não deram nome. O `README.md` diz também o que as listas acharam em três sistemas instalados.
 
 ## Alterado
 
@@ -502,3 +502,27 @@ rotas, credenciais e senhas, a com os bytes e a com o acento dão os mesmos nome
 no XML.
 
 **Para quem usa:** uma rota com acento achada pelo `nmap` entra inteira na lista.
+
+## Documentação
+
+### O README diz o que as listas acham num sistema instalado
+
+O `README.md` só trazia a comparação com as rotas de projetos públicos e avisava que nenhum teste contra um alvo tinha
+sido feito. Agora ele traz também o ensaio com o MapOS 6.0.0, o SAPL 3.1.165 e o i-Educar 2.11.0, instalados na própria
+máquina.
+
+**Por quê.** Quem usa as listas num teste precisa saber quanto elas acham, e a decisão da lista do alvo mandava rever o
+caso se ela não achasse mais que a geral.
+
+**O que foi medido.** A primeira passada, a `-top1k` sem as ações, a lista de cada produto, a do alvo e o começo do
+`raft`, na raiz e nas pastas que a navegação mostrou, com e sem login. Na raiz, a `-top1k` achou 1, 11 e 5 rotas; com as
+pastas, 38, 26 e 25. Com o mesmo número de linhas da geral, a lista do alvo achou mais rotas novas no SAPL, quase o mesmo
+no MapOS e menos no i-Educar.
+
+**Onde está.** `README.md`, em "Em sistemas instalados", e `docs/guide/target-list.md`, em "Quanto ela acha". O
+[ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) e o
+[ADR-0023](../adr/0023-the-first-pass-list-is-a-separate-selection-without-actions.md) foram revistos com esses números e
+continuam valendo.
+
+**Limites.** São três instalações novas, com dados inventados. Os scripts do ensaio não estão no repositório, e nada
+confere os números. O ensaio foi feito com a `main`, e não com um pré-lançamento.

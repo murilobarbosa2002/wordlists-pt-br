@@ -127,6 +127,10 @@ Quem gera e confere as listas deste repositório é outro programa, o `wlbr-list
 
 ## Resultados
 
+São duas medidas: quanto das rotas de um projeto a lista contém, e quantas rotas ela acha num sistema instalado.
+
+### Contra as rotas de projetos públicos
+
 Medição de dezembro de 2026, com as rotas de 1.089 projetos brasileiros públicos no GitHub, em PHP, JavaScript, C#, Python, Java, Go e Ruby. Metade deles serviu para escolher e ordenar os termos. Os números abaixo vêm da outra metade, 545 projetos que não participaram da escolha: quanto das rotas de cada projeto a lista contém, em média. A amostra não é publicada, então ninguém de fora refaz a conta.
 
 | Primeiras linhas | Esta lista | `raft-medium-directories` |
@@ -139,10 +143,43 @@ Medição de dezembro de 2026, com as rotas de 1.089 projetos brasileiros públi
 
 O que esses números **não** dizem:
 
-- Eles comparam listas entre si. Não preveem quantos caminhos serão achados num sistema em produção, e nenhum teste contra um alvo foi feito.
+- Eles comparam listas entre si. Não preveem quantos caminhos serão achados num sistema em produção.
 - Muitos dos projetos são pequenos, e a busca por tema (agendamento, clínica, condomínio) favorece o vocabulário desses temas.
 - PHP sem framework continua sendo o caso mais difícil: os nomes de arquivo são compostos e quase únicos, como `cadastrar_produto.php`.
 - Os arquivos de `lists/frameworks/` não entram na conta: a medição usa as rotas que cada projeto escreve, e não as do produto que ele instala.
+
+### Em sistemas instalados
+
+Ensaio de 31 de dezembro de 2026, com as listas e o `wlbr` da `main`, depois da `0.1.0-rc.4`. Foram três sistemas brasileiros de código aberto, instalados na própria máquina, sem internet e com dados inventados: MapOS 6.0.0, SAPL 3.1.165 e i-Educar 2.11.0. As [regras da conta](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/207#issuecomment-8266843672) foram publicadas antes da medição.
+
+Conta como achada a rota que existe no código do sistema e responde diferente de um nome inventado na mesma pasta, mesmo com um redirecionamento, um 401 ou um 404 próprio. Só entram as rotas que respondem sem número nem outro parâmetro. A tabela traz as achadas por um usuário com login, que cadastra e edita, mas não administra o sistema. São 875 linhas de cada lista: a `-top1k`, sem os nomes de ação, e o começo do `raft`.
+
+| Sistema | Rotas que respondem | `-top1k`, só na raiz | `-top1k`, na raiz e nas pastas já vistas | `raft`, na raiz e nas mesmas pastas |
+| --- | --- | --- | --- | --- |
+| MapOS | 254 | 1 | 38, com 9 pastas | 12 |
+| SAPL | 517 | 11 | 26, com 41 pastas | 4 |
+| i-Educar | 394 | 5 | 25, com 11 pastas | 18 |
+
+- **A raiz mostra pouco.** No MapOS, as telas ficam dentro de `index.php/`, e na raiz `clientes` dá 404. Cada pasta a mais são outros 875 pedidos, quase cinco minutos a 3 por segundo.
+- **As pastas já vistas** são as que apareceram ao seguir, com login, os links do sistema, menos as que respondem a qualquer nome: 11 no MapOS, 15 no SAPL e 1 no i-Educar.
+- **Parte das rotas os links já mostravam.** Sem elas, e sem as que eles mostravam com um número no fim, como `os/visualizar/5`, a `-top1k` achou 16, 14 e 11 rotas, e o `raft`, 3, 4 e 9.
+- **Sem login,** nas mesmas pastas, a `-top1k` achou as mesmas rotas no MapOS e no SAPL. No i-Educar achou só 3, porque quase tudo leva à tela de entrada. Quem não tem conta conhece menos pastas: no MapOS só vê a `index.php/`, e com ela são 16 rotas, e não 38.
+- **A primeira passada,** de 150 linhas, achou 1, 6 e 4 rotas na raiz e 13, 8 e 15 com as pastas. As 150 primeiras linhas da `-top1k` sem as ações acharam 14, 8 e 16 com as pastas.
+- **A lista do produto,** sem os nomes de ação e só na raiz, achou rota em 7 de 28 linhas no MapOS, 44 de 56 no SAPL e 20 de 27 no i-Educar. As três saíram do código desses mesmos sistemas.
+- **A lista do alvo,** com o mesmo número de linhas da `-top1k`, achou mais rotas novas no SAPL, quase o mesmo no MapOS e menos no i-Educar ([os números](docs/guide/target-list.md#quanto-ela-acha)).
+- **Respostas falsas:** sem login, o i-Educar manda quase qualquer nome para a tela de entrada, e o `ffuf` mostrou 869 das 875 linhas na raiz. O MapOS responde 403 a qualquer nome que comece por ponto ou acabe em `.sql`, `.json` ou `.xml`, e 17 das 23 linhas mostradas nele tinham a mesma resposta de um nome inventado. Com o `-ac`, sobraram 14 linhas no i-Educar e 3 no MapOS, com todas as rotas que a lista acha ali. No MapOS, ele escondeu também o que existe e está bloqueado com o mesmo 403, como a pasta `docs/` e o `composer.json`.
+- **As listas não mudaram nenhum cadastro,** nem com os nomes de ação, pedidos numa cópia descartável. Isso não prova que uma ação é inofensiva: no MapOS e no i-Educar esse usuário não podia excluir, nenhum nome levou o número de um registro, e os redirecionamentos não foram seguidos. Só navegar já pode gravar: no i-Educar, abrir uma tela criou um registro para o usuário.
+
+O que o ensaio **não** diz:
+
+- São três instalações novas, na configuração de fábrica ou perto dela. O i-Educar usou a do arquivo de exemplo dele, que liga o modo de depuração. O resultado num sistema em produção pode ser outro.
+- Ficaram fora da conta as rotas que pedem um número ou outro parâmetro (31 no MapOS, 1.434 no SAPL e 44 no i-Educar), as que respondem a esse usuário como a um nome inventado (4, 264 e 17) e as que deram erro do servidor (nenhuma, 31 e 19).
+- Das rotas que respondem, 75 no MapOS, 72 no SAPL e 14 no i-Educar têm nome de ação, que a lista filtrada não pede. Das 517 do SAPL, 141 são do painel do Django, que esse usuário não abre.
+- Nas pastas, quem fez os pedidos foi um script, sem limite de velocidade. Na raiz, em 7.994 pedidos, o `ffuf` a 3 por segundo mostrou os mesmos nomes, com o mesmo código, que o script sem limite.
+- No MapOS, a troca do cookie de sessão estava desligada: de fábrica, ela derruba a cada 5 minutos o cookie passado ao `ffuf`. Nas pastas, o limite da API dele, que de fábrica é de 300 pedidos por minuto, também estava desligado.
+- Não foram medidos os parâmetros, a lista combinada, as extensões com `-e`, o `feroxbuster` e a busca textual do SAPL.
+- O SAPL e o i-Educar serviram de referência para o vocabulário da lista de caminhos deste projeto, o que a ajuda neles.
+- Os scripts do ensaio não estão no repositório, então ninguém de fora refaz a conta sem escrevê-los.
 
 ## Aviso legal
 
