@@ -13,8 +13,9 @@ Convenções completas em `docs/contributing`: `architecture.md`, `design-princi
 
 - Nomes de arquivo, pasta, função, tipo e variável em inglês, por extenso. O código não tem comentários, nem `//` nem
   `///` nem `//!`: o nome e o teste explicam. O motivo de um `#[allow]` vai em `reason = "..."`.
-- `unsafe` é proibido (lint do workspace). Nenhum `unwrap` nem `expect` fora de testes, menos numa regex fixa dentro de
-  um `LazyLock`: o erro sobe com `?` e `anyhow::Context`, e uma leitura que falhou não vira uma lista vazia.
+- `unsafe` é proibido (lint do workspace). Nenhum `unwrap` nem `expect` fora de testes, menos num valor fixo dentro
+  de um `LazyLock`, como uma regex: o erro sobe com `?` e `anyhow::Context`, e uma leitura que falhou não vira uma
+  lista vazia.
 - A biblioteca só tem regras: texto entra, dado sai. O `clippy` recusa disco, tela, rede, ambiente e relógio nela, pela
   lista do `clippy.toml`. O que lê, grava e diz fica no arquivo do comando, em `src/bin/wlbr` ou `src/bin/wlbr-lists`, e
   o `main.rs` só despacha. Nenhum dos dois usa a rede.

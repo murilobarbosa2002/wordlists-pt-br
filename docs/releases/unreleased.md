@@ -7,12 +7,11 @@
   uma barra vertical sem espaço, que se perdiam. Uma linha enorme com o mesmo trecho repetido não leva mais segundos,
   uma imagem como `logo@2x.png` não é mais apontada como e-mail, um `.wav`, um `.avi` ou um `.tiff` não entra mais na
   lista, o código de um anúncio, como o `gclid`, não é mais apontado como token, e uma saída com cor é lida como a sem
-  cor, sem deixar passar a senha dela. As rotas da tela do `gobuster`, do `nmap`, também no XML dele, e do `nikto`
-  entram na lista, e as de um log em colunas ao lado de uma senha e as de uma coleção do Postman também, e o XML do Burp
-  em base64 é lido como o outro. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos
-  caminhos não deram nome. Uma página nova diz como usar as listas num teste e
-  quanto elas acharam em três sistemas instalados. Os pacotes trazem a licença do `compiler-builtins` e,
-  no Linux, a da `libunwind`, duas partes que vêm com a biblioteca padrão do Rust.
+  cor. As rotas da tela do `gobuster`, do `nmap`, também no XML dele, e do `nikto` entram na lista, e as de um log em
+  colunas ao lado de uma senha e as de uma coleção do Postman também, e o XML do Burp em base64 é lido como o outro. O
+  relato tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos caminhos entre aspas não deram nome.
+  Uma página nova diz como usar as listas num teste e quanto elas acharam em três sistemas instalados. Os pacotes trazem
+  a licença do `compiler-builtins` e, no Linux, a da `libunwind`, duas partes que vêm com a biblioteca padrão do Rust.
 
 ## Alterado
 
@@ -36,7 +35,8 @@ aviso e sem `@`, escrito como numa URL, e se não tem cara de documento, telefon
 pode ser lido como site. Os outros são só contados.
 
 O que vem antes do `@` de um endereço, sem senha, sai como senha se parece um token, como em
-`https://<token>@git.exemplo/loja.git`, ou se o endereço é um `redis://`.
+`https://<token>@git.exemplo/loja.git`, ou se a linha é uma configuração com um `redis://`, como
+`REDIS_URL=redis://Abc123@cache.exemplo`.
 
 **Onde está.** `SensitiveData` e `find_sensitive_data`, em `crates/wlbr/src/target.rs`, `target/lost_paths.rs`,
 `target/sites_of_the_names.rs` e `describe_reading_of`, em `bin/wlbr/target.rs`.
@@ -228,8 +228,8 @@ vídeo não serve para o fuzzing, e os dos outros formatos comuns já ficavam de
 **Testes.** `static_files_leave_and_their_folders_stay` passou a cobrir os três, e a leitura gravada tem uma linha com
 um `.wav`.
 
-**Para quem usa:** arquivos `.wav`, `.avi` e `.tiff` saem da lista do `wlbr target`, como as outras imagens, sons e
-vídeos.
+**Para quem usa:** arquivos `.wav`, `.avi` e `.tiff` saem da lista do `wlbr target`, como os outros formatos mais comuns
+de imagem, som e vídeo.
 
 ### O código de um anúncio escondia um token de verdade no relato do `wlbr target`
 
@@ -314,10 +314,12 @@ começo da linha e logo depois de uma aspa.
 `target.rs`.
 
 **Limites.** O código que perdeu o caractere ESC, como `[32m`, continua no texto: a URL colada a ele não é lida, e a
-senha perto dele ainda pode ir para a lista. O texto de um link clicável do terminal não é lido, mas a URL dele é, às
-vezes sem o último nome. Uma linha que o progresso reescreve no meio continua com o que estava antes. A saída com cor do
-`ffuf`, do `feroxbuster`, do `nuclei` e do `rsyslog` não foi gravada: só foram conferidas linhas escritas à mão, a
-partir do formato conhecido.
+senha perto dele ainda pode ir para a lista. Uma senha que passa numa saída sem cor passa também numa com cor, e a
+`0.1.0-rc.4`, que pulava muitas dessas linhas, podia não a pôr na lista. O texto de um link clicável do terminal só dá
+nome se tem um caminho ou, às vezes, uma URL, e a senha dele pode não ser apontada. A URL do link é lida, às vezes sem o
+último nome. Uma linha que o progresso reescreve no meio continua com o que estava antes. A saída com cor do `ffuf`, do
+`feroxbuster`, do `nuclei` e do `rsyslog` não foi gravada: só foram conferidas linhas escritas à mão, a partir do
+formato conhecido.
 
 **Testes.** Sete em `target/terminal_codes.rs`, três em `target.rs`, um deles com pedaços de linha sorteados, um que
 compara a saída gravada do `grep` com e sem cor, e cinco linhas na leitura gravada. Os 573 casos gravados foram postos
@@ -326,8 +328,8 @@ código e 12.772 perdiam o aviso, e agora quatro são diferentes, e nenhuma perd
 nada muda.
 
 **Para quem usa:** o `wlbr target` lê uma saída com cor, como a do `grep --color=always`, do mesmo jeito que a sem cor,
-e aponta as senhas dela. Se você montou uma lista a partir de uma saída assim, gere-a de novo e leia os avisos: ela pode
-ter um pedaço de senha e ter perdido rotas.
+com os mesmos avisos. Se você montou uma lista a partir de uma saída assim, gere-a de novo: ela pode ter um pedaço de
+senha e ter perdido rotas. Leia os avisos e a lista nova.
 
 ### O `wlbr target` perdia as rotas da tela do `gobuster`, do `nmap` e do `nikto`
 
@@ -371,9 +373,10 @@ com a senha vazia deixa de ser. A requisição entre aspas simples é lida como 
 `target/urls.rs`.
 
 **Limites.** Uma linha que começa por um `nome=`, como `req='POST /entrar/cliente'`, ainda é lida como uma configuração
-e não dá a rota. A senha que começa pelo mesmo separador do log, como em `|senha=|Abc123|POST|/entrar`, deixa de ser
-apontada, porque é igual a um campo vazio. Numa linha em colunas com a requisição entre aspas simples, a senha, o CPF e
-o e-mail de outra coluna também deixam de ser, como já acontecia com as aspas duplas.
+e não dá a rota. A senha que começa pelo mesmo separador do log, como em
+`10.0.0.5;usuario=ana&senha=;Abc123;POST;/entrar`, deixa de ser apontada, porque é igual a um campo vazio. Numa linha em
+colunas com a requisição entre aspas simples e sem a versão do HTTP, a senha, o token, o CPF, o CNPJ, o telefone e o
+e-mail de uma coluna depois dela também podem deixar de ser, como já acontecia com as aspas duplas.
 
 **Testes.** Um novo em `target.rs`, casos novos em `target.rs`, `target/field_values.rs` e `target/secrets.rs` e oito
 linhas na leitura gravada. De 8.640 leituras de log em colunas, 2.294 perdiam uma rota que a mesma linha dá com outro
@@ -382,7 +385,8 @@ Em 900 mil linhas de código público e inventadas, a lista não muda.
 
 **Para quem usa:** o `wlbr target` lê a rota de um log em colunas que tem um campo de senha ao lado, e o caminho inteiro
 de uma requisição entre aspas simples. Se você montou uma lista a partir de um log assim, gere-a de novo: ela pode ter
-perdido rotas.
+perdido rotas. Com a requisição entre aspas simples e sem a versão do HTTP, como `'POST /entrar'`, a senha, o token, o
+CPF, o CNPJ, o telefone e o e-mail de uma coluna depois dela podem deixar de ser apontados: confira o log.
 
 ### O `wlbr target` não lia o XML do `nmap` e apontava à toa a linha do `hydra`
 
@@ -403,11 +407,12 @@ relato diz também em que arquivos há palavras da tela do `ffuf`, que ficam de 
 `with_the_form_of_hydra_as_a_query` e `is_a_word_in_ffuf`, em `target/screens_of_tools.rs`, e
 `describe_screens_of_ffuf`, em `bin/wlbr/target.rs`.
 
-**Limites.** A linha do `hydra` com o corpo em JSON ou em XML, com um `:` nele, com um cabeçalho nas opções, como
-`H=Cookie`, ou com um `=`, um `@` ou uma `/` na condição, como `F=Usuário/senha inválidos`, ainda é apontada à toa,
-porque pode ter um segredo. As regras do `http-robots.txt` com uma palavra comum entre elas ainda se perdem se nenhuma
-tem `/`, `*` ou `?`, se uma tem um espaço no meio ou se faltam linhas do bloco, como na saída de um `grep`. A linha do
-`nikto` com um número entre colchetes, como `+ [001436] /admin/:`, foi confirmada no código da `main` dele de
+**Limites.** A linha do `hydra` com o corpo em JSON ou em XML, com um `:` nele, com outra opção além da condição, como
+`H=Cookie` ou `C=/login`, ou com um `=`, um `@` ou uma `/` na condição, como `F=Usuário/senha inválidos`, ainda pode ser
+apontada à toa, porque pode ter um segredo, e só o caminho dela entra, sem os campos. Das regras do `http-robots.txt`,
+uma com um espaço no meio pode derrubar a linha dela e as que têm uma regra que é só um nome, como `admin`. Elas ainda
+se perdem se nenhuma tem `/`, `*` ou `?` ou se uma é só um nome e faltam linhas do bloco, como na saída de um `grep`. A
+linha do `nikto` com um número entre colchetes, como `+ [001436] /admin/:`, foi confirmada no código da `main` dele de
 2026-12-31, e não numa saída.
 
 **Testes.** Sete em `target/nmap_scripts.rs`, três em `target/screens_of_tools.rs`, quatro em `target.rs`, um que
@@ -448,7 +453,10 @@ linhas gravadas. Em 20 mil pares de linhas inventadas, a com a variável e a com
 em 40 mil linhas com uma senha nenhum aviso se perdeu.
 
 **Para quem usa:** o `wlbr target` lê as rotas e os parâmetros de uma coleção do Postman, e `:id`, `{id}` e parecidos
-vão para a lista de parâmetros.
+vão para a lista de parâmetros. Uma senha como a de `https://{{sub}}.loja.exemplo/entrar/maria:Abc123`, em que a
+variável é só um pedaço do domínio, não vai mais para a lista: se você montou uma a partir de endereços assim, gere-a de
+novo. A só de letras, a que é um número curto e a que tem um sinal como `/` ou `;` ainda podem entrar: leia a lista
+antes de usá-la.
 
 ### O XML do Burp em base64 perdia os campos dos formulários e as senhas
 
@@ -633,3 +641,24 @@ continuam valendo.
 
 **Limites.** São três instalações novas, com dados inventados. Os scripts do ensaio não estão no repositório, e nada
 confere os números. O ensaio foi feito com a `main`, e não com um pré-lançamento.
+
+### A documentação foi revista contra o código
+
+Antes de fechar esta versão, a documentação foi lida contra o código, e 21 frases foram corrigidas.
+
+**O que quem usa precisa saber.** A página da lista do alvo diz agora que o usuário sem senha de um `redis://` só sai
+como senha numa linha de configuração, e que a senha de um usuário com ponto, como `joao.silva`, passa também em
+`mysql://joao.silva:3306/Abc/x@10.0.0.5/loja`. Diz ainda em que formulários do `hydra` os campos se perdem, o que
+derruba uma linha do `http-robots.txt` e o que acontece com `:id2`, com o texto de um link do terminal e com uma
+credencial que tem um CPF no lugar do usuário.
+
+**O que quem contribui precisa saber.** A lista do que procurar ao mexer em `TermKind` ganhou três lugares que o
+compilador não aponta, e a exceção do `unwrap` vale para qualquer valor fixo num `LazyLock`, e não só para uma regex.
+
+**Onde está.** `docs/guide/target-list.md`, `docs/bugs/target.md`, `design-patterns.md`, `design-principles.md` e
+`code-style.md`, em `docs/contributing`, e esta página.
+
+**Limites.** Cada exemplo corrigido foi rodado com o `wlbr`, num arquivo passado direto e numa pasta. Nada confere isso
+de novo quando o código muda. Do registro de bugs, só o índice foi lido, e dos ADRs, o índice, o status e as
+consequências. Mais um erro achado ficou numa issue: cinco páginas dizem que os hooks recusam as marcas do Claude, e o
+link de uma sessão dele passa.

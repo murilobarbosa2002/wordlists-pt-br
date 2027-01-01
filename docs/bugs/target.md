@@ -1770,9 +1770,10 @@ como em `senha=)Abc123|POST|/entrar`, que ela tomava por um campo vazio. Na prim
 - Das 8.640 leituras em colunas, nenhuma perde mais a rota. Das 3.456 linhas com aspas simples, 48 ainda perdem: são as
   que começam por um `nome=`, como `req='POST /entrar/cliente'`, lidas como uma linha de configuração.
 - Em 120 mil linhas com senhas sorteadas, em 24 formas, nenhuma deixa um pedaço que não deixava antes. O aviso some em
-  dois casos: quando a senha começa pelo mesmo separador do log, como em `|senha=|Abc123|POST|/entrar`, que é igual a um
-  campo vazio, e na linha com a requisição entre aspas simples, em que o endereço atravessava as colunas até a senha.
-  Ela passa a ser lida como a de aspas duplas, que nunca teve esse aviso.
+  dois casos: quando a senha começa pelo mesmo separador do log, como em
+  `10.0.0.5;usuario=ana&senha=;Abc123;POST;/entrar`, que é igual a um campo vazio, e na linha com a requisição entre
+  aspas simples e sem a versão do HTTP, em que o endereço atravessava as colunas até a senha. Ela passa a ser
+  lida como a de aspas duplas, que nunca teve esse aviso.
 
 **Lição:** o que é lido em mais de um lugar tem de ser reconhecido em todos. A leitura de um log em colunas ganhou uma
 forma nova de requisição, e a trava contra senhas continuou só com a antiga.
@@ -1817,7 +1818,7 @@ conta as palavras até a linha que começa por `|_`: se são tantas, cada uma é
 fecha, as linhas são lidas como antes, porque podem ser de outro script, com uma senha.
 `with_the_form_of_hydra_as_a_query`, em `target/screens_of_tools.rs`, lê um formulário simples como uma query, sem as
 marcas: os campos entram na lista de parâmetros, e uma senha ou um token de verdade nele é apontado. O corpo em JSON ou
-em XML e o que tem um `:` ficam como antes, apontados.
+em XML e o que tem um `:` ficam como antes, e a linha ainda pode ser apontada.
 
 O relato passa também a dizer em que arquivos há palavras da tela do `ffuf`, que ficam de fora, e o que passar no lugar.
 
