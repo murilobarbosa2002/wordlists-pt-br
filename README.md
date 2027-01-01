@@ -9,7 +9,7 @@ As duas servem para *fuzzing*: uma ferramenta como o `ffuf` pede ao site cada no
 
 **Use só em sistemas seus ou com autorização por escrito.** Testar o sistema de outra pessoa sem permissão pode ser crime ([aviso legal](#aviso-legal)).
 
-A versão atual é a [0.1.0-rc.5](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.5), um pré-lançamento de 01/01/2027. As listas e o programa já podem ser usados.
+A versão atual é a [0.1.0-rc.6](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.6), um pré-lançamento de 01/01/2027. As listas e o programa já podem ser usados.
 
 <!-- só no GitHub -->
 **[Leia a documentação no site](https://murilobarbosa2002.github.io/wordlists-pt-br/)**, com menu e busca, ou siga por esta página.
@@ -92,7 +92,7 @@ E, na tela, o arquivo e o número de cada linha com uma senha ou um CPF:
 
 Ele lê também o histórico do Burp em XML, o arquivo que o `ffuf` grava com o `-o` (a tela dele, não), a saída do `katana`, do `httpx` e do `gobuster`, rotas que o `nmap` acha, uma coleção do Postman e logs. Veja [o que ele lê](docs/guide/target-list.md#o-que-ele-lê) e [o que não lê](docs/guide/target-list.md#o-que-ele-não-lê).
 
-**Leia a lista antes de rodá-la ou de entregá-la a alguém:** ela pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como o `emitir` deste exemplo. Depois, tire os nomes de ação, com o filtro deste repositório, e rode o que sobrou:
+**Leia a lista antes de rodá-la ou de entregá-la a alguém:** ela pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como o `emitir` deste exemplo. Depois, tire os nomes de ação, com o filtro da pasta `lists`, que você copiou em [as listas prontas](#as-listas-prontas), e rode o que sobrou:
 
 ```bash
 grep -viEf lists/actions.grep alvo.txt > alvo-sem-acoes.txt

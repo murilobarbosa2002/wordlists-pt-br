@@ -4,7 +4,7 @@ O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir da
 
 **A lista pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`.** Siga os passos na ordem: montar, conferir e só então rodar.
 
-**Esta página descreve a `0.1.0-rc.5`.** As versões anteriores deixam passar mais senhas, sem aviso, como a de `/entrar;LOJA\maria:Abc123`, e perdem rotas, como as de um log em colunas e as de uma coleção do Postman ([o que mudou](../releases/0.1.0-rc.5.md)). Use a [última](install.md#baixar), e refaça a lista que você montou com uma anterior.
+**Esta página descreve a `0.1.0-rc.6`.** As versões anteriores deixam passar mais senhas, sem aviso, como a de `https://loja.exemplo/entrar?sair:Abc123` ([o que mudou](../releases/0.1.0-rc.6.md)), e as de antes da `0.1.0-rc.5` perdem também rotas, como as de um log em colunas e as de uma coleção do Postman. Use a [última](install.md#baixar), e refaça a lista que você montou com uma anterior.
 
 ## Montar a lista
 
@@ -137,7 +137,7 @@ Uma especificação OpenAPI ou Swagger e um arquivo `.js` são lidos como um tex
 Por enquanto, tire as rotas antes de montar a lista. De uma especificação em JSON:
 
 ```bash
-grep -oE '"/[^"]*" *:' openapi.json | sed -E 's/^"//; s/" *:$//' > recon/rotas-json.txt
+sed 's#\\/#/#g' openapi.json | grep -oE '"/[^"]*" *:' | sed -E 's/^"//; s/" *:$//' > recon/rotas-json.txt
 ```
 
 De uma em YAML:
@@ -147,6 +147,7 @@ grep -oE "^ +['\"]?/[^:'\"]+" openapi.yaml | tr -d " '\"" > recon/rotas-yaml.txt
 ```
 
 - **Guarde a especificação fora da pasta `recon`,** para os nomes errados dela não entrarem na lista.
+- **De uma em YAML, a rota com um `:` perde o que vem depois dele:** de `/pedidos:cancelar`, entra só `pedidos`.
 - **A base da API não entra,** como o `/api/v1` que está em `servers` ou em `basePath`: rode a lista nesse endereço.
 - **O que entra:** os nomes da rota e o parâmetro escrito nela, como o `id` de `/clientes/{id}`. Os outros parâmetros ficam de fora.
 - **Do JavaScript,** use a saída do [`katana` com o `-jc`](using-the-lists.md#as-rotas-do-javascript).
@@ -266,8 +267,8 @@ O nome de um site só aparece se ele está numa linha sem nenhum aviso e sem `@`
 - Um hash com o começo conhecido, como `$2y$`, `$P$`, `$apr1$`, `$6$` e `{SSHA}`, e a senha que vem depois dele, como no `hashcat.potfile` e no `john.pot`. Também o que vem depois de `?:`, na saída do `john --show`.
 - A senha com um `&` depois de um endereço com uma query e do usuário, como em `https://loja.exemplo/entrar?id=10:maria:Abc&Xyz12`, também com `;`, `|` ou `,` no lugar do `:`, e com o usuário antes do endereço. E a que vem depois de um parâmetro sem valor, como em `https://loja.exemplo/entrar?sair:Abc123`: aqui, o `sair` também não entra.
     - Um endereço comum pode ter a mesma forma, e um parâmetro sem valor que junta letras e números sai, com aviso. Acontece depois de um valor com dois destes sinais: `:`, `;`, `|` ou `,`. De `?ordem=nome:cidade:asc&utf8`, `utf8` sai, e os outros sem valor ao lado dele também. Com uma palavra antes do endereço, como em `web01;/pedidos?ordem=nome:asc&utf8`, basta um sinal.
-    - Ficam uma palavra, um número e uma versão, se não há um desses ao lado, como em `?ordem=nome:cidade:asc&resumo`. Uma hora como a de `?hora=10:30:00&utf8` não conta.
-    - Sai também um nome com um `:` e sem valor que junta letras e números, como em `?form:j_idt45`, e, com valor, um com dois `:` em que uma letra minúscula vem colada a um número, como em `?form:abas:item3d=1`.
+    - Ficam uma palavra, um número e uma versão, se não há um desses ao lado, como em `?ordem=nome:cidade:asc&resumo`. Uma hora como a de `?hora=10:30:00&utf8` não conta, a não ser logo depois de um `%20`.
+    - Sai também um nome com um `:` e sem valor que junta letras e números, como em `?form:j_idt45`, e, com valor, um com dois `:` em que uma letra vem logo depois de um número, como em `?form:abas:item3d=1`. Ficam o que só acaba em número, como `?form:abas:j_idt45=1`, e o que tem uma palavra com maiúscula depois dele, como `?form:abas:endereco2Cidade=1`.
 - Num arquivo passado direto, `maria;Abc1/xyz` sem o endereço, com `;` ou `|`, se a senha não tem a forma de um caminho.
 - A senha depois de um usuário e uma `/`, como em `maria.silva/Abc123`. Vale quando o login está sozinho na linha de um arquivo passado direto e, também numa pasta, quando ele está numa coluna separada por `;`, `|` ou `,`, como em `https://loja.exemplo/entrar;maria.silva/Abc123`, ou depois do `:` que vem depois de um caminho. Depois do `:`, o usuário fica na lista, junto com o último nome do endereço: de `https://loja.exemplo/entrar:maria.silva/Abc123`, entra `entrar:maria.silva`.
     - O usuário tem de ser um que quase nunca é um pedaço de um caminho: um `nome.sobrenome` em minúsculas, com um sobrenome de quatro letras ou mais, um e-mail, um domínio do Windows com `\`, como `LOJA\maria`, um CPF, um CNPJ, um telefone ou outro número com cinco dígitos ou mais.
@@ -338,7 +339,7 @@ Podem ir para a lista o nome de uma pessoa, como `/maria-silva`, um nome com um 
 
 Medimos em 30/12/2026, com 4.000 senhas inventadas em cada forma de linha. Como a conta é feita, e quando uma forma vira um conserto, está no [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#quando-uma-senha-que-ainda-passa-vira-issue).
 
-- **Numa pasta, pouco,** fora um login numa coluna depois de um endereço, em dois casos. Um é a primeira forma da lista de baixo. O outro é o login com uma `\` e sem um `:` antes da senha, depois de um caminho sem o site, como em `/entrar;maria.silva\Abc123` e `/entrar;.\maria/Abc123`: passam 40 de cada 100 senhas. Fora também a senha que começa por `/` na coluna depois de um método, como em `10.0.0.5|POST|/Abc123|401`: passam 47 de cada 100, porque a linha é igual à de um log. Escrevemos à mão 394 linhas como as de ferramentas e arquivos comuns, da saída do `hydra` e do `netexec` a um `.env` e às senhas exportadas do Chrome. Em 382, passa menos de uma senha em cada 100, e nas outras, até 3. Depois rodamos 13 ferramentas, entre elas o `katana`, o `ffuf`, o `hydra` e o `grep`, contra um site, uma pasta e hashes inventados. Elas gravaram 71 formas de linha com senha: em todas, passa menos de uma em cada 100.
+- **Numa pasta, pouco,** fora um login numa coluna depois de um endereço, em dois casos. Um é a primeira forma da lista de baixo. O outro é o login com uma `\` e sem um `:` antes da senha, depois de um caminho sem o site, como em `/entrar;maria.silva\Abc123` e `/entrar;.\maria/Abc123`: passam 40 de cada 100 senhas. Fora também a senha que começa por `/` na coluna depois de um método, como em `10.0.0.5|POST|/Abc123|401`: passam 47 de cada 100, porque a linha é igual à de um log. E fora três formas raras depois de um parâmetro sem valor, que passam de 27 a 45 e estão [na lista de baixo](#as-senhas-que-ainda-podem-ir-para-a-lista). Escrevemos à mão 394 linhas como as de ferramentas e arquivos comuns, da saída do `hydra` e do `netexec` a um `.env` e às senhas exportadas do Chrome. Em 382, passa menos de uma senha em cada 100, e nas outras, até 3. Depois rodamos 13 ferramentas, entre elas o `katana`, o `ffuf`, o `hydra` e o `grep`, contra um site, uma pasta e hashes inventados. Elas gravaram 71 formas de linha com senha: em todas, passa menos de uma em cada 100.
 - **Estas ficam como limite, também numa pasta.** Medidas em 01/01/2027, passam de 1 a 3 de cada 100 senhas. A linha é igual a uma comum, e uma regra contra elas tiraria nomes bons:
     - num formulário ou numa URL, a senha com um `&` escrito como ele é, como em `usuario=ana&senha=Abc&Xyz12`: `Xyz12` pode ser um parâmetro sem valor. O formato pede `%26` no lugar do `&`, e assim não passou nenhuma;
     - numa coluna, a que vem antes do usuário, como em `https://loja.exemplo/entrar;Abc/xyz;maria`: `Abc/xyz` pode ser outra rota;
@@ -379,8 +380,8 @@ A senha vai inteira ou em pedaço, quase sempre sem aviso. Estes são os casos c
 - na ordem `usuario:https://loja.exemplo/entrar:senha`, a que começa como uma rota, com uma palavra em minúsculas antes de uma `/`, um `?` ou um `#`, como em `maria:https://loja.exemplo/entrar:flamengo/10`, a que tem um `@` e uma `/` depois de um endereço sem caminho, como em `maria:https://loja.exemplo:Abc@1/xyz`, e a que vem depois de um `,`, um `;` ou um `|` e de um número no endereço, como em `maria:https://loja.exemplo/entrar;12:Abc1/xyz`. Numa linha de log, também a que tem a forma de uma rota, como em `ERROR:maria:https://loja.exemplo/entrar:flamengo`;
 - depois de um endereço com uma query:
     - menos de 1 de cada 100: a que só tem palavras depois do `&`, como em `https://loja.exemplo/entrar?id=10:maria:Abc&flamengo`, e a que tem algo como `&d=`;
-    - de 1 a 2: a que vem sem o usuário, como em `https://loja.exemplo/entrar?id=10:Abc&Xyz12`, a que vem antes de `:nome=valor`, como em `https://loja.exemplo/entrar?id=10:maria:Abc&Xyz12:status=200`, e a de uma linha com os `:` escritos como `%3A`;
-    - de 1 a 3: depois de um parâmetro sem valor, a que é uma palavra, a que tem um `=` e a que tem um `&`, um `<` ou um `>` depois de uma palavra, como em `https://loja.exemplo/entrar?sair:flamengo` e `https://loja.exemplo/entrar?sair:Abc&Xyz12`. Com `:nome=valor` depois dela, como em `https://loja.exemplo/entrar?sair:maria:Flamengo2024:status=200`, passam 27, e com um `&` no lugar do `:` antes dela, como em `https://loja.exemplo/entrar?sair:maria&Flamengo2024`, 45;
+    - de 1 a 2: a que vem sem o usuário, como em `https://loja.exemplo/entrar?id=10:Abc&Xyz12`, a que vem antes de `:nome=valor`, como em `https://loja.exemplo/entrar?id=10:maria:Abc&Xyz12:status=200`, e a de uma linha com os `:` escritos como `%3A`, depois de um parâmetro com valor;
+    - de 1 a 3: depois de um parâmetro sem valor, a que é uma palavra, a que tem um `=` e a que tem um `&`, um `<` ou um `>` depois de uma palavra, como em `https://loja.exemplo/entrar?sair:flamengo` e `https://loja.exemplo/entrar?sair:Abc&Xyz12`. Em três formas raras, passam mais: 27 com `:nome=valor` depois dela, como em `https://loja.exemplo/entrar?sair:maria:Flamengo2024:status=200`, 45 com um `&` no lugar do `:` antes dela, como em `https://loja.exemplo/entrar?sair:maria&Flamengo2024`, e 44 com o `:` escrito como `%3A`, como em `https://loja.exemplo/entrar?sair%3AAbc123`;
 - de 1 a 3 de cada 100, num endereço com um `;`: a que vem sem o usuário, como em `https://loja.exemplo/entrar;jsessionid=A1B2C3:Abc1/xyz`, a de uma coluna com `|` ou `,` depois de um `;` sem valor, como em `https://loja.exemplo/entrar;sair|maria|Abc1/xyz`, e a da ordem usuário, endereço e senha sem o `https://`, como em `maria;loja.exemplo/entrar;jsessionid=A1B2C3;Abc1/xyz`, num arquivo passado direto;
 - a que vem antes do endereço e tem algo como `?d=`, como em `1234/56789-0:Abc?d=1:https://loja.exemplo/entrar`;
 - sem o `https://`, a que tem uma `/` ou um `?` e vem numa coluna depois do usuário e do endereço, nessa ordem, como em `maria;loja.exemplo/entrar;Abc1/xyz`, e, com `,`, a de um endereço sem domínio, como em `intranet/entrar,maria,Abc1/xyz`;

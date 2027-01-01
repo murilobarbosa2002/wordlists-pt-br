@@ -1974,7 +1974,7 @@ exemplo só com letras comuns não mostra isso.
 - **Data:** 2027-01-01
 - **Severidade:** alta
 - **Commit:** `5e218c1b`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.6`
 
 ### O que aconteceu
 
@@ -2018,7 +2018,7 @@ parâmetro comum do JSF, `form:painel:j_idt45_input`, não passava: sumiam ele e
 tirava também o `_embed` do WordPress e, de uma linha com duas URLs sem espaço entre elas, a segunda inteira. A segunda
 deixava passar a senha inteira em `?sair:maria:Flamengo2024;ip=10.0.0.5`, porque o `=` da outra coluna a fazia parecer um
 nome, perdia rotas entre crases num JavaScript e lia uma linha enorme em tempo que crescia ao quadrado. A regra pelo nome
-ficou só para o que tem dois `:` e uma letra minúscula colada a um número.
+ficou só para o que tem dois `:` e uma letra logo depois de um número.
 
 ### Verificação
 
