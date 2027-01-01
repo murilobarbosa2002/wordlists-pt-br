@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/wlbr", "crates/wlbr-lists"]
 
 [workspace.package]
-version = "0.1.0-rc.6"
+version = "0.1.0-rc.7"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/murilobarbosa2002/wordlists-pt-br"
