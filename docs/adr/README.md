@@ -38,3 +38,4 @@ assunto antes de propor uma mudança que vá contra ele.
 | [0023](0023-the-first-pass-list-is-a-separate-selection-without-actions.md) | A primeira passada tem uma lista própria, curta e sem os nomes que executam uma ação | Emendado (2026-12-31) | 2026-12-27 |
 | [0024](0024-every-change-ships-with-its-documentation-up-to-date.md) | Toda mudança entra com a documentação dela em dia | Emendado (2026-12-30) | 2026-12-27 |
 | [0025](0025-the-profile-card-is-in-english-and-changes-with-the-project.md) | O card do perfil é em inglês e muda junto com o projeto | Aceito | 2026-12-28 |
+| [0026](0026-the-project-ships-lists-and-a-program-and-both-names-stay.md) | O projeto entrega listas e um programa, e os nomes dos dois ficam | Aceito | 2027-01-01 |

@@ -1,6 +1,6 @@
 [package]
 name = "wlbr"
-description = "CLI que monta a wordlist de um alvo em português do Brasil, a partir das URLs de um teste autorizado"
+description = "Monta a lista de um alvo, com as variações do português do Brasil, a partir das URLs de um teste autorizado, e aponta nessas URLs senhas, chaves, CPFs e e-mails"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

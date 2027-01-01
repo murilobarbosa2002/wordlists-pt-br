@@ -1,42 +1,33 @@
-# wordlists-pt-br
+# wordlists-pt-br e wlbr
 
-Wordlists em português do Brasil para fuzzing de aplicações web: diretórios, arquivos e parâmetros de sistemas brasileiros, mais 263 listas por tecnologia, com os caminhos típicos de frameworks, produtos e plataformas.
+Duas coisas para descobrir páginas e parâmetros escondidos de um site, num teste de segurança autorizado:
 
-> **Status: em desenvolvimento.** A versão atual é a [0.1.0-rc.5](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.5), um pré-lançamento de 01/01/2027.
-> As listas de caminhos e de parâmetros existem e podem ser usadas. As deste projeto (`lists/content/`, `lists/parameters/` e `lists/frameworks/`) foram escritas a partir de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que também entram na lista combinada, foram feitas por outros projetos, e o `raft` foi extraído de arquivos `robots.txt` de sites. O que ainda não existe está marcado como planejado na tabela abaixo.
+- **Listas prontas,** com o vocabulário de sistemas brasileiros, como `boleto`, `nota-fiscal` e `id_cliente`, e os nomes em inglês que eles também usam, como `login` e `admin`. São 2.043 caminhos, 1.272 parâmetros e 263 listas por tecnologia, 79 delas de sistemas e integrações do Brasil, como TOTVS, SEI e Pix.
+- **O `wlbr`,** um programa que lê as URLs e os logs que você já juntou no teste e monta a lista daquele alvo. Ele aponta também as linhas em que reconhece uma senha, uma chave privada, um token longo, um CPF, um CNPJ ou um e-mail. Uma parte passa sem aviso, como quase toda linha de log sem URL. Não usa a rede.
+
+As duas servem para *fuzzing*: uma ferramenta como o `ffuf` pede ao site cada nome da lista, um por um, e mostra os que respondem diferente de um nome inventado.
+
+**Use só em sistemas seus ou com autorização por escrito.** Testar o sistema de outra pessoa sem permissão pode ser crime ([aviso legal](#aviso-legal)).
+
+A versão atual é a [0.1.0-rc.5](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.5), um pré-lançamento de 01/01/2027. As listas e o programa já podem ser usados.
 
 <!-- só no GitHub -->
 **[Leia a documentação no site](https://murilobarbosa2002.github.io/wordlists-pt-br/)**, com menu e busca, ou siga por esta página.
 <!-- fim -->
 
-## Por que existe
+## O que usar
 
-As listas mais usadas são quase todas em inglês. Para conteúdo web, o SecLists tem uma em português, a `common_pt-br.txt`, traduzida da `common.txt`, e ela não traz o vocabulário de negócio brasileiro: `cpf`, `boleto`, `pix`, `nfe`, `painel-administrativo`.
-
-Este projeto é um **complemento** a elas. Ele traz os termos mais prováveis de um sistema brasileiro no topo da lista, em português e em inglês, o vocabulário de cada setor, as integrações nacionais (pagamento, nota fiscal, ERPs, órgãos), nomes de parâmetro e uma lista por tecnologia, 79 delas de sistemas e integrações do Brasil.
-
-## Conteúdo
-
-**Para usar num teste, abra `lists/`.** O que está em `vocabulary/` é a fonte escrita à mão, de onde as listas saem, e não serve para carregar no `ffuf`.
-
-| Pasta | O que tem | Situação |
+| O que você tem | O que usar | Onde está explicado |
 | --- | --- | --- |
-| `lists/content/` | A lista de caminhos deste projeto, gerada: a completa, a `-top1k.txt` e a `-first-pass.txt`, de 150 linhas | Existe |
-| `lists/parameters/` | A lista de parâmetros, gerada (`cpf`, `id_cliente`, `idCliente`...): a completa e a `-top1k.txt` | Existe |
-| [`lists/frameworks/`](lists/frameworks/README.md) | Uma lista por tecnologia (`laravel.txt`, `spring-boot.txt`, `wordpress.txt`...), com os sistemas e as integrações do Brasil em `lists/frameworks/br/` (`totvs-rm.txt`, `sei.txt`, `pix-api.txt`...) | Existe |
-| `lists/combined/` | A lista deste projeto, o [`raft`](third-party/raft/README.md) (lista geral de nomes de diretório, quase toda em inglês) e a [lista em português do SecLists](third-party/seclists/README.md) num arquivo só, sem repetições. **GPL-3.0 ou posterior** | Existe |
-| `vocabulary/sectors/` | Fonte dos caminhos, escrita à mão: um núcleo comum a todo sistema, ordenado por uso (`00-core.txt`), caminhos que revelam a tecnologia do alvo (`02-stack-markers.txt`), financeiro, saúde, educação, e-commerce, governo, RH, ERP, infraestrutura brasileira e as ações (`01-actions.txt`) | Existe |
-| `vocabulary/seeds/` | Fonte dos nomes de parâmetro, escrita à mão: os comuns e os de produtos e integrações | Existe |
-| `third-party/` | As duas listas de terceiros, sem alteração, cada uma com a sua licença | Existe |
-| `lists/subdomains/` | Subdomínios ([#201](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/201)) | Planejado |
+| Só o endereço do alvo | `lists/content/directories-first-pass.txt`, de 150 nomes, e depois `lists/content/directories-top1k.txt` | [Usar as listas num teste](docs/guide/using-the-lists.md) |
+| A tecnologia do alvo, como Laravel, TOTVS RM ou SEI | A lista dela, em `lists/frameworks/` | [Índice por tecnologia](lists/frameworks/README.md) |
+| URLs ou logs do teste, do Burp, do `gau` ou do `katana` | O `wlbr target` | [A lista do alvo](docs/guide/target-list.md) |
+| Uma página que recebe parâmetros | `lists/parameters/parameters.txt` | [Parâmetros](docs/guide/using-the-lists.md#parâmetros) |
+| Uma lista qualquer, para um sistema em produção | O filtro `lists/actions.grep`, que tira nomes como `excluir` e `logout` | [Tirar os nomes de ação](docs/guide/using-the-lists.md#tirar-os-nomes-de-ação) |
 
-A lista de caminhos sai nesta ordem: o núcleo, as ações, os caminhos que revelam a tecnologia, os setores e por fim as variações geradas. A versão `-top1k.txt` traz as primeiras 1.000 linhas, para quando cada requisição conta.
+## As listas prontas
 
-A `directories-first-pass.txt` é outra seleção, para a primeira passada em cada site: os nomes mais usados do núcleo e todos os que revelam a tecnologia do alvo, como `.git/HEAD`, `wp-login.php` e `swagger.json`. Os que costumam executar uma ação numa visita, como `logout` e `excluir`, ficam de fora. Dos nomes de formulário, `edit`, `new`, `register` e `cadastro` ficam nela, e `create`, `editar`, `cadastrar` e `novo` saem: eles estão na `-top1k.txt`. A 3 requisições por segundo, leva menos de um minuto. A ordem dela não foi medida.
-
-## Uso das listas
-
-As listas são arquivos de texto deste repositório, e não vêm no pacote do `wlbr`. No Linux, no WSL ou no Git Bash:
+São arquivos de texto deste repositório, e não vêm no pacote do `wlbr`. No Linux, no WSL ou no Git Bash:
 
 ```bash
 git clone https://github.com/murilobarbosa2002/wordlists-pt-br.git
@@ -50,34 +41,83 @@ grep -viEf lists/actions.grep lists/content/directories-top1k.txt > sem-acoes.tx
 # Primeira passada: 150 nomes, a 3 por segundo
 ffuf -w lists/content/directories-first-pass.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/FUZZ
 
-# Depois, os nomes mais prováveis, na raiz e em cada pasta que você já viu, menos a de uma ação, como clientes/excluir/
+# Depois, os nomes mais prováveis, na raiz
 ffuf -w sem-acoes.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/FUZZ
-ffuf -w sem-acoes.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/index.php/FUZZ
+
+# E em cada pasta que você já viu: troque painel/ pela sua, e pule a de uma ação, como clientes/excluir/
+ffuf -w sem-acoes.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/painel/FUZZ
 ```
 
-- **Nomes de ação:** num sistema mal feito, uma simples visita a `excluir` ou `logout` executa a ação. O filtro tira os que conhecemos, e não todos: leia a lista antes de rodá-la em produção.
+O `FUZZ` marca onde entra cada nome da lista.
+
+- **Nomes de ação:** num sistema mal feito, uma simples visita a `excluir` executa a ação. O filtro tira os que conhecemos, e não todos: leia a lista antes de rodá-la em produção.
 - **Arquivos com segredo:** as listas pedem também arquivos como `.env` e `dump.sql`. Se um deles responder, pare na primeira evidência, não guarde a resposta e avise o responsável pelo sistema.
 
 **O passo a passo está em [usar as listas num teste](docs/guide/using-the-lists.md):** que lista escolher e quanto tempo cada uma leva, o teste com login, o site que responde igual a tudo, uma API, os parâmetros, o `feroxbuster` e o Burp.
 
-### Uma lista sob medida para o alvo
+## O `wlbr`
 
-O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir das URLs que você já tem do teste, como as do Burp, do `gau` ou do `katana`. Ele não usa a rede.
+Ele vem pronto para Windows e Linux de 64 bits (x86_64): veja [como instalar](docs/guide/install.md). A lista que ele monta serve para procurar, em outras pastas, os nomes que o alvo já usa: quem tem `/painel/pedidos.php` pode ter também `/api/v1/pedidos`.
 
-```bash
-# Na pasta do teste, fora deste repositório: lê tudo o que está em recon/ e só aproveita o site do alvo
-wlbr target --urls recon --host alvo.exemplo --max 500 --output alvo.txt
+Na pasta do teste, fora do clone deste repositório, crie a pasta `recon` e grave nela as URLs que você juntou, aqui em `recon/urls.txt`:
+
+```text
+https://loja.exemplo/painel/nota-fiscal/emitir?id_cliente=10
+https://loja.exemplo/painel/pedidos.php?situacao=aberto
+https://loja.exemplo/api/v1/boletos?cpf=529.982.247-25
+https://loja.exemplo/entrar?usuario=ana&senha=Abc123
 ```
 
-Leia a lista antes de rodá-la ou de entregá-la a alguém: ela pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`. Os cuidados, o filtro das ações, o que ele aponta e o que ainda pode passar estão em [a lista do alvo](docs/guide/target-list.md).
+Depois rode o comando. Ele lê tudo o que está em `recon`, e o `--host` deixa de fora os nomes de outros sites:
 
-## O CLI `wlbr`
+```bash
+wlbr target --urls recon --host loja.exemplo --output alvo.txt
+```
 
-Para usar as listas prontas, você não precisa do `wlbr`. Ele monta a lista do alvo, com o comando `wlbr target`, e vem pronto para Windows e Linux: veja [como instalar](docs/guide/install.md).
+Saem duas listas, com os nomes que aparecem em mais páginas na frente e as variações no fim, como `nota_fiscal` e `paineis`. Os nomes `cpf` e `senha` entram, porque são parâmetros do site. Os valores deles, `529.982.247-25` e `Abc123`, não:
 
-### Para quem mantém as listas
+| Arquivo | O que sai |
+| --- | --- |
+| `alvo.txt`, os caminhos | `painel`, `api`, `boletos`, `emitir`, `entrar`, `nota-fiscal`, `pedidos.php`, `v1`, `paineis`, `nota_fiscal`, `notafiscal`, `pedidos` |
+| `alvo-parameters.txt`, os parâmetros | `cpf`, `id_cliente`, `senha`, `situacao`, `usuario`, `idCliente`, `idcliente` |
 
-Quem gera e confere as listas deste repositório é outro programa, o `wlbr-lists`, que não vem no pacote publicado e roda na pasta do repositório. Os comandos dele estão em [listas](docs/contributing/lists.md#os-comandos). Até a `0.1.0-rc.3`, eles vinham dentro do `wlbr`.
+E, na tela, o arquivo e o número de cada linha com uma senha ou um CPF:
+
+```text
+1 linhas com senha:
+  recon/urls.txt: 4
+1 linhas com CPF ou CNPJ:
+  recon/urls.txt: 3
+```
+
+Ele lê também o histórico do Burp em XML, o arquivo que o `ffuf` grava com o `-o` (a tela dele, não), a saída do `katana`, do `httpx` e do `gobuster`, rotas que o `nmap` acha, uma coleção do Postman e logs. Veja [o que ele lê](docs/guide/target-list.md#o-que-ele-lê) e [o que não lê](docs/guide/target-list.md#o-que-ele-não-lê).
+
+**Leia a lista antes de rodá-la ou de entregá-la a alguém:** ela pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como o `emitir` deste exemplo. Depois, tire os nomes de ação, com o filtro deste repositório, e rode o que sobrou:
+
+```bash
+grep -viEf lists/actions.grep alvo.txt > alvo-sem-acoes.txt
+ffuf -w alvo-sem-acoes.txt -rate 3 -ac -sa -mc all -fc 404 -u https://loja.exemplo/FUZZ
+```
+
+Os cuidados, a lista de parâmetros e o que ainda pode passar estão em [a lista do alvo](docs/guide/target-list.md).
+
+## O que o projeto não faz
+
+- **Não visita o alvo.** O `wlbr` não usa a rede: as URLs vêm do Burp, do `gau` ou de outra ferramenta ([a decisão](docs/adr/0018-wlbr-does-not-collect-sites.md)). Quem faz os pedidos é o `ffuf`, o `feroxbuster` ou o Burp.
+- **Não traz listas de senhas nem de usuários.** Os nomes são de caminhos e de parâmetros.
+- **Não substitui o SecLists nem o `raft`.** As listas daqui se somam a eles ([a decisão](docs/adr/0013-own-lists-complement-raft-and-seclists-under-separate-licenses.md)).
+- **Não é um buscador de segredos.** O `wlbr` aponta as senhas e os documentos que reconhece, e outros [passam sem aviso](docs/guide/target-list.md#o-que-ele-não-aponta).
+- **Não manda nada do seu teste para cá.** O `wlbr` recusa gravar dentro deste repositório, e nenhum dado de alvo entra nas listas ([a decisão](docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md)).
+- **Não tem pacote para macOS nem para ARM.** O CI não testa nenhum dos dois: lá, [compile](docs/guide/install.md#compilar).
+
+## O que vem
+
+Nada daqui existe ainda. São issues abertas, sem data nem ordem, e cada uma pode mudar ou ser recusada.
+
+- **O `wlbr` passa a ler** uma especificação OpenAPI ou Swagger ([#198](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/198)), as rotas do JavaScript ([#130](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/130)) e os campos do corpo das requisições do HAR e do `katana` ([#199](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/199)).
+- **O `wlbr` passa a dizer** que nomes da lista parecem uma ação, como `excluir` ([#242](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/242)), e a montar nomes com o final trocado por outro que se repete no alvo ([#259](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/259)).
+- **Listas novas:** a de subdomínios, com os ambientes brasileiros ([#201](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/201)), e os nomes de rota comuns que faltam ([#200](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/200)).
+- **Os consertos à espera** estão nas [issues com a etiqueta `fix`](https://github.com/murilobarbosa2002/wordlists-pt-br/issues?q=is%3Aissue%20state%3Aopen%20label%3Afix). Os limites do `wlbr` que não têm conserto marcado estão na [página dele](docs/guide/target-list.md#o-que-pode-passar).
 
 ## Resultados
 
@@ -104,20 +144,37 @@ O que esses números **não** dizem:
 
 ### Em sistemas instalados
 
-Ensaio de 31 de dezembro de 2026 com três sistemas brasileiros de código aberto, instalados na própria máquina, sem internet e com dados inventados: MapOS 6.0.0, SAPL 3.1.165 e i-Educar 2.11.0. A tabela traz as rotas achadas com login e 875 linhas de cada lista: a `-top1k`, sem os nomes de ação, e o começo do `raft`.
+Em dezembro de 2026, as listas rodaram com login em três sistemas brasileiros de código aberto, instalados na própria máquina, sem internet e com dados inventados. A tabela traz as rotas achadas com 875 linhas de cada lista: a `-top1k`, sem os nomes de ação, e o começo do `raft`.
 
 | Sistema | Rotas que respondem | `-top1k`, só na raiz | `-top1k`, na raiz e nas pastas já vistas | `raft`, na raiz e nas mesmas pastas |
 | --- | --- | --- | --- | --- |
-| MapOS | 254 | 1 | 38, com 9 pastas | 12 |
-| SAPL | 517 | 11 | 26, com 41 pastas | 4 |
-| i-Educar | 394 | 5 | 25, com 11 pastas | 18 |
+| MapOS | 254 | 1 | 38 | 12 |
+| SAPL | 517 | 11 | 26 | 4 |
+| i-Educar | 394 | 5 | 25 | 18 |
 
 - **A raiz mostra pouco:** rode a lista também [nas pastas que você já viu](docs/guide/using-the-lists.md#em-cada-pasta-já-vista).
-- **Sem login, nas mesmas pastas,** a `-top1k` achou as mesmas rotas no MapOS e no SAPL, e só 3 no i-Educar. Mas quem não tem conta conhece menos pastas: no MapOS, seriam 16 rotas, e não 38.
-- **A lista do alvo,** com o mesmo número de linhas da `-top1k`, achou mais rotas novas no SAPL, quase o mesmo no MapOS e menos no i-Educar.
+- **A lista do alvo complementa a geral.** Ela achou mais rotas novas que a geral no SAPL, quase o mesmo no MapOS e menos no i-Educar ([quando ela rende](docs/guide/target-list.md#quanto-ela-acha)).
 - **São três instalações novas.** O resultado num sistema em produção pode ser outro.
 
 O que contou como rota achada, os outros números e o que não foi medido estão em [quanto as listas acham](docs/guide/using-the-lists.md#quanto-as-listas-acham).
+
+## O que há em cada pasta
+
+Para usar num teste, abra `lists/`. O que está em `vocabulary/` é a fonte escrita à mão, e não serve para carregar no `ffuf`.
+
+| Pasta | O que tem |
+| --- | --- |
+| `lists/content/` | Os caminhos: a lista completa, a `-top1k.txt`, com as primeiras 1.000 linhas, e a `-first-pass.txt`, de 150 |
+| `lists/parameters/` | Os parâmetros (`cpf`, `id_cliente`, `idCliente`...): a lista completa e a `-top1k.txt` |
+| [`lists/frameworks/`](lists/frameworks/README.md) | Uma lista por tecnologia (`laravel.txt`, `wordpress.txt`...), com as do Brasil em `br/` (`totvs-rm.txt`, `sei.txt`, `pix-api.txt`...) |
+| [`lists/combined/`](lists/combined/README.md) | A lista de caminhos deste projeto, o [`raft`](third-party/raft/README.md), quase todo em inglês, e a [lista em português do SecLists](third-party/seclists/README.md) num arquivo só, sem repetições. **GPL-3.0 ou posterior** |
+| `vocabulary/` | A fonte dos caminhos e dos parâmetros: os nomes comuns a todo sistema, as ações, os que revelam a tecnologia e os de cada setor, como financeiro, saúde, educação e governo ([como as listas são geradas](docs/contributing/lists.md)) |
+| `third-party/` | O `raft` e a do SecLists, sem alteração, cada um com a sua licença |
+| `crates/` | O código do `wlbr` e o do `wlbr-lists`, o programa interno que [gera e confere as listas](docs/contributing/lists.md#os-comandos) |
+
+- **A ordem dos caminhos:** os nomes comuns a todo sistema, as ações, os que revelam a tecnologia do alvo, os dos setores e por fim as variações geradas.
+- **Por que mais uma lista:** as mais usadas são quase todas em inglês. A do SecLists em português, a `common_pt-br.txt`, é a tradução da `common.txt` e não traz o vocabulário de negócio brasileiro, como `boleto`, `pix` e `nfe`.
+- **De onde vêm os nomes:** de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que entram na combinada, foram feitas por outros projetos, e o `raft` saiu de arquivos `robots.txt` de sites.
 
 ## Aviso legal
 

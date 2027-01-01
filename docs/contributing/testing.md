@@ -34,6 +34,7 @@ Um teste vale o que ele pega. Antes de confiar em um, quebre o código de propó
 | Uma regra | Uma função pura, num `#[cfg(test)] mod` no mesmo arquivo. O padrão |
 | Uma propriedade que vale para toda entrada | `proptest`: todo CPF e CNPJ válido é detectado, todo caminho da lista do alvo cabe numa URL, e, numa linha só, fora de uma chave ou de um certificado, a trava contra segredo não põe nome novo, não cala um aviso e não tira um nome sem avisar |
 | O que o `wlbr target` lê de uma linha ou da saída de uma ferramenta | `tests/reading.rs`, em `crates/wlbr`, contra o resultado guardado em `tests/reading` |
+| O exemplo do `README.md` | `tests/readme.rs`, em `crates/wlbr`, roda o que a página mostra |
 | O CLI inteiro | `assert_cmd` contra uma pasta temporária (`tempfile`): `tests/target.rs`, em `crates/wlbr`, e `tests/cli.rs`, em cada pacote |
 | Os arquivos do próprio repositório | Um teste que os lê direto, em `crates/wlbr-lists`: `tests/frameworks.rs` (índice e fontes), `tests/third_party.rs` (hash e licença), `tests/first_pass.rs` (a primeira passada tem todo nome de tecnologia e nenhuma ação) e `tests/actions.rs` (o filtro tira os nomes de ação e deixa os outros) |
 | Os scripts Python | `pytest`, ao lado de cada script: `scripts/hooks/`, `scripts/changelog/`, `scripts/release/`, `scripts/refactoring/`, `scripts/site/` e `scripts/writing/` |

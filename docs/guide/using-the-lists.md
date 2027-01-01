@@ -83,6 +83,8 @@ ffuf -w lists/content/directories-first-pass.txt -rate 3 -ac -sa -mc all -fc 404
 - **`-mc all -fc 404`** mostra toda resposta que não é 404. Sem isso, o `ffuf` esconde o 400, o 422 e o 429, a resposta de quem passou do limite de pedidos.
 - **`-sa`** para o `ffuf` se o alvo recusa muitos pedidos: mais de um quinto com 429, ou quase todos com 403. Ele só confere depois de 50 pedidos, e pode não perceber um bloqueio no meio da lista.
 
+A lista traz os nomes mais usados do núcleo e todos os que revelam a tecnologia do alvo, como `.git/HEAD`, `wp-login.php` e `swagger.json`, sem os que costumam executar uma ação. Dos nomes de formulário, `edit`, `new`, `register` e `cadastro` ficam nela, e `create`, `editar`, `cadastrar` e `novo` só estão na `-top1k`. A ordem dela não foi medida.
+
 O que responder diz por onde seguir. Com um caminho como `wp-login.php`, procure a [lista da tecnologia](../../lists/frameworks/README.md#como-usar). Uma pasta entra no passo [das pastas já vistas](#em-cada-pasta-já-vista).
 
 ### Se o alvo passar a recusar
@@ -178,7 +180,7 @@ Se ainda sobra ruído, filtre pelo que a página de erro tem de fixo: o tamanho 
 
 As listas de caminhos servem também para uma API, porque ela usa os mesmos nomes, como `clientes` e `pedidos`. Na do MapOS, em `index.php/api/v2/`, a `-top1k` achou 19 rotas mesmo sem um token: todas respondem 401. O que muda é onde e como rodar.
 
-1. **Ache a documentação e o endereço base,** na raiz e nas pastas já vistas. Uma documentação aberta, como `openapi.json`, já traz as rotas:
+1. **Ache a documentação e o endereço base,** na raiz e nas pastas já vistas. Uma documentação aberta, como `openapi.json`, já traz as rotas, e para o `wlbr` aproveitá-las é preciso [tirá-las antes do arquivo](target-list.md#openapi-e-javascript):
 
     ```bash
     awk '!visto[$0]++' lists/frameworks/api-docs.txt lists/frameworks/api-versions.txt > api.txt
