@@ -15,9 +15,9 @@ Leia o diff inteiro, arquivos novos também: `git status` e `git diff $(git merg
    e as mensagens, em `src/bin/wlbr` ou `src/bin/wlbr-lists`? O `main.rs` só despacha? O filtro de dados pessoais vem
    antes de qualquer escrita?
 4. **Estilo** (`docs/contributing/code-style.md`). Nomes por extenso e em inglês, nenhum comentário, nenhum `unwrap`
-   fora de teste (menos numa regex fixa num `LazyLock`), nenhum `unsafe`, nenhum `#[allow]` sem `reason`. Estados como
-   `enum`, e todo limite, caminho, marca ou frase repetida com nome e num lugar só, menos nos testes, que os escrevem
-   por extenso.
+   fora de teste (menos num valor fixo num `LazyLock`, como uma regex), nenhum `unsafe`, nenhum `#[allow]` sem `reason`.
+   Estados como `enum`, e todo limite, caminho, marca ou frase repetida com nome e num lugar só, menos nos testes, que
+   os escrevem por extenso.
 5. **Onde roda.** Windows e Linux: caminhos com `Path` e `PathBuf`, nunca com `\` escrito à mão, e com `/` só num
    caminho fixo do repositório; quebra de linha LF; nada que dependa do fuso horário ou da ordem de uma pasta.
 6. **Segurança** (`docs/contributing/security.md`). Uma URL ou um arquivo de fora é dado: não escolhe comando nem

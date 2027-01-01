@@ -32,8 +32,9 @@ Fique com a primeira opção que resolve:
 1. **Uma função pura.**
 2. **Um `enum` com `match`,** quando os casos são conhecidos. Com um caso novo, o código [não
    compila](https://doc.rust-lang.org/book/ch06-02-match.html) até cada `match` tratá-lo. Um `==` e uma tabela não
-   avisam: ao mexer em `TermKind`, procure também `clean_name`, `derived_names` e `is_a_split_document`, em `target.rs`,
-   e `build_generated_lists`, em `bin/wlbr-lists/generate.rs`. Ao mexer em `SensitiveData`, procure `WARNINGS_IN_ORDER`,
+   avisam: ao mexer em `TermKind`, procure também `clean_name`, `clean_names_in`, `derived_names`,
+   `is_a_split_document` e `build_target_lists`, em `target.rs`, `names_of_a_path`, em `target/lost_paths.rs`, e
+   `build_generated_lists`, em `bin/wlbr-lists/generate.rs`. Ao mexer em `SensitiveData`, procure `WARNINGS_IN_ORDER`,
    em `bin/wlbr/target.rs`, e a lista de avisos de `tests/reading.rs`: sem elas, um tipo novo é achado e nunca aparece.
 3. **Um passo recebido como parâmetro,** com `impl Fn`, como em `has_number`, em `pii.rs`.
 4. **Uma `trait` da biblioteca padrão,** como `Iterator`, `TryFrom` ou `Display`.
@@ -92,7 +93,7 @@ of Responsibility e Factory Method, a ligação com o nome do padrão é nossa, 
 | Iterator | [Adaptadores em cadeia](https://doc.rust-lang.org/book/ch13-02-iterators.html) | `combine`, em `combine.rs`. Com vários acumuladores, o `for` se lê melhor, como em `count_names` |
 | Decorator | [Um adaptador em volta de outro iterador](https://doc.rust-lang.org/std/iter/index.html) | Cada `.filter(...)` de `combine`. Um filtro a mais é uma linha a mais, com uma função que tem nome |
 | Adapter | Uma função pura que converte o formato de fora no nosso | `decode_file`, em `text_decoding.rs`: UTF-8, UTF-16 e Latin-1 viram `String`, e a regra só conhece texto |
-| Facade | O que o módulo deixa `pub` | `target.rs` só expõe `count_names`, `build_target_lists`, os tipos que elas usam e `sites::Site`. Não use `pub use` para isso: num código que não é publicado como biblioteca, ele só [cria dois caminhos para o mesmo item](https://rust-analyzer.github.io/book/contributing/style.html) |
+| Facade | O que o módulo deixa `pub` | `target.rs` só expõe `count_names`, `build_target_lists`, os tipos que elas usam e os módulos `sites`, `lost_paths` e `sites_of_the_names`. Não use `pub use` para isso: num código que não é publicado como biblioteca, ele só [cria dois caminhos para o mesmo item](https://rust-analyzer.github.io/book/contributing/style.html) |
 | Chain of Responsibility | Uma sequência de `if` com saída cedo, ou [`find_map`](https://doc.rust-lang.org/std/iter/trait.Iterator.html) | `pluralize`, em `variations.rs`: a primeira regra que serve responde. Uma regra nova tem de entrar na ordem certa |
 | Factory Method | [Uma função associada ao tipo](https://rust-lang.github.io/api-guidelines/predictability.html#c-ctor), como `new`, ou `TryFrom` quando a conversão pode falhar | `Site::parse`, em `target/sites.rs`. A função livre `parse_handwritten`, em `generate.rs`, faz o mesmo papel: cria os `HandwrittenTerm` a partir do texto |
 | State | Um `enum` com os estados e uma função que devolve o próximo. O livro do Rust mostra também [um tipo por estado](https://doc.rust-lang.org/book/ch18-03-oo-design-patterns.html) | `FormPart`, em `target/multipart.rs`: `next` recebe a linha e diz em que parte do formulário a leitura está. Só serve a um formato que ocupa várias linhas |
