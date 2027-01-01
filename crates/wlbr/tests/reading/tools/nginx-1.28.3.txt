@@ -1,0 +1,8 @@
+127.0.0.1 - - [01/Jan/2027:21:30:33 +0000] "GET /servi\xC3\xA7os/lista HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /relat%C3%B3rios/emitir?m%C3%AAs=12 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /\xE1rea-do-aluno/notas HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /%E1rea/restrita HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /login/maria.silva:cora\xC3\xA7ao2024 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /conta/entrar?usuario=maria&cidade=S\xC3\xA3o&senha=Abc123 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /clientes/situa\xC3\xA7\xC3\xA3o?cpf=529.982.247-25 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /pedidos/42/itens HTTP/1.1" 200 2 "http://loja.exemplo/promo\xC3\xA7\xC3\xB5es/ver\xC3\xA3o" "Mozilla/5.0"

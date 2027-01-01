@@ -23,7 +23,7 @@ senhas inventadas são sempre as mesmas, e os pedaços delas estão em `PIECES_O
 
 ## Gravar a saída de uma ferramenta
 
-As saídas de `tools/` foram gravadas em 30/12/2026, num Ubuntu 26.04, contra uma loja inventada na própria máquina, com
+As saídas de `tools/`, menos os logs do nginx e do Apache, foram gravadas em 30/12/2026, num Ubuntu 26.04, contra uma loja inventada na própria máquina, com
 `robots.txt`, `sitemap.xml`, formulários, uma API, um link com login, uma senha na query e um CPF no caminho. O servidor
 não está no repositório: qualquer um serve, se só tiver dados inventados.
 
@@ -39,6 +39,7 @@ cada, e `hashes.txt`, dois hashes md5crypt. A pasta `projeto` tem `config/.env.p
 
 | Saída | Comando |
 | --- | --- |
+| `apache-*` | O `access.log` no formato `combined`, com os mesmos oito pedidos do nginx, e o `-colunas`, com `LogFormat "%h\|%m\|%U\|%>s"` |
 | `burp-*` | Não saiu do programa: foi escrito por um script, na forma do "Save items", com o mesmo histórico sem e com o base64 |
 | `curl-*-i`, `robots` e `sitemap-xml` | `curl -si SITE/pedidos`, `curl -s SITE/robots.txt` e `curl -s SITE/sitemap.xml` |
 | `curl-*-v` | `curl -sv -d 'usuario=maria&senha=Abc123' SITE/conta/entrar`, com os dois canais |
@@ -51,6 +52,7 @@ cada, e `hashes.txt`, dois hashes md5crypt. A pasta `projeto` tem `config/.env.p
 | `hydra-*` | `hydra -I -L usuarios.txt -P senhas.txt loja.exemplo http-post-form '/conta/entrar:usuario=^USER^&senha=^PASS^:F=inválidos'`, na tela e com `-o`, e `http-get /basico` com `-V` e com `-b json` |
 | `john-*` | `john --wordlist=senhas.txt hashes.txt`, `john --show hashes.txt` e o `john.pot` |
 | `katana-*` | `katana -u SITE -d 4 -jc -kf all -o ARQUIVO`, com `-jsonl -omit-raw -omit-body` e, com `-d 2 -fx` no lugar de `-d 4 -jc`, só com `-jsonl` |
+| `nginx-*` | O `access.log` no formato `combined`, com oito pedidos que têm um acento na rota, na senha, na query ou no Referer, em UTF-8, em Latin-1 e codificado, e o `-colunas`, com `log_format c '$remote_addr\|$request_method\|$uri\|$status'` |
 | `nikto-*` | `nikto -h SITE -maxtime 40s -nointeractive`, na tela e com `-Format csv` e `-Format xml` |
 | `nmap-*` | `nmap -sT -Pn -p80 --script http-enum,http-robots.txt,http-title,http-sitemap-generator loja.exemplo`, com `-oN` e `-oX`. O de senhas usa `http-form-brute`, com os `--script-args` que estão na primeira linha dele |
 | `postman-*` | Não saiu do programa: foi escrita à mão no formato 2.1 de uma coleção, com `{{baseUrl}}`, `http://{{host}}:{{port}}`, `:idPedido`, um formulário e um JSON |
@@ -58,5 +60,6 @@ cada, e `hashes.txt`, dois hashes md5crypt. A pasta `projeto` tem `config/.env.p
 | `ripgrep-*` | `rg --hidden --vimgrep 'http\|/\|senha' projeto recon`, e com `--json` |
 
 O Burp e o `gau` não foram rodados: um é um programa com tela, e o outro só consulta arquivos da internet. As linhas
-deles, em `lines.txt`, e o XML do Burp foram escritos a partir do formato conhecido, e as de log do `nginx` e do Apache,
-também. O `Server: nginx` das saídas é só o que a loja inventada responde.
+deles, em `lines.txt`, e o XML do Burp foram escritos a partir do formato conhecido. As de log do `nginx` e do Apache em
+`lines.txt` também foram escritas à mão. Os quatro logs de `tools/` saíram dos dois programas, em 01/01/2027, em
+contêineres sem rede. O `Server: nginx` das outras saídas é só o que a loja inventada responde.
