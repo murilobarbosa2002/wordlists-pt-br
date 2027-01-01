@@ -34,6 +34,12 @@ conferência das licenças e o `sed` do `build`, o número de pacotes que o `pub
 de licença. O `publish` não roda em pull request, então um número errado ali só aparece com a tag já pública. O porquê
 está no [ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md).
 
+A biblioteca padrão do Rust traz código de outros projetos, e o aviso geral dela, o `COPYRIGHT-library.html`, não cita a
+`libunwind` nem o `compiler-builtins`, e só cita a `libm` em algumas versões do Rust. Os textos das três saem do
+componente `rust-src`. O workflow só o instala depois de compilar: com ele, o `rustc` pode gravar no binário também os
+caminhos da biblioteca padrão na máquina que compila, além dos das dependências, que já vão. Se um Rust novo trouxer mais
+uma parte, nada avisa.
+
 O `site.yml` monta o site em todo pull request. Num push para a `main`, um segundo job, o `publish`, põe no GitHub Pages o
 que o primeiro montou. Ele é o único que escreve, e não baixa o código do repositório.
 

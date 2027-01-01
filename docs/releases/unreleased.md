@@ -11,7 +11,8 @@
   entram na lista, e as de um log em colunas ao lado de uma senha e as de uma coleção do Postman também, e o XML do Burp
   em base64 é lido como o outro. O relato tem um aviso para cada tipo de dado, com a senha primeiro, e diz quantos
   caminhos não deram nome. Uma página nova diz como usar as listas num teste e
-  quanto elas acharam em três sistemas instalados.
+  quanto elas acharam em três sistemas instalados. Os pacotes trazem a licença do `compiler-builtins` e,
+  no Linux, a da `libunwind`, duas partes que vêm com a biblioteca padrão do Rust.
 
 ## Alterado
 
@@ -503,6 +504,33 @@ rotas, credenciais e senhas, a com os bytes e a com o acento dão os mesmos nome
 no XML.
 
 **Para quem usa:** uma rota com acento achada pelo `nmap` entra inteira na lista.
+
+### Os pacotes do `wlbr` não traziam a licença de duas partes do Rust
+
+O programa de Linux leva a `libunwind`, do LLVM, e o de Windows, o `compiler-builtins`. Os dois vêm com a biblioteca
+padrão do Rust, e a licença deles pede que o aviso acompanhe a cópia. Nenhum pacote trazia esses avisos. Agora os dois
+trazem o do `compiler-builtins`, e o de Linux, também o da `libunwind`.
+
+**Por quê.** A página de aspectos legais dizia que o texto de tudo o que o programa leva ia no pacote, e o aviso geral do
+Rust, que já ia, não cita essas partes.
+
+**Como funciona.** Os textos saem do componente `rust-src`, o código do mesmo Rust que compilou o programa, e vão em
+`licenses/`. O da `libm`, que é parte do `compiler-builtins`, vai num arquivo próprio: o aviso geral do Rust só a cita
+em algumas versões, como a que compilou a `0.1.0-rc.4`. O workflow instala o componente só depois de compilar, e assim o
+programa não muda. Se um texto faltar, a montagem para.
+
+**Onde está.** `RUST_NOTICES`, `LIBUNWIND_NOTICE` e `find_notices`, em `scripts/release/package.py`, e o job `build`, em
+`.github/workflows/release.yml`.
+
+**Limites.** No programa de Windows da `0.1.0-rc.4`, só uma função do `compiler-builtins` foi reconhecida, e no de
+Linux, nenhuma. O aviso vai nos dois pacotes, porque o que o linker aproveita muda com o programa e com o Rust. Nada
+compara a lista de avisos com o que o programa leva.
+
+**Testes.** Dois em `scripts/release/test_package.py`. O pacote de verdade só é montado no CI.
+
+**Para quem usa:** os pacotes trazem a licença do `compiler-builtins` e, no Linux, a da `libunwind`, duas partes que vêm
+com a biblioteca padrão do Rust. Quem redistribui o programa de um pré-lançamento anterior precisa juntar essas licenças
+ou trocá-lo por este.
 
 ## Build e publicação
 
