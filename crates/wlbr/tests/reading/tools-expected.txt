@@ -1,3 +1,7 @@
+apache-2.4.72-colunas.txt
+    arquivo e pasta: URLs: 8; nomes: clientes conta emitir entrar itens lista login notas pedidos relat%C3%B3rios restrita servi%C3%A7os situa%C3%A7%C3%A3o %C3%A1rea %C3%A1rea-do-aluno contas listas logins relatorios restritas servicos situacao situacoes area areas area-do-aluno area_do_aluno areadoaluno; aviso de cara de credencial: 5
+apache-2.4.72.txt
+    arquivo e pasta: URLs: 9; nomes: clientes conta emitir entrar itens lista login notas pedidos promo%C3%A7%C3%B5es relat%C3%B3rios restrita servi%C3%A7os situa%C3%A7%C3%A3o ver%C3%A3o %C3%A1rea %C3%A1rea-do-aluno contas listas logins promocoes relatorios restritas servicos situacao situacoes verao veroes area areas area-do-aluno area_do_aluno areadoaluno; parâmetros: cidade cpf m%C3%AAs senha usuario mes; aviso de senha: 6; aviso de CPF ou CNPJ: 7; aviso de cara de credencial: 5
 burp-xml-base64.txt
     arquivo e pasta: URLs: 17; nomes: conta api v2 clientes entrar foto notas painel pedidos centro jquery.min.js lib lojas notas-fiscais recuperar vendas contas fotos paineis centros notas_fiscais notasfiscais; parâmetros: pagina senha ano lembrar usuario; aviso de senha: 42 58 62; aviso de CPF ou CNPJ: 67 74; caminhos sem nome: 1
 burp-xml.txt
@@ -72,6 +76,10 @@ katana-1.9.0-jsonl.txt
     arquivo e pasta: URLs: 73; nomes: pedidos conta painel produtos admin app.js arquivos clientes detalhe.php emitir entrar fale-conosco imprimir notas_fiscais relatorios sair static trabalhe-conosco adicionar api carrinho consultar estoque robots.txt sitemap.xml v1 contas paineis admins detalhe detalhes fale_conosco faleconosco notas-fiscais notasfiscais trabalhe_conosco trabalheconosco carrinhos estoques sitemap; parâmetros: codigo id_cliente situacao idCliente idcliente; aviso de senha: 20 22; aviso de CPF ou CNPJ: 19; aviso de token: 21; caminhos sem nome: 1
 katana-1.9.0.txt
     arquivo e pasta: URLs: 56; nomes: pedidos api v1 clientes conta produtos admin app.js arquivos consultar detalhe.php emitir entrar estoque fale-conosco imprimir intranet notas notas_fiscais painel relatorios sair static trabalhe-conosco contas admins detalhe detalhes estoques fale_conosco faleconosco notas-fiscais notasfiscais paineis trabalhe_conosco trabalheconosco; parâmetros: ano codigo id_cliente mes pagina situacao idCliente idcliente; aviso de senha: 7 8 9 10 11 12; aviso de CPF ou CNPJ: 17; aviso de token: 31
+nginx-1.28.3-colunas.txt
+    arquivo e pasta: URLs: 8; nomes: clientes conta emitir entrar itens lista login notas pedidos relat%C3%B3rios restrita servi%C3%A7os situa%C3%A7%C3%A3o %C3%A1rea %C3%A1rea-do-aluno contas listas logins relatorios restritas servicos situacao situacoes area areas area-do-aluno area_do_aluno areadoaluno; aviso de cara de credencial: 5
+nginx-1.28.3.txt
+    arquivo e pasta: URLs: 9; nomes: clientes conta emitir entrar itens lista login notas pedidos promo%C3%A7%C3%B5es relat%C3%B3rios restrita servi%C3%A7os situa%C3%A7%C3%A3o ver%C3%A3o %C3%A1rea %C3%A1rea-do-aluno contas listas logins promocoes relatorios restritas servicos situacao situacoes verao veroes area areas area-do-aluno area_do_aluno areadoaluno; parâmetros: cidade cpf m%C3%AAs senha usuario mes; aviso de senha: 6; aviso de CPF ou CNPJ: 7; aviso de cara de credencial: 5
 nikto-2.1.5-csv.txt
     arquivo e pasta: URLs: 3; nomes: admin robots.txt sitemap.xml admins sitemap
 nikto-2.1.5-xml.txt

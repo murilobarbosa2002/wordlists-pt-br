@@ -1,0 +1,8 @@
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /servi\xc3\xa7os/lista HTTP/1.1" 404 236 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /relat%C3%B3rios/emitir?m%C3%AAs=12 HTTP/1.1" 404 236 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /\xe1rea-do-aluno/notas HTTP/1.1" 404 236 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /%E1rea/restrita HTTP/1.1" 404 236 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /login/maria.silva:cora\xc3\xa7ao2024 HTTP/1.1" 404 236 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /conta/entrar?usuario=maria&cidade=S\xc3\xa3o&senha=Abc123 HTTP/1.1" 404 236 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /clientes/situa\xc3\xa7\xc3\xa3o?cpf=529.982.247-25 HTTP/1.1" 404 236 "-" "Mozilla/5.0"
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /pedidos/42/itens HTTP/1.1" 404 236 "http://loja.exemplo/promo\xc3\xa7\xc3\xb5es/ver\xc3\xa3o" "Mozilla/5.0"

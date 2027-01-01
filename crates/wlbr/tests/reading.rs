@@ -12,8 +12,8 @@ const GROUP_START: &str = "## ";
 const KNOWN_LIMITS: &str = "## Limites conhecidos";
 const LINE_BREAK: &str = "¶";
 const KIND_OF_KEY: (&str, &str) = ("§", "PRIVATE KEY");
-const PIECES_OF_A_SECRET: [&str; 9] = [
-    "abc", "xyz", "ab3", "de6g", "fgh", "ghi", "qrs", "tuv", "flamengo",
+const PIECES_OF_A_SECRET: [&str; 10] = [
+    "abc", "xyz", "ab3", "de6g", "fgh", "ghi", "qrs", "tuv", "flamengo", "cora",
 ];
 const INDENT: &str = "    ";
 const BETWEEN_PARTS: &str = "; ";

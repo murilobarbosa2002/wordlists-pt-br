@@ -1,0 +1,8 @@
+127.0.0.1|GET|/servi\xC3\xA7os/lista|200
+127.0.0.1|GET|/relat\xC3\xB3rios/emitir|200
+127.0.0.1|GET|/\xE1rea-do-aluno/notas|200
+127.0.0.1|GET|/\xE1rea/restrita|200
+127.0.0.1|GET|/login/maria.silva:cora\xC3\xA7ao2024|200
+127.0.0.1|GET|/conta/entrar|200
+127.0.0.1|GET|/clientes/situa\xC3\xA7\xC3\xA3o|200
+127.0.0.1|GET|/pedidos/42/itens|200

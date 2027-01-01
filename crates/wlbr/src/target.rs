@@ -1,5 +1,6 @@
 mod base64;
 mod burp;
+mod bytes_in_a_log;
 mod codes_of_ads;
 mod columns_of_a_log;
 mod cracked_hashes;
@@ -48,6 +49,7 @@ use crate::terms::TermKind;
 use crate::url_terms::names_in;
 use crate::variations::{Plural, variations};
 use burp::with_the_messages_of_burp;
+use bytes_in_a_log::with_the_letters_of_a_log;
 use codes_of_ads::without_codes_of_ads;
 use grep::text_after_the_file;
 use logins::{
@@ -163,6 +165,7 @@ pub fn count_names(
 ) -> TextReport {
     let history = with_the_messages_of_burp(text);
     let text = without_terminal_codes(&history.lines.text);
+    let text = with_the_letters_of_a_log(&text);
     let lines = with_the_scripts_of_nmap_in_lines(&text);
     let text = &*lines.text;
     let mut report = TextReport::default();
@@ -3451,6 +3454,37 @@ mod tests {
             let read = |path: &str| read_as(LoneWord::IsIgnored, &format!("|   {path}: Pasta"));
             assert_eq!(read(escaped), read(plain), "{escaped}");
             assert_ne!(read(plain).0.paths, Vec::<String>::new());
+        }
+    }
+
+    #[test]
+    fn a_letter_written_as_bytes_in_a_log_is_read_like_the_letter() {
+        for (escaped, plain) in [
+            (r"/servi\xC3\xA7os/lista", "/serviços/lista"),
+            (r"/servi\xe7os/lista", "/serviços/lista"),
+            (
+                r"/a?cidade=S\xC3\xA3o&senha=Abc123",
+                "/a?cidade=São&senha=Abc123",
+            ),
+            (
+                r"/a?nome=\xC3\x89der&cpf=529.982.247-25",
+                "/a?nome=Éder&cpf=529.982.247-25",
+            ),
+            (
+                r"/login/maria.silva:cora\xC3\xA7ao2024",
+                "/login/maria.silva:coraçao2024",
+            ),
+            (r"/n\xB0/lista?senha=Abc123", "/n°/lista?senha=Abc123"),
+            (r"/login/jo\xE3o:Abc123", "/login/joão:Abc123"),
+        ] {
+            for line in [
+                "127.0.0.1 - - \"GET {} HTTP/1.1\" 200 2",
+                "127.0.0.1|GET|{}|200",
+            ] {
+                let read = |path: &str| read_as(LoneWord::IsIgnored, &line.replace("{}", path));
+                assert_eq!(read(escaped), read(plain), "{escaped}");
+                assert_ne!(read(plain).0.paths, Vec::<String>::new());
+            }
         }
     }
 

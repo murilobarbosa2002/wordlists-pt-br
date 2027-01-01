@@ -391,6 +391,34 @@ https://loja.exemplo/entrar?sair:maria:Flamengo2024;ip=10.0.0.5
     arquivo e pasta: URLs: 1; nomes: entrar; aviso de cara de credencial: 1
 recon/vazamento.txt-12-maria:https://loja.exemplo/entrar?id=10:Abc&Xyz12
     arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: id; aviso de cara de credencial: 1
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /login/maria.silva:cora\xC3\xA7ao2024 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: login logins; aviso de cara de credencial: 1
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /login/maria.silva:cora\xE7ao2024 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: login logins; aviso de cara de credencial: 1
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /login/jo\xe3o:Abc123 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: login logins; aviso de cara de credencial: 1
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /login/LOJA\x5Cmaria/Abc123 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: LOJA login loja lojas logins
+127.0.0.1|GET|/login/maria.silva:cora\xc3\xa7ao2024|200
+    arquivo e pasta: URLs: 1; nomes: login logins; aviso de cara de credencial: 1
+127.0.0.1|POST|/entrar|LOJA\xfelipe:Abc123|200
+    arquivo e pasta: URLs: 1; nomes: entrar
+https://loja.exemplo/entrar;LOJA\xb12maria:Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar
+/entrar;LOJA\xadmin/Abc123
+    arquivo e pasta: URLs: 1; nomes: entrar xadmin xadmins; aviso de cara de credencial: 1
+10.0.0.5;POST /entrar;LOJA\xfelipe/Abc123;200
+    arquivo e pasta: URLs: 1; nomes: entrar
+curl -X POST¶https://loja.exemplo/login/LOJA\xfelipe/Abc123
+    arquivo e pasta: URLs: 1; nomes: LOJA login loja lojas logins
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET http://loja.exemplo:8080/login/LOJA\x5Cmaria/Abc123 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: LOJA login loja lojas logins
+recon/notas.txt:12:LOJA\xadmin/Abc123
+    arquivo: URLs: 1; nomes: LOJA xadmin loja lojas xadmins; aviso de cara de credencial: 1
+    pasta: URLs: 0
+recon/vazamento.txt:12:LOJA\xfelipe:Abc123
+    arquivo: URLs: 1; aviso de cara de credencial: 1
+    pasta: URLs: 0
 
 ## Senha antes do @
 
@@ -492,6 +520,20 @@ https://loja.exemplo/ir?volta=https://loja.exemplo/entrar?senha=Abc123
     arquivo e pasta: URLs: 1; nomes: ir; parâmetros: volta; aviso de senha: 1
 usuario=ana&senha=Abc/xyz]]></request>
     arquivo e pasta: URLs: 1; parâmetros: senha usuario; aviso de senha: 1
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /a?cidade=S\xC3\xA3o&senha=Abc123 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: a; parâmetros: cidade senha; aviso de senha: 1
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /n\xB0/lista?senha=Abc123 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: lista listas; parâmetros: senha; aviso de senha: 1
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /busca?titulo=relat\xf3rio:final&senha=Abc123 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: senha titulo; aviso de senha: 1
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /login;jsessionid=A1B2C3?nome=jo\xE3o&senha=Abc123 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: login logins; parâmetros: nome senha; aviso de senha: 1
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /minha\xC2\xA0conta/entrar?senha=Abc123 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha; aviso de senha: 1
+| http-robots.txt: 2 disallowed entries¶|_/painel/ gest\xE3o/entrar?senha=Abc123
+    arquivo e pasta: URLs: 2; nomes: entrar gest%C3%A3o painel gestao gestoes paineis; parâmetros: senha; aviso de senha: 2
+{"request":"GET /servi\\xC3\\xA7os?senha=Abc123 HTTP/1.1"}
+    arquivo e pasta: URLs: 1; nomes: servi%C3%A7os servicos; parâmetros: senha; aviso de senha: 1
 
 ## Linha de configuração
 
@@ -1382,6 +1424,14 @@ https://loja.exemplo/painel/,200,1234,text/event-stream
     arquivo e pasta: URLs: 1; nomes: entrar; parâmetros: senha; aviso de senha: 1
 <script id="http-enum" output="&#xa;  /relat\xC3\xB3rios/: Pasta&#xa;"/>
     arquivo e pasta: URLs: 1; nomes: relat%C3%B3rios relatorios
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /servi\xE7os/lista HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: lista servi%C3%A7os listas servicos
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /painel\x22 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: painel paineis
+|   /p\xE1gina.php: Pasta
+    arquivo e pasta: URLs: 1; nomes: p%C3%A1gina.php pagina.php pagina paginas
+https://loja.exemplo/usuarios/LOJA\xb12maria
+    arquivo e pasta: URLs: 1; nomes: LOJA usuarios loja lojas
 
 ## Limites conhecidos
 
@@ -1546,3 +1596,13 @@ https://loja.exemplo/ir?volta=/conta&u=maria:Abc123&xyz456
     pasta: URLs: 0
 10.0.0.5|POST|/Abc123|401
     arquivo e pasta: URLs: 1; nomes: Abc123 abc123
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET / HTTP/1.1" 200 2 "http://loja.exemplo/servi\xe7os/entrar?senha=Abc123" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: servi
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /login/maria.silva:flamengo\x22x9 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: login maria.silva:flamengo logins
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /login/maria.silva:flamengo\"x9 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: login maria.silva:flamengo logins
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET /busca?q=\x22casa\x22&senha=Abc123 HTTP/1.1" 200 2 "-" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: busca buscas; parâmetros: q
+127.0.0.1 - - [01/Jan/2027:21:30:34 +0000] "GET / HTTP/1.1" 200 2 "http://loja.exemplo/login/maria.silva:flamengo\xe7x9" "Mozilla/5.0"
+    arquivo e pasta: URLs: 1; nomes: login maria.silva:flamengo logins
