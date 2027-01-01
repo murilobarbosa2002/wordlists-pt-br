@@ -51,7 +51,8 @@ ffuf -w sem-acoes.txt -rate 3 -ac -sa -mc all -fc 404 -u https://alvo.exemplo/pa
 O `FUZZ` marca onde entra cada nome da lista.
 
 - **Nomes de ação:** num sistema mal feito, uma simples visita a `excluir` executa a ação. O filtro tira os que conhecemos, e não todos: leia a lista antes de rodá-la em produção.
-- **Arquivos com segredo:** as listas pedem também arquivos como `.env` e `dump.sql`. Se um deles responder, pare na primeira evidência, não guarde a resposta e avise o responsável pelo sistema.
+- **Arquivos com segredo:** as listas pedem também endereços como `.env`, `actuator/env` e `dump.sql`. Se um deles responder, pare na primeira evidência, não guarde a resposta e avise o responsável pelo sistema.
+- **Listas por tecnologia:** algumas têm rotas que pesam no servidor, como `actuator/heapdump`, e mais rotas que devolvem segredo, e o filtro não as tira. Leia antes os [cuidados](lists/frameworks/README.md#cuidados).
 
 **O passo a passo está em [usar as listas num teste](docs/guide/using-the-lists.md):** que lista escolher e quanto tempo cada uma leva, o teste com login, o site que responde igual a tudo, uma API, os parâmetros, o `feroxbuster` e o Burp.
 
@@ -90,7 +91,7 @@ E, na tela, o arquivo e o número de cada linha com uma senha ou um CPF:
   recon/urls.txt: 3
 ```
 
-Ele lê também o histórico do Burp em XML, o arquivo que o `ffuf` grava com o `-o` (a tela dele, não), a saída do `katana`, do `httpx` e do `gobuster`, rotas que o `nmap` acha, uma coleção do Postman e logs. Veja [o que ele lê](docs/guide/target-list.md#o-que-ele-lê) e [o que não lê](docs/guide/target-list.md#o-que-ele-não-lê).
+Ele lê também o histórico do Burp em XML, o arquivo que o `ffuf` grava com o `-o` (a tela dele, só com o `-v`), a saída do `katana`, do `httpx` e do `gobuster`, rotas que o `nmap` acha, uma coleção do Postman e logs. Veja [o que ele lê](docs/guide/target-list.md#o-que-ele-lê) e [o que não lê](docs/guide/target-list.md#o-que-ele-não-lê).
 
 **Leia a lista antes de rodá-la ou de entregá-la a alguém:** ela pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como o `emitir` deste exemplo. Depois, tire os nomes de ação, com o filtro da pasta `lists`, que você copiou em [as listas prontas](#as-listas-prontas), e rode o que sobrou:
 
@@ -144,7 +145,7 @@ O que esses números **não** dizem:
 
 ### Em sistemas instalados
 
-Em dezembro de 2026, as listas rodaram com login em três sistemas brasileiros de código aberto, instalados na própria máquina, sem internet e com dados inventados. A tabela traz as rotas achadas com 875 linhas de cada lista: a `-top1k`, sem os nomes de ação, e o começo do `raft`.
+Em dezembro de 2026, parte das listas rodou com login em três sistemas brasileiros de código aberto, instalados na própria máquina, sem internet e com dados inventados. A tabela traz as rotas achadas com 875 linhas de cada lista: a `-top1k`, sem os nomes de ação, e o começo do `raft`.
 
 | Sistema | Rotas que respondem | `-top1k`, só na raiz | `-top1k`, na raiz e nas pastas já vistas | `raft`, na raiz e nas mesmas pastas |
 | --- | --- | --- | --- | --- |
@@ -154,6 +155,8 @@ Em dezembro de 2026, as listas rodaram com login em três sistemas brasileiros d
 
 - **A raiz mostra pouco:** rode a lista também [nas pastas que você já viu](docs/guide/using-the-lists.md#em-cada-pasta-já-vista).
 - **A lista do alvo complementa a geral.** Ela achou mais rotas novas que a geral no SAPL, quase o mesmo no MapOS e menos no i-Educar ([quando ela rende](docs/guide/target-list.md#quanto-ela-acha)).
+- **O SAPL e o i-Educar serviram de referência** para o vocabulário da lista de caminhos, o que a ajuda neles.
+- **Nem toda lista foi medida assim.** Ficaram de fora a de caminhos completa, a de parâmetros, a combinada e 260 das 263 por tecnologia.
 - **São três instalações novas.** O resultado num sistema em produção pode ser outro.
 
 O que contou como rota achada, os outros números e o que não foi medido estão em [quanto as listas acham](docs/guide/using-the-lists.md#quanto-as-listas-acham).
@@ -172,7 +175,7 @@ Para usar num teste, abra `lists/`. O que está em `vocabulary/` é a fonte escr
 | `third-party/` | O `raft` e a do SecLists, sem alteração, cada um com a sua licença |
 | `crates/` | O código do `wlbr` e o do `wlbr-lists`, o programa interno que [gera e confere as listas](docs/contributing/lists.md#os-comandos) |
 
-- **A ordem dos caminhos:** os nomes comuns a todo sistema, as ações, os que revelam a tecnologia do alvo, os dos setores e por fim as variações geradas.
+- **A ordem dos caminhos:** os nomes comuns a todo sistema, já com as ações mais usadas, as outras ações, os que revelam a tecnologia do alvo, os dos setores e por fim as variações geradas.
 - **Por que mais uma lista:** as mais usadas são quase todas em inglês. A do SecLists em português, a `common_pt-br.txt`, é a tradução da `common.txt` e não traz o vocabulário de negócio brasileiro, como `boleto`, `pix` e `nfe`.
 - **De onde vêm os nomes:** de vocabulário geral, documentação oficial e código público, **sem coleta de sites**. As de `third-party/`, que entram na combinada, foram feitas por outros projetos, e o `raft` saiu de arquivos `robots.txt` de sites.
 

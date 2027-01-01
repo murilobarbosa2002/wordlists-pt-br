@@ -270,7 +270,7 @@ O que o ensaio **não** diz:
 - Das rotas que respondem, 75 no MapOS, 72 no SAPL e 14 no i-Educar têm nome de ação, que a lista filtrada não pede. Das 517 do SAPL, 141 são do painel do Django, que esse usuário não abre.
 - Nas pastas, quem fez os pedidos foi um script, sem limite de velocidade. Na raiz, em 7.994 pedidos, o `ffuf` a 3 por segundo mostrou os mesmos nomes, com o mesmo código, que o script sem limite.
 - No MapOS, a troca do cookie de sessão estava desligada: de fábrica, ela derruba a cada 5 minutos o cookie passado ao `ffuf`. Nas pastas, o limite da API dele, que de fábrica é de 300 pedidos por minuto, também estava desligado.
-- Não foram medidos os parâmetros, a lista combinada, as extensões com `-e`, o `feroxbuster` e a busca textual do SAPL.
+- Não foram medidas a lista de caminhos completa, a de parâmetros, a combinada e as outras 260 por tecnologia, nem as extensões com `-e`, o `feroxbuster` e a busca textual do SAPL.
 - O SAPL e o i-Educar serviram de referência para o vocabulário da lista de caminhos deste projeto, o que a ajuda neles.
 - Os scripts do ensaio não estão no repositório, então ninguém de fora refaz a conta sem escrevê-los.
 
