@@ -2,7 +2,22 @@
 
 - **Situação:** Em desenvolvimento
 - **Resumo:** Uma parte do ensaio com três sistemas instalados foi repetida com o programa publicado da `0.1.0-rc.5`, e
-  as listas do repositório acharam as mesmas rotas.
+  as listas do repositório acharam as mesmas rotas. As releases da `0.1.0-rc.1` à `0.1.0-rc.4` saíram do GitHub, porque
+  faltavam licenças nos pacotes.
+
+## Build e publicação
+
+### As releases da `0.1.0-rc.1` à `0.1.0-rc.4` saíram do GitHub
+
+As quatro foram apagadas em 2027-01-01, com os pacotes e os hashes. As tags, o código e as páginas de cada versão, nesta
+pasta, continuam no ar. O `SECURITY.md` e os aspectos legais contam o que saiu e por quê.
+
+**Por quê.** Os pacotes não traziam a licença do `compiler-builtins` nem, no Linux, a da `libunwind`, e o
+[ADR-0021](../adr/0021-a-signed-tag-publishes-the-version-with-hashes-and-an-attestation.md) tira do GitHub a release
+com um arquivo que uma licença não deixa distribuir. O `wlbr` dessas versões também põe na lista do alvo senhas que o da
+`0.1.0-rc.5` tira.
+
+**Limites.** Apagar a release não alcança a cópia que alguém já baixou.
 
 ## Documentação
 

@@ -4,7 +4,7 @@
 
 As correções entram na `main` e saem na próxima versão. Uma versão já publicada não é refeita. Ela pode ser apagada se trouxer um dado de uma pessoa ou de um cliente, ou uma credencial ([os casos](#dado-pessoal-nas-listas)), ou algo que uma licença não deixa distribuir.
 
-A release da `0.1.0-rc.0` foi apagada em 27/12/2026, porque o programa de Windows dela levava a biblioteca de C da Microsoft ([aspectos legais](docs/legal.md#código-de-terceiros-no-programa)). A tag e o código ficam. Quem baixou o programa deve trocá-lo pelo da última versão publicada.
+As releases anteriores à `0.1.0-rc.5` foram apagadas do GitHub ([aspectos legais](docs/legal.md#código-de-terceiros-no-programa)). A da `0.1.0-rc.0` saiu em 27/12/2026, porque o programa de Windows dela levava a biblioteca de C da Microsoft. As da `0.1.0-rc.1` à `0.1.0-rc.4` saíram em 01/01/2027, porque os pacotes não traziam a licença de duas partes da biblioteca padrão do Rust. O `wlbr` delas também põe na lista do alvo senhas que o da `0.1.0-rc.5` tira. As tags e o código ficam. Quem baixou um desses programas deve trocá-lo pelo da última versão publicada.
 
 ## Como reportar uma falha
 
