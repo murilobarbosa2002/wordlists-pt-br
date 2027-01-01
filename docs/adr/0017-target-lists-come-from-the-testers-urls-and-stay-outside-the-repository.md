@@ -37,7 +37,12 @@ as duas ([os números](../guide/target-list.md#quanto-ela-acha)). A do alvo acho
 foi quase o mesmo, e no i-Educar, menos. O ensaio pedia a revisão se ela não achasse mais em pelo menos dois dos três, e
 por isso o caso foi revisto. A decisão fica, porque a lista do alvo se soma à geral, e não a substitui: no SAPL, ela
 achou 29 rotas novas que as 875 linhas da `-top1k` sem as ações não acham. No i-Educar foi 1, com 500 linhas, e no
-MapOS, nenhuma, com 34.
+MapOS, nenhuma, com 34. Emendado (2027-01-01): a tabela ganha três linhas para formas que a página já dava como limite.
+A senha numa forma que nenhuma ferramenta conhecida escreve, nem uma pessoa numa anotação, é um limite, qualquer que
+seja a proporção: consertar cada forma que alguém consiga inventar custaria nomes bons e código, por linhas que um teste
+não traz. O preço é que a linha depende do que se conhece. São um limite também as formas de coluna e de formulário,
+citadas na tabela, em que o pedaço que passa pode ser outra rota ou outro parâmetro, com até 3 senhas em cada 100, e o
+pedaço de uma chave privada cortada, ordenada, sem marcas ou gravada num log em que o começo de cada linha muda.
 
 ## Contexto
 
@@ -64,8 +69,8 @@ Foram descartados dois caminhos:
   senha, perde-se o nome. O comando diz em que linhas havia dado pessoal, senha ou algo com cara de credencial, sem
   mostrá-los e sem gravá-los em outro arquivo. O `--host` tira os nomes de outros sites, e não esse aviso: uma senha do
   alvo na URL de um terceiro também é um achado.
-- **Uma senha que ainda vai para a lista, inteira ou em pedaço, vira issue ou limite por uma medida,** e não caso a
-  caso. A regra está na tabela abaixo.
+- **Uma senha que ainda vai para a lista, inteira ou em pedaço, vira issue ou limite pela tabela abaixo,** e não caso a
+  caso: primeiro pela forma da linha, e depois pela proporção medida.
 - **Nada do alvo fica dentro deste repositório,** nem numa cópia dele: o comando recusa gravar a lista ali e ler dali o
   que o `--urls` aponta. Se a pasta apontada tem uma cópia do repositório no meio, ele pula a cópia e diz. Ele também
   nunca substitui um arquivo.
@@ -91,8 +96,13 @@ A tabela é lida de cima para baixo, e vale a primeira linha que serve:
 | A senha não vai para a lista, e só falta o aviso | Não |
 | Sem o arquivo e o número da linha que o `grep` põe, só sobra uma palavra, como numa wordlist, ou um número e uma palavra | Não: tirá-la tiraria nomes bons |
 | Tanto pode ser um login como um caminho ou uma conta do Windows: `maria/Abc123` e `rest/MATA410`, `rui.luz/Abc123` e `loja.app/V2x`, `maria.silva\Abc123` e `loja.local\joao2` | Não: tirá-la tiraria nomes bons |
+| É uma destas, também com `\|` ou `,` no lugar do `;`, e passa o pedaço da senha depois de uma `/`, de um `?` ou de um `&`, que pode ser outra rota ou outro parâmetro: `https://loja.exemplo/entrar;1234;Abc/xyz`, `https://loja.exemplo/entrar;loja/maria;Abc/xyz`, `https://loja.exemplo/entrar;Abc/xyz;maria`, `https://loja.exemplo/entrar;sair\|maria\|Abc/xyz`, `maria;loja.exemplo/entrar;Abc/xyz`, `maria;loja.exemplo/entrar;jsessionid=A1B2C3;Abc/xyz`, `intranet/entrar,maria,Abc/xyz`, `maria:https://loja.exemplo/entrar;12:Abc/xyz` e, também numa URL, `usuario=ana&senha=Abc&Xyz12` | Não, até 3 em cada 100: tirá-lo tiraria nomes bons |
+| É o pedaço de uma chave privada cortada, ordenada, sem marcas ou gravada num log em que o começo de cada linha muda | Não: o pedaço tem a forma de um caminho |
 | Uma ferramenta ou um arquivo comum a escreve, como um `.env`, a saída do `hydra`, um CSV de senhas ou uma lista vazada na ordem `endereço:usuário:senha` | Se passa 1 em cada 100, ou mais |
-| Tem outra forma | Se passa 1 em cada 10, ou mais |
+| Nenhuma ferramenta conhecida a escreve, nem uma pessoa numa anotação, como `https://loja.exemplo/entrar?sair:maria&Flamengo2024`, `https://loja.exemplo/entrar?sair:maria:Flamengo2024:status=200` e `https://loja.exemplo/entrar?sair%3AAbc123` | Não |
+| Tem outra forma, como a de uma ferramenta pouco usada ou a de uma anotação | Se passa 1 em cada 10, ou mais |
+
+Na dúvida entre "nenhuma ferramenta conhecida a escreve" e "tem outra forma", vale a segunda.
 
 O que não vira issue é um limite, e fica escrito em [a lista do alvo](../guide/target-list.md), com a proporção medida.
 Nada confere esta conta, e o script que a fez não está no repositório.

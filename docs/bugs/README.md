@@ -14,7 +14,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 - **Entra aqui** o bug real que foi corrigido e a falha de processo que deixou uma lição. Uma ideia de melhoria não
   entra, e um defeito ainda aberto fica numa issue até ser corrigido. O limite de um serviço de fora que virou uma
   decisão fica só no ADR, como o [macOS fora do CI](../adr/0010-macos-stays-out-of-ci.md). Uma senha que ainda vai para
-  a lista do alvo é uma issue ou um limite pela medida do
+  a lista do alvo é uma issue ou um limite pela tabela do
   [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md).
 - **Uma falha de segurança** segue o [`SECURITY.md`](../../SECURITY.md) e só entra aqui depois de corrigida.
 - **Nenhuma entrada cita um cliente,** nem um nome da lista de bloqueio, nem um dado de um teste real. Vale o que está
