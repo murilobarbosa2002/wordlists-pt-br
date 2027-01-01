@@ -528,6 +528,32 @@ quem fecha a versão.
 **Testes.** `test_the_final_version_repeats_nothing_of_its_prereleases`, `test_the_final_version_needs_a_text_of_its_own` e
 `test_the_first_final_version_does_not_tell_what_changed_since_a_prerelease` falham sem a mudança.
 
+### Fechar e publicar uma versão confere o que era trocado à mão
+
+O número da versão nas páginas e o "ainda não lançada" do registro de bugs eram trocados à mão, e nada conferia. Agora o
+`just release` escreve o número no registro, e o `just changelog-check`, no CI, recusa enquanto o `README.md` e a página de
+usar as listas não citarem a versão nova. O `just tag` repete a conferência e recusa também um bug sem número.
+
+**Por quê.** Enviar a tag publica, e ela não se refaz: uma versão sairia com o `README.md` mandando baixar a anterior. E o
+guia parava no envio da tag, sem dizer o que conferir depois.
+
+**Como funciona.** Uma página está em dia se cita a versão com o `v` na frente, como em `v0.1.0`, e não cita outra assim. A
+`v0.1.0-rc.4` não vale pela `v0.1.0`, e um número sem o `v`, como em "até a `0.1.0-rc.3`", não conta. O texto de um link
+que é só um número tem de ser o da versão. O `just release` só troca a linha `- **Versão:** ainda não lançada`, e o
+`just tag` recusa qualquer outra forma que não seja um número nem "não há". O workflow da publicação faz a conferência da
+tag.
+
+**Onde está.** `names_only_the_version` e `write_the_version_of_the_bugs`, em `scripts/changelog/changelog.py`,
+`find_bugs_without_a_version`, em `scripts/changelog/release_tag.py`, e "Depois de publicar", em
+`docs/releases/README.md`.
+
+**Limites.** Nada confere a data no `README.md` nem as frases que dizem que algo só está na `main`. O `check` recusa uma
+tag de antes da `0.1.0-rc.5`, que não tem a página de usar as listas. Os comandos de "Depois de publicar" foram rodados com
+a `0.1.0-rc.4`, no Windows e num contêiner de Linux.
+
+**Testes.** Os de `test_changelog.py` cobrem a página que ficou para trás, a trocada pela metade e o número nos bugs, e os
+de `test_release_tag.py`, as recusas da tag.
+
 ## Documentação
 
 ### Uma página diz como usar as listas num teste

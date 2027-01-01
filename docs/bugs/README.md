@@ -161,7 +161,7 @@ Uma categoria nova é um arquivo novo, com o nome em inglês, e uma linha nesta 
 ```
 
 - **Versão:** é a primeira linha de `git tag --sort=creatordate --contains <commit>`, sem o `v`, com o último commit do
-  conserto. Sem nenhuma tag, escreva "ainda não lançada": quem fecha a versão troca pelo número
+  conserto. Sem nenhuma tag, escreva só "ainda não lançada": o `just release` troca pelo número
   ([como](../releases/README.md#fechar-uma-versão)). Uma versão anterior à da entrada tem o bug, se ele já existia nela.
   A `0.1.0-rc.0` foi a primeira: o que ela já trouxe consertado nunca saiu numa versão.
 - **Causa raiz:** se ela não foi encontrada, a entrada diz isso, sem inventar uma.

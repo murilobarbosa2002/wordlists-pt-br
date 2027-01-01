@@ -2,18 +2,23 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import subprocess
 import sys
 import tomllib
 from pathlib import Path
 
 from changelog import (
+    BUGS_DIR,
+    PAGES_THAT_NAME_THE_LATEST_VERSION,
     PROBLEMS_FOUND,
     RELEASES_DIR,
     UNRELEASED_FILE,
     VERSION,
     describe_invalid_version,
+    describe_page_of_another_version,
     has_entries,
+    names_only_the_version,
     parse,
 )
 
@@ -21,6 +26,8 @@ TAG_PREFIX = "v"
 TAG_REF_PREFIX = "refs/tags/"
 MAIN_REF = "refs/remotes/origin/main"
 CARGO_FILE = "Cargo.toml"
+BUG_WITHOUT_A_KNOWN_VERSION = re.compile(r"^- \*\*Versão:\*\*(?! (?:`\d[^`\s]*`|não há)$)", re.MULTILINE)
+BUGS_GUIDE = (BUGS_DIR / "README.md").as_posix()
 
 
 class GitFailed(Exception):
@@ -52,6 +59,20 @@ def exists_at(root: Path, commit: str, path: str) -> bool:
     return bool(run_git(root, "ls-tree", "--name-only", commit, "--", path))
 
 
+def find_bugs_without_a_version(root: Path, commit: str) -> list[str]:
+    names = run_git(root, "ls-tree", "-z", "--name-only", commit, "--", f"{BUGS_DIR.as_posix()}/")
+    pages = [name for name in names.split("\0") if name and name != BUGS_GUIDE]
+    return [page for page in pages if BUG_WITHOUT_A_KNOWN_VERSION.search(read_at(root, commit, page))]
+
+
+def find_pages_of_another_version(root: Path, commit: str, version: str) -> list[str]:
+    return [
+        page
+        for page in PAGES_THAT_NAME_THE_LATEST_VERSION
+        if not exists_at(root, commit, page) or not names_only_the_version(read_at(root, commit, page), version)
+    ]
+
+
 def is_shallow(root: Path) -> bool:
     return run_git(root, "rev-parse", "--is-shallow-repository").strip() == "true"
 
@@ -75,6 +96,13 @@ def find_problems(root: Path, version: str, commit: str) -> list[str]:
     unreleased_path = (RELEASES_DIR / UNRELEASED_FILE).as_posix()
     if has_entries(parse(read_at(root, commit, unreleased_path))):
         problems.append(f"o {unreleased_path} desse commit já tem mudanças que não estão na página da versão")
+    for page in find_bugs_without_a_version(root, commit):
+        problems.append(
+            f"{page} tem um bug sem o número da versão nesse commit: se o conserto sai na {version}, ponha o número; se "
+            "entrou depois de fechá-la, passe o commit que a fechou"
+        )
+    for page in find_pages_of_another_version(root, commit, version):
+        problems.append(describe_page_of_another_version(page, version))
     return problems
 
 

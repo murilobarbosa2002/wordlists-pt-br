@@ -31,8 +31,13 @@ ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FIELD_LINE = re.compile(r"^- \*\*([^:*]+):\*\* ?(.*)$")
 USER_LINE = re.compile(rf"^\*\*{USER_LINE_LABEL}:\*\* ?(\S.*(?:\n.*\S.*)*)$", re.MULTILINE)
 HIDDEN_LINE = re.compile(r"não aparece(?:[,.:;]| porque\b|$)", re.IGNORECASE)
+VERSION_IN_AN_ADDRESS = re.compile(r"(?<![\w.])v\d+\.\d+\.\d+")
+VERSION_IN_THE_TEXT_OF_A_LINK = re.compile(r"\[(\d+\.\d+\.\d+[^\]\s]*)\]\(")
+BUG_WITHOUT_A_VERSION = re.compile(r"^(- \*\*Versão:\*\*) ainda não lançada$", re.MULTILINE)
 
 RELEASES_DIR = Path("docs") / "releases"
+BUGS_DIR = Path("docs") / "bugs"
+PAGES_THAT_NAME_THE_LATEST_VERSION = ("README.md", "docs/guide/using-the-lists.md")
 UNRELEASED_FILE = "unreleased.md"
 INDEX_FILE = Path("CHANGELOG.md")
 
@@ -309,6 +314,35 @@ def render_version_page(version: str, fields: dict[str, str], sections: list[tup
     return "\n\n".join(blocks) + "\n"
 
 
+def names_only_the_version(text: str, version: str) -> bool:
+    other_text, count = re.subn(rf"(?<![\w.])v{re.escape(version)}(?!-|\w|\.\d)", "", text)
+    other_links = set(VERSION_IN_THE_TEXT_OF_A_LINK.findall(text)) - {version}
+    return count > 0 and not other_links and VERSION_IN_AN_ADDRESS.search(other_text) is None
+
+
+def describe_page_of_another_version(page: str, version: str) -> str:
+    return f"{page}: não cita a v{version}, ou cita também outra versão; troque nele a versão atual"
+
+
+def find_pages_of_another_version(root: Path) -> list[str]:
+    closed = sorted_versions(root)
+    if not closed:
+        return []
+    return [
+        describe_page_of_another_version(page, closed[0])
+        for page in PAGES_THAT_NAME_THE_LATEST_VERSION
+        if not (root / page).is_file() or not names_only_the_version(read(root / page), closed[0])
+    ]
+
+
+def write_the_version_of_the_bugs(root: Path, version: str) -> None:
+    for path in sorted((root / BUGS_DIR).glob("*.md")):
+        text = read(path)
+        new_text = BUG_WITHOUT_A_VERSION.sub(rf"\1 `{version}`", text)
+        if new_text != text:
+            write(path, new_text)
+
+
 def describe_invalid_version(version: str) -> str:
     return f"'{version}' não é uma versão válida (X.Y.Z ou X.Y.Z-sufixo)"
 
@@ -378,6 +412,7 @@ def release(root: Path, version: str, release_date: str) -> list[str]:
     write(root / RELEASES_DIR / UNRELEASED_FILE, UNRELEASED_TEMPLATE)
     write(cargo_toml, new_toml)
     write(cargo_lock, new_lock)
+    write_the_version_of_the_bugs(root, version)
     write_index(root)
     return check(root)
 
@@ -389,7 +424,7 @@ def run_index(arguments: argparse.Namespace) -> int:
 
 
 def run_check(arguments: argparse.Namespace) -> int:
-    errors = check(arguments.root)
+    errors = [*check(arguments.root), *find_pages_of_another_version(arguments.root)]
     if errors:
         print("Changelog recusado (veja docs/releases/README.md):", file=sys.stderr)
         for error in errors:
@@ -405,7 +440,10 @@ def run_release(arguments: argparse.Namespace) -> int:
         for error in errors:
             print(error, file=sys.stderr)
         return PROBLEMS_FOUND
-    print(f"versão {arguments.version} fechada: página criada, {UNRELEASED_FILE} zerado e índice refeito")
+    print(
+        f"versão {arguments.version} fechada: página criada, {UNRELEASED_FILE} zerado, registro de bugs com o número e "
+        f"índice refeito. Falta trocar a versão em {' e '.join(PAGES_THAT_NAME_THE_LATEST_VERSION)}"
+    )
     return os.EX_OK
 
 
