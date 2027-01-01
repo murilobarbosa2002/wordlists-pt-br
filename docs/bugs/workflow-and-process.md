@@ -384,3 +384,49 @@ conferir.
 falham sem o conserto. Se o texto escrito é verdadeiro, nada confere.
 
 **Lição:** antes de publicar um texto montado por script, monte-o numa cópia e leia-o inteiro.
+
+## Os pacotes do `wlbr` não traziam a licença de duas partes do Rust
+
+- **Data:** 2027-01-01
+- **Severidade:** média
+- **Commit:** `b6dd724d`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+O programa de Linux leva dentro a `libunwind`, do LLVM, e o de Windows, o `compiler-builtins`. A licença deles pede que
+o aviso acompanhe a cópia, e nenhum pacote trazia esses avisos. A página de [aspectos legais](../legal.md) dizia que os
+textos de tudo o que o programa leva iam no pacote.
+
+### Causa raiz
+
+O `package.py` tomava o `COPYRIGHT-library.html`, que o Rust instala, pelo aviso de toda a biblioteca padrão. Ele só
+cita a pasta `library` do Rust e os pacotes que ela baixa, entre eles, em algumas versões, a `libm`. A `libunwind` mora
+em `src/llvm-project`, e o `compiler-builtins` tem um arquivo de licença próprio, dentro de `library`. A montagem só
+para se falta um aviso da lista dela, e nada compara essa lista com o que o binário leva.
+
+### Como foi encontrado
+
+Na leitura da documentação contra o código, antes de fechar a `0.1.0-rc.5`: o binário de Linux da `0.1.0-rc.4` tem os
+caminhos de dois arquivos da `libunwind`. O `compiler-builtins` apareceu depois, pelos bytes da `___chkstk_ms` no
+programa de Windows, que são os dele, e não os da função de mesmo nome do GCC.
+
+### Impacto
+
+Quem redistribui os pacotes até a `0.1.0-rc.4` precisa juntar os avisos. Só os dessa versão foram abertos. Os das
+anteriores foram montados sem eles também, pelo `package.py` de cada tag.
+
+### Correção
+
+O pacote leva a licença do `compiler-builtins` e, no Linux, a da `libunwind`, copiadas do componente `rust-src` do Rust
+que compilou o programa. A da `libm`, que é parte do `compiler-builtins`, vai também num arquivo próprio, para não
+depender de o aviso geral a citar.
+
+### Verificação
+
+`test_the_linux_package_stops_without_the_license_of_libunwind` e
+`test_each_system_takes_the_notices_of_what_rust_puts_in_its_binary`, em `scripts/release/test_package.py`, falham sem o
+conserto. O workflow de publicação confere os três textos no pacote montado. Se um Rust novo trouxer outra parte com
+licença própria, nada avisa.
+
+**Lição:** o aviso que uma ferramenta gera vale pelo que ele lista. Compare-o com o binário antes de confiar nele.

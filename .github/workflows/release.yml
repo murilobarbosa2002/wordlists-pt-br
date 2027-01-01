@@ -95,6 +95,10 @@ jobs:
       - run: rustup update stable --no-self-update && rustup target add "$TARGET"
       - run: cargo test --workspace --locked --target "$TARGET"
       - run: cargo build --release --locked --package wlbr --target "$TARGET"
+      # Vem depois da compilação: com o rust-src, o rustc pode gravar no binário os caminhos da biblioteca padrão
+      # na máquina que compila.
+      - name: Licenças da libunwind, do compiler-builtins e da libm, que vêm com a biblioteca padrão do Rust
+        run: rustup component add rust-src
       - name: Aviso de licença da musl, que vai dentro do binário
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes musl
@@ -107,7 +111,10 @@ jobs:
           [ "$("$folder/wlbr" --version | tr -d '\r')" = "wlbr $version" ]
           test -f "$folder/LICENSE"
           test -f "$folder/licenses/rust/COPYRIGHT-library.html"
+          test -f "$folder/licenses/compiler-builtins/LICENSE.txt"
+          test -f "$folder/licenses/libm/LICENSE.txt"
           if [ "$RUNNER_OS" = Linux ]; then
+            test -f "$folder/licenses/libunwind/LICENSE.TXT"
             test -f "$folder/licenses/musl/copyright"
           else
             test -f "$folder/licenses/mingw-w64/COPYING.MinGW-w64-runtime.txt"

@@ -17,7 +17,14 @@ PROGRAM = "wlbr"
 PROJECT_LICENSE = "LICENSE"
 LICENSES_FOLDER = "licenses"
 LICENSE_FILE_STARTS = ("LICENSE", "LICENCE", "COPYING", "COPYRIGHT", "NOTICE", "UNLICENSE")
-RUST_LIBRARY_NOTICE = Path("share") / "doc" / "rust" / "COPYRIGHT-library.html"
+RUST_SOURCES = Path("lib") / "rustlib" / "src" / "rust"
+COMPILER_BUILTINS = RUST_SOURCES / "library" / "compiler-builtins"
+RUST_NOTICES = (
+    Path("share") / "doc" / "rust" / "COPYRIGHT-library.html",
+    COMPILER_BUILTINS / "LICENSE.txt",
+    COMPILER_BUILTINS / "libm" / "LICENSE.txt",
+)
+LIBUNWIND_NOTICE = RUST_SOURCES / "src" / "llvm-project" / "libunwind" / "LICENSE.TXT"
 MINGW_LICENSES = Path("C:/mingw64/licenses")
 
 
@@ -27,6 +34,7 @@ class Platform:
     binary: str
     archive_format: str
     library_notices: tuple[Path, ...] = ()
+    rust_notices: tuple[Path, ...] = RUST_NOTICES
 
 
 PLATFORMS = {
@@ -42,7 +50,11 @@ PLATFORMS = {
         ),
     ),
     "x86_64-unknown-linux-musl": Platform(
-        "linux-x86_64", PROGRAM, "gztar", (Path("/usr/share/doc/musl/copyright"),)
+        "linux-x86_64",
+        PROGRAM,
+        "gztar",
+        (Path("/usr/share/doc/musl/copyright"),),
+        (*RUST_NOTICES, LIBUNWIND_NOTICE),
     ),
 }
 
@@ -76,6 +88,10 @@ def find_license_files(package: dict[str, Any]) -> list[Path]:
     return sorted(
         path for path in folder.rglob("*") if path.is_file() and path.name.upper().startswith(LICENSE_FILE_STARTS)
     )
+
+
+def find_notices(platform: Platform, sysroot: Path) -> list[Path]:
+    return [*(sysroot / path for path in platform.rust_notices), *platform.library_notices]
 
 
 def find_missing_files(packages: list[dict[str, Any]], files: list[Path]) -> list[str]:
@@ -123,7 +139,7 @@ def main(argv: list[str]) -> int:
     packages = find_linked_packages(metadata)
     binary = Path(metadata["target_directory"]) / arguments.target / "release" / platform.binary
     files = [binary, REPOSITORY / PROJECT_LICENSE]
-    notices = [Path(run("rustc", "--print", "sysroot").strip()) / RUST_LIBRARY_NOTICE, *platform.library_notices]
+    notices = find_notices(platform, Path(run("rustc", "--print", "sysroot").strip()))
     missing = find_missing_files(packages, [*files, *notices])
     if missing:
         for problem in missing:

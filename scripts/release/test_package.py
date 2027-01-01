@@ -1,13 +1,27 @@
+import json
+import tarfile
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from package import (
+    PLATFORMS,
     fill_folder,
     find_license_files,
     find_linked_packages,
     find_missing_files,
+    find_notices,
     main,
 )
+
+LINUX = "x86_64-unknown-linux-musl"
+WINDOWS = "x86_64-pc-windows-gnu"
+NOTICES_IN_BOTH = (
+    "share/doc/rust/COPYRIGHT-library.html",
+    "lib/rustlib/src/rust/library/compiler-builtins/LICENSE.txt",
+    "lib/rustlib/src/rust/library/compiler-builtins/libm/LICENSE.txt",
+)
+NOTICE_OF_LIBUNWIND = "lib/rustlib/src/rust/src/llvm-project/libunwind/LICENSE.TXT"
 
 
 def make_package(folder, name, files=("LICENSE-MIT",)):
@@ -113,6 +127,44 @@ def test_two_notices_of_the_same_library_go_side_by_side(tmp_path):
     folder = tmp_path / "wlbr-0.1.0"
     fill_folder(folder, [], [], notices)
     assert sorted(path.name for path in (folder / "licenses" / "gcc").iterdir()) == ["COPYING.RUNTIME", "COPYING3"]
+
+
+def test_each_system_takes_the_notices_of_what_rust_puts_in_its_binary(tmp_path):
+    of_rust = {tmp_path / path for path in NOTICES_IN_BOTH}
+    linux = find_notices(PLATFORMS[LINUX], tmp_path)
+    assert set(linux) == {*of_rust, tmp_path / NOTICE_OF_LIBUNWIND, *PLATFORMS[LINUX].library_notices}
+    windows = find_notices(PLATFORMS[WINDOWS], tmp_path)
+    assert set(windows) == {*of_rust, *PLATFORMS[WINDOWS].library_notices}
+
+
+def test_the_linux_package_stops_without_the_license_of_libunwind(tmp_path, capsys, monkeypatch):
+    target = tmp_path / "target"
+    sysroot = tmp_path / "sysroot"
+    metadata = {**make_metadata([make_package(tmp_path, "wlbr")], {}), "target_directory": str(target)}
+    platform = replace(PLATFORMS[LINUX], library_notices=())
+    monkeypatch.setitem(PLATFORMS, LINUX, platform)
+    answers = {"cargo": json.dumps(metadata), "rustc": f"{sysroot}\n"}
+    monkeypatch.setattr("package.run", lambda *command: answers[command[0]])
+    for path in (target / LINUX / "release" / "wlbr", *(sysroot / notice for notice in NOTICES_IN_BOTH)):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("texto", encoding="utf-8")
+    command = ["package", "--target", LINUX, "--output", str(tmp_path / "dist")]
+
+    assert main(command) == 1
+    assert capsys.readouterr().err == f"falta o arquivo {sysroot / NOTICE_OF_LIBUNWIND}\n"
+    assert not (tmp_path / "dist").exists()
+
+    (sysroot / NOTICE_OF_LIBUNWIND).parent.mkdir(parents=True)
+    (sysroot / NOTICE_OF_LIBUNWIND).write_text("licença da libunwind", encoding="utf-8")
+    assert main(command) == 0
+    with tarfile.open(tmp_path / "dist" / "wlbr-1.2.3-linux-x86_64.tar.gz") as archive:
+        notices = {name.split("/", 2)[2] for name in archive.getnames() if name.count("/") == 3}
+    assert notices == {
+        "compiler-builtins/LICENSE.txt",
+        "libm/LICENSE.txt",
+        "libunwind/LICENSE.TXT",
+        "rust/COPYRIGHT-library.html",
+    }
 
 
 def test_an_unknown_target_is_a_usage_error(tmp_path, capsys):
