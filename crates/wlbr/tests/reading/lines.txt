@@ -145,6 +145,25 @@ maria|/Abc123|200
 10:20:30;POST;/entrar;maria;/Abc123;401
 2026-12-30T10:20:30;maria;/Abc123;POST;/entrar?volta=1;302
 2026-12-30|POST|/entrar|usuario=maria&senha=Abc123|401
+https://loja.exemplo/entrar?id=10:ana.x:Abc&Xyz12
+https://loja.exemplo/entrar?id=10;ana.x;Abc&Xyz12
+https://loja.exemplo/entrar?id=10,ana.x,Abc&Xyz12
+https://loja.exemplo/entrar?id=10|maria|Abc&Xyz12
+https://loja.exemplo/entrar?id=10:maria@loja.exemplo:Abc&Xyz12
+https://loja.exemplo?id=10:1234:Abc&Xyz12
+loja.exemplo/entrar?id=10:LOJA\maria:Abc&Xyz12
+ana.x:https://loja.exemplo?id=10:Abc&Xyz12
+ana.x;loja.exemplo/entrar?id=10;Abc&Xyz12
+https://loja.exemplo/entrar?sair:maria:1Abc=x
+maria:https://loja.exemplo/entrar;id=1:Abc1/xyz
+https://loja.exemplo/entrar;jsessionid=A1B2C3|maria|Abc1/xyz
+https://loja.exemplo/entrar;jsessionid=0000A1B2:1c2d|maria|Abc1/xyz
+https://loja.exemplo/entrar?id=10;maria;Abc&Xyz12;ip=10.0.0.5
+LOJA/maria:https://loja.exemplo/entrar?id=10:Abc&Xyz12
+https://loja.exemplo/entrar?sair:Abc123
+12:maria:https://loja.exemplo/entrar?sair:Abc123
+https://loja.exemplo/entrar?sair:maria:Flamengo2024;ip=10.0.0.5
+recon/vazamento.txt-12-maria:https://loja.exemplo/entrar?id=10:Abc&Xyz12
 
 ## Senha antes do @
 
@@ -411,6 +430,18 @@ odata/Pedidos(1)
 src/app/(loja)/clientes/page.tsx
 js/jquery-3.7.1
 wsnfselote/RecepcaoNFSePort
+https://loja.exemplo/agenda?hora=10:30:00&loja=5
+https://loja.exemplo/agenda?hora=10:30:00&detalhes
+https://loja.exemplo/pedidos?ordem=nome:cidade:asc&resumo&pagina=2
+https://loja.exemplo/pedidos?campos=id,nome,valor&pretty
+https://loja.exemplo/pedidos?filtro=a|b|c&v2&mostrarTudo
+https://loja.exemplo/consulta?form:abas:j_idt45=1&form:abas:cpf=2
+https://loja.exemplo/consulta?form:abas:j_idt45_input=1&form:abas:cpf=2&pagina=3
+https://loja.exemplo/consulta?form:abas:endereco2Cidade=1&pagina=3
+return e?null:fetch(`https://loja.exemplo/clientes/lista`).then(t)
+https://loja.exemplo/agenda?inicio=2026-12-30T10:30:00&utf8
+https://loja.exemplo/wp-json/wp/v2/posts?_fields=id,title,link&_embed
+10.0.0.5;GET;/painel?aba=1;200;https://loja.exemplo/pedidos/lista?pagina=2&utf8
 
 ## Linhas comuns: logs, código e ferramentas
 
@@ -626,7 +657,13 @@ recon/vazamento.txt:123456:Abc123
 recon/vazamento.txt-2-ana@loja.exemplo:/Abc/xyz
 maria:https://loja.exemplo/entrar:flamengo/10
 maria:https://loja.exemplo:Abc@1/xyz
-maria:https://loja.exemplo/entrar;id=1:Abc1/xyz
+maria:https://loja.exemplo/entrar;12:Abc1/xyz
+https://loja.exemplo/entrar?id=10:maria:Abc&flamengo
+https://loja.exemplo/entrar?id=10:Abc&Xyz12
+https://loja.exemplo/pedidos?ordem=nome:cidade:asc&utf8
+https://loja.exemplo/entrar?sair:maria:Flamengo2024:status=200
+https://loja.exemplo/entrar;sair|maria|Abc1/xyz
+https://loja.exemplo/consulta?form:abas:item3d=1
 ERROR:maria:https://loja.exemplo/entrar:flamengo
 senha: /Abc/xyz
 usuario=ana&senha=Abc /xyz

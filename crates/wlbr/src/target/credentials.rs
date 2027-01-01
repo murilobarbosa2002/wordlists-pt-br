@@ -6,7 +6,7 @@ use crate::target::sites::Site;
 use crate::url_terms::has_scheme;
 
 pub const SCHEME_END: &str = "://";
-const LONGEST_USER: usize = 100;
+pub const LONGEST_USER: usize = 100;
 const LONGEST_LINE_NUMBER: usize = 5;
 pub const NAMES_WITH_COLONS_OF_THEIR_OWN: [&str; 5] = ["arn", "http", "https", "scm", "urn"];
 pub const NEVER_IN_A_USER: &str = "/?#&=:(){}[]<>\"'`;,|!";
@@ -27,6 +27,7 @@ const NAMES_OF_AN_ADDRESS: [&str; 10] = [
     "view-source",
 ];
 pub const WORD_SEPARATORS: &str = "(){}[]<>\"'`;,|";
+pub const PARAMETER_OF_A_PATH: &str = r#"(?:;[\w.-]+=[^\s"'<>;,|?\#]*)"#;
 const PIECE_STARTS: [char; 4] = ['/', '?', '&', '#'];
 
 enum Start {
@@ -130,6 +131,12 @@ pub fn ends_with_a_user(text: &str) -> bool {
         && !is_a_file(word)
         && !LOG_LEVELS.contains(&word)
         && !NAMES_OF_AN_ADDRESS.contains(&word.to_lowercase().as_str())
+}
+
+pub fn last_word_outside_quotes(text: &str) -> &str {
+    text.rsplit(|character: char| character.is_whitespace() || "\"'<>".contains(character))
+        .next()
+        .unwrap_or_default()
 }
 
 fn last_word(text: &str) -> &str {

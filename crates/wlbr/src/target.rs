@@ -8,6 +8,7 @@ mod field_values;
 mod grep;
 mod leading_users;
 mod logins;
+mod logins_after_a_query;
 mod logins_with_a_slash;
 pub mod lost_paths;
 mod marks_after_an_at_sign;

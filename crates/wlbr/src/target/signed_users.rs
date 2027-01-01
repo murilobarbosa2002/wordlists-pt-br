@@ -14,6 +14,7 @@ const PHONE: &str =
 const ACCOUNT: &str = "[0-9][0-9.]*[/-][0-9./-]*[0-9xX]";
 const FEWEST_DIGITS: usize = 5;
 pub const START_OF_ANOTHER_ADDRESS: &str = "//";
+pub const SIGNS_BEFORE_ANOTHER_URL: &str = ":,;|(]\"'`";
 
 static START_OF_A_NUMBER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!("^(?:{COMPANY}|{PHONE}|{ACCOUNT})")).unwrap());
@@ -40,8 +41,10 @@ static USER_BEFORE_AN_ADDRESS: LazyLock<Regex> = LazyLock::new(|| {
     ))
     .unwrap()
 });
-static END_OF_A_PASSWORD: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!(r#"(?i)[\s"<>`\\]|[:,;|'(\]]+{URL_START}"#)).unwrap());
+static END_OF_A_PASSWORD: LazyLock<Regex> = LazyLock::new(|| {
+    let signs = regex::escape(SIGNS_BEFORE_ANOTHER_URL);
+    Regex::new(&format!(r#"(?i)[\s"<>`\\]|[{signs}]+{URL_START}"#)).unwrap()
+});
 
 pub fn passwords_of_signed_users(text: &str) -> Vec<Secret> {
     let mut secrets = passwords_after(&USER_AFTER_AN_ADDRESS, text);

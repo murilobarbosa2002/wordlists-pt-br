@@ -174,14 +174,17 @@ fn last_piece(path: &str) -> &str {
 }
 
 fn is_a_password(piece: &str, colon_and_value: &str, value: &str) -> bool {
-    let has_colons_of_its_own = starts_with_a_known_name(piece, &NAMES_WITH_COLONS_OF_THEIR_OWN)
-        || starts_with_a_known_name(piece, &NAMES_OF_HASHES);
     let is_a_parameter = piece.is_empty() && NAME_OF_A_PARAMETER.is_match(colon_and_value);
-    !has_colons_of_its_own
+    !has_colons_of_its_own(piece)
         && !is_a_parameter
         && !is_a_time(piece, value)
         && !is_a_mac_address(piece, value)
         && !starts_with_a_route(value)
+}
+
+pub fn has_colons_of_its_own(text: &str) -> bool {
+    starts_with_a_known_name(text, &NAMES_WITH_COLONS_OF_THEIR_OWN)
+        || starts_with_a_known_name(text, &NAMES_OF_HASHES)
 }
 
 pub fn starts_with_a_route(text: &str) -> bool {
