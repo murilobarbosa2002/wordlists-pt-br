@@ -17,7 +17,7 @@ cd teste
 
 - **Não guarde nada do teste no clone.** O repositório é público, e o `wlbr` recusa ler e gravar ali.
 - **Com um Git anterior ao 2.29,** baixe o [zip da `main`](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/heads/main.zip). O repositório usa o formato SHA-256, que ele não lê. O zip abre numa pasta com a versão no nome, como `wordlists-pt-br-main`: mude o nome dela para `wordlists-pt-br`.
-- **Para citar num relatório a lista que você usou,** fixe a versão antes de copiar: no clone, rode `git switch --detach v0.1.0-rc.4`. O [zip do código dela](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.4.zip) traz as mesmas listas.
+- **Para citar num relatório a lista que você usou,** fixe a versão antes de copiar: no clone, rode `git switch --detach v0.1.0-rc.5`. O [zip do código dela](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.5.zip) traz as mesmas listas.
 
 ## Escolher a lista
 
