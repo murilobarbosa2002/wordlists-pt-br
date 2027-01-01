@@ -7,7 +7,7 @@ use clap::{Parser, Subcommand};
 #[command(
     name = "wlbr",
     version,
-    about = "Wordlists em português do Brasil: lista sob medida para um alvo, num teste autorizado"
+    about = "Num teste autorizado, monta a lista de um alvo com as URLs que você já tem e aponta nelas senha, chave, CPF e e-mail (não usa a rede)"
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -17,8 +17,8 @@ pub struct Cli {
 #[derive(Subcommand)]
 pub enum Command {
     #[command(
-        about = "Monta listas sob medida para um teste autorizado, a partir das URLs do alvo (não usa a rede)",
-        after_help = "Leia a lista antes de usá-la: ela pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`.\nSe o que você juntou pode ter senhas, passe a pasta no --urls, e não os arquivos dela nem a saída de outro comando.\nOs cuidados, o filtro das ações e o que o comando não lê:\nhttps://murilobarbosa2002.github.io/wordlists-pt-br/guide/target-list/"
+        about = "Monta listas sob medida para um teste autorizado, a partir das URLs do alvo, e aponta nessas URLs as linhas com senha, chave, CPF ou e-mail (não usa a rede)",
+        after_help = "Leia a lista antes de usá-la: ela pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`.\nO comando aponta as senhas e os documentos que reconhece, e não é um buscador de segredos: confira o resto.\nSe o que você juntou pode ter senhas, passe a pasta no --urls, e não os arquivos dela nem a saída de outro comando.\nOs cuidados, o filtro das ações e o que o comando não lê:\nhttps://murilobarbosa2002.github.io/wordlists-pt-br/guide/target-list/"
     )]
     Target {
         #[arg(

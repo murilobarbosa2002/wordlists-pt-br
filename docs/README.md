@@ -102,7 +102,7 @@ Cada versão fechada ganha uma página `X.Y.Z.md`, com a linha dela no `CHANGELO
 
 | Arquivo | O que é |
 | --- | --- |
-| [`README.md`](../README.md) | O que é o projeto, como usar as listas, a medição e as licenças |
+| [`README.md`](../README.md) | O que são as listas e o `wlbr`, com um exemplo, o que o projeto não faz, o que vem, a medição e as licenças |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Como contribuir, do ambiente ao pull request |
 | [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | O que se espera de quem participa e como denunciar |
 | [`SECURITY.md`](../SECURITY.md) | Como reportar uma falha ou um dado pessoal achado numa lista |

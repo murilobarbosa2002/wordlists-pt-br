@@ -38,7 +38,8 @@ Toda mudança entra na `main` com a documentação dela em dia, no mesmo pull re
 | Um job, um hook, um comando do `justfile` ou uma configuração do GitHub | [CI](ci.md), [montar a máquina](setup.md), [o fluxo](issues-branches-and-pull-requests.md), a página do assunto, `CONTRIBUTING.md`, `CLAUDE.md`, `.claude/rules/workflows.md` e o [card do perfil](#o-card-do-perfil), que cita o CI |
 | Uma dependência ou a versão de uma ferramenta | [Montar a máquina](setup.md), [segurança](security.md), [CI](ci.md), [o site](documentation-site.md), as [licenças do programa](../legal.md#código-de-terceiros-no-programa) e os requisitos em [instalar o `wlbr`](../guide/install.md) e no `CONTRIBUTING.md` |
 | Uma licença, uma fonte ou o uso de um dado | [Aspectos legais](../legal.md), as páginas de fontes, [listas](lists.md#licenças), o `README.md` da raiz, o de `third-party/` e o de `lists/combined/`, o `REUSE.toml` e o [card do perfil](#o-card-do-perfil), que cita as fontes |
-| O que o projeto faz ou a situação dele | O começo do `README.md` e o [card do perfil](#o-card-do-perfil) |
+| O que o projeto faz ou a situação dele | O começo do `README.md`, a descrição do site no `mkdocs.yml`, a do pacote em `crates/wlbr/Cargo.toml`, a ajuda do `wlbr` e o [card do perfil](#o-card-do-perfil). A descrição do repositório no GitHub não é um arquivo: quem mantém a troca depois do merge |
+| Uma issue que promete algo a quem usa: aberta, fechada ou recusada | "O que vem", no `README.md`, e quem aponta para ela: `git grep issues/N`. Se um pull request a fecha, o acerto vai nele. Se ela foi aberta ou recusada sem um, vai antes de [fechar a versão](../releases/README.md#fechar-uma-versão) |
 | Uma regra ou uma decisão | O [ADR](../adr/README.md), a página da área e quem repete a regra: `CONTRIBUTING.md`, `CLAUDE.md`, `.claude` e `.github` |
 | Um bug corrigido | O [registro de bugs](../bugs/README.md) e a página da área, se a lição vale para outros lugares |
 | Um arquivo de `docs` criado, movido ou apagado | O mapa em [`docs/README.md`](../README.md), o índice da pasta e, fora das pastas do menu, o [`mkdocs.yml`](documentation-site.md#o-menu) |
@@ -105,7 +106,8 @@ Um texto errado achado aí vira uma issue, e o conserto entra na `main` antes do
 | --- | --- |
 | Link quebrado numa página que entra no site | O check `site`, com `just site`. Os links de `CLAUDE.md`, `.claude` e `.github`, nada confere |
 | Formato do changelog e índice em dia | `just changelog-check` |
-| A ajuda dos comandos e das opções | `help_describes_the_command`, no `wlbr`, `help_describes_every_command`, no `wlbr-lists`, e `help_describes_every_option`, nos dois, em `tests/cli.rs`. Uma opção nova só é conferida depois de entrar na lista do teste |
+| O exemplo do `wlbr` no `README.md` | `the_example_of_the_readme_is_what_the_program_does`, em `crates/wlbr/tests/readme.rs`, roda o comando com as URLs da página e compara a saída |
+| A ajuda dos comandos e das opções | `help_describes_the_command` e `help_says_that_the_program_makes_a_list_and_points_at_sensitive_data`, no `wlbr`, `help_describes_every_command`, no `wlbr-lists`, e `help_describes_every_option`, nos dois, em `tests/cli.rs`. Uma opção nova só é conferida depois de entrar na lista do teste |
 | Frase de estoque e símbolo recusado | O hook `check-writing` |
 | Se o texto ainda é verdade, inclusive o do card do perfil, e se faltou uma página | Nada. É a revisão, com a seção "Documentação" do pull request |
 

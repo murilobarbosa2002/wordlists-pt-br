@@ -54,7 +54,7 @@ repos:
         name: cargo test (nenhum commit com teste quebrado)
         language: system
         entry: cargo test --workspace
-        files: (\.(rs|toml)$|^Cargo\.lock$|^crates/wlbr/tests/reading/)
+        files: (\.(rs|toml)$|^Cargo\.lock$|^README\.md$|^crates/wlbr/tests/reading/)
         pass_filenames: false
 
       - id: lists-in-sync

@@ -1,6 +1,6 @@
 # Lido pelo Zensical, que usa o formato do MkDocs. As páginas saem de scripts/site/prepare_pages.py: rode `just site`.
-site_name: wordlists-pt-br
-site_description: Listas de palavras em português do Brasil para testes de segurança em aplicações web
+site_name: wordlists-pt-br e wlbr
+site_description: Listas de palavras em português do Brasil para testes de segurança em aplicações web, e o wlbr, que monta a lista de um alvo e aponta as senhas, as chaves e os documentos que reconhece no que você juntou
 site_url: https://murilobarbosa2002.github.io/wordlists-pt-br/
 docs_dir: target/site/docs
 site_dir: target/site/html

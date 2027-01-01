@@ -1,6 +1,6 @@
 # Instalar o wlbr
 
-Para usar as listas prontas, você não precisa do `wlbr`: elas estão na pasta [`lists/`](../../lists) deste repositório. O programa serve para montar a [lista do alvo](target-list.md).
+Para usar as listas prontas, você não precisa do `wlbr`: elas estão na pasta [`lists/`](../../lists) deste repositório. O programa monta a [lista do alvo](target-list.md) e aponta as senhas, os documentos e as chaves que reconhece no que você juntou no teste.
 
 ## Baixar
 

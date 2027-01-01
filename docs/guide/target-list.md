@@ -1,6 +1,6 @@
 # A lista do alvo
 
-O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir das URLs que você já tem do teste. Ele não usa a rede e aceita qualquer domínio. Veja [como instalar](install.md).
+O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir das URLs que você já tem do teste, e aponta as linhas em que reconhece senha, chave, token, CPF, CNPJ, e-mail ou telefone ([o que ele não aponta](#o-que-ele-não-aponta)). Ele não usa a rede e aceita qualquer domínio. As variações que ele acrescenta são as do português: num site em inglês, de `vendor` sai também `vendores`. Veja [como instalar](install.md) e [um exemplo do que entra e do que sai](../../README.md#o-wlbr).
 
 **A lista pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`.** Siga os passos na ordem: montar, conferir e só então rodar.
 
@@ -8,8 +8,17 @@ O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir da
 
 ## Montar a lista
 
+Na pasta do teste, fora deste repositório, crie uma pasta para o que você juntou e ponha nela os arquivos. O nome é livre, e aqui é `recon`:
+
 ```bash
-# Na pasta do teste, fora deste repositório: lê tudo o que está em recon/ e só aproveita o site do alvo
+mkdir recon
+gau alvo.exemplo > recon/gau.txt
+```
+
+O `gau` é só um exemplo, e consulta arquivos da internet. No Burp, use "Copy URLs" e cole em `recon/burp.txt`. Depois:
+
+```bash
+# Lê tudo o que está em recon/ e só aproveita o site do alvo
 wlbr target --urls recon --host alvo.exemplo --max 500 --output alvo.txt
 ```
 
@@ -121,6 +130,29 @@ Numa pasta, uma palavra solta não é lida. Depois de um número de até oito d�
 
 Sem o `-omit-raw` e o `-omit-body`, o `katana` grava a resposta inteira, e os links dela com `http://` ou `https://` também entram na lista. Os relativos, como `/conta`, não, e a senha ou o CPF de um deles, como em `<a href="/entrar?senha=Abc123">`, não é apontado. Vale também para uma página gravada pelo `curl` e para o XML do Burp. Dele, o corpo que não é texto, como uma imagem, é pulado, e, num formulário, só o arquivo enviado que não é texto. Conta como texto o que tem no máximo um caractere de controle em cada 50. Uma palavra sozinha na linha de uma mensagem é lida como numa pasta, também num arquivo passado direto: ela não vira nome, e uma credencial, um e-mail ou um token sozinho ali não é apontado. O relato conta os [caminhos entre aspas que não deram nome](#os-caminhos-que-não-deram-nome), com a linha.
 
+### OpenAPI e JavaScript
+
+Uma especificação OpenAPI ou Swagger e um arquivo `.js` são lidos como um texto qualquer. Da especificação em JSON, as rotas não entram. De uma em YAML, entram as escritas sem aspas, e a que acaba num nome leva um `:` no fim, como `boletos:`, que não existe no alvo. De um `.js`, quase só entra a que tem o endereço do site. O relato conta as rotas entre aspas que ficaram de fora, em [os caminhos que não deram nome](#os-caminhos-que-não-deram-nome).
+
+Por enquanto, tire as rotas antes de montar a lista. De uma especificação em JSON:
+
+```bash
+grep -oE '"/[^"]*" *:' openapi.json | sed -E 's/^"//; s/" *:$//' > recon/rotas-json.txt
+```
+
+De uma em YAML:
+
+```bash
+grep -oE "^ +['\"]?/[^:'\"]+" openapi.yaml | tr -d " '\"" > recon/rotas-yaml.txt
+```
+
+- **Guarde a especificação fora da pasta `recon`,** para os nomes errados dela não entrarem na lista.
+- **A base da API não entra,** como o `/api/v1` que está em `servers` ou em `basePath`: rode a lista nesse endereço.
+- **O que entra:** os nomes da rota e o parâmetro escrito nela, como o `id` de `/clientes/{id}`. Os outros parâmetros ficam de fora.
+- **Do JavaScript,** use a saída do [`katana` com o `-jc`](using-the-lists.md#as-rotas-do-javascript).
+
+Ler os dois sem esse passo está previsto, sem data: [#198](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/198) e [#130](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/130).
+
 ### O que ele não lê
 
 - Uma linha sem URL **não passa pela busca de dado pessoal nem de senha**, a não ser o corpo de um formulário, uma linha de configuração, o campo de senha de um `multipart/form-data`, o começo ou o fim de uma chave privada, um CPF ou CNPJ sozinho na linha e uma linha só de base64 que daria um nome. O comando diz quantas foram.
@@ -198,7 +230,7 @@ sem o --host, entraram nomes de 3 sites:
 - **Uma linha com mais de um tipo aparece uma vez só,** no primeiro que achar nesta ordem: senha, chave privada, CPF ou CNPJ, e-mail ou conta, cara de credencial, token e telefone. Por isso uma linha com um e-mail pode ter também algo com cara de credencial: abra a linha. Numa coluna, uma senha com `@` e uma letra depois, como a de `https://loja.exemplo/entrar;maria;P@ssw0rd`, sai como e-mail ou conta.
 - **Quantas linhas:** de cada arquivo e de cada tipo, as 100 primeiras com senha, chave privada, CPF ou CNPJ e e-mail ou conta, e as 10 primeiras dos outros tipos. O total conta todas.
 - **De que URLs:** de todas, inclusive as que o `--host` deixa fora da lista. O `@` da densidade de uma imagem, como em `logo@2x.png`, e o de `swiper@latest` não contam como e-mail nem como conta.
-- **O nome de um arquivo sai como ele é,** mesmo com um CPF ou um e-mail nele.
+- **O nome de um arquivo aparece,** mesmo com um CPF ou um e-mail nele. Se ele tem um `=` depois de um `?` ou de um `@`, como o de uma página salva com o `wget`, o que vem depois do sinal é cortado.
 
 ### Os caminhos que não deram nome
 

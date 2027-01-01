@@ -88,7 +88,8 @@ quando:
   [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#quando-uma-senha-que-ainda-passa-vira-issue);
 - o ensaio foi feito com o programa do último pré-lançamento e as listas da `main`, contra sistemas de código aberto na
   própria máquina, e o `README.md` diz o que foi medido e o que não foi;
-- tudo o que o `README.md` chama de "Planejado" tem uma issue aberta;
+- tudo o que está em "O que vem", no `README.md`, tem uma issue aberta, e toda issue aberta com a etiqueta `feat` está lá:
+  `gh issue list --label feat`;
 - o código é o do último pré-lançamento;
 - o `unreleased.md` tem [o texto dela](#o-texto-da-versão-final), e cada frase foi conferida contra o programa.
 

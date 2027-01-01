@@ -2,9 +2,39 @@
 
 - **Situação:** Em desenvolvimento
 - **Resumo:** O `wlbr target` deixa fora da lista a senha que passava, sem aviso, numa lista vazada em que o endereço tem
-  uma query ou um `;jsessionid=`. Uma parte do ensaio com três sistemas instalados foi repetida com o programa publicado
+  uma query ou um `;jsessionid=`. O `README.md` passa a apresentar as duas coisas do projeto,
+  as listas e o `wlbr`, com um exemplo, o que o projeto não faz e o que vem. A ajuda do programa diz que ele aponta as
+  linhas com senha, chave, CPF ou e-mail. Uma parte do ensaio com três sistemas instalados foi repetida com o programa publicado
   da `0.1.0-rc.5`, e as listas do repositório acharam as mesmas rotas. As releases da `0.1.0-rc.1` à `0.1.0-rc.4` saíram
   do GitHub, porque faltavam licenças nos pacotes.
+
+## Alterado
+
+### O `README.md` apresenta o `wlbr` junto das listas, e a ajuda diz o que ele aponta
+
+O `README.md`, que é a capa do site, abria falando só de listas e explicava o `wlbr` na linha 65. Agora ele abre com as
+duas coisas, mostra o que usar em cada caso e traz um exemplo do que entra no `wlbr` e do que sai. Duas seções são novas:
+o que o projeto não faz e o que vem. A ajuda do programa diz que ele aponta as linhas com senha, chave, CPF ou e-mail.
+
+**Por quê.** Quem lia o começo concluía que o repositório só tinha listas. Nenhuma página mostrava uma lista montada, e o
+texto dizia que tudo o que falta estava marcado como planejado, com um item só.
+
+**Como funciona.** O título do `README.md` e o nome do site viram "wordlists-pt-br e wlbr". Os nomes do repositório e do
+programa ficam ([ADR-0026](../adr/0026-the-project-ships-lists-and-a-program-and-both-names-stay.md)). "O que vem" cita
+issues abertas, sem data nem ordem.
+
+**Onde está.** `README.md`, `crates/wlbr/src/bin/wlbr/cli.rs`, `crates/wlbr/Cargo.toml`, `mkdocs.yml` e
+`.github/profile-card.md`. Na página da lista do alvo, o primeiro passo cria a pasta que o comando lê, uma seção diz como
+aproveitar as rotas de uma especificação OpenAPI, e a frase sobre o nome de um arquivo no relato foi corrigida.
+
+**Limites.** A página da lista do alvo continua longa, e nenhuma conta como o programa funciona por dentro.
+
+**Testes.** O de `crates/wlbr/tests/readme.rs` roda o exemplo do `README.md` e falha se a saída do programa for outra. Um
+de `crates/wlbr/tests/cli.rs` exige que a ajuda diga que ele monta a lista, aponta senhas e não usa a rede. O hook de
+commit roda os testes também quando só o `README.md` muda.
+
+**Para quem usa:** o começo da documentação explica o que são as listas e o que o `wlbr` faz, com um exemplo, o que o
+projeto não faz e o que vem. As listas e as opções do programa não mudam.
 
 ## Corrigido
 

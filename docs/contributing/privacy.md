@@ -33,8 +33,9 @@ o que fazer se vazar.
 - **O relato do `wlbr target` cita nomes do alvo:** os arquivos lidos e, sem o `--host`, os sites de onde vieram os
   nomes. Do que está dentro dos arquivos, ele não mostra o dado que aponta nem o caminho que não deu nome. O nome de um
   site com cara de documento, telefone ou token é só contado, mas o de uma pessoa num domínio aparece, e o nome de um
-  arquivo sai como ele é, mesmo com um CPF nele. O texto do terminal é dado do teste: não o cole numa issue nem num pull
-  request. Para relatar um defeito, repita-o com dados inventados.
+  arquivo também, mesmo com um CPF nele. Só é cortado o que vem depois de um `?` ou de um `@` quando há um `=`. O texto
+  do terminal é dado do teste: não o cole numa issue nem num pull request. Para relatar um defeito, repita-o com dados
+  inventados.
 - O filtro é uma heurística e tem pontos cegos conhecidos, como o nome de uma pessoa num caminho. Veja
   [segurança](security.md#pontos-fracos-conhecidos).
 

@@ -1,7 +1,8 @@
 # Listas
 
-As listas são o produto: é o que as pessoas vão carregar no `ffuf`, no `feroxbuster` e no Burp. Uma lista ruim custa
-tempo de quem a usa e, num teste furtivo, custa tráfego e alertas. Esta página diz como elas são escritas, geradas e
+As listas são uma das duas coisas que o projeto entrega. A outra é o [`wlbr`](../guide/target-list.md). É a lista que as
+pessoas vão carregar no `ffuf`, no `feroxbuster` e no Burp, e uma ruim custa o tempo de quem a usa e, num teste furtivo,
+tráfego e alertas. Esta página diz como elas são escritas, geradas e
 revisadas. **As regras das listas moram só aqui:** o [`CONTRIBUTING.md`](../../CONTRIBUTING.md) traz um resumo e aponta
 para cá.
 

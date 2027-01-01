@@ -50,7 +50,7 @@ Leia antes `docs/contributing/architecture.md`, `docs/contributing/security.md` 
    `the_published_program_only_has_what_a_test_uses`.
 7. **Atualize as páginas** da linha "Um comando, uma opção ou uma mensagem", na tabela de
    `docs/contributing/documentation-upkeep.md`. Um comando do `wlbr` ganha a página dele em `docs/guide`, como o
-   `target`, e entra na seção "O CLI `wlbr`" do `README.md`. Em `testing.md`, é o número de casos que o
+   `target`, e entra na seção "O `wlbr`" do `README.md`. Em `testing.md`, é o número de casos que o
    `cli_snapshot.py` cobre.
 8. **Feche** com um caso novo em `CASES`, de `scripts/refactoring/cli_snapshot.py`, e com `record-change` e
    `pr-self-review`.

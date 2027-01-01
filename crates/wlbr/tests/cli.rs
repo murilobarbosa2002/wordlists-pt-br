@@ -42,6 +42,18 @@ fn help_describes_the_command() {
 }
 
 #[test]
+fn help_says_that_the_program_makes_a_list_and_points_at_sensitive_data() {
+    for arguments in [&[][..], &["target"]] {
+        let help = help_of(arguments);
+        let (about, _) = help.split_once("Usage").unwrap();
+        for text in ["lista", "autorizado", "aponta", "senha", "não usa a rede"] {
+            assert!(about.contains(text), "{arguments:?}: {text}");
+        }
+    }
+    assert!(help_of(&["target"]).contains("não é um buscador de segredos"));
+}
+
+#[test]
 fn help_describes_every_option() {
     let help = help_of(&["target"]);
     for (option, description) in [

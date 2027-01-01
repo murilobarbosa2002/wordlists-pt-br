@@ -69,7 +69,7 @@ sai é o contraste em que ninguém pensaria na primeira metade.
 
 | Texto | Quem lê | O que não pode faltar | Regra completa |
 | --- | --- | --- | --- |
-| `README.md` | Quem nunca viu o projeto | O que é, como usar, o que ainda não foi medido e o aviso legal | Esta página |
+| `README.md` | Quem nunca viu o projeto | As duas coisas que ele entrega, como usar cada uma, um exemplo do que entra e do que sai, o que ele não faz, o que vem, o que ainda não foi medido e o aviso legal | Esta página |
 | Página de `docs/guide` | Quem está num teste | O comando que funciona, o que conferir antes e o que ele não faz | Esta página |
 | Página de `docs/contributing` | Quem vai mudar algo | A regra, o motivo e o que a confere, ou que nada a confere | Esta página |
 | ADR | Quem quer saber por quê | O problema, a decisão, o que se perde e quando rever | [ADRs](../adr/README.md) |
