@@ -105,6 +105,7 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2026-12-31 | Lista do alvo | O `wlbr target` não lia uma coleção do Postman e punha `:id` e `FUZZ` na lista | Alta | `36f04228` | [target.md](target.md) |
 | 2026-12-31 | Lista do alvo | O XML do Burp em base64 perdia os campos dos formulários e as senhas | Média | `9f3c2d03` | [target.md](target.md) |
 | 2026-12-31 | Lista do alvo | A rota com acento na saída do `nmap` virava um nome cortado | Média | `00ce376f` | [target.md](target.md) |
+| 2026-12-31 | Fluxo de trabalho | O texto da versão final repetia defeitos já consertados | Média | `15960109` | [workflow-and-process.md](workflow-and-process.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
