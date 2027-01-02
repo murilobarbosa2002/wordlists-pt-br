@@ -24,6 +24,7 @@ FENCED_CODE = r"^(?P<fence>`{3,}|~{3,}).*?^(?P=fence)[`~]*[ \t]*$"
 INLINE_CODE = r"(?<!`)(?P<ticks>`+)(?!`).+?(?<!`)(?P=ticks)(?!`)"
 FENCED = re.compile(FENCED_CODE, re.DOTALL | re.MULTILINE)
 CODE = re.compile(f"{FENCED_CODE}|{INLINE_CODE}", re.DOTALL | re.MULTILINE)
+TABLE = re.compile(r"^.*\|.*\n(?=.*\|)[ \t>|:-]*-[ \t>|:-]*$(?:\n.*\|.*)*", re.MULTILINE)
 LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
 ADDRESS_OR_ANCHOR = re.compile(r"[a-z][a-z0-9+.-]*:|#")
 START_ONLY_ON_GITHUB = "<!-- só no GitHub -->"
@@ -77,7 +78,12 @@ def refuse(source: str, text: str, problems: list[tuple[re.Pattern[str], str]]) 
             raise PageProblem(f"{source}: {problem[0].strip().splitlines()[-1]}: {advice}")
 
 
-def rewrite_links(root: Path, pages: dict[str, str], source: str, text: str) -> str:
+def rewrite_code(code: re.Match[str], tables: list[re.Match[str]]) -> str:
+    is_in_a_table = any(table.start() <= code.start() < table.end() for table in tables)
+    return code[0].replace(r"\|", "|") if is_in_a_table else code[0]
+
+
+def rewrite_page(root: Path, pages: dict[str, str], source: str, text: str) -> str:
     def rewrite(part: str) -> str:
         refuse(source, part, WHAT_BREAKS_A_LINK)
         return LINK.sub(lambda link: f"]({rewrite_target(root, pages, source, link['target'])})", part)
@@ -86,8 +92,9 @@ def rewrite_links(root: Path, pages: dict[str, str], source: str, text: str) -> 
     position = 0
     refuse(source, FENCED.sub("", text), WHAT_BREAKS_A_LIST)
     text = ONLY_ON_GITHUB.sub("", text)
+    tables = list(TABLE.finditer(text))
     for code in CODE.finditer(text):
-        parts += [rewrite(text[position : code.start()]), code[0]]
+        parts += [rewrite(text[position : code.start()]), rewrite_code(code, tables)]
         position = code.end()
     return "".join([*parts, rewrite(text[position:])])
 
@@ -97,7 +104,7 @@ def write_pages(root: Path, destination: Path) -> int:
     if missing := [source for source in pages if not (root / source).is_file()]:
         raise PageProblem(f"falta {missing[0]}, que é uma página do site. Se ela mudou de lugar, acerte PAGES_WITH_ANOTHER_PATH")
     contents = {
-        path: rewrite_links(root, pages, source, (root / source).read_text(encoding="utf-8"))
+        path: rewrite_page(root, pages, source, (root / source).read_text(encoding="utf-8"))
         for source, path in pages.items()
     }
     if destination.exists():

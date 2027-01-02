@@ -2,7 +2,35 @@
 
 - **Situação:** Em desenvolvimento
 - **Resumo:** A página da lista do alvo fica só com os passos e os cuidados. O que o `wlbr` lê e aponta e o que foi
-  medido ganham cada um a sua página. O programa e as listas não mudam.
+  medido ganham cada um a sua página. O site da documentação deixa de mostrar uma barra invertida a mais nos exemplos de
+  uma tabela. O programa e as listas não mudam.
+
+## Corrigido
+
+### O site mostrava uma barra invertida a mais no código de uma tabela
+
+No ADR-0017, o exemplo `entrar;sair|maria|Abc/xyz` aparecia no site como `entrar;sair\|maria\|Abc/xyz`, e duas linhas da
+página da `0.1.0-rc.6` tinham o mesmo defeito. No GitHub, as páginas estavam certas.
+
+**Por quê.** Numa tabela, o GitHub exige `\|` dentro do código e tira a barra invertida ao mostrar. O Zensical, que monta
+o site, não a exige e não a tira.
+
+**Como funciona.** A montagem troca o `\|` por `|` no código que está numa tabela. Fora dela, e num bloco de código, o
+texto fica como foi escrito, como o `\|` de um `grep`. Nenhuma página do repositório mudou por causa disso.
+
+**Onde está.** `rewrite_code`, em `scripts/site/prepare_pages.py`. A função que acerta uma página, `rewrite_links`, passa
+a se chamar `rewrite_page`.
+
+**Limites.** Nenhum teste monta o HTML: o que o site mostra foi conferido à mão.
+
+**Testes.** `test_a_bar_in_the_code_of_a_table_loses_its_backslash` falha sem o conserto, e
+`test_a_bar_outside_the_code_of_a_table_stays_as_it_is` cobre o que não pode mudar.
+
+**Referências.** [O site da documentação](../contributing/documentation-site.md#links) e [o registro do
+bug](../bugs/ci-and-github.md#o-site-mostrava-uma-barra-invertida-a-mais-no-código-de-uma-tabela).
+
+**Para quem usa:** não aparece, porque muda só como o site da documentação mostra três linhas de tabela. O programa e as
+listas são os mesmos.
 
 ## Documentação
 

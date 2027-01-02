@@ -48,6 +48,9 @@ bloco de código ou uma lista, e deixe uma linha em branco antes do próximo ite
 site quebra. A montagem recusa isso, um link que começa por barra ou tem título, e uma imagem do repositório, que ainda
 não tem lugar no site.
 
+No código de uma tabela, escreva a `|` como `\|`: sem a barra invertida, o GitHub parte a coluna ali. A montagem tira a
+barra, porque o Zensical a mostraria. Nada confere se ela faltou: o site sai certo, e só o GitHub quebra.
+
 ## Publicação
 
 O workflow `site.yml` monta o site em todo pull request e publica quando a `main` muda

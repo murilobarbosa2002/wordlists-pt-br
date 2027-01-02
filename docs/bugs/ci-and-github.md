@@ -1,6 +1,6 @@
 # Bugs: CI e GitHub
 
-Os jobs do CI, as actions, os pull requests e os modelos do GitHub.
+Os jobs do CI, as actions, os pull requests, os modelos do GitHub e o site da documentação.
 
 O índice, as severidades e o modelo de entrada estão no [README](README.md).
 
@@ -297,3 +297,45 @@ O modelo recusa termo de teste, de cliente ou de sistema real, com uma caixa obr
 ### Verificação
 
 Cada frase corrigida foi conferida no código ou no arquivo de que ela fala. Nada confere o texto de um modelo de issue.
+
+## O site mostrava uma barra invertida a mais no código de uma tabela
+
+- **Data:** 2027-01-02
+- **Severidade:** baixa
+- **Commit:** `94a2c1cb`
+- **Versão:** ainda não lançada
+
+### O que aconteceu
+
+No ADR-0017, a linha de exemplo que o GitHub mostra como `entrar;sair|maria|Abc/xyz` aparecia no site como
+`entrar;sair\|maria\|Abc/xyz`. Duas linhas da página da `0.1.0-rc.6` mostravam `\|` no lugar do separador `|`.
+
+### Causa raiz
+
+Numa tabela, o GitHub exige que a `|` de dentro de um código seja escrita `\|`, e tira a barra invertida antes de mostrar
+o código. O Python-Markdown, que o Zensical usa, separa as colunas sem precisar dela e mostra o código como foi escrito.
+O `scripts/site/prepare_pages.py` só acertava os links, e copiava o código sem olhar se ele estava numa tabela.
+
+### Como foi encontrado
+
+Na revisão da página da lista do alvo, dividida em três: o resumo novo tinha uma tabela com um exemplo separado por `|`, e
+a revisão abriu o HTML montado. Aquele exemplo passou a usar vírgula, e a busca achou as outras três linhas.
+
+### Impacto
+
+Quem copiava o exemplo do site levava uma linha errada. No GitHub, as páginas estavam certas, e por isso a leitura do
+texto não mostrava o defeito. Ele estava no site desde 2027-01-01.
+
+### Correção
+
+A montagem troca o `\|` por `|` no código que está numa tabela. O de um parágrafo, o de um bloco de código e o que está
+numa tabela, mas fora de um código, ficam como foram escritos.
+
+### Verificação
+
+`test_a_bar_in_the_code_of_a_table_loses_its_backslash`, em `scripts/site/test_prepare_pages.py`, falha sem o conserto, e
+`test_a_bar_outside_the_code_of_a_table_stays_as_it_is` cobre o que não pode mudar. Das 80 páginas do site, só as três
+linhas mudaram. No HTML montado, nenhuma tabela mostra a barra, e toda linha tem o número de colunas do cabeçalho.
+Isso foi conferido à mão: nenhum teste monta o HTML. A primeira versão do conserto tomava por tabela dois itens de lista
+seguidos com uma `|`, porque não exigia que a linha de traços acabasse ali. A revisão achou, e um caso do segundo teste
+cobre.
