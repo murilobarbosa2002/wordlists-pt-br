@@ -91,7 +91,7 @@ E, na tela, o arquivo e o número de cada linha com uma senha ou um CPF:
   recon/urls.txt: 3
 ```
 
-Ele lê também o histórico do Burp em XML, o arquivo que o `ffuf` grava com o `-o` (a tela dele, só com o `-v`), a saída do `katana`, do `httpx` e do `gobuster`, rotas que o `nmap` acha, uma coleção do Postman e logs. Veja [o que ele lê](docs/guide/target-list.md#o-que-ele-lê) e [o que não lê](docs/guide/target-list.md#o-que-ele-não-lê).
+Ele lê também o histórico do Burp em XML, o arquivo que o `ffuf` grava com o `-o` (a tela dele, só com o `-v`), a saída do `katana`, do `httpx` e do `gobuster`, rotas que o `nmap` acha, uma coleção do Postman e logs. Veja [o que ele lê](docs/guide/target-list-reference.md#o-que-ele-lê) e [o que não lê](docs/guide/target-list-reference.md#o-que-ele-não-lê).
 
 **Leia a lista antes de rodá-la ou de entregá-la a alguém:** ela pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como o `emitir` deste exemplo. Depois, tire os nomes de ação, com o filtro da pasta `lists`, que você copiou em [as listas prontas](#as-listas-prontas), e rode o que sobrou:
 
@@ -107,7 +107,7 @@ Os cuidados, a lista de parâmetros e o que ainda pode passar estão em [a lista
 - **Não visita o alvo.** O `wlbr` não usa a rede: as URLs vêm do Burp, do `gau` ou de outra ferramenta ([a decisão](docs/adr/0018-wlbr-does-not-collect-sites.md)). Quem faz os pedidos é o `ffuf`, o `feroxbuster` ou o Burp.
 - **Não traz listas de senhas nem de usuários.** Os nomes são de caminhos e de parâmetros.
 - **Não substitui o SecLists nem o `raft`.** As listas daqui se somam a eles ([a decisão](docs/adr/0013-own-lists-complement-raft-and-seclists-under-separate-licenses.md)).
-- **Não é um buscador de segredos.** O `wlbr` aponta as senhas e os documentos que reconhece, e outros [passam sem aviso](docs/guide/target-list.md#o-que-ele-não-aponta).
+- **Não é um buscador de segredos.** O `wlbr` aponta as senhas e os documentos que reconhece, e outros [passam sem aviso](docs/guide/target-list-reference.md#o-que-ele-não-aponta).
 - **Não manda nada do seu teste para cá.** O `wlbr` recusa gravar dentro deste repositório, e nenhum dado de alvo entra nas listas ([a decisão](docs/adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md)).
 - **Não tem pacote para macOS nem para ARM.** O CI não testa nenhum dos dois: lá, [compile](docs/guide/install.md#compilar).
 
@@ -154,7 +154,7 @@ Em dezembro de 2026, parte das listas rodou com login em três sistemas brasilei
 | i-Educar | 394 | 5 | 25 | 18 |
 
 - **A raiz mostra pouco:** rode a lista também [nas pastas que você já viu](docs/guide/using-the-lists.md#em-cada-pasta-já-vista).
-- **A lista do alvo complementa a geral.** Ela achou mais rotas novas que a geral no SAPL, quase o mesmo no MapOS e menos no i-Educar ([quando ela rende](docs/guide/target-list.md#quanto-ela-acha)).
+- **A lista do alvo complementa a geral.** Ela achou mais rotas novas que a geral no SAPL, quase o mesmo no MapOS e menos no i-Educar ([quando ela rende](docs/guide/target-list-measurements.md#quanto-ela-acha)).
 - **O SAPL e o i-Educar serviram de referência** para o vocabulário da lista de caminhos, o que a ajuda neles.
 - **Nem toda lista foi medida assim.** Ficaram de fora a de caminhos completa, a de parâmetros, a combinada e 260 das 263 por tecnologia.
 - **São três instalações novas.** O resultado num sistema em produção pode ser outro.

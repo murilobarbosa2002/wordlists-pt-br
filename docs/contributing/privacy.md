@@ -25,11 +25,11 @@ o que fazer se vazar.
   `https://loja.exemplo/entrar::flamengo`. O nome que vem de um trecho com cara de segredo sai, e a linha é apontada. As
   linhas de uma chave ou de um certificado não dão nome, e uma linha só de base64 com 60 sinais ou mais quase nunca: num
   arquivo passado direto, 2 em cada 100 linhas de 60 a 100 sinais ainda dão, e mais se a linha é maior. É apontada a
-  linha em que a chave privada começa ou, sem ela, a do `-----END`. Os casos conhecidos estão em [a lista do
-  alvo](../guide/target-list.md#as-senhas-que-ainda-podem-ir-para-a-lista). Não passam por essa busca uma linha sem URL,
-  a não ser um formulário, uma linha de configuração, o campo de senha de um `multipart/form-data`, o começo ou o fim de
-  uma chave privada, um CPF ou CNPJ sozinho na linha ou uma linha só de base64 que daria um nome, nem um arquivo que o
-  comando pulou.
+  linha em que a chave privada começa ou, sem ela, a do `-----END`. Os casos conhecidos estão em [o que foi medido na
+  lista do alvo](../guide/target-list-measurements.md#as-senhas-que-ainda-podem-ir-para-a-lista). Não passam por essa
+  busca uma linha sem URL, a não ser um formulário, uma linha de configuração, o campo de senha de um
+  `multipart/form-data`, o começo ou o fim de uma chave privada, um CPF ou CNPJ sozinho na linha ou uma linha só de
+  base64 que daria um nome, nem um arquivo que o comando pulou.
 - **O relato do `wlbr target` cita nomes do alvo:** os arquivos lidos e, sem o `--host`, os sites de onde vieram os
   nomes. Do que está dentro dos arquivos, ele não mostra o dado que aponta nem o caminho que não deu nome. O nome de um
   site com cara de documento, telefone ou token é só contado, mas o de uma pessoa num domínio aparece, e o nome de um

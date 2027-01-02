@@ -55,6 +55,8 @@ nav:
       - Usar as listas num teste: guide/using-the-lists.md
       - Instalar o wlbr: guide/install.md
       - A lista do alvo: guide/target-list.md
+      - O que o wlbr lê e aponta: guide/target-list-reference.md
+      - O que foi medido na lista do alvo: guide/target-list-measurements.md
   - Listas:
       - Por tecnologia: lists/technology.md
       - Combinada: lists/combined.md

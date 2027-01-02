@@ -2027,7 +2027,7 @@ ficou só para o que tem dois `:` e uma letra logo depois de um número.
 `a_parameter_of_the_path_is_part_of_the_address`, em `target/secrets.rs`, falham sem a parte do conserto que cada um
 cobre. Em 1 milhão de linhas de código público e 190 mil endereços inventados com query, a leitura é a mesma, e nenhuma
 de 408 formas de senha medidas antes piorou. O que ainda passa está em
-[as senhas que ainda podem ir para a lista](../guide/target-list.md#as-senhas-que-ainda-podem-ir-para-a-lista).
+[as senhas que ainda podem ir para a lista](../guide/target-list-measurements.md#as-senhas-que-ainda-podem-ir-para-a-lista).
 
 **Lição:** "passa sem aviso" não diz se a senha vai ou não para a lista. Um limite escrito na página diz as duas coisas,
 com o número medido. E as linhas inventadas para achar um nome perdido não podem vir só de quem escreveu a regra: as da

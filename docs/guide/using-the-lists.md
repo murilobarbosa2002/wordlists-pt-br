@@ -180,7 +180,7 @@ Se ainda sobra ruído, filtre pelo que a página de erro tem de fixo: o tamanho 
 
 As listas de caminhos servem também para uma API, porque ela usa os mesmos nomes, como `clientes` e `pedidos`. Na do MapOS, em `index.php/api/v2/`, a `-top1k` achou 19 rotas mesmo sem um token: todas respondem 401. O que muda é onde e como rodar.
 
-1. **Ache a documentação e o endereço base,** na raiz e nas pastas já vistas. Uma documentação aberta, como `openapi.json`, já traz as rotas, e para o `wlbr` aproveitá-las é preciso [tirá-las antes do arquivo](target-list.md#openapi-e-javascript):
+1. **Ache a documentação e o endereço base,** na raiz e nas pastas já vistas. Uma documentação aberta, como `openapi.json`, já traz as rotas, e para o `wlbr` aproveitá-las é preciso [tirá-las antes do arquivo](target-list-reference.md#openapi-e-javascript):
 
     ```bash
     awk '!visto[$0]++' lists/frameworks/api-docs.txt lists/frameworks/api-versions.txt > api.txt
@@ -259,7 +259,7 @@ Conta como achada a rota que existe no código do sistema e responde diferente d
 - **Sem login,** nas mesmas pastas, a `-top1k` achou as mesmas rotas no MapOS e no SAPL. No i-Educar achou só 3, porque quase tudo leva à tela de entrada. Quem não tem conta conhece menos pastas: no MapOS só vê a `index.php/`, e com ela são 16 rotas, e não 38.
 - **A primeira passada,** de 150 linhas, achou 1, 6 e 4 rotas na raiz e 13, 8 e 15 com as pastas. As 150 primeiras linhas da `-top1k` sem as ações acharam 14, 8 e 16 com as pastas.
 - **A lista do produto,** sem os nomes de ação e só na raiz, achou rota em 7 de 28 linhas no MapOS, 44 de 56 no SAPL e 20 de 27 no i-Educar. As três saíram do código desses mesmos sistemas.
-- **A lista do alvo,** com o mesmo número de linhas da `-top1k`, achou mais rotas novas no SAPL, quase o mesmo no MapOS e menos no i-Educar ([os números](target-list.md#quanto-ela-acha)).
+- **A lista do alvo,** com o mesmo número de linhas da `-top1k`, achou mais rotas novas no SAPL, quase o mesmo no MapOS e menos no i-Educar ([os números](target-list-measurements.md#quanto-ela-acha)).
 - **Respostas falsas:** sem login, o i-Educar manda quase qualquer nome para a tela de entrada, e o `ffuf` mostrou 869 das 875 linhas na raiz. O MapOS responde 403 a qualquer nome que comece por ponto ou acabe em `.sql`, `.json` ou `.xml`, e 17 das 23 linhas mostradas nele tinham a mesma resposta de um nome inventado. Com o `-ac`, sobraram 14 linhas no i-Educar e 3 no MapOS, com todas as rotas que a lista acha ali. No MapOS, ele escondeu também o que existe e está bloqueado com o mesmo 403, como a pasta `docs/` e o `composer.json`.
 - **As listas não mudaram nenhum cadastro,** nem com os nomes de ação, pedidos numa cópia descartável. Isso não prova que uma ação é inofensiva: no MapOS e no i-Educar esse usuário não podia excluir, nenhum nome levou o número de um registro, e os redirecionamentos não foram seguidos. Só navegar já pode gravar: no i-Educar, abrir uma tela criou um registro para o usuário.
 
@@ -276,7 +276,7 @@ O que o ensaio **não** diz:
 
 ### A repetição com a `0.1.0-rc.5`
 
-Em 1º de janeiro de 2027, com o programa publicado da `0.1.0-rc.5`, uma navegação nova montou a lista do alvo de cada sistema, e ela, a primeira passada e a `-top1k` sem as ações rodaram de novo na raiz e nas pastas, com e sem login. As duas do repositório acharam as mesmas rotas, e as contas com [a navegação inteira](target-list.md#quanto-ela-acha) deram o mesmo.
+Em 1º de janeiro de 2027, com o programa publicado da `0.1.0-rc.5`, uma navegação nova montou a lista do alvo de cada sistema, e ela, a primeira passada e a `-top1k` sem as ações rodaram de novo na raiz e nas pastas, com e sem login. As duas do repositório acharam as mesmas rotas, e as contas com [a navegação inteira](target-list-measurements.md#quanto-ela-acha) deram o mesmo.
 
 - **Só o i-Educar mudou.** A tela de turmas mostra as do ano atual, e as inventadas são de 2026. A navegação trouxe 107 URLs, e não 110, 13 dos 500 nomes da lista do alvo são outros, e a única pasta dele que responde a qualquer nome não apareceu.
 - **O resto dos números é só do primeiro ensaio,** como os do `raft`, das rotas que respondem, do `-ac`, do `katana` e dos sorteios da lista do alvo. As listas dos sorteios, montadas de novo com o programa publicado e as URLs do primeiro ensaio, saíram idênticas.

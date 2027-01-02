@@ -32,7 +32,9 @@ Para quem está num teste.
 | --- | --- |
 | [`guide/using-the-lists.md`](guide/using-the-lists.md) | **Usar as listas num teste.** Que lista rodar, em que ordem e quanto tempo leva, o que tirar antes, o teste com login, o site que responde igual a tudo, uma API e quanto as listas acharam |
 | [`guide/install.md`](guide/install.md) | **Instalar o `wlbr`.** Baixar, conferir, pôr no `PATH` e compilar |
-| [`guide/target-list.md`](guide/target-list.md) | **A lista do alvo.** Os comandos do `wlbr target`, o que ler antes de usar a lista, o que ele aponta e o que pode passar |
+| [`guide/target-list.md`](guide/target-list.md) | **A lista do alvo.** O passo a passo do `wlbr target`: montar a lista, conferir, tirar as ações e rodar, com um resumo do que pode passar |
+| [`guide/target-list-reference.md`](guide/target-list-reference.md) | **O que o `wlbr` lê e aponta.** Os arquivos e os formatos que o `target` lê e os que não lê, o que vai para a lista e o que cada aviso quer dizer |
+| [`guide/target-list-measurements.md`](guide/target-list-measurements.md) | **O que foi medido na lista do alvo.** Quantas rotas ela achou, quantas senhas, de cada 100, ainda passam e cada forma conhecida em que isso acontece |
 
 ## Convenções de código: `contributing/`
 

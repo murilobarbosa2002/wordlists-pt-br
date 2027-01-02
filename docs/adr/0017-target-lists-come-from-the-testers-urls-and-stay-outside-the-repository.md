@@ -32,17 +32,20 @@ para a colada à coluna do método, quando o caminho está na coluna seguinte, c
 sem o base64, porque quem salva o histórico não escolhe a forma pensando na lista. O preço é que, sem o `--host`, entram
 também nomes de sites de terceiros que a página cita. Fica de fora só o que não é texto, como uma imagem. O base64 é
 decodificado por um código do próprio `wlbr`, para o programa publicado não ganhar uma dependência por 30 linhas.
-Emendado (2026-12-31): o ganho sobre a lista geral foi medido em três sistemas abertos, com o mesmo número de linhas para
-as duas ([os números](../guide/target-list.md#quanto-ela-acha)). A do alvo achou mais com clareza só no SAPL. No MapOS
-foi quase o mesmo, e no i-Educar, menos. O ensaio pedia a revisão se ela não achasse mais em pelo menos dois dos três, e
-por isso o caso foi revisto. A decisão fica, porque a lista do alvo se soma à geral, e não a substitui: no SAPL, ela
-achou 29 rotas novas que as 875 linhas da `-top1k` sem as ações não acham. No i-Educar foi 1, com 500 linhas, e no
-MapOS, nenhuma, com 34. Emendado (2027-01-01): a tabela ganha três linhas para formas que a página já dava como limite.
-A senha numa forma que nenhuma ferramenta conhecida escreve, nem uma pessoa numa anotação, é um limite, qualquer que
-seja a proporção: consertar cada forma que alguém consiga inventar custaria nomes bons e código, por linhas que um teste
-não traz. O preço é que a linha depende do que se conhece. São um limite também as formas de coluna e de formulário,
-citadas na tabela, em que o pedaço que passa pode ser outra rota ou outro parâmetro, com até 3 senhas em cada 100, e o
-pedaço de uma chave privada cortada, ordenada, sem marcas ou gravada num log em que o começo de cada linha muda.
+Emendado (2026-12-31): o ganho sobre a lista geral foi medido em três sistemas abertos, com o mesmo número de linhas
+para as duas ([os números](../guide/target-list-measurements.md#quanto-ela-acha)). A do alvo achou mais com clareza só
+no SAPL. No MapOS foi quase o mesmo, e no i-Educar, menos. O ensaio pedia a revisão se ela não achasse mais em pelo
+menos dois dos três, e por isso o caso foi revisto. A decisão fica, porque a lista do alvo se soma à geral, e não a
+substitui: no SAPL, ela achou 29 rotas novas que as 875 linhas da `-top1k` sem as ações não acham. No i-Educar foi 1,
+com 500 linhas, e no MapOS, nenhuma, com 34. Emendado (2027-01-01): a tabela ganha três linhas para formas que a página
+já dava como limite. A senha numa forma que nenhuma ferramenta conhecida escreve, nem uma pessoa numa anotação, é um
+limite, qualquer que seja a proporção: consertar cada forma que alguém consiga inventar custaria nomes bons e código,
+por linhas que um teste não traz. O preço é que a linha depende do que se conhece. São um limite também as formas de
+coluna e de formulário, citadas na tabela, em que o pedaço que passa pode ser outra rota ou outro parâmetro, com até 3
+senhas em cada 100, e o pedaço de uma chave privada cortada, ordenada, sem marcas ou gravada num log em que o começo de
+cada linha muda. Emendado (2027-01-02): a página da lista do alvo foi dividida em três, e a decisão é a mesma. Os casos
+conhecidos e as proporções estão em [o que foi medido na lista do alvo](../guide/target-list-measurements.md), e os
+formatos e os avisos, em [o que o `wlbr` lê e aponta](../guide/target-list-reference.md).
 
 ## Contexto
 
@@ -104,8 +107,9 @@ A tabela é lida de cima para baixo, e vale a primeira linha que serve:
 
 Na dúvida entre "nenhuma ferramenta conhecida a escreve" e "tem outra forma", vale a segunda.
 
-O que não vira issue é um limite, e fica escrito em [a lista do alvo](../guide/target-list.md), com a proporção medida.
-Nada confere esta conta, e o script que a fez não está no repositório.
+O que não vira issue é um limite, e fica escrito em [o que foi medido na lista do
+alvo](../guide/target-list-measurements.md), com a proporção medida. Nada confere esta conta, e o script que a fez
+não está no repositório.
 
 ## Consequências
 
@@ -118,7 +122,8 @@ Nada confere esta conta, e o script que a fez não está no repositório.
   separa colunas ou à coluna do método, num campo de um `multipart/form-data` ou numa linha `NOME=valor` com `senha`,
   `password`, `passwd` ou `pwd` no nome, ou com `pass` como palavra inteira. O que só tem a forma de uma credencial,
   como `endereço;usuário;senha`, sai num aviso próprio, e só quando dava um nome. Em alguns formatos, um pedaço de senha
-  ainda passa, quase sempre sem aviso: os casos conhecidos estão em [a lista do alvo](../guide/target-list.md).
+  ainda passa, quase sempre sem aviso: os casos conhecidos estão em [o que foi medido na lista do
+  alvo](../guide/target-list-measurements.md#as-senhas-que-ainda-podem-ir-para-a-lista).
 - A trava do repositório procura o arquivo `crates/wlbr/Cargo.toml` nas pastas acima. Um teste a confere contra este
   repositório, para ela não morrer se a pasta mudar de nome.
 
