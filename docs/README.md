@@ -74,7 +74,7 @@ Cada bug já corrigido, com a causa raiz, a versão do conserto, como foi achado
 | Arquivo | O que é |
 | --- | --- |
 | [`bugs/README.md`](bugs/README.md) | O índice, as severidades, o modelo de entrada e como registrar |
-| [`bugs/ci-and-github.md`](bugs/ci-and-github.md) | Jobs do CI, actions, pull requests e modelos do GitHub |
+| [`bugs/ci-and-github.md`](bugs/ci-and-github.md) | Jobs do CI, actions, pull requests, modelos do GitHub e o site da documentação |
 | [`bugs/collection.md`](bugs/collection.md) | A coleta, que saiu do `wlbr`: a entrada fica pela lição |
 | [`bugs/hooks-and-tests.md`](bugs/hooks-and-tests.md) | Os hooks e os testes do repositório |
 | [`bugs/lists.md`](bugs/lists.md) | O gerador, a conferência das listas e os exemplos de uso |

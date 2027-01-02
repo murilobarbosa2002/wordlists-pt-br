@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from prepare_pages import PAGES_WITH_ANOTHER_PATH, REPOSITORY_URL, PageProblem, find_pages, rewrite_links, write_pages
+from prepare_pages import PAGES_WITH_ANOTHER_PATH, REPOSITORY_URL, PageProblem, find_pages, rewrite_page, write_pages
 
 
 @pytest.fixture
@@ -18,7 +18,7 @@ def root(tmp_path):
 
 
 def rewrite(root, source, text):
-    return rewrite_links(root, find_pages(root), source, text)
+    return rewrite_page(root, find_pages(root), source, text)
 
 
 @pytest.mark.parametrize(
@@ -47,6 +47,37 @@ def test_a_link_inside_code_stays_as_it_is(root, code):
 def test_a_link_after_code_is_rewritten(root):
     text = "`código` e [regras](../../SECURITY.md)"
     assert rewrite(root, "docs/guide/page.md", text) == "`código` e [regras](../security-policy.md)"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("| Linha | Passa |\n| --- | --- |\n| `a\\|b\\|c` | 1 |\n", "| Linha | Passa |\n| --- | --- |\n| `a|b|c` | 1 |\n"),
+        ("| Linha |\n| --- |\n| `a` |\n| `b\\|c` |\n", "| Linha |\n| --- |\n| `a` |\n| `b|c` |\n"),
+        ("> | Linha |\n> | --- |\n> | `a\\|b` |\n", "> | Linha |\n> | --- |\n> | `a|b` |\n"),
+        ("| `a\\|b` | Passa |\n| :-- | --: |\n", "| `a|b` | Passa |\n| :-- | --: |\n"),
+        ("Linha | Passa\n--- | ---\n``a\\|`b`` | 1\n", "Linha | Passa\n--- | ---\n``a|`b`` | 1\n"),
+        ("- Um.\n\n    | Linha |\n    | --- |\n    | `a\\|b` |\n", "- Um.\n\n    | Linha |\n    | --- |\n    | `a|b` |\n"),
+    ],
+)
+def test_a_bar_in_the_code_of_a_table_loses_its_backslash(root, text, expected):
+    assert rewrite(root, "docs/guide/page.md", text) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Rode `grep 'a\\|b'`.\n",
+        "| Linha |\n| --- |\n| `a` |\n\nRode `grep 'a\\|b'`.\n",
+        "| Linha |\n| --- |\n| a\\|b |\n",
+        "```bash\ngrep 'a\\|b' | sort\n```\n",
+        "```md\n| Linha |\n| --- |\n| `a\\|b` |\n```\n",
+        "Um `a\\|b`\n---\n",
+        "- Rode `grep 'a\\|b'`.\n- Rode `sort | uniq`.\n",
+    ],
+)
+def test_a_bar_outside_the_code_of_a_table_stays_as_it_is(root, text):
+    assert rewrite(root, "docs/guide/page.md", text) == text
 
 
 def test_a_passage_only_for_github_leaves_the_site(root):
