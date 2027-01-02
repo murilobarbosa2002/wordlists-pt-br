@@ -109,13 +109,15 @@ registro está no [ADR-0006](../adr/0006-every-fixed-bug-is-recorded-with-its-ro
 | 2027-01-01 | Fluxo de trabalho | Os pacotes do `wlbr` não traziam a licença de duas partes do Rust | Média | `b6dd724d` | [workflow-and-process.md](workflow-and-process.md) |
 | 2027-01-01 | Lista do alvo | A senha depois de um endereço com query ia para a lista | Alta | `5e218c1b` | [target.md](target.md) |
 | 2027-01-01 | Lista do alvo | O acento no log do nginx e do Apache escondia a senha da linha | Alta | `64bb143b` | [target.md](target.md) |
+| 2027-01-02 | CI e GitHub | O site mostrava uma barra invertida a mais no código de uma tabela | Baixa | `94a2c1cb` | [ci-and-github.md](ci-and-github.md) |
 
 A `main` foi reescrita uma vez, em 2026-12-23. Por isso os commits citados são os da história atual, e alguns têm data
 posterior à do conserto original.
 
 ## Categorias
 
-- [ci-and-github.md](ci-and-github.md): jobs do CI, actions, pull requests e modelos do GitHub.
+- [ci-and-github.md](ci-and-github.md): jobs do CI, actions, pull requests, modelos do GitHub e o site da
+  documentação.
 - [collection.md](collection.md): a coleta, que saiu do `wlbr`. A entrada fica pela lição.
 - [hooks-and-tests.md](hooks-and-tests.md): hooks de commit, de mensagem e de push, e os testes do repositório.
 - [lists.md](lists.md): o que o gerador produz, o que a conferência das listas aceita ou recusa, e os exemplos de como
