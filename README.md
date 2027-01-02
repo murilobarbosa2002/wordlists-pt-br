@@ -9,7 +9,7 @@ As duas servem para *fuzzing*: uma ferramenta como o `ffuf` pede ao site cada no
 
 **Use só em sistemas seus ou com autorização por escrito.** Testar o sistema de outra pessoa sem permissão pode ser crime ([aviso legal](#aviso-legal)).
 
-A versão atual é a [0.1.0-rc.7](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0-rc.7), um pré-lançamento de 01/01/2027. As listas e o programa já podem ser usados.
+A versão atual é a [0.1.0](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/tag/v0.1.0), a primeira final, de 02/01/2027.
 
 <!-- só no GitHub -->
 **[Leia a documentação no site](https://murilobarbosa2002.github.io/wordlists-pt-br/)**, com menu e busca, ou siga por esta página.

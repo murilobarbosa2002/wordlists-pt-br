@@ -4,7 +4,7 @@ Para usar as listas prontas, você não precisa do `wlbr`: elas estão na pasta 
 
 ## Baixar
 
-Cada [versão publicada](https://github.com/murilobarbosa2002/wordlists-pt-br/releases) traz o programa pronto para Windows 10 ou mais novo e para Linux, os dois de 64 bits (x86_64). Nenhum pede que você instale algo antes. O pacote só tem o programa e as licenças: as listas e o [filtro dos nomes de ação](target-list.md#tirar-os-nomes-de-ação) ficam no repositório.
+Baixe a [última versão](https://github.com/murilobarbosa2002/wordlists-pt-br/releases/latest), e não um pré-lançamento, que pode deixar passar mais senhas. Ela traz o programa pronto para Windows 10 ou mais novo e para Linux, os dois de 64 bits (x86_64). Nenhum pede que você instale algo antes. O pacote só tem o programa e as licenças: as listas e o [filtro dos nomes de ação](target-list.md#tirar-os-nomes-de-ação) ficam no repositório.
 
 Baixe o arquivo do seu sistema e o `SHA256SUMS` para uma pasta nova, e abra o terminal nela. Os comandos abaixo rodam ali, e usam `*` no lugar da versão.
 
