@@ -17,7 +17,7 @@ cd teste
 
 - **Não guarde nada do teste no clone.** O repositório é público, e o `wlbr` recusa ler e gravar ali.
 - **Com um Git anterior ao 2.29,** baixe o [zip da `main`](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/heads/main.zip). O repositório usa o formato SHA-256, que ele não lê. O zip abre numa pasta com a versão no nome, como `wordlists-pt-br-main`: mude o nome dela para `wordlists-pt-br`.
-- **Para citar num relatório a lista que você usou,** fixe a versão antes de copiar: no clone, rode `git switch --detach v0.1.0-rc.7`. O [zip do código dela](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0-rc.7.zip) traz as mesmas listas.
+- **Para citar num relatório a lista que você usou,** fixe a versão antes de copiar: no clone, rode `git switch --detach v0.1.0`. O [zip do código dela](https://github.com/murilobarbosa2002/wordlists-pt-br/archive/refs/tags/v0.1.0.zip) traz as mesmas listas.
 
 ## Escolher a lista
 
@@ -243,7 +243,7 @@ Com `-o saida.json`, o `ffuf` grava o que achou, e o `wlbr target` lê esse arqu
 
 ## Quanto as listas acham
 
-Ensaio de 31 de dezembro de 2026, com as listas e o `wlbr` da `main`, depois da `0.1.0-rc.4`, no MapOS 6.0.0, no SAPL 3.1.165 e no i-Educar 2.11.0. Os três foram instalados na própria máquina, sem internet e com dados inventados. Uma parte foi [repetida com a `0.1.0-rc.5`](#a-repetição-com-a-010-rc5), e as colunas da `-top1k` não mudaram. As [regras da conta](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/207#issuecomment-8266843672) foram publicadas antes da medição. A outra medida, contra as rotas de projetos públicos, está no [`README.md`](../../README.md#resultados).
+Ensaio de 31 de dezembro de 2026, com as listas e o `wlbr` da `main`, depois da `0.1.0-rc.4`, no MapOS 6.0.0, no SAPL 3.1.165 e no i-Educar 2.11.0. Os três foram instalados na própria máquina, sem internet e com dados inventados. Uma parte foi repetida com a [`0.1.0-rc.5`](#a-repetição-com-a-010-rc5) e com a [`0.1.0-rc.6` e a `0.1.0-rc.7`](#as-repetições-com-a-010-rc6-e-com-a-010-rc7), e as colunas da `-top1k` não mudaram. As [regras da conta](https://github.com/murilobarbosa2002/wordlists-pt-br/issues/207#issuecomment-8266843672) foram publicadas antes da medição. A outra medida, contra as rotas de projetos públicos, está no [`README.md`](../../README.md#resultados).
 
 Conta como achada a rota que existe no código do sistema e responde diferente de um nome inventado na mesma pasta, mesmo com um redirecionamento, um 401 ou um 404 próprio. Só entram as rotas que respondem sem número nem outro parâmetro. A tabela traz as achadas por um usuário com login, que cadastra e edita, mas não administra o sistema. São 875 linhas de cada lista: a `-top1k`, sem os nomes de ação, e o começo do `raft`.
 
@@ -281,3 +281,10 @@ Em 1º de janeiro de 2027, com o programa publicado da `0.1.0-rc.5`, uma navega�
 - **Só o i-Educar mudou.** A tela de turmas mostra as do ano atual, e as inventadas são de 2026. A navegação trouxe 107 URLs, e não 110, 13 dos 500 nomes da lista do alvo são outros, e a única pasta dele que responde a qualquer nome não apareceu.
 - **O resto dos números é só do primeiro ensaio,** como os do `raft`, das rotas que respondem, do `-ac`, do `katana` e dos sorteios da lista do alvo. As listas dos sorteios, montadas de novo com o programa publicado e as URLs do primeiro ensaio, saíram idênticas.
 - **Na raiz,** só a primeira passada foi a 3 pedidos por segundo: as outras duas foram a 40.
+
+### As repetições com a `0.1.0-rc.6` e com a `0.1.0-rc.7`
+
+As duas versões mudaram o que o `wlbr` tira da lista do alvo, e a mesma parte foi repetida no mesmo dia com o programa publicado de cada uma. O código da `0.1.0` é o da `0.1.0-rc.7`, fora o número da versão. **Nenhum número mudou:** as listas do alvo saíram idênticas às da `0.1.0-rc.5`, e elas, a primeira passada e a `-top1k` sem as ações acharam as mesmas rotas.
+
+- **No SAPL,** 22 respostas na primeira vez e 25 na segunda trocaram uma página de "não encontrado" por outra, como outras 25 na repetição com a `0.1.0-rc.5`: o sistema alterna entre as duas desde o primeiro ensaio. Nenhuma é de uma rota achada.
+- **As listas dos sorteios,** montadas de novo com esses programas, também saíram idênticas.

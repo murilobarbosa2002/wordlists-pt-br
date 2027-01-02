@@ -4,7 +4,7 @@ O `wlbr target` monta uma lista com o vocabulário do próprio alvo, a partir da
 
 **A lista pode ter uma senha, o nome de uma pessoa ou uma ação do alvo, como `excluir`.** Siga os passos na ordem: montar, conferir e só então rodar.
 
-**Esta página descreve a `0.1.0-rc.7`.** As versões da `0.1.0-rc.2` à `0.1.0-rc.6` cortam o nome num acento que o log escreve como `\xC3\xA7`: a senha e o CPF depois dele não são apontados, e um pedaço da senha pode ir para a lista ([o que mudou](../releases/0.1.0-rc.7.md)). As de antes da `0.1.0-rc.6` deixam passar mais senhas, sem aviso, como a de `https://loja.exemplo/entrar?sair:Abc123`, e as de antes da `0.1.0-rc.5` perdem também rotas, como as de um log em colunas e as de uma coleção do Postman. Use a [última](install.md#baixar), e refaça a lista que você montou com uma anterior.
+**Esta página descreve a `0.1.0`.** Os pré-lançamentos da `0.1.0-rc.2` à `0.1.0-rc.6` cortam o nome num acento que o log escreve como `\xC3\xA7`: a senha e o CPF depois dele não são apontados, e um pedaço da senha pode ir para a lista ([o que mudou](../releases/0.1.0-rc.7.md)). Os até a `0.1.0-rc.5` deixam passar mais senhas, sem aviso, como a de `https://loja.exemplo/entrar?sair:Abc123`, e os até a `0.1.0-rc.4` perdem também rotas, como as de um log em colunas e as de uma coleção do Postman. Se você montou uma lista com um deles, refaça-a com a [última versão](install.md#baixar).
 
 ## Montar a lista
 
