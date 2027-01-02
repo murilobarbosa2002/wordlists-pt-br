@@ -2038,7 +2038,7 @@ primeira versão só tinham um nome do JSF, sem número, e nada do WordPress, e 
 - **Data:** 2027-01-01
 - **Severidade:** alta
 - **Commit:** `64bb143b`
-- **Versão:** ainda não lançada
+- **Versão:** `0.1.0-rc.7`
 
 ### O que aconteceu
 
