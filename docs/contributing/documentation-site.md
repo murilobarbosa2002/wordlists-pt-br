@@ -53,9 +53,10 @@ não tem lugar no site.
 O workflow `site.yml` monta o site em todo pull request e publica quando a `main` muda
 ([CI](ci.md#o-que-cada-job-roda)). O endereço antigo de uma página que mudou de nome para de funcionar. O de [a lista do
 alvo](../guide/target-list.md) vai na ajuda do `wlbr target` das versões publicadas depois da `0.1.0-rc.3`: não mude o
-nome desse arquivo. O Pages é ligado uma vez, por quem mantém, em Settings, Pages, com a origem "GitHub Actions". Quem
-impede uma branch de publicar é a regra do ambiente `github-pages`, em Settings, Environments: só a `main` pode estar
-nela.
+nome desse arquivo. As páginas da `0.1.0-rc.6` e da `0.1.0`, que não se editam mais, apontam para dois títulos dele:
+mantenha "O que pode passar" e "As senhas que ainda podem ir para a lista". O Pages é ligado uma vez, por quem mantém,
+em Settings, Pages, com a origem "GitHub Actions". Quem impede uma branch de publicar é a regra do ambiente
+`github-pages`, em Settings, Environments: só a `main` pode estar nela.
 
 ## Atualizar o Zensical
 

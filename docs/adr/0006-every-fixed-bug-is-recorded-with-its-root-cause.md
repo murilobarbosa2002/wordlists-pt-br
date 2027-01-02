@@ -7,7 +7,9 @@ de PR pedem a entrada. Emendado (2026-12-28): a entrada diz também a primeira v
 `wlbr target` ganham uma página própria. Emendado (2026-12-29): a senha que ainda vai para a lista do alvo só fica numa
 issue quando a tabela do ADR-0017 manda. Emendado (2026-12-30): o limite fica escrito em [a lista do
 alvo](../guide/target-list.md), e não mais no `README.md`. Emendado (2026-12-31): o `just release` escreve o número da
-versão nas entradas, e o `just tag` recusa a que não tem um número nem "não há". A decisão é a mesma.
+versão nas entradas, e o `just tag` recusa a que não tem um número nem "não há". A decisão é a mesma. Emendado
+(2027-01-02): o limite fica escrito em [o que foi medido na lista do
+alvo](../guide/target-list-measurements.md), que era parte da página da lista do alvo.
 
 ## Contexto
 
@@ -26,8 +28,9 @@ próximo hook ou o próximo teste não descobre isso lendo o código.
 - O que o registro da época não diz fica dito, em vez de ser inventado.
 - Um bug aberto fica numa issue. A exceção é a senha que ainda vai para a lista do alvo: a que não vira issue pela
   tabela do [ADR-0017](0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md) é um limite,
-  escrito em [a lista do alvo](../guide/target-list.md). Uma falha de segurança segue o
-  [`SECURITY.md`](../../SECURITY.md) e só é registrada aqui depois de corrigida.
+  escrito em [o que foi medido na lista do
+  alvo](../guide/target-list-measurements.md). Uma falha de segurança segue o [`SECURITY.md`](../../SECURITY.md) e
+  só é registrada aqui depois de corrigida.
 
 ## Consequências
 

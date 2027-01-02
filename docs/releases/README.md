@@ -83,8 +83,8 @@ Uma versão sem sufixo, como a `0.1.0`, é a que alguém usa num teste sem ler o
 quando:
 
 - nenhuma issue aberta é de um defeito alto ou crítico, pela [tabela de severidade](../bugs/README.md#severidade);
-- nenhuma forma de senha que [a lista do alvo](../guide/target-list.md#o-que-pode-passar) cita como limite vira issue
-  pela tabela do
+- nenhuma forma de senha que [as medições da lista do alvo](../guide/target-list-measurements.md) citam como
+  limite vira issue pela tabela do
   [ADR-0017](../adr/0017-target-lists-come-from-the-testers-urls-and-stay-outside-the-repository.md#quando-uma-senha-que-ainda-passa-vira-issue);
 - o ensaio foi feito com o programa do último pré-lançamento e as listas da `main`, contra sistemas de código aberto na
   própria máquina, e o `README.md` diz o que foi medido e o que não foi;
